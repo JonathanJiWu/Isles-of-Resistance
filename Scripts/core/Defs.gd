@@ -322,13 +322,60 @@ const SECTORS := ["North", "North-East", "East", "South-East", "South"]
 const SECTORS_WEST := ["North", "North-West", "West", "South-West", "South"]
 
 
+## True while a story-campaign game is running: names and wording switch to the real world
+## (RealNames.gd). Set whenever a game is created or loaded.
+static var real := false
+
+
 static func structure_name(kind: String) -> String:
+	if real and RealNames.STRUCTURES.has(kind):
+		return RealNames.STRUCTURES[kind]["name"]
 	return STRUCTURES[kind]["name"] if STRUCTURES.has(kind) else kind.capitalize()
 
 
+static func structure_desc(kind: String) -> String:
+	if real and RealNames.STRUCTURES.has(kind):
+		return RealNames.STRUCTURES[kind]["desc"]
+	return STRUCTURES[kind].get("desc", "") if STRUCTURES.has(kind) else ""
+
+
 static func enemy_name(kind: String) -> String:
+	if real and RealNames.ENEMIES.has(kind):
+		return RealNames.ENEMIES[kind]["name"]
 	return ENEMIES[kind]["name"] if ENEMIES.has(kind) else kind.capitalize()
 
 
+static func enemy_desc(kind: String) -> String:
+	if real and RealNames.ENEMIES.has(kind):
+		return RealNames.ENEMIES[kind]["desc"]
+	return ENEMIES[kind].get("desc", "") if ENEMIES.has(kind) else ""
+
+
 static func unit_name(kind: String) -> String:
+	if real and RealNames.UNITS.has(kind):
+		return RealNames.UNITS[kind]["name"]
 	return UNITS[kind]["name"] if UNITS.has(kind) else kind.capitalize()
+
+
+static func unit_desc(kind: String) -> String:
+	if real and RealNames.UNITS.has(kind):
+		return RealNames.UNITS[kind]["desc"]
+	return UNITS[kind].get("desc", "") if UNITS.has(kind) else ""
+
+
+static func tech_name(id: String) -> String:
+	if real and RealNames.TECHS.has(id):
+		return RealNames.TECHS[id]["name"]
+	return TECHS[id]["name"] if TECHS.has(id) else id.capitalize()
+
+
+static func tech_desc(id: String) -> String:
+	if real and RealNames.TECHS.has(id):
+		return RealNames.TECHS[id]["desc"]
+	return TECHS[id].get("desc", "") if TECHS.has(id) else ""
+
+
+## A word or phrase that differs between the fictional world and the campaign.
+static func term(key: String) -> String:
+	var t: Array = RealNames.TERMS.get(key, [key, key])
+	return t[1] if real else t[0]

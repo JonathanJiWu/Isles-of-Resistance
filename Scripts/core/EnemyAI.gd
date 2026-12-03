@@ -721,9 +721,20 @@ func plan_wave(st: GameState, w: int, preview: bool = false) -> Dictionary:
 		weights["drone"] *= 2.0
 		notes.append("Enemy planners know little of your defenses: reconnaissance drones will probe the islands.")
 
+	if st.mission.has("enemy_weights"):
+		var mw: Dictionary = st.mission["enemy_weights"]
+		for k in mw:
+			if not weights.has(k):
+				weights[k] = float(mw[k])
+			else:
+				weights[k] = weights[k] / maxf(_default_weight(k), 0.01) * float(mw[k])
+	if st.mission.has("enemies"):
+		for k in weights.keys():
+			if not st.mission["enemies"].has(k):
+				weights.erase(k)
 	var units: Array = []
 	var aew: Dictionary = Defs.ENEMIES["aew"]
-	if esc >= int(aew["min_escalation"]) and w >= int(aew["min_wave"]) and budget >= 10.0:
+	if esc >= int(aew["min_escalation"]) and w >= int(aew["min_wave"]) and budget >= 10.0 and st.mission_allows("aew"):
 		units.append("aew")
 		budget -= float(aew["cost"])
 		notes.append("An airborne early-warning radar will orbit beyond your missiles to direct the raid.")
@@ -733,7 +744,7 @@ func plan_wave(st: GameState, w: int, preview: bool = false) -> Dictionary:
 			break
 		units.append(pick)
 		budget -= Defs.ENEMIES[pick]["cost"]
-	if not units.has("bomber") and not units.has("stealth") and units.size() >= 2:
+	if not units.has("bomber") and not units.has("stealth") and units.size() >= 2 and st.mission_allows("bomber"):
 		var i0 := 1 if units[0] == "aew" else 0
 		if i0 < units.size():
 			units[i0] = "bomber"
@@ -770,6 +781,12 @@ func _weighted_pick(weights: Dictionary, budget: float, rng: RandomNumberGenerat
 		if r <= 0.0:
 			return k
 	return ""
+
+
+## The weight a kind starts with before adaptation (see plan_wave), so a mission's weights can
+## replace it while keeping the adaptive multipliers.
+static func _default_weight(kind: String) -> float:
+	return {"drone": 1.0, "fighter": 1.4, "bomber": 2.6, "decoy": 1.0, "kitefang": 0.9, "jammer": 0.8, "missile": 1.3, "stealth": 1.5}.get(kind, 1.0)
 
 
 func _choose_sector(st: GameState, rng: RandomNumberGenerator) -> String:

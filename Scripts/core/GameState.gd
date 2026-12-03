@@ -82,6 +82,8 @@ func _setup(p_seed: int, p_difficulty: String, p_mission: Dictionary = {}) -> vo
 	seed_value = p_seed
 	difficulty = p_difficulty if Defs.DIFFICULTY.has(p_difficulty) else "veteran"
 	mission = p_mission.duplicate(true)
+	_diff_cache = {}
+	Defs.real = not mission.is_empty()
 	var d := diff()
 	rng.seed = p_seed
 	var gen: Dictionary
@@ -157,12 +159,49 @@ func _setup(p_seed: int, p_difficulty: String, p_mission: Dictionary = {}) -> vo
 	ai.setup(self)
 	story = Campaign.new()
 	story.setup(self)
+	if not mission.is_empty():
+		MissionRules.setup(self)
 	start_player_turn()
-	log_msg("The Celestine Commonwealth has declared a Peace Enforcement Quarantine over Tessera. The first wave launches at the end of turn %d." % next_wave_turn, "intel")
+	if mission.is_empty():
+		log_msg("The Celestine Commonwealth has declared a Peace Enforcement Quarantine over Tessera. The first wave launches at the end of turn %d." % next_wave_turn, "intel")
+	else:
+		log_msg("%s · %s. %s" % [mission.get("date", ""), mission.get("title", ""), mission.get("summary", "")], "intel")
+
+
+var _diff_cache := {}
 
 
 func diff() -> Dictionary:
-	return Defs.DIFFICULTY[difficulty]
+	if mission.is_empty():
+		return Defs.DIFFICULTY[difficulty]
+	if _diff_cache.is_empty():
+		_diff_cache = Defs.DIFFICULTY[difficulty].duplicate()
+		if mission.get("map", "") == "taiwan":
+			_diff_cache["carriers"] = 0
+		_diff_cache.merge(mission.get("overrides", {}), true)
+	return _diff_cache
+
+
+## Whether this mission's enemy has a weapon type ("ballistic" for missile salvos).
+func mission_allows(kind: String) -> bool:
+	return mission.is_empty() or not mission.has("enemies") or mission["enemies"].has(kind)
+
+
+func _mission_locks(list_key: String, item: String) -> String:
+	if not mission.is_empty() and mission.has(list_key) and not mission[list_key].has(item):
+		return "Not available in this mission"
+	return ""
+
+
+## Hexes a landing group sails each turn (a mission can slow them: rough winter seas).
+func landing_speed() -> int:
+	return int(mission.get("landing_speed", Defs.LANDING_SPEED))
+
+
+func wave_interval() -> int:
+	if mission.has("interval"):
+		return int(mission["interval"])
+	return int(Defs.ESCALATION[escalation()]["interval"])
 
 
 func _add_structure(kind: String, pos: Vector2i) -> Dictionary:
@@ -438,6 +477,8 @@ func income() -> int:
 		inc = int(round(inc * 0.85))
 	if story != null:
 		inc = int(round(inc * story.resolve_mult())) + story.convoy
+	if mission.has("income_mult"):
+		inc = int(round(inc * float(mission["income_mult"])))
 	return inc
 
 
@@ -527,8 +568,11 @@ func build_locked_reason(kind: String) -> String:
 	var def: Dictionary = Defs.STRUCTURES.get(kind, {})
 	if def.is_empty() or not def.get("build", false):
 		return "Cannot be built"
+	var ml := _mission_locks("build", kind)
+	if ml != "":
+		return ml
 	if def.has("tech") and not has_tech(def["tech"]):
-		return "Requires %s" % Defs.TECHS[def["tech"]]["name"]
+		return "Requires %s" % Defs.tech_name(def["tech"])
 	return ""
 
 
@@ -648,6 +692,9 @@ func units_from(sid: int, kind: String = "") -> int:
 func produce_check(sid: int, ukind: String) -> String:
 	var s: Dictionary = structures.get(sid, {})
 	var def: Dictionary = Defs.UNITS[ukind]
+	var ml := _mission_locks("units", ukind)
+	if ml != "":
+		return ml
 	if s.is_empty() or s["kind"] != def["from"]:
 		return "Wrong facility"
 	if def.has("tech") and not has_tech(def["tech"]):
@@ -690,7 +737,7 @@ func produce(sid: int, ukind: String) -> Dictionary:
 	units[u["id"]] = u
 	stats["built"] += 1
 	compute_visibility()
-	log_msg("%s deployed." % def["name"], "good")
+	log_msg("%s deployed." % Defs.unit_name(ukind), "good")
 	return u
 
 
@@ -923,6 +970,9 @@ func rebuild(h: Vector2i) -> Dictionary:
 
 
 func procure_check() -> String:
+	var ml := _mission_locks("ops", "procure")
+	if ml != "":
+		return ml
 	if phase != "player":
 		return "Only on your turn"
 	if procured_turn == turn:
@@ -940,7 +990,7 @@ func procure() -> bool:
 	supplies -= Defs.PROCURE_COST
 	procured_turn = turn
 	interceptors = mini(Defs.INTERCEPTOR_CAP, interceptors + Defs.PROCURE_AMOUNT)
-	log_msg("Emergency order: +%d interceptors from the Halberd line in Saltmere." % Defs.PROCURE_AMOUNT, "good")
+	log_msg("Emergency order: +%d interceptors from %s." % [Defs.PROCURE_AMOUNT, Defs.term("factory")], "good")
 	return true
 
 
@@ -970,6 +1020,8 @@ func brownout() -> bool:
 ## the landing groups sail, and a day more while the power station is down (smaller plants burn it
 ## faster). Below blockade the tankers get through and the reserve refills.
 func energy_drain() -> int:
+	if not mission.get("systems", {}).get("energy", true):
+		return 0
 	var esc := escalation()
 	if esc < 2:
 		return -1 if energy < Defs.ENERGY_DAYS else 0
@@ -1029,6 +1081,8 @@ func tech_status(id: String) -> String:
 
 
 func research_check(id: String) -> String:
+	if not mission.is_empty() and not mission.get("research", []).has(id):
+		return "Not available in the campaign"
 	var st := tech_status(id)
 	if st == "done":
 		return "Already researched"
@@ -1036,7 +1090,7 @@ func research_check(id: String) -> String:
 		var names: Array = []
 		for r in Defs.TECHS[id]["req"]:
 			if not has_tech(r):
-				names.append(Defs.TECHS[r]["name"])
+				names.append(Defs.tech_name(r))
 		return "Requires " + ", ".join(names)
 	if rp < Defs.TECHS[id]["cost"]:
 		return "Not enough research points"
@@ -1063,7 +1117,7 @@ func research(id: String) -> bool:
 					u["hp"] += 10
 	compute_visibility()
 	story.on_research(self, id)
-	log_msg("Research complete: %s." % Defs.TECHS[id]["name"], "good")
+	log_msg("Research complete: %s." % Defs.tech_name(id), "good")
 	return true
 
 
@@ -1080,6 +1134,9 @@ func recon_sources() -> Array:
 
 
 func recon_check(h: Vector2i) -> String:
+	var ml := _mission_locks("ops", "recon")
+	if ml != "":
+		return ml
 	if recon_used_turn == turn:
 		return "Recon flight already flown this turn"
 	if not tiles.has(h):
@@ -1169,7 +1226,7 @@ func landing_known(lg: Dictionary) -> bool:
 
 
 func landing_eta(lg: Dictionary) -> int:
-	return int(ceil(float(lg["path"].size()) / Defs.LANDING_SPEED))
+	return int(ceil(float(lg["path"].size()) / landing_speed()))
 
 
 func strike_targets(sid: int) -> Array:
@@ -1365,8 +1422,8 @@ func _enemy_phase(events: Array) -> void:
 	if launching and weather == "storm":
 		launching = false
 		next_wave_turn += 1
-		log_msg("The storm has grounded the Commonwealth's squadrons: the raid is delayed a turn.", "intel")
-	if launching and escalation() >= 3:
+		log_msg("The storm has grounded %s squadrons: the raid is delayed a turn." % Defs.term("enemy_adj"), "intel")
+	if launching and escalation() >= 3 and mission_allows("ballistic"):
 		_ballistic_salvo(events)
 		if result != "":
 			return
@@ -1476,7 +1533,7 @@ func _ballistic_salvo(events: Array) -> void:
 		events.append({"type": "ballistic", "to": target["pos"], "tid": target["id"], "intercepted": intercepted, "by": by})
 		if intercepted:
 			stats["bm_intercepted"] = stats.get("bm_intercepted", 0) + 1
-			log_msg("Longbow intercepted a ballistic missile over the %s." % Defs.structure_name(target["kind"]), "good")
+			log_msg("%s intercepted a ballistic missile over the %s." % [Defs.term("sam"), Defs.structure_name(target["kind"])], "good")
 		else:
 			_attacker_wave = wave + 1
 			_phase_hits += 1
@@ -1519,7 +1576,7 @@ func _ew_jamming(events: Array) -> void:
 			"dst": "enemy", "dst_id": e["id"], "hit": true, "dmg": e["hp"]})
 		_damage_enemy(e, e["hp"], events, "ewar", st)
 	_close_volley(events, vi)
-	log_msg("Cicada jamming: %d drones lost their links." % victims.size(), "good")
+	log_msg("%s: %d drones lost their links." % [Defs.term("jamming").capitalize(), victims.size()], "good")
 	if story != null:
 		story.report["jammed"] = int(story.report.get("jammed", 0)) + victims.size()
 
@@ -1534,6 +1591,13 @@ func spawn_landings() -> void:
 		if s["kind"] == "city":
 			cities.append(s)
 	cities.sort_custom(func(a, b): return toward_threat(a["pos"]) > toward_threat(b["pos"]))
+	if mission.has("landing_targets"):
+		var named: Array = []
+		for n in mission["landing_targets"]:
+			for c in cities:
+				if c["name"] == n:
+					named.append(c)
+		cities = named
 	var n: int = diff()["landings"]
 	var made := 0
 	for city in cities:
@@ -1562,14 +1626,14 @@ func spawn_landings() -> void:
 			continue
 		var hp: int = diff()["landing_hp"]
 		var lg := {"id": next_id, "pos": spawn, "hp": hp, "max_hp": hp, "target": city["id"], "target_name": city["name"],
-			"site": site, "path": path, "name": Situations.LANDING_NAMES[made % Situations.LANDING_NAMES.size()],
+			"site": site, "path": path, "name": (RealNames.LANDING_NAMES if Defs.real else Situations.LANDING_NAMES)[made % Situations.LANDING_NAMES.size()],
 			"seen_pos": Hex.INVALID, "seen_turn": -99, "gunships": 0}
 		next_id += 1
 		landings[lg["id"]] = lg
 		made += 1
 	compute_visibility()
 	if made > 0:
-		log_msg("ASSAULT: %d landing group%s sailing for Tessera's beaches." % [made, "" if made == 1 else "s"], "bad")
+		log_msg("ASSAULT: %d landing group%s sailing for %s's beaches." % [made, "" if made == 1 else "s", Defs.term("island")], "bad")
 
 
 func _landing_site(city_pos: Vector2i) -> Vector2i:
@@ -1598,7 +1662,7 @@ func _landing_site(city_pos: Vector2i) -> Vector2i:
 func _move_landings(events: Array) -> void:
 	for lg in landings.values():
 		var from: Vector2i = lg["pos"]
-		for k in Defs.LANDING_SPEED:
+		for k in landing_speed():
 			if lg["path"].is_empty():
 				break
 			lg["pos"] = lg["path"].pop_front()
@@ -1621,7 +1685,7 @@ func _landing_ashore(lg: Dictionary, events: Array) -> void:
 	landings.erase(lg["id"])
 	events.append({"type": "destroyed", "tgt": "landing", "id": lg["id"], "pos": lg["pos"], "kind": "landing", "pts": 0, "quiet": true})
 	var city: Dictionary = structures.get(lg["target"], {})
-	log_msg("%s HAS LANDED. Commonwealth marines are ashore near %s." % [lg["name"].to_upper(), lg["target_name"]], "bad")
+	log_msg("%s HAS LANDED. %s are ashore near %s." % [lg["name"].to_upper(), Defs.term("marines").capitalize(), lg["target_name"]], "bad")
 	story.on_landing_ashore(self, lg)
 	if not city.is_empty():
 		_destroy_structure(city, events)
@@ -1691,7 +1755,7 @@ func _launch_wave(events: Array) -> void:
 		var e := _add_enemy(kind, pos, plan["sector"])
 		comp[kind] = comp.get(kind, 0) + 1
 		events.append({"type": "spawn", "id": e["id"], "kind": kind, "pos": pos, "vis": enemy_detected(e)})
-	next_wave_turn = turn + int(Defs.ESCALATION[escalation()]["interval"])
+	next_wave_turn = turn + wave_interval()
 	var report := {
 		"wave": wave, "total": waves_total, "count": plan["units"].size(),
 		"sector": plan["sector"] if sector_seen else "",
@@ -1769,7 +1833,11 @@ func _check_end(events: Array) -> void:
 		return
 	if not structures.has(capital_id):
 		result = "defeat"
-		result_reason = "Lumen has fallen. The Quarantine becomes an occupation."
+		result_reason = "Taipei has fallen." if not mission.is_empty() else "Lumen has fallen. The Quarantine becomes an occupation."
+	elif not mission.is_empty():
+		var ev := MissionRules.evaluate(self)
+		result = ev["result"]
+		result_reason = ev["reason"]
 	elif carriers.is_empty() and stats["carriers_sunk"] > 0:
 		result = "victory"
 		result_reason = "Every Harmony-class carrier lies at the bottom of the strait. The Quarantine is broken."
@@ -1828,7 +1896,7 @@ func _reaction_fire(events: Array) -> void:
 		if s["kind"] == "sam" and interceptors <= 0:
 			if not _dry_logged:
 				_dry_logged = true
-				log_msg("Longbow batteries are out of interceptors and cannot fire.", "bad")
+				log_msg("%s are out of interceptors and cannot fire." % Defs.term("sams").capitalize(), "bad")
 			continue
 		shooters.append(s)
 	for u in units.values():
@@ -2254,6 +2322,7 @@ static func from_dict(d: Dictionary) -> GameState:
 	st.width = d["width"]
 	st.threat_west = d.get("threat_west", false)
 	st.mission = d.get("mission", {})
+	Defs.real = not st.mission.is_empty()
 	st.height = d["height"]
 	st.tiles = d["tiles"]
 	st.cells = d["cells"]

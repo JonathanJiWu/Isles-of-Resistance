@@ -23,9 +23,12 @@ func _init() -> void:
 	test_tension_systems()
 	test_canvas_batcher()
 	test_taiwan_map()
+	test_story_campaign()
 	test_full_campaigns()
 	if OS.get_cmdline_user_args().has("--balance"):
 		balance_report()
+	if OS.get_cmdline_user_args().has("--missions"):
+		mission_report()
 	print("")
 	print("%d checks, %d failures (%d ms)" % [checks, failures, Time.get_ticks_msec() - t0])
 	quit(1 if failures > 0 else 0)
@@ -979,6 +982,95 @@ func test_taiwan_map() -> void:
 	print("    %d checks" % (checks - c0))
 
 
+func test_story_campaign() -> void:
+	section("story campaign missions")
+	var c0 := checks
+	check(Missions.ORDER.size() == 6 and Missions.ORDER.all(func(id): return Missions.MISSIONS.has(id)), "six missions in order")
+	var seen_tools := {}
+	for i in Missions.ORDER.size():
+		var id: String = Missions.ORDER[i]
+		var m: Dictionary = Missions.MISSIONS[id]
+		check(int(m["num"]) == i + 1 and m["briefing"].length() > 200 and m["summary"] != "", "%s: numbered, briefed and summarized" % id)
+		check(Missions.PEOPLE.has(m["speaker"]), "%s: the briefing speaker exists" % id)
+		check(not m["goals"].is_empty() and m["reality"].size() >= 2, "%s: goals and reality notes" % id)
+		for r in m["reality"]:
+			check(r["label"] in ["Fact", "Assessment", "Contested", "Speculative"] and r["text"] != "" and r["source"] != "", "%s: every reality note is labeled and sourced" % id)
+		for ev in m.get("events", []):
+			if ev.has("beat"):
+				check(Missions.PEOPLE.has(ev["beat"]["speaker"]), "%s: beat speaker %s exists" % [id, ev["beat"]["speaker"]])
+			if ev.has("situation"):
+				check(Missions.SITUATIONS.has(ev["situation"]), "%s: situation %s exists" % [id, ev["situation"]])
+		# The learning curve: each mission adds tools on top of the last.
+		var new_tools := 0
+		for k in m["build"] + m["units"]:
+			if not seen_tools.has(k):
+				seen_tools[k] = true
+				new_tools += 1
+		check(new_tools >= 1 or id == "hold", "%s introduces new tools (%d)" % [id, new_tools])
+		var cfg := Missions.config(id)
+		var st := GameState.create(int(m["seed"]), m["difficulty"], cfg)
+		check(Defs.real and st.threat_west and st.mission["id"] == id, "%s: runs on the Taiwan map with real names" % id)
+		for kind in Defs.BUILD_ORDER:
+			var allowed: bool = m["build"].has(kind)
+			check((st.build_locked_reason(kind) == "") == allowed, "%s: %s is %s" % [id, kind, "available" if allowed else "locked"])
+		for t in m.get("techs", []):
+			check(st.has_tech(t), "%s: starts with %s" % [id, t])
+		check(st.research_check("logistics") != "", "%s: no research in the campaign" % id)
+		for s in m.get("start", []):
+			var at: Array = s["at"]
+			var h := TaiwanMap.cell(int(at[0]), int(at[1]))
+			check(st.structure_at(h).get("kind", "") == s["kind"], "%s: starts with a %s" % [id, s["kind"]])
+		var r: Array = m["escalation"]
+		check(st.escalation() >= int(r[0]) and st.escalation() <= int(r[1]), "%s: escalation starts within its range" % id)
+		check(st.waves_total == int(m["overrides"]["waves"]) and st.diff()["carriers"] == 0, "%s: its own raid count, no carriers" % id)
+		var turn1_hint: bool = m.get("events", []).any(func(ev): return int(ev.get("turn", 0)) == 1 and ev.has("hint"))
+		check(not turn1_hint or not st.story.hints.is_empty(), "%s: the opening hint is queued" % id)
+		if m.get("events", []).any(func(ev): return int(ev.get("turn", 0)) == 1 and ev.get("landings", false)):
+			check(st.landings.size() == int(m["overrides"]["landings"]), "%s: the amphibious groups sail at once" % id)
+			if m.has("landing_targets"):
+				var targets: Array = st.landings.values().map(func(lg): return lg["target_name"])
+				check(targets.all(func(t): return m["landing_targets"].has(t)), "%s: they head for %s" % [id, ", ".join(m["landing_targets"])])
+	check(Defs.structure_name("sam") == "Patriot Battery" and Defs.unit_name("interceptor") == "F-16V Fighters" and Defs.enemy_name("bomber") == "H-6K Bomber", "real-world names in the campaign")
+	for sid in Missions.SITUATIONS:
+		check(Missions.PEOPLE.has(Missions.SITUATIONS[sid]["speaker"]), "campaign situation %s has a speaker" % sid)
+	# Mission flow: the situation scheduled for turn 2 of Quarantine comes up and resolves.
+	var q := GameState.create(1202, "regular", Missions.config("quarantine"))
+	var qb := TestBot.new(5)
+	qb.play_turn(q)
+	q.end_turn()
+	check(q.story.pending == "inspection" and q.story.pending_data()["speaker"] == "cgcmdr", "a scheduled situation comes up on its turn")
+	check(q.choose_directive(0) and q.story.pending == "", "choosing resolves it")
+	# Goals: a protect goal fails the mission when its site falls.
+	var c := GameState.create(1303, "regular", Missions.config("cut_off"))
+	var ps := c.structure_of_kind("power")
+	c._destroy_structure(ps, [])
+	c._check_end([])
+	check(c.result == "defeat" and c.result_reason.contains("power station"), "losing the power station fails Cut Off")
+	# Saves keep the mission.
+	var sv := GameState.create(1404, "regular", Missions.config("missile_night"))
+	var bytes := var_to_bytes(sv.to_dict())
+	var back := GameState.from_dict(bytes_to_var(bytes))
+	check(back != null and back.mission["id"] == "missile_night" and back.story.mission_mode and var_to_bytes(back.to_dict()) == bytes, "a mission saves and loads")
+	# Every mission can be won by a reasonable commander.
+	for id in Missions.ORDER:
+		var won := false
+		for sd in [1000, 1037, 1074]:
+			var cfg2 := Missions.config(id)
+			var g := GameState.create(sd, cfg2["difficulty"], cfg2)
+			var b := TestBot.new(sd)
+			while g.result == "" and g.turn < 40:
+				b.play_turn(g)
+				g.end_turn()
+			if g.result == "victory":
+				won = true
+				check(MissionRules.stars(g) >= 1, "%s: a win earns stars" % id)
+				break
+		check(won, "%s can be won" % id)
+	var sk := GameState.create(5, "regular")
+	check(not Defs.real and Defs.structure_name("sam") == "Longbow SAM Site", "Skirmish keeps the fictional names")
+	print("    %d checks" % (checks - c0))
+
+
 func test_full_campaigns() -> void:
 	section("full campaigns")
 	for diff in Defs.DIFFICULTY_ORDER:
@@ -996,6 +1088,32 @@ func _run_campaign(sd: int, diff: String, skill: float, max_turns: int, strategy
 		bot.play_turn(st)
 		st.end_turn()
 	return st
+
+
+## Bot results for every story-campaign mission ("-- --missions [--seeds=N]").
+func mission_report() -> void:
+	var n := 8
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--seeds="):
+			n = maxi(1, int(a.substr(8)))
+	print("")
+	print("Mission report (%d seeds per mission, full bot)" % n)
+	for id in Missions.ORDER:
+		var wins := 0
+		var turns := 0
+		var stars := 0
+		for i in n:
+			var cfg := Missions.config(id)
+			var st := GameState.create(1000 + i * 37, cfg["difficulty"], cfg)
+			var bot := TestBot.new(1000 + i * 37)
+			while st.result == "" and st.turn < 40:
+				bot.play_turn(st)
+				st.end_turn()
+			if st.result == "victory":
+				wins += 1
+			turns += st.turn
+			stars += MissionRules.stars(st)
+		print("  %-14s wins %5.1f%%  avg turns %4.1f  avg stars %.1f" % [id, 100.0 * wins / n, float(turns) / n, float(stars) / n])
 
 
 func balance_report() -> void:

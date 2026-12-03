@@ -46,6 +46,9 @@ var last_decision := ""
 var used_intercepts := {}
 var report := {}
 var rng := RandomNumberGenerator.new()
+var mission_mode := false         # running a story-campaign mission (see Missions.gd)
+var hints: Array = []             # coaching notes queued by mission events
+var landings_launched := false
 
 
 # --------------------------------------------------------------------------------------------
@@ -77,6 +80,9 @@ func setup(st: GameState) -> void:
 	for c in st.carriers.values():
 		c["name"] = Lore.CARRIER_NAMES[i % Lore.CARRIER_NAMES.size()]
 		i += 1
+	if not st.mission.is_empty():
+		_setup_mission(st)
+		return
 	var total: int = st.waves_total
 	var prev := 1
 	for k in Lore.DIRECTIVE_ORDER.size():
@@ -91,12 +97,78 @@ func setup(st: GameState) -> void:
 	news = _make_news(st)
 
 
+func _setup_mission(st: GameState) -> void:
+	mission_mode = true
+	var m: Dictionary = st.mission
+	pressure = int(m.get("pressure", 30))
+	escalation = _clamp_rung(st, _rung_for(pressure))
+	ally = int(m.get("ally", 50))
+	act = 0
+	news = _mission_news(st)
+
+
+static func _rung_for(p: int) -> int:
+	var lvl := 0
+	var th: Array = Defs.ESCALATION_THRESHOLDS
+	while lvl < 4 and p >= int(th[lvl]):
+		lvl += 1
+	return lvl
+
+
+func _clamp_rung(st: GameState, lvl: int) -> int:
+	if st.mission.is_empty():
+		return lvl
+	var r: Array = st.mission.get("escalation", [0, 4])
+	return clampi(lvl, int(r[0]), int(r[1]))
+
+
+func _mission_news(st: GameState) -> Array:
+	var pool: Array = Missions.NEWS.duplicate()
+	var out: Array = []
+	for k in mini(4, pool.size()):
+		out.append(pool.pop_at(rng.randi_range(0, pool.size() - 1)))
+	return out
+
+
+## A one-off beat: the campaign's own text in mission mode, the sandbox's otherwise.
+func _beat(key: String, speaker: String, text: String, ctx: Dictionary = {}) -> void:
+	if mission_mode and Missions.BEATS.has(key):
+		var b: Dictionary = Missions.BEATS[key]
+		beats.append({"speaker": b["speaker"], "text": String(b["text"]).format(ctx)})
+	else:
+		beats.append({"speaker": speaker, "text": text})
+
+
+func _situation_data(sid: String) -> Dictionary:
+	if mission_mode and Missions.SITUATIONS.has(sid):
+		return Missions.SITUATIONS[sid]
+	return Situations.SITUATIONS.get(sid, {})
+
+
+## Sends the landing groups (Assault rung, or a mission event) with an objective for each.
+func launch_landings(st: GameState) -> void:
+	var before: Array = st.landings.keys()
+	st.spawn_landings()
+	for lg in st.landings.values():
+		if before.has(lg["id"]):
+			continue
+		landings_launched = true
+		_add_objective(st, "stop_landing", {"target": lg["id"], "name": lg["name"], "city": lg["target_name"]})
+
+
 func _reset_report() -> void:
 	report = {"kills": 0, "hits": 0, "cities_lost": [], "structures_lost": 0, "carriers_sunk": [], "wave": false, "city_hit": "",
 		"jammed": 0, "salvo": false, "deescalated": false}
 
 
 func on_turn_start(st: GameState) -> void:
+	if mission_mode:
+		if st.turn > 1:
+			news = _mission_news(st)
+		MissionRules.run_events(st)
+		update_objectives(st)
+		_reset_report()
+		return
 	var a := act_for_wave(st.wave, st.waves_total)
 	if a > act:
 		_enter_act(st, a)
@@ -201,7 +273,7 @@ func on_wave_launched(st: GameState, rep: Dictionary) -> void:
 		no_new_types -= 1
 	var a := act_for_wave(st.wave, st.waves_total)
 	rep["act"] = a
-	var lines: Array = Lore.WAVE_LINES[a]
+	var lines: Array = Missions.WAVE_LINES if mission_mode else Lore.WAVE_LINES[a]
 	rep["briefing"] = lines[rng.randi_range(0, lines.size() - 1)]
 	if reveal_next > 0 and rep["composition"].is_empty():
 		reveal_next -= 1
@@ -220,6 +292,7 @@ func on_hit() -> void:
 
 func on_city_hit(name: String) -> void:
 	report["city_hit"] = name
+	flags["city_hit"] = true
 
 
 func on_strike(st: GameState, target: Dictionary) -> void:
@@ -233,14 +306,14 @@ func on_landing_destroyed(st: GameState, lg: Dictionary) -> void:
 	if st.landings.is_empty():
 		adjust("resolve", 6)
 		adjust("ally", 6)
-		beats.append({"speaker": "ardent", "text": "Every landing group is on the bottom of the strait. The invasion has failed. Somewhere across the water, the Steering Council is rewriting its plans, and its history."})
+		_beat("landings_sunk", "ardent", "Every landing group is on the bottom of the strait. The invasion has failed. Somewhere across the water, the Steering Council is rewriting its plans, and its history.")
 		set_flag(st, "invasion_repulsed")
 
 
 func on_landing_ashore(st: GameState, lg: Dictionary) -> void:
 	adjust("resolve", -10)
 	set_flag(st, "beachhead")
-	beats.append({"speaker": "sol", "text": "They're ashore at %s. My cousin's boat is under one of their landing craft. Nobody asked her either." % lg.get("target_name", "the beach")})
+	_beat("landing_ashore", "sol", "They're ashore at %s. My cousin's boat is under one of their landing craft. Nobody asked her either." % lg.get("target_name", "the beach"), {"city": lg.get("target_name", "the beach")})
 
 
 func on_structure_destroyed(st: GameState, s: Dictionary) -> void:
@@ -250,7 +323,7 @@ func on_structure_destroyed(st: GameState, s: Dictionary) -> void:
 			adjust("resolve", -20 if s.get("foundry", false) else -12)
 			if not flags.has("city_lost_once"):
 				flags["city_lost_once"] = true
-				beats.append({"speaker": "sol", "text": Lore.BEATS["first_city_lost"]["text"]})
+				_beat("first_city_lost", "sol", Lore.BEATS["first_city_lost"]["text"])
 			unlock("city_lost")
 		"capital":
 			pass
@@ -281,12 +354,12 @@ func on_wave_cleared(st: GameState, w: int) -> void:
 	if ship > 0:
 		st.supplies += ship
 		shipments += 1
-		st.log_msg("Hesperian arms shipment received: +%d supplies." % ship, "good")
+		st.log_msg("%s received: +%d supplies." % [Defs.term("shipment"), ship], "good")
 		if st.escalation() >= 2:
 			st.energy = mini(st.energy + 2, Defs.ENERGY_DAYS + 4)
 			st.log_msg("An escorted LNG tanker came in with the shipment: +2 days of gas.", "good")
 		if shipments == 1:
-			beats.append({"speaker": "whitlow", "text": Lore.BEATS["ally_shipment"]["text"]})
+			_beat("first_shipment", "whitlow", Lore.BEATS["ally_shipment"]["text"])
 
 
 func on_research(st: GameState, tech: String) -> void:
@@ -353,7 +426,7 @@ func on_enemy_phase_end(st: GameState, events: Array) -> void:
 
 
 func _pick_intercept(trigger: String) -> Array:
-	var pool: Array = Lore.INTERCEPTS.get(trigger, [])
+	var pool: Array = (Missions.INTERCEPTS if mission_mode else Lore.INTERCEPTS).get(trigger, [])
 	if pool.is_empty():
 		return []
 	var fresh: Array = []
@@ -381,6 +454,7 @@ func add_pressure(st: GameState, delta: int) -> void:
 		lvl += 1
 	while lvl > 0 and pressure < int(th[lvl - 1]) - 8:
 		lvl -= 1
+	lvl = _clamp_rung(st, lvl)
 	if lvl != escalation:
 		_set_escalation(st, lvl)
 
@@ -394,13 +468,13 @@ func _set_escalation(st: GameState, lvl: int) -> void:
 	escalation = lvl
 	if not up:
 		report["deescalated"] = true
-	var data: Dictionary = Situations.LADDER[lvl]
+	var data: Dictionary = Missions.LADDER[lvl] if mission_mode else Situations.LADDER[lvl]
 	var text: String = data["up"] if up else data["down"]
 	st.log_msg("ESCALATION: %s." % escalation_name().to_upper() if up else "De-escalation: %s." % escalation_name(), "bad" if up else "good")
 	if text != "":
 		beats.append({"speaker": data["speaker"], "text": text, "title": ("ESCALATION · " if up else "DE-ESCALATION · ") + escalation_name().to_upper()})
 	unlock("esc%d" % lvl)
-	news.push_front("LPB · STRAIT ALERT: %s" % escalation_name().to_upper())
+	news.push_front(("ALERT · %s" if mission_mode else "LPB · STRAIT ALERT: %s") % escalation_name().to_upper())
 	if lvl == 2 and up and st.energy >= Defs.ENERGY_DAYS:
 		st.log_msg("Blockade: the LNG reserve (%d days) now drains a day every other turn, every turn once the landing groups sail. Shipments, convoys and decisions can refill it." % st.energy, "warn")
 	if lvl < 4 and not st.landings.is_empty():
@@ -411,9 +485,7 @@ func _set_escalation(st: GameState, lvl: int) -> void:
 		st.log_msg("The landing groups have turned back toward the mainland.", "good")
 		beats.append({"speaker": "ardent", "text": "The landing groups are turning around. They haven't been beaten; they've been told to wait. Use the time."})
 	if lvl == 4:
-		st.spawn_landings()
-		for lg in st.landings.values():
-			_add_objective(st, "stop_landing", {"target": lg["id"], "name": lg["name"], "city": lg["target_name"]})
+		launch_landings(st)
 
 
 # --------------------------------------------------------------------------------------------
@@ -470,7 +542,9 @@ func _coastal_city(st: GameState) -> Dictionary:
 
 
 func _start_situation(st: GameState, sid: String) -> void:
-	var d: Dictionary = Situations.SITUATIONS[sid]
+	var d: Dictionary = _situation_data(sid)
+	if d.is_empty():
+		return
 	pending = sid
 	last_situation_turn = st.turn
 	situations_seen[sid] = situations_seen.get(sid, 0) + 1
@@ -591,13 +665,13 @@ func allow_new_types() -> bool:
 # --------------------------------------------------------------------------------------------
 
 func pending_data() -> Dictionary:
-	if Lore.DIRECTIVES.has(pending):
+	if not mission_mode and Lore.DIRECTIVES.has(pending):
 		return Lore.DIRECTIVES[pending]
-	return Situations.SITUATIONS.get(pending, {})
+	return _situation_data(pending)
 
 
 func pending_is_situation() -> bool:
-	return pending != "" and Situations.SITUATIONS.has(pending)
+	return pending != "" and not _situation_data(pending).is_empty()
 
 
 func option_check(st: GameState, effects: Dictionary, option: Dictionary = {}) -> String:
@@ -806,6 +880,8 @@ func _leak(st: GameState, n: int) -> void:
 # --------------------------------------------------------------------------------------------
 
 func op_check(st: GameState, op: String) -> String:
+	if mission_mode:
+		return "Not available in the campaign"
 	var d: Dictionary = Lore.OPS.get(op, {})
 	if d.is_empty():
 		return "Unknown operation"
@@ -969,7 +1045,7 @@ const _FIELDS := ["resolve", "escalation", "pressure", "last_situation_turn", "s
 	"objective_seq", "sunk_landings", "withdrawn_landings", "situation_ctx", "ally", "flags", "choices", "schedule", "next_directive", "pending", "budget_mods",
 	"glass", "foundry_id", "foundry_mult", "accuracy_bonus", "strike_lock_until", "no_new_types", "convoy",
 	"reveal_next", "act", "codex", "codex_unseen", "news", "beats", "ops_ready", "merge_used_wave", "shipments",
-	"last_decision", "used_intercepts", "report"]
+	"last_decision", "used_intercepts", "report", "mission_mode", "hints", "landings_launched"]
 
 
 func to_dict() -> Dictionary:

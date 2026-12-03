@@ -223,7 +223,26 @@ func _count(st: GameState, kind: String) -> int:
 	return n
 
 
+## The preferred structure, or the first allowed one when a mission locks it.
 func _choose_kind(st: GameState) -> String:
+	var k := _preferred_kind(st)
+	if st.build_locked_reason(k) == "":
+		return k
+	for alt in ["sam", "flak", "radar", "airbase", "missile", "bunker", "ewar", "laser", "harbor", "decoy", "lab"]:
+		if st.build_locked_reason(alt) == "":
+			if alt == "radar" and _count(st, "radar") >= 3:
+				continue
+			if alt == "airbase" and _count(st, "airbase") >= 2:
+				continue
+			if alt == "harbor" and _count(st, "harbor") >= 1:
+				continue
+			return alt
+	return k
+
+
+func _preferred_kind(st: GameState) -> String:
+	if not st.landings.is_empty() and st.build_locked_reason("missile") == "" and _count(st, "missile") < 3:
+		return "missile"
 	var labs := _count(st, "lab")
 	var flak := _count(st, "flak")
 	var sams := _count(st, "sam")
