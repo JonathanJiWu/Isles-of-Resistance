@@ -1,6 +1,6 @@
 # Research: the Taiwan Strait as a design reference
 
-*Isles of Resistance* is fiction. The Republic of Tessera, the Celestine Commonwealth and the Hesperian Federation are invented, and the game is not a forecast of a real war. Its setting borrows the shape of a real situation, though: an island democracy at the center of the world's chip supply, a rising power across a narrow strait, and a distant guarantor. This research makes the game's forces, escalation and pressures credible rather than generic.
+*Isles of Resistance* is fiction, and neither of its modes is a forecast of a real war. **Skirmish** is set in an invented world: the Republic of Tessera, the Celestine Commonwealth and the Hesperian Federation borrow the shape of a real situation (an island democracy at the center of the world's chip supply, a rising power across a narrow strait, a distant guarantor) without naming it. The **Defend Taiwan** campaign uses real countries, cities and weapon types with invented characters, and its debriefs quote this research as labeled, sourced notes; see [CAMPAIGN.md](CAMPAIGN.md). In both, this research makes the forces, escalation and pressures credible rather than generic.
 
 ## Scope and boundaries
 - **Strategic, organizational and capability level only.** The research describes roles, broad capabilities, inventories, constraints and the alternative paths analysts discuss. It contains no attack sequences, targeting guidance, real facilities as targets, exploitable weaknesses or deployment advice, and the game abstracts further still.

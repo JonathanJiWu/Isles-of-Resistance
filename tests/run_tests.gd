@@ -1097,23 +1097,30 @@ func mission_report() -> void:
 		if a.begins_with("--seeds="):
 			n = maxi(1, int(a.substr(8)))
 	print("")
-	print("Mission report (%d seeds per mission, full bot)" % n)
+	print("Mission report (%d seeds per mission; normal = full bot, novice = builds every other turn, no air power)" % n)
 	for id in Missions.ORDER:
-		var wins := 0
-		var turns := 0
-		var stars := 0
-		for i in n:
-			var cfg := Missions.config(id)
-			var st := GameState.create(1000 + i * 37, cfg["difficulty"], cfg)
-			var bot := TestBot.new(1000 + i * 37)
-			while st.result == "" and st.turn < 40:
-				bot.play_turn(st)
-				st.end_turn()
-			if st.result == "victory":
-				wins += 1
-			turns += st.turn
-			stars += MissionRules.stars(st)
-		print("  %-14s wins %5.1f%%  avg turns %4.1f  avg stars %.1f" % [id, 100.0 * wins / n, float(turns) / n, float(stars) / n])
+		for skill in [1.0, 0.5]:
+			var wins := 0
+			var turns := 0
+			var stars := 0
+			var reasons := {}
+			for i in n:
+				var cfg := Missions.config(id)
+				var st := GameState.create(1000 + i * 37, cfg["difficulty"], cfg)
+				var bot := TestBot.new(1000 + i * 37, skill)
+				while st.result == "" and st.turn < 40:
+					bot.play_turn(st)
+					st.end_turn()
+				if st.result == "victory":
+					wins += 1
+				else:
+					var why: String = st.result_reason if st.result != "" else "unfinished after 40 turns"
+					reasons[why] = reasons.get(why, 0) + 1
+				turns += st.turn
+				stars += MissionRules.stars(st)
+			print("  %-14s %-6s wins %5.1f%%  avg turns %4.1f  avg stars %.1f" % [id, "normal" if skill >= 1.0 else "novice", 100.0 * wins / n, float(turns) / n, float(stars) / n])
+			for why in reasons:
+				print("        %dx %s" % [reasons[why], why])
 
 
 func balance_report() -> void:

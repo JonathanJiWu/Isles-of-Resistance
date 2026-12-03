@@ -179,7 +179,7 @@ func _build_ui() -> void:
 	col.add_theme_constant_override("separation", 6)
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(col)
-	var kicker := UITheme.label("THE LANTERN STRAIT · A TURN-BASED AIR DEFENSE CAMPAIGN", 15, Color(1.0, 0.45, 0.75, 0.9), UITheme.font_semibold)
+	var kicker := UITheme.label("THE LANTERN STRAIT · A TURN-BASED AIR DEFENSE GAME", 15, Color(1.0, 0.45, 0.75, 0.9), UITheme.font_semibold)
 	col.add_child(kicker)
 	var title_box := VBoxContainer.new()
 	title_box.add_theme_constant_override("separation", -26)

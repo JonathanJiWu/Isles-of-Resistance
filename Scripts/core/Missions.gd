@@ -230,7 +230,7 @@ const MISSIONS := {
 		"focus": [16, 9],
 		"goals": [
 			{"type": "survive", "text": "Hold until the drone waves end"},
-			{"type": "kills", "kinds": ["kitefang", "drone"], "count": 4, "text": "Shoot down 4 drones"},
+			{"type": "kills", "kinds": ["kitefang", "drone"], "count": 3, "text": "Shoot down 3 drones"},
 		],
 		"bonus": [
 			{"type": "lost_max", "count": 0, "text": "Lose no installation"},
@@ -272,7 +272,7 @@ const MISSIONS := {
 		"focus": [13, 13],
 		"goals": [
 			{"type": "survive", "text": "Hold until the probing raids end"},
-			{"type": "kills", "kinds": ["fighter"], "count": 3, "text": "Shoot down 3 J-16s"},
+			{"type": "kills", "kinds": ["fighter"], "count": 2, "text": "Shoot down 2 J-16s"},
 		],
 		"bonus": [
 			{"type": "objective", "kind": "intercept_aew", "text": "Bring down the KJ-500"},

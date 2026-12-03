@@ -156,7 +156,8 @@ static func evaluate(st: GameState) -> Dictionary:
 	for g in goals:
 		var s := goal_status(st, g)
 		if s == "failed":
-			return {"result": "defeat", "reason": "Mission failed: %s." % String(g.get("text", "objective")).to_lower()}
+			var t := String(g.get("text", "objective"))
+			return {"result": "defeat", "reason": "Mission failed: %s." % (t.left(1).to_lower() + t.substr(1))}
 		if s != "done":
 			all_done = false
 	# Protect goals only count once everything else is achieved, so keep checking them last.

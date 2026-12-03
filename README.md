@@ -13,17 +13,39 @@
 - **Which one?** Open **Settings → System → About** and check **System type**: *x64-based processor* means x64, *ARM-based processor* means ARM64. The x64 installer warns you if it's started on an ARM PC, and the ARM64 installer refuses to install on an x64 PC.
 - **The installer** sets the game up for your account only (no administrator prompt), adds Start menu and desktop shortcuts, and registers an uninstaller under **Settings → Apps**. The zip runs from any folder with no installation.
 - **"Windows protected your PC"?** The builds aren't code-signed yet, so SmartScreen warns about new downloads. Click **More info → Run anyway**. Each release includes `SHA256SUMS.txt` so you can verify the files with `Get-FileHash` in PowerShell.
-- **Saves, Hall of Fame and settings** live in `%APPDATA%\Isles of Resistance` and survive updates. To update, run the newer installer over the old one.
+- **Saves, campaign progress, Hall of Fame and settings** live in `%APPDATA%\Isles of Resistance` and survive updates. To update, run the newer installer over the old one.
 - **Requirements:** 64-bit Windows 10 or 11 and a GPU with OpenGL 3.3 or Direct3D 11. The game falls back to Direct3D 11 automatically when OpenGL isn't available, as on many ARM laptops.
 
 On macOS or Linux, [run it from source](#installation--setup) with Godot.
 
 ## Overview
-"Isles of Resistance" is a single-player turn-based defense game set in a fictional archipelago. The player defends their islands against an AI-controlled air invasion using strategic deployments on a hex-based map. The game features real-time battle animations, a research system, and an adaptive AI opponent.
+"Isles of Resistance" is a single-player turn-based air-defense game on a hex map. You place defenses, fly squadrons and make hard calls while an adaptive AI attacks; battles play out as real-time animations. It has two modes:
+- **Campaign: Defend Taiwan.** Six short missions tell the story of the first two weeks of a war that starts tomorrow. They use real places and weapon types, and every character is invented. Each mission adds a few new tools, so it is the best place to start.
+- **Skirmish.** The full sandbox in a fictional archipelago, with research, cyber operations, carriers, four difficulty levels and a Hall of Fame.
 
+## Campaign: Defend Taiwan
+The campaign is fought on a hand-built map of Taiwan, with the strait and the Fujian coast to the west. It runs from the first drone incursions over the north coast, through a coast guard "quarantine", the cutting of cables and gas, and a night of ballistic missiles, to an amphibious crossing and the fight to hold the island.
+
+| # | Mission | You learn |
+|---|---|---|
+| 1 | Live Fire | 35 mm guns and radar against drones; altitude |
+| 2 | Quarantine | F-16V squadrons against J-16s; your first decisions, public resolve and allied support |
+| 3 | Cut Off | Patriot batteries and the interceptor stockpile; protecting the LNG power station; decoys and cruise missiles |
+| 4 | Missile Night | Ballistic missiles go for every site the enemy knows: relocate launchers, build shelters and decoys, jam |
+| 5 | The Crossing | Recon flights, Harpoon batteries, air strikes and strike boats against amphibious groups |
+| 6 | Hold the Island | Everything at once, plus lasers, corvettes and allied convoys |
+
+Each mission opens with a briefing (the situation, the new tools, the objectives), teaches with hints and radio calls as it goes, and ends with a debrief that awards up to three stars. The debrief closes with short notes on the real world, each labeled **Fact**, **Assessment** or **Contested** and sourced. The campaign is fiction grounded in open-source analysis, not a forecast. It stays at the level of roles and capabilities, names no real leaders and targets no real bases. Design, sources and boundaries are in **[docs/CAMPAIGN.md](docs/CAMPAIGN.md)**.
+
+| | |
+|---|---|
+| ![The campaign's mission list](docs/screenshots/campaign.png) | ![A mission briefing](docs/screenshots/briefing.png) |
+| ![Mission 1: the first hint over northern Taiwan](docs/screenshots/mission.png) | ![Mission 5: amphibious groups crossing the strait](docs/screenshots/crossing.png) |
+
+## Skirmish
 The Celestine Commonwealth is climbing an escalation ladder, from gray-zone pressure through quarantine, blockade and missile strikes to an amphibious assault. Its raids mix reconnaissance drones, decoy swarms, loitering munitions, fighters, jammers, early-warning planes, missile bombers, cruise and ballistic missiles and stealth fighters. Build air defenses, protect the gas and the cables, ration your interceptors, run reconnaissance, research new weapons, and decide when to strike back at the carriers and landing fleets. Keep your Capital standing until every wave is repelled, or sink the whole fleet to end the war early. Between waves, the war's politics, and its emergencies, come to your desk.
 
-## Setting
+### Setting
 *A neon-lit, near-future ocean. The old order is buffering.*
 
 The **Republic of Tessera** is a crowded, argumentative island democracy that makes nearly every advanced chip on Earth at Fab 18 in **Silica Point**. Across the Lantern Strait, the rising **Celestine Commonwealth** has climbed out of a century of humiliation and calls the islands a lost province awaiting "Recompletion". Its Steering Council has just declared a *Peace Enforcement Quarantine*. Far to the west, the **Hesperian Federation** has kept the peace, and its own pre-eminence, for eighty years under an *Ambiguity Doctrine*. It keeps Task Force Palisade "visible but not present", and it would quite like that chip factory relocated somewhere with its postal codes.
@@ -39,8 +61,9 @@ Everyone else is navigating the weather:
 The setting draws on contemporary themes (contested sovereignty, maritime chokepoints, semiconductor supply chains, export controls, deterrence, cyber and information war) without retelling real events. No faction is simply good or evil. Commonwealth pilots are people with families, Hesperian officials have their own agenda, and Tesserans argue loudly with each other. The full world bible, covering factions, characters, history, hardware and tone rules, is in **[docs/WORLD.md](docs/WORLD.md)**.
 
 ## Features
+- **A campaign that teaches.** Six missions on a map of Taiwan, each introducing a few tools, threats or decisions. The interface shows only what you have learned, and each mission has a briefing, scripted hints and radio calls, a debrief with stars, and sourced real-world notes. See [Campaign](#campaign-defend-taiwan).
 - **Turn-based strategy.** You and the AI alternate turns. On your turn you build, research, fly your squadrons and launch operations. In the enemy phase, aircraft fly toward their targets while your defenses fire automatically.
-- **Hex-based map with meaningful terrain.** Every campaign generates a new archipelago from a seed.
+- **Hex-based map with meaningful terrain.** Every skirmish generates a new archipelago from a seed; the campaign uses a hand-built map of Taiwan.
   - Hills give weapons +1 range.
   - Forests camouflage structures.
   - Mountains host long-range radar and force low-flying aircraft to detour.
@@ -57,7 +80,7 @@ The setting draws on contemporary themes (contested sovereignty, maritime chokep
 - **Sustainment and uncertainty.** A national interceptor stockpile that every SAM shot draws down; an LNG reserve that drains under blockade, with rolling blackouts that darken lasers and jammers; a cable landing whose loss degrades intelligence; raid forecasts with a confidence level that widens or sharpens what you know; and shoot-and-scoot launchers that vanish from the enemy's target lists when they move.
 - **Situations.** Thirteen dynamic dilemmas (a tanker stopped for "inspection", an anchor dragged across the cables, an enemy pilot pulled from the sea, an evacuation under fire, a typhoon, a pause offer) with explicit trade-offs in supplies, gas, morale, alliances, intelligence and escalation. Some set timed objectives.
 - **Weather and seasons.** Every map has a theater and a season with its own weather: fog shortens vision, rain and haze degrade lasers, storms ground aircraft on both sides.
-- **A story that plays.** The campaign runs in four acts: *Quarantine*, *The Glass Shield*, *The Long Night* and *Terms*.
+- **A story that plays.** A skirmish runs in four acts: *Quarantine*, *The Glass Shield*, *The Long Night* and *Terms*.
   - **Directives.** Eight political dilemmas from admirals, ministers, CEOs, hackers and back channels. Each option has explicit consequences, such as supplies, research, enemy wave strength and what the enemy knows, and each shapes the ending.
   - **Public Resolve** changes your income. **Hesperian Commitment** brings arms shipments after each repelled wave.
   - **The Glass Shield** keeps Silica Point off enemy target lists until some decision cracks it.
@@ -69,11 +92,11 @@ The setting draws on contemporary themes (contested sovereignty, maritime chokep
 - **Counterattacks.** Find the carriers hiding in the eastern sea, then hit them with Air Strikes from Airbases or Cruise Missiles from Missile Batteries. Every carrier sunk shrinks future waves. Landing groups can be hit the same way, and by drone boats from your harbors.
 - **Installations you can read at a glance.** Radar dishes turn, SAM launchers sit in revetments, the airbase has a runway, hangars and a tower, harbors have cranes and ships, the power station vents steam, and damage shows as scorched, broken structures.
 - **A living archipelago.** Roads and bridges, villages and rice paddies, lighthouses, wind farms, fish farms, a temple; shipping lanes whose traffic thins out as the blockade tightens; weather (rain, storms, fog banks, haze) and craters and scorch marks that build up where the war has been.
-- **Field Training.** A one-minute interactive tutorial at the start of your first campaign covers the situation, the camera, building, coverage and the objective. It can be skipped, and replayed from the main menu or Settings.
+- **Field Training.** A one-minute interactive tutorial at the start of your first skirmish covers the situation, the camera, building, coverage and the objective. It can be skipped, and replayed from the main menu or Settings.
 - **Real-time battle animations.** Flak bursts, SAM trails, laser beams, dogfights, falling bombs, explosions and screen shake play out during the enemy phase. Skip them at any time with <kbd>Space</kbd>, speed them up, or turn them off in Settings.
 - **Neon night look.** Night-graded terrain, glowing coastlines, flickering city signage, searchlights over Lumen and Silica Point, and blinking navigation lights.
-- **Grounded in research.** Forces, escalation and pressures are modeled on open-source analysis of the Taiwan Strait at the level of roles and capabilities, then fictionalized. See [docs/RESEARCH.md](docs/RESEARCH.md) and the force audit in [docs/ROSTER_AUDIT.md](docs/ROSTER_AUDIT.md).
-- **Polish.** Animated title screen, four difficulty levels with an even ramp, autosave and Continue, a Hall of Fame, tutorial hints, an in-game How to Play guide, and settings for audio, animation speed and display.
+- **Grounded in research.** Forces, escalation and pressures are modeled on open-source analysis of the Taiwan Strait at the level of roles and capabilities: by name in the campaign, fictionalized in Skirmish. See [docs/RESEARCH.md](docs/RESEARCH.md) and the force audit in [docs/ROSTER_AUDIT.md](docs/ROSTER_AUDIT.md).
+- **Polish.** Animated title screen, four skirmish difficulty levels with an even ramp, autosave and Continue, a Hall of Fame, tutorial hints, an in-game How to Play guide, and settings for audio, animation speed and display.
 - **Music and sound.** Three procedurally composed music cues (title theme, a calm planning track and a driving battle track that crossfades in during the enemy phase) plus synthesized sound effects. The music is rendered on background threads on first launch and cached.
 - **No external assets.** All art is procedural vector drawing and every sound is synthesized in code. The only bundled asset is the [Chakra Petch](https://fonts.google.com/specimen/Chakra+Petch) font (SIL OFL).
 
@@ -85,6 +108,8 @@ The setting draws on contemporary themes (contested sovereignty, maritime chokep
 | ![Research tree](docs/screenshots/research.png) | ![Carrier strike](docs/screenshots/strike.png) |
 
 ## How to Play
+New to the game? Start with the **Campaign**: it introduces the steps below one mission at a time. They describe a skirmish, where everything is available from the start (in the campaign, structures and weapons use their real-world names).
+
 1. **Build.** Pick a structure in the **CONSTRUCT** panel (or press <kbd>1</kbd>–<kbd>0</kbd>) and click a hex. Hover a button to see its stats, and hold <kbd>Shift</kbd> to place several.
 2. **Mind the altitude, and the price.** Flak shreds *low* flyers (loitering munitions, helicopters, cruise missiles) but barely scratches *high* aircraft. SAM Sites are the opposite, but every shot spends an interceptor, and decoys are built to make you waste them. Lasers and EW Stations handle drones cheaply at short range. Radar coverage adds accuracy to every weapon firing into it.
 3. **Research** (<kbd>R</kbd>). Guided Missiles (SAM Sites) is a strong first pick.
@@ -98,14 +123,16 @@ The setting draws on contemporary themes (contested sovereignty, maritime chokep
 **Win** by surviving every wave (and seeing off any landing fleet at sea) or by sinking every carrier. **Lose** if your Capital falls.
 
 ### Difficulty
+Skirmish has four levels. Campaign missions have fixed, hand-tuned difficulty.
+
 | Level | Waves | Carriers | Starting supplies | Notes |
 |---|---|---|---|---|
-| Recruit | 8 | 2 | 150 | Light raids. Recommended for your first campaign. |
+| Recruit | 8 | 2 | 150 | Light raids. Recommended for your first skirmish. |
 | Regular | 10 | 2 | 130 | A fair fight once you know your flak from your SAMs. |
 | Veteran | 10 | 2 | 110 | Heavier waves that punish one-dimensional defenses. |
 | Commander | 12 | 3 | 100 | The enemy commits everything, and two landing fleets sail at Assault. Score x1.5. |
 
-Every wave is larger than the last, and new weapons arrive with the escalation ladder (decoys and loitering munitions at Quarantine, jammers and cruise missiles at Blockade, ballistic salvos at Strikes, landing groups at Assault), phased in over several waves rather than all at once. Escalation climbs faster on harder levels, and the interceptor stockpile starts smaller. The levels were tuned with simulated campaigns so each one is a similar step up from the previous one (`tests/run_tests.gd -- --balance` prints the numbers).
+Every wave is larger than the last, and new weapons arrive with the escalation ladder (decoys and loitering munitions at Quarantine, jammers and cruise missiles at Blockade, ballistic salvos at Strikes, landing groups at Assault), phased in over several waves rather than all at once. Escalation climbs faster on harder levels, and the interceptor stockpile starts smaller. The levels were tuned with simulated games so each one is a similar step up from the previous one (`tests/run_tests.gd -- --balance` prints the numbers).
 
 ### Controls
 | Action | Input |
@@ -116,9 +143,10 @@ Every wave is larger than the last, and new weapons arrive with the escalation l
 | Pan | <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, arrow keys, right/middle drag |
 | Zoom | Mouse wheel, <kbd>Q</kbd>/<kbd>E</kbd> |
 | Quick build | <kbd>1</kbd>–<kbd>0</kbd> |
-| Research tree | <kbd>R</kbd> |
-| Intel Archive | <kbd>I</kbd> |
-| Cyber Ops | <kbd>O</kbd> |
+| Research tree (Skirmish) | <kbd>R</kbd> |
+| Intel Archive (Skirmish) | <kbd>I</kbd> |
+| Cyber Ops (Skirmish) | <kbd>O</kbd> |
+| How to Play (Skirmish) / mission briefing (Campaign) | <kbd>F1</kbd> |
 | Defense coverage overlay | <kbd>V</kbd> |
 | Next ready unit | <kbd>Tab</kbd> |
 | Center on Capital | <kbd>H</kbd> |
@@ -131,7 +159,7 @@ Every wave is larger than the last, and new weapons arrive with the escalation l
 - **Language:** GDScript
 - **Game logic:** a deterministic, engine-independent simulation (`Scripts/core`) that emits event streams for the view layer to animate
 - **Persistence:** local saves, settings and high scores in Godot's `user://` directory
-- **Testing:** a headless GDScript test suite with simulated full campaigns, plus a rendered mouse-and-keyboard playtest (`tests/`)
+- **Testing:** a headless GDScript test suite with simulated full games and bot-played missions, plus a rendered mouse-and-keyboard playtest that also drives the campaign screens (`tests/`)
 - **CI/CD:** GitHub Actions runs the test suite on every push (`.github/workflows/tests.yml`). Pushing a version tag builds the Windows x64 and ARM64 installers, plays the exported game, and publishes a GitHub release (`.github/workflows/release.yml`)
 - **Packaging:** Godot export presets for Windows x64 and ARM64 (`export_presets.cfg`), NSIS installers, and a build script that runs on Linux, macOS or Windows (`installer/`)
 
@@ -161,15 +189,16 @@ The first launch imports assets, which takes a few seconds.
 ```sh
 $ godot --headless --path . --import                   # first time only
 $ godot --headless --path . -s tests/check_scripts.gd  # compile every script
-$ godot --headless --path . -s tests/run_tests.gd      # unit tests + simulated campaigns
-$ godot --headless --path . -s tests/run_tests.gd -- --balance   # adds a balance report
+$ godot --headless --path . -s tests/run_tests.gd      # unit tests + simulated games
+$ godot --headless --path . -s tests/run_tests.gd -- --balance   # adds a skirmish balance report
+$ godot --headless --path . -s tests/run_tests.gd -- --missions  # adds a campaign mission report
 ```
 Two more scripts drive the real, rendered game (they need a display, e.g. `xvfb-run` on a server):
 ```sh
 $ godot --path . -s tests/input_playtest.gd -- --sandbox                # plays the game with real mouse/keyboard events
 $ godot --path . -s tests/screenshots.gd -- --sandbox <output_dir>     # captures screenshots of the main screens
 ```
-`--sandbox` keeps these runs away from your real save, settings and Hall of Fame.
+`--sandbox` keeps these runs away from your real save, settings, campaign progress and Hall of Fame.
 
 ## Building & Releasing
 ### Windows installers
@@ -213,13 +242,18 @@ The Web export is a static site that any static host can serve, such as AWS S3 +
 Scenes/             Main.tscn (title screen) and Game.tscn
 Scripts/
   core/             Defs (game data), Hex math, Pathfinder, MapGen, GameState (rules), EnemyAI,
-                    Lore (narrative content), Campaign (acts, directives, standings, broadcasts, endings)
+                    Lore (narrative content), Campaign (the story engine: acts, directives, standings,
+                    broadcasts, endings),
+                    Missions + MissionRules (the Defend Taiwan campaign), TaiwanMap, RealNames
   view/             MapView, FogView, entity nodes, Effects (particles/projectiles), CameraRig, Icons (vector art)
-  ui/               HUD, research tree, directives, cyber ops, intel archive, modals, MainMenu, theme
-  autoload/         Settings, Audio (sound effects & music playback), MusicSynth (procedural composer), Session (saves & high scores), Transition
+  ui/               HUD, research tree, directives, cyber ops, intel archive, campaign, briefing and
+                    debrief panels, modals, MainMenu, theme
+  autoload/         Settings, Audio (sound effects & music playback), MusicSynth (procedural composer),
+                    Session (saves, high scores, campaign progress), Transition
   Game.gd           scene controller: input modes and battle playback
 Shaders/            animated ocean
-docs/WORLD.md       world bible: setting, factions, characters, tone rules
+docs/CAMPAIGN.md    the Defend Taiwan campaign: design, learning curve, sources, boundaries
+docs/WORLD.md       Skirmish world bible: setting, factions, characters, tone rules
 Assets/fonts/       Chakra Petch (SIL Open Font License)
 tests/              headless tests, test bot, screenshot automation
 installer/          Windows packaging: build script, NSIS installer, icon/version stamping, release notes
