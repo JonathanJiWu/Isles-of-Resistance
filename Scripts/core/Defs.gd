@@ -70,6 +70,10 @@ const TERRAIN := {
 		"name": "Mountains", "water": false, "color": Color(0.55, 0.52, 0.5), "side": Color(0.36, 0.34, 0.32), "elev": 8,
 		"desc": "Only Radar Stations can be built here (+2 vision). Low-altitude aircraft cannot fly over mountains.",
 	},
+	"mainland": {
+		"name": "Mainland China", "water": false, "foreign": true, "color": Color(0.36, 0.36, 0.33), "side": Color(0.22, 0.22, 0.2), "elev": 0,
+		"desc": "The Fujian coast of the People's Republic of China, 130 to 180 km across the strait. Not part of the battle: you cannot build, fly or sail here.",
+	},
 }
 
 ## Structures. "build": false marks the Capital and Cities which are placed by the map generator.
@@ -314,6 +318,8 @@ const DIFFICULTY := {
 const DIFFICULTY_ORDER := ["recruit", "regular", "veteran", "commander"]
 
 const SECTORS := ["North", "North-East", "East", "South-East", "South"]
+## Approach sectors when the enemy comes from the west (the campaign's Taiwan Strait).
+const SECTORS_WEST := ["North", "North-West", "West", "South-West", "South"]
 
 
 static func structure_name(kind: String) -> String:

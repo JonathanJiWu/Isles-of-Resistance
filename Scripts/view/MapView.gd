@@ -166,12 +166,48 @@ func _paint() -> void:
 	# Pass 5: ruins.
 	for h in ruins:
 		Installations.ruin(_c, String(ruins[h]), top_center(tiles, h), h.x * 31 + h.y * 17)
-	# Pass 6: grid.
+	# Pass 6: the campaign map's median line and labels.
+	var median: Array = env.get("median", [])
+	if median.size() == 2:
+		var a: Vector2 = median[0]
+		var b: Vector2 = median[1]
+		var n := int(a.distance_to(b) / 18.0)
+		for i in n:
+			if i % 2 == 0:
+				_c.draw_line(a.lerp(b, float(i) / n), a.lerp(b, float(i + 1) / n), Color(1.0, 0.5, 0.45, 0.35), 2.0, true)
+	for l in env.get("labels", []):
+		_label(l["text"], l["pos"], String(l["kind"]))
+	# Pass 7: grid.
 	if show_grid:
 		for h in cells:
 			var pts := Hex.corners(top_center(tiles, h), Hex.SIZE)
 			pts.append(pts[0])
 			_c.draw_polyline(pts, Color(0.45, 0.9, 1.0, 0.06), 1.0, true)
+
+
+func _label(text: String, p: Vector2, kind: String) -> void:
+	var font: Font = UITheme.font_semibold if UITheme.font_semibold != null else ThemeDB.fallback_font
+	var size := 13
+	var col := Color(0.75, 0.85, 0.9, 0.55)
+	match kind:
+		"sea":
+			size = 15
+			col = Color(0.55, 0.8, 0.95, 0.4)
+			text = " ".join(text.split(""))
+		"mainland":
+			size = 15
+			col = Color(1.0, 0.62, 0.55, 0.55)
+		"mainland_city":
+			size = 12
+			col = Color(1.0, 0.85, 0.7, 0.55)
+		"island":
+			size = 12
+			col = Color(0.8, 0.92, 1.0, 0.7)
+		"line":
+			size = 11
+			col = Color(1.0, 0.55, 0.5, 0.55)
+	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	_c.draw_string(font, p - Vector2(w * 0.5, 0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)
 
 
 static func turbine_spots(h: Vector2i) -> Array:
@@ -194,6 +230,12 @@ static func lighthouse_point(p_tiles: Dictionary, h: Vector2i) -> Vector2:
 
 func _decorate(h: Vector2i, t: String, c: Vector2) -> void:
 	match t:
+		"mainland":
+			# A dark, built-up coast seen from across the strait: scattered lights, no detail.
+			for k in 5:
+				var p := c + Vector2((_hash(h, k * 5) - 0.5) * 44.0, (_hash(h, k * 5 + 2) - 0.5) * 34.0)
+				var warm := _hash(h, k * 7 + 1) < 0.7
+				_c.draw_circle(p, 1.1 + _hash(h, k) * 0.9, Color(1.0, 0.82, 0.5, 0.55) if warm else Color(0.7, 0.85, 1.0, 0.45))
 		"forest":
 			var trees: Array = []
 			for k in 8:

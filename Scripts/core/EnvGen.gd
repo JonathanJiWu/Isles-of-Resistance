@@ -42,11 +42,11 @@ static func weather_fx(w: String) -> String:
 	return WEATHER.get(w, WEATHER["clear"])["fx"]
 
 
-static func generate(seed_value: int, tiles: Dictionary, cells: Array, w: int, h: int, hubs: Array, occupied: Array) -> Dictionary:
+static func generate(seed_value: int, tiles: Dictionary, cells: Array, w: int, h: int, hubs: Array, occupied: Array, threat_west: bool = false) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value * 31 + 5
 	var is_land := func(hx: Vector2i) -> bool:
-		return tiles.has(hx) and not Defs.TERRAIN[tiles[hx]]["water"]
+		return tiles.has(hx) and not Defs.TERRAIN[tiles[hx]]["water"] and not Defs.TERRAIN[tiles[hx]].get("foreign", false)
 	var occ := {}
 	for o in occupied:
 		occ[o] = true
@@ -151,7 +151,7 @@ static func generate(seed_value: int, tiles: Dictionary, cells: Array, w: int, h
 	for hx in cells:
 		if tiles[hx] != "beach" or occ.has(hx):
 			continue
-		for i in [0, 1, 5]:
+		for i in ([3, 2, 4] if threat_west else [0, 1, 5]):
 			var nb: Vector2i = hx + Hex.DIRS[i]
 			if tiles.has(nb) and Defs.TERRAIN[tiles[nb]]["water"]:
 				obstacles.append(hx)
@@ -168,7 +168,7 @@ static func generate(seed_value: int, tiles: Dictionary, cells: Array, w: int, h
 				wet += 1
 		if wet < 3:
 			continue
-		var sc := wet + Hex.axial_to_offset(hx).x * 0.05 + rng.randf()
+		var sc := wet + Hex.axial_to_offset(hx).x * (-0.05 if threat_west else 0.05) + rng.randf()
 		if sc > best_l:
 			best_l = sc
 			lighthouse = hx
@@ -191,7 +191,8 @@ static func generate(seed_value: int, tiles: Dictionary, cells: Array, w: int, h
 			if tiles.get(nb, "") == "shallow":
 				n += 1
 		var col := Hex.axial_to_offset(hx).x
-		var sc := n + (2.0 if col < w * 0.3 else 0.0) + rng.randf()
+		var sheltered := col > w * 0.7 if threat_west else col < w * 0.3
+		var sc := n + (2.0 if sheltered else 0.0) + rng.randf()
 		if sc > best_w:
 			best_w = sc
 			seed_hex = hx
@@ -225,7 +226,7 @@ static func generate(seed_value: int, tiles: Dictionary, cells: Array, w: int, h
 	env["masts"] = masts
 
 	# --- Shipping lanes through open water from the north edge to the south edge.
-	env["lanes"] = _lanes(tiles, cells, w, h, rng)
+	env["lanes"] = _lanes(tiles, cells, w, h, rng, threat_west)
 	return env
 
 
@@ -234,7 +235,7 @@ static func _road_path(tiles: Dictionary, a: Vector2i, b: Vector2i) -> Array:
 		if not tiles.has(hx):
 			return false
 		var t: String = tiles[hx]
-		return t != "mountain" and t != "deep"
+		return t != "mountain" and t != "deep" and t != "mainland"
 	var cost := func(hx: Vector2i) -> float:
 		match tiles.get(hx, "deep"):
 			"plains": return 1.0
@@ -246,13 +247,15 @@ static func _road_path(tiles: Dictionary, a: Vector2i, b: Vector2i) -> Array:
 	return Pathfinder.find(a, b, passable, cost, 4000)
 
 
-static func _lanes(tiles: Dictionary, cells: Array, w: int, h: int, rng: RandomNumberGenerator) -> Array:
+## North-south shipping lanes; the first one runs on the threat side (coast guard cutters and
+## fishing fleets gather there).
+static func _lanes(tiles: Dictionary, cells: Array, w: int, h: int, rng: RandomNumberGenerator, threat_west: bool = false) -> Array:
 	var out: Array = []
 	var passable := func(hx: Vector2i) -> bool:
 		return tiles.has(hx) and Defs.TERRAIN[tiles[hx]]["water"]
 	var cost := func(hx: Vector2i) -> float:
 		return 1.0 if tiles.get(hx, "") == "deep" else 2.5
-	for col_frac in [0.82, 0.62, 0.12]:
+	for col_frac in ([0.18, 0.38, 0.88] if threat_west else [0.82, 0.62, 0.12]):
 		var col := int(w * col_frac)
 		var start := Hex.INVALID
 		var goal := Hex.INVALID

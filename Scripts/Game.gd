@@ -59,7 +59,7 @@ func _ready() -> void:
 		var sd: int = p.get("seed", 0)
 		if sd == 0:
 			sd = randi() % 1000000 + 1
-		state = GameState.create(sd, p.get("difficulty", "veteran"))
+		state = GameState.create(sd, p.get("difficulty", "veteran"), p.get("mission", {}))
 	map_view.setup(state.tiles, state.cells, state.env)
 	ambient.setup(state.env, state.tiles)
 	map_view.show_grid = Settings.show_grid

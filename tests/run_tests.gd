@@ -22,6 +22,7 @@ func _init() -> void:
 	test_campaign_story()
 	test_tension_systems()
 	test_canvas_batcher()
+	test_taiwan_map()
 	test_full_campaigns()
 	if OS.get_cmdline_user_args().has("--balance"):
 		balance_report()
@@ -493,6 +494,7 @@ func test_campaign_story() -> void:
 				st2.result = "defeat"
 			"fleet":
 				st2.result = "victory"
+				st2.stats["carriers_sunk"] = st2.carriers.size()
 				st2.carriers.clear()
 			"talks":
 				st2.result = "victory"
@@ -888,6 +890,93 @@ func test_canvas_batcher() -> void:
 	for s in st.structures.values():
 		Installations.draw_base(nb, {"kind": s["kind"], "facing": s.get("facing", -1), "axis": s.get("axis", 0), "seed": 7, "foundry": s.get("foundry", false), "stage": 0, "style": ""})
 	check(nb.vertex_count() > 1000, "installation art records into the batch")
+
+
+func test_taiwan_map() -> void:
+	section("taiwan map and a western threat")
+	var c0 := checks
+	var st := GameState.create(901, "regular", {"map": "taiwan"})
+	check(st.width == TaiwanMap.W and st.height == TaiwanMap.H and st.threat_west, "the campaign map is Taiwan with the threat to the west")
+	check(st.capital()["name"] == "Taipei", "Taipei is the capital")
+	var names: Array = st.structures.values().filter(func(s): return s["kind"] == "city").map(func(s): return s["name"])
+	for n in ["Keelung", "Taoyuan", "Hsinchu", "Taichung", "Tainan", "Kaohsiung", "Hualien", "Magong"]:
+		check(names.has(n), "%s is on the map" % n)
+	var foundry: Dictionary = st.structures.get(st.story.foundry_id, {})
+	check(not foundry.is_empty() and foundry["name"] == "Hsinchu", "Hsinchu's chip fabs are the Foundry, under their own name")
+	check(st.structure_of_kind("power")["name"] == TaiwanMap.POWER_NAME and st.structure_of_kind("cable")["name"] == TaiwanMap.CABLE_NAME, "infrastructure is generic")
+	check(st.explored.size() == st.cells.size(), "the whole map is known from the start")
+	# Geography: the island in the east, the mainland in the north-west, Penghu in between.
+	var cap_col: int = Hex.axial_to_offset(st.capital()["pos"]).x
+	var mainland := 0
+	var west_of_capital := true
+	for h in st.cells:
+		if st.is_foreign(h):
+			mainland += 1
+			if Hex.axial_to_offset(h).x >= cap_col:
+				west_of_capital = false
+	check(mainland > 40 and west_of_capital, "the mainland lies west across the strait (%d hexes)" % mainland)
+	var land := 0
+	for h in st.cells:
+		if st.is_land(h) and not st.is_foreign(h):
+			land += 1
+	check(land > 100, "Taiwan, Penghu, Kinmen and Matsu have %d land hexes" % land)
+	var main_h := Hex.INVALID
+	for h in st.cells:
+		if st.is_foreign(h):
+			main_h = h
+			break
+	st.supplies = 999
+	check(st.build_check("flak", main_h) != "", "nothing can be built on the mainland")
+	check(st.recon_check(main_h) != "", "recon flights stay out of mainland airspace")
+	# Sectors are named for the real compass and sit on the west, north and south edges.
+	check(st.sectors() == Defs.SECTORS_WEST and st.main_sector() == "West", "approach sectors face west")
+	for sec in st.sectors():
+		var hx: Array = st.ai.sector_hexes(st, sec)
+		check(not hx.is_empty(), "sector %s has spawn points" % sec)
+		var ok := true
+		for h in hx:
+			var o := Hex.axial_to_offset(h)
+			if o.x > int(st.width * 0.68) or not (o.x == 0 or o.y == 0 or o.y == st.height - 1):
+				ok = false
+		check(ok, "sector %s spawns on the western, northern or southern edge" % sec)
+	var east_edge := Hex.offset_to_axial(st.width - 1, st.height / 2)
+	var west_edge := Hex.offset_to_axial(0, st.height / 2)
+	check(st.ai.is_exit(st, west_edge) and not st.ai.is_exit(st, east_edge), "raiders go home to the west, not into the Pacific")
+	# A real raid comes from the west.
+	st.next_wave_turn = st.turn
+	st.end_turn()
+	var spawned: Array = st.enemies.values()
+	var from_west := true
+	for e in spawned:
+		var o := Hex.axial_to_offset(e["pos"])
+		if o.x > int(st.width * 0.75):
+			from_west = false
+	check(st.wave == 1 and not spawned.is_empty() and from_west, "the first raid crosses from the mainland side (%d aircraft)" % spawned.size())
+	# Landing groups sail from the strait toward western beaches.
+	var s2 := GameState.create(902, "regular", {"map": "taiwan"})
+	s2.story.add_pressure(s2, 60)
+	check(s2.escalation() == 4 and not s2.landings.is_empty(), "landing groups sail at Assault")
+	for lg in s2.landings.values():
+		var city: Dictionary = s2.structures.get(lg["target"], {})
+		var spawn_col: int = Hex.axial_to_offset(lg["pos"]).x
+		check(not city.is_empty() and spawn_col < Hex.axial_to_offset(city["pos"]).x, "%s sails east from the strait toward %s" % [lg["name"], lg["target_name"]])
+		check(Hex.distance(lg["site"], city["pos"]) <= 2 and s2.is_water(lg["site"]), "its beach is next to %s" % lg["target_name"])
+	# Facing: coastal installations on the west coast face the strait.
+	var pw := s2.structure_of_kind("power")
+	check(pw.get("facing", -1) in [2, 3, 4], "the west-coast power station faces the strait")
+	# A bot can play the map for a while without errors.
+	var s3 := GameState.create(903, "regular", {"map": "taiwan"})
+	var bot := TestBot.new(903)
+	for i in 18:
+		if s3.result != "":
+			break
+		bot.play_turn(s3)
+		s3.end_turn()
+	check(s3.stats["kills_total"] > 0 and s3.wave >= 3, "a bot campaign on Taiwan runs (turn %d, wave %d, %d kills)" % [s3.turn, s3.wave, s3.stats["kills_total"]])
+	var bytes := var_to_bytes(s3.to_dict())
+	var back := GameState.from_dict(bytes_to_var(bytes))
+	check(back != null and back.threat_west and back.mission.get("map", "") == "taiwan" and var_to_bytes(back.to_dict()) == bytes, "a Taiwan game saves and loads")
+	print("    %d checks" % (checks - c0))
 
 
 func test_full_campaigns() -> void:

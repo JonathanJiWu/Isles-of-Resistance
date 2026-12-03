@@ -8,6 +8,8 @@ const SAVE_VERSION := 3
 var seed_value := 0
 var difficulty := "veteran"
 var width := Defs.MAP_W
+var threat_west := false        # the enemy comes from the west (screen left) instead of the east
+var mission := {}               # story campaign mission settings (empty in Skirmish)
 var height := Defs.MAP_H
 var tiles := {}                 # Vector2i -> terrain id
 var cells: Array = []           # every hex, row-major
@@ -70,18 +72,27 @@ var _dry_logged := false
 # Setup
 # --------------------------------------------------------------------------------------------
 
-static func create(p_seed: int, p_difficulty: String) -> GameState:
+static func create(p_seed: int, p_difficulty: String, p_mission: Dictionary = {}) -> GameState:
 	var st := GameState.new()
-	st._setup(p_seed, p_difficulty)
+	st._setup(p_seed, p_difficulty, p_mission)
 	return st
 
 
-func _setup(p_seed: int, p_difficulty: String) -> void:
+func _setup(p_seed: int, p_difficulty: String, p_mission: Dictionary = {}) -> void:
 	seed_value = p_seed
 	difficulty = p_difficulty if Defs.DIFFICULTY.has(p_difficulty) else "veteran"
+	mission = p_mission.duplicate(true)
 	var d := diff()
 	rng.seed = p_seed
-	var gen := MapGen.generate(p_seed, width, height, d["cities"], d["carriers"])
+	var gen: Dictionary
+	if mission.get("map", "") == "taiwan":
+		width = TaiwanMap.W
+		height = TaiwanMap.H
+		threat_west = true
+		mission["foundry"] = TaiwanMap.FOUNDRY
+		gen = TaiwanMap.generate()
+	else:
+		gen = MapGen.generate(p_seed, width, height, d["cities"], d["carriers"])
 	tiles = gen["tiles"]
 	cells = gen["cells"]
 	var cap := _add_structure("capital", gen["capital"])
@@ -96,11 +107,11 @@ func _setup(p_seed: int, p_difficulty: String) -> void:
 		_add_structure("radar", gen["start_radar"])
 	if gen.get("power", Hex.INVALID) != Hex.INVALID:
 		var ps := _add_structure("power", gen["power"])
-		ps["name"] = Lore.POWER_NAMES[rng.randi_range(0, Lore.POWER_NAMES.size() - 1)]
+		ps["name"] = gen.get("power_name", Lore.POWER_NAMES[rng.randi_range(0, Lore.POWER_NAMES.size() - 1)])
 		infra_names["power"] = ps["name"]
 	if gen.get("cable", Hex.INVALID) != Hex.INVALID:
 		var cs2 := _add_structure("cable", gen["cable"])
-		cs2["name"] = Lore.CABLE_NAMES[rng.randi_range(0, Lore.CABLE_NAMES.size() - 1)]
+		cs2["name"] = gen.get("cable_name", Lore.CABLE_NAMES[rng.randi_range(0, Lore.CABLE_NAMES.size() - 1)])
 		infra_names["cable"] = cs2["name"]
 	var hubs: Array = [gen["capital"]]
 	var occupied: Array = [gen["capital"]]
@@ -114,7 +125,9 @@ func _setup(p_seed: int, p_difficulty: String) -> void:
 	for k in ["start_flak", "start_radar"]:
 		if gen.get(k, Hex.INVALID) != Hex.INVALID:
 			occupied.append(gen[k])
-	env = EnvGen.generate(p_seed, tiles, cells, width, height, hubs, occupied)
+	env = EnvGen.generate(p_seed, tiles, cells, width, height, hubs, occupied, threat_west)
+	if mission.get("map", "") == "taiwan":
+		TaiwanMap.decorate(env)
 	weather_rng.seed = p_seed * 17 + 3
 	weather = EnvGen.next_weather(env, "", weather_rng)
 	for p in gen["carriers"]:
@@ -131,6 +144,10 @@ func _setup(p_seed: int, p_difficulty: String) -> void:
 		"strikes": 0, "final_bonus": 0, "wave_damage": {}}
 	for h in Hex.in_range(gen["capital"], 4):
 		if tiles.has(h):
+			explored[h] = true
+	if mission.get("map", "") == "taiwan":
+		# You know your own island and the strait; only the enemy is hidden.
+		for h in cells:
 			explored[h] = true
 	for c in gen["cities"]:
 		for h in Hex.in_range(c["pos"], 2):
@@ -167,8 +184,38 @@ func _add_structure(kind: String, pos: Vector2i) -> Dictionary:
 const _DIR_X := [1.0, 0.5, -0.5, -1.0, -0.5, 0.5]
 
 
+# --------------------------------------------------------------------------------------------
+# Threat side. The enemy comes from the east on generated maps and from the west on the
+# campaign's Taiwan map; everything that cares asks these helpers instead of assuming east.
+# --------------------------------------------------------------------------------------------
+
+## Offset column measured toward the threat: the edge the enemy comes from is always width - 1.
+func fx(col: int) -> int:
+	return width - 1 - col if threat_west else col
+
+
+## +1 when the threat is to the east (screen right), -1 when it is to the west.
+func tsign() -> float:
+	return -1.0 if threat_west else 1.0
+
+
+## How far toward the threat a hex lies, in pixels: bigger is closer to the enemy.
+func toward_threat(h: Vector2i) -> float:
+	return Hex.to_pixel(h).x * tsign()
+
+
+## Approach sectors, named for the real compass directions of this map.
+func sectors() -> Array:
+	return Defs.SECTORS_WEST if threat_west else Defs.SECTORS
+
+
+## The sector straight across the water ("East", or "West" on the Taiwan map).
+func main_sector() -> String:
+	return sectors()[2]
+
+
 ## Hex direction (0-5) a coastal installation faces: toward open water, preferring the side
-## opposite solid land and, slightly, the eastern threat axis. -1 when the hex is inland.
+## opposite solid land and, slightly, the threat axis. -1 when the hex is inland.
 func _facing_for(pos: Vector2i) -> int:
 	var best := -1
 	var best_sc := -INF
@@ -176,7 +223,7 @@ func _facing_for(pos: Vector2i) -> int:
 		var nb: Vector2i = pos + Hex.DIRS[i]
 		if not tiles.has(nb) or not is_water(nb):
 			continue
-		var sc: float = _DIR_X[i] * 0.3
+		var sc: float = _DIR_X[i] * 0.3 * tsign()
 		var opp: Vector2i = pos + Hex.DIRS[(i + 3) % 6]
 		if tiles.has(opp) and not is_water(opp):
 			sc += 2.0
@@ -231,6 +278,11 @@ func is_water(h: Vector2i) -> bool:
 
 func is_land(h: Vector2i) -> bool:
 	return tiles.has(h) and not is_water(h)
+
+
+## Land that is not part of the battle (the mainland on the campaign map).
+func is_foreign(h: Vector2i) -> bool:
+	return tiles.has(h) and Defs.TERRAIN[terrain(h)].get("foreign", false)
 
 
 func is_coastal(h: Vector2i) -> bool:
@@ -492,6 +544,8 @@ func build_check(kind: String, h: Vector2i) -> String:
 	var t := terrain(h)
 	if Defs.TERRAIN[t]["water"]:
 		return "Must be built on land"
+	if Defs.TERRAIN[t].get("foreign", false):
+		return "Not your territory"
 	if t == "mountain" and not def.get("mountain_ok", false):
 		return "Only Radar Stations fit on mountains"
 	if not structure_at(h).is_empty():
@@ -655,7 +709,7 @@ func unit_reachable(u: Dictionary) -> Dictionary:
 		return {}
 	var air: bool = Defs.UNITS[u["kind"]]["air"]
 	var passable := func(h: Vector2i) -> bool:
-		return tiles.has(h) and (air or is_water(h))
+		return tiles.has(h) and (air or is_water(h)) and not is_foreign(h)
 	var reach := Pathfinder.flood(u["pos"], u_move(u), passable)
 	reach.erase(u["pos"])
 	var out := {}
@@ -785,6 +839,8 @@ func relocate_check(sid: int, h: Vector2i = Hex.INVALID) -> String:
 func _site_check(kind: String, h: Vector2i) -> String:
 	if not tiles.has(h) or not explored.has(h):
 		return "Unexplored territory"
+	if is_foreign(h):
+		return "Not your territory"
 	if is_water(h):
 		return "Must be on land"
 	if terrain(h) == "mountain" and not Defs.STRUCTURES[kind].get("mountain_ok", false):
@@ -1028,6 +1084,8 @@ func recon_check(h: Vector2i) -> String:
 		return "Recon flight already flown this turn"
 	if not tiles.has(h):
 		return "Out of bounds"
+	if is_foreign(h):
+		return "Recon flights stay out of mainland airspace"
 	var best := 999
 	for p in recon_sources():
 		best = mini(best, Hex.distance(p, h))
@@ -1475,7 +1533,7 @@ func spawn_landings() -> void:
 	for s in structures.values():
 		if s["kind"] == "city":
 			cities.append(s)
-	cities.sort_custom(func(a, b): return Hex.to_pixel(a["pos"]).x > Hex.to_pixel(b["pos"]).x)
+	cities.sort_custom(func(a, b): return toward_threat(a["pos"]) > toward_threat(b["pos"]))
 	var n: int = diff()["landings"]
 	var made := 0
 	for city in cities:
@@ -1489,7 +1547,7 @@ func spawn_landings() -> void:
 		var site_x := Hex.axial_to_offset(site).x
 		for h in cells:
 			var o := Hex.axial_to_offset(h)
-			if o.x < site_x + 4 or terrain(h) != "deep" or not carrier_at(h).is_empty():
+			if fx(o.x) < fx(site_x) + 4 or terrain(h) != "deep" or not carrier_at(h).is_empty():
 				continue
 			var d := absi(Hex.distance(h, site) - 12) * 3 + absi(o.y - Hex.axial_to_offset(site).y)
 			if d < best:
@@ -1528,7 +1586,7 @@ func _landing_site(city_pos: Vector2i) -> Vector2i:
 						touches = true
 				if not touches:
 					continue
-			var x := Hex.to_pixel(h).x
+			var x := toward_threat(h)
 			if x > best_x:
 				best_x = x
 				best = h
@@ -1555,7 +1613,7 @@ func _move_landings(events: Array) -> void:
 				return
 		elif Hex.distance(lg["pos"], lg["site"]) <= 6 and int(lg["gunships"]) < 2:
 			lg["gunships"] = int(lg["gunships"]) + 1
-			var g := _add_enemy("gunship", lg["pos"], "East")
+			var g := _add_enemy("gunship", lg["pos"], main_sector())
 			events.append({"type": "spawn", "id": g["id"], "kind": "gunship", "pos": lg["pos"], "vis": enemy_detected(g)})
 
 
@@ -1595,7 +1653,7 @@ func _move_carriers(events: Array) -> void:
 			if terrain(nb) != "deep" or not tiles.has(nb):
 				continue
 			var o := Hex.axial_to_offset(nb)
-			if o.x < width - Defs.CARRIER_ZONE or o.x >= width - 1 or o.y < 1 or o.y > height - 2:
+			if fx(o.x) < width - Defs.CARRIER_ZONE or fx(o.x) >= width - 1 or o.y < 1 or o.y > height - 2:
 				continue
 			if not carrier_at(nb).is_empty():
 				continue
@@ -1667,7 +1725,7 @@ func _update_forecast() -> void:
 	var hi := maxi(lo, int(ceil(n * (1.0 + spread * intel_rng.randf_range(0.5, 1.0)))))
 	var sector: String = plan["sector"]
 	if intel_rng.randf() > [0.45, 0.75, 1.0][conf]:
-		var others: Array = Defs.SECTORS.filter(func(x): return x != sector)
+		var others: Array = sectors().filter(func(x): return x != sector)
 		sector = others[intel_rng.randi_range(0, others.size() - 1)]
 	var counts := {}
 	for k in plan["units"]:
@@ -1712,7 +1770,7 @@ func _check_end(events: Array) -> void:
 	if not structures.has(capital_id):
 		result = "defeat"
 		result_reason = "Lumen has fallen. The Quarantine becomes an occupation."
-	elif carriers.is_empty():
+	elif carriers.is_empty() and stats["carriers_sunk"] > 0:
 		result = "victory"
 		result_reason = "Every Harmony-class carrier lies at the bottom of the strait. The Quarantine is broken."
 	elif wave >= waves_total and enemies.is_empty() and landings.is_empty():
@@ -2169,6 +2227,7 @@ func log_msg(text: String, kind: String = "info") -> void:
 func to_dict() -> Dictionary:
 	return {
 		"version": SAVE_VERSION, "seed": seed_value, "difficulty": difficulty, "width": width, "height": height,
+		"threat_west": threat_west, "mission": mission,
 		"tiles": tiles, "cells": cells, "structures": structures, "units": units, "enemies": enemies,
 		"carriers": carriers, "ruins": ruins, "techs": techs, "supplies": supplies, "rp": rp, "turn": turn,
 		"wave": wave, "waves_total": waves_total, "next_wave_turn": next_wave_turn, "phase": phase,
@@ -2193,6 +2252,8 @@ static func from_dict(d: Dictionary) -> GameState:
 	st.seed_value = d["seed"]
 	st.difficulty = d["difficulty"]
 	st.width = d["width"]
+	st.threat_west = d.get("threat_west", false)
+	st.mission = d.get("mission", {})
 	st.height = d["height"]
 	st.tiles = d["tiles"]
 	st.cells = d["cells"]

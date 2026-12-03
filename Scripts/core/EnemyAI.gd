@@ -163,7 +163,8 @@ func _ensure_exits(st: GameState) -> void:
 		return
 	for h in st.cells:
 		var o := Hex.axial_to_offset(h)
-		if o.x >= int(st.width * 0.3) and (o.x == st.width - 1 or o.y == 0 or o.y == st.height - 1):
+		var c := st.fx(o.x)
+		if c >= int(st.width * 0.3) and (c == st.width - 1 or o.y == 0 or o.y == st.height - 1):
 			_exits[h] = true
 
 
@@ -195,20 +196,24 @@ func sector_hexes(st: GameState, sector: String) -> Array:
 	var out: Array = []
 	var w := st.width
 	var h := st.height
+	# Sectors are named for the map's real compass directions; the geometry is the same with the
+	# columns counted from the threat edge.
+	var key := sector.replace("West", "East")
 	for hx in st.cells:
 		var o := Hex.axial_to_offset(hx)
+		var c := st.fx(o.x)
 		var ok := false
-		match sector:
+		match key:
 			"North":
-				ok = o.y == 0 and o.x >= int(w * 0.32) and o.x < int(w * 0.66)
+				ok = o.y == 0 and c >= int(w * 0.32) and c < int(w * 0.66)
 			"North-East":
-				ok = (o.y == 0 and o.x >= int(w * 0.66)) or (o.x == w - 1 and o.y < int(h * 0.3))
+				ok = (o.y == 0 and c >= int(w * 0.66)) or (c == w - 1 and o.y < int(h * 0.3))
 			"East":
-				ok = o.x == w - 1 and o.y >= int(h * 0.3) and o.y < int(h * 0.7)
+				ok = c == w - 1 and o.y >= int(h * 0.3) and o.y < int(h * 0.7)
 			"South-East":
-				ok = (o.y == h - 1 and o.x >= int(w * 0.66)) or (o.x == w - 1 and o.y >= int(h * 0.7))
+				ok = (o.y == h - 1 and c >= int(w * 0.66)) or (c == w - 1 and o.y >= int(h * 0.7))
 			"South":
-				ok = o.y == h - 1 and o.x >= int(w * 0.32) and o.x < int(w * 0.66)
+				ok = o.y == h - 1 and c >= int(w * 0.32) and c < int(w * 0.66)
 		if ok:
 			out.append(hx)
 	_sector_cache[sector] = out
@@ -282,10 +287,10 @@ func _target_scout(st: GameState, e: Dictionary) -> void:
 	var best := Hex.INVALID
 	var best_sc := -INF
 	for h in st.cells:
-		if not st.is_land(h):
+		if not st.is_land(h) or st.is_foreign(h):
 			continue
 		var o := Hex.axial_to_offset(h)
-		if o.x > int(st.width * 0.7):
+		if st.fx(o.x) > int(st.width * 0.7):
 			continue
 		var d := Hex.distance(e["pos"], h)
 		if d < 3:
@@ -401,7 +406,7 @@ func _pick_orbit(st: GameState, e: Dictionary) -> Dictionary:
 		var d := Hex.distance(h, center)
 		if d < 6 or d > 10:
 			continue
-		if Hex.to_pixel(h).x < Hex.to_pixel(center).x:
+		if st.toward_threat(h) < st.toward_threat(center):
 			continue
 		var sc: float = -threat_at(h, "high") * 3.0 - absf(d - 8.0) - Hex.distance(h, e["pos"]) * 0.15 + st.rng.randf()
 		if sc > best_sc:
@@ -600,7 +605,9 @@ func plan_wave(st: GameState, w: int, preview: bool = false) -> Dictionary:
 	var d: Dictionary = st.diff()
 	var esc := st.escalation()
 	var alive := float(st.carriers.size())
-	var budget: float = (d["base"] + d["growth"] * (w - 1)) * (0.45 + 0.55 * alive / float(d["carriers"]))
+	# Carriers add to every raid; the rest comes from mainland bases and never shrinks.
+	var carrier_share := 1.0 if int(d["carriers"]) <= 0 else 0.45 + 0.55 * alive / float(d["carriers"])
+	var budget: float = (d["base"] + d["growth"] * (w - 1)) * carrier_share
 	budget *= float(Defs.ESCALATION[clampi(esc, 0, 4)]["budget"])
 	if st.story != null:
 		budget *= st.story.budget_mult()
@@ -767,10 +774,10 @@ func _weighted_pick(weights: Dictionary, budget: float, rng: RandomNumberGenerat
 
 func _choose_sector(st: GameState, rng: RandomNumberGenerator) -> String:
 	var cap: Dictionary = st.capital()
-	var target: Vector2i = cap["pos"] if not cap.is_empty() else Hex.offset_to_axial(st.width / 4, st.height / 2)
-	var best := "East"
+	var target: Vector2i = cap["pos"] if not cap.is_empty() else Hex.offset_to_axial(st.fx(st.width / 4), st.height / 2)
+	var best := st.main_sector()
 	var best_sc := INF
-	for sec in Defs.SECTORS:
+	for sec in st.sectors():
 		var hexes := sector_hexes(st, sec)
 		if hexes.is_empty():
 			continue

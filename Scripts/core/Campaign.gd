@@ -55,15 +55,23 @@ var rng := RandomNumberGenerator.new()
 func setup(st: GameState) -> void:
 	rng.seed = st.seed_value * 7 + 13
 	_reset_report()
-	# Silica Point: the city nearest the Capital becomes the Foundry.
+	# The Foundry: a named city on the campaign map (Hsinchu); otherwise the city nearest the
+	# Capital becomes Silica Point.
 	var cap: Dictionary = st.capital()
 	var best := {}
+	var named: String = st.mission.get("foundry", "")
 	for s in st.structures.values():
-		if s["kind"] == "city" and (best.is_empty() or Hex.distance(s["pos"], cap["pos"]) < Hex.distance(best["pos"], cap["pos"])):
+		if s["kind"] != "city":
+			continue
+		if named != "":
+			if s["name"] == named:
+				best = s
+		elif best.is_empty() or Hex.distance(s["pos"], cap["pos"]) < Hex.distance(best["pos"], cap["pos"]):
 			best = s
 	if not best.is_empty():
 		best["foundry"] = true
-		best["name"] = Lore.FOUNDRY_CITY
+		if named == "":
+			best["name"] = Lore.FOUNDRY_CITY
 		foundry_id = best["id"]
 	var i := 0
 	for c in st.carriers.values():
@@ -927,7 +935,7 @@ func ending(st: GameState) -> Dictionary:
 	var key := "waves"
 	if st.result == "defeat":
 		key = "defeat"
-	elif st.carriers.is_empty():
+	elif st.carriers.is_empty() and st.stats["carriers_sunk"] > 0:
 		key = "fleet"
 	elif flags.has("posture_talks"):
 		key = "talks"
