@@ -686,7 +686,7 @@ func option_check(st: GameState, effects: Dictionary, option: Dictionary = {}) -
 
 static func effect_lines(effects: Dictionary) -> Array:
 	var out: Array = []
-	var names := {"ally": "Hesperian Commitment", "resolve": "Public Resolve", "supplies": "supplies", "rp": "research"}
+	var names := {"ally": Defs.term("ally"), "resolve": "Public Resolve", "supplies": "supplies", "rp": "research"}
 	for k in ["supplies", "rp", "resolve", "ally"]:
 		if effects.has(k):
 			var v: int = effects[k]

@@ -17,6 +17,10 @@ func _init() -> void:
 	Settings.anim_speed = 1.5
 	Settings.skip_animations = false
 	Session.delete_save()
+	if OS.get_cmdline_user_args().has("--campaign-only"):
+		await _campaign_shots(Settings, Session)
+		quit()
+		return
 
 	change_scene_to_file("res://Scenes/Main.tscn")
 	await _wait(2.5)
@@ -266,7 +270,78 @@ func _init() -> void:
 	await _wait(2.2)
 	await _shot("19_defeat")
 	Session.delete_save()
+	await _campaign_shots(Settings, Session)
 	quit()
+
+
+## The story campaign: mission list, a briefing, a mission in play, the crossing and a debrief.
+func _campaign_shots(Settings, Session) -> void:
+	Session.reset_campaign()
+	Session.record_mission("live_fire", true, 3, 900)
+	Session.record_mission("quarantine", true, 2, 1300)
+	Session.record_mission("cut_off", true, 2, 1700)
+	change_scene_to_file("res://Scenes/Main.tscn")
+	await _wait(2.0)
+	current_scene.call("_open", load("res://Scripts/ui/CampaignPanel.gd").new())
+	await _wait(0.8)
+	await _shot("20_campaign")
+	Settings.tutorial_hints = true
+	Settings.skip_animations = false
+	var game = await _start_mission(Session, "live_fire")
+	await _shot("21_briefing")
+	game._modal.close()
+	await _wait(0.8)
+	await _shot("22_mission_hint")
+	var st: GameState = game.state
+	var bot := TestBot.new(11)
+	Settings.skip_animations = true
+	while st.turn < 4 and st.result == "":
+		bot.play_turn(st)
+		game.sync_view()
+		await _clear_ui(game)
+		await game.end_turn()
+		await _wait(0.2)
+	await _clear_ui(game)
+	game.cam.target_zoom = 1.0
+	await _wait(0.6)
+	await _shot("23_mission_play")
+	# Mission 4: the briefing for missile night.
+	game = await _start_mission(Session, "missile_night")
+	await _shot("24_briefing_missiles")
+	# Mission 5: amphibious groups crossing the strait.
+	game = await _start_mission(Session, "crossing")
+	game._modal.close()
+	st = game.state
+	bot = TestBot.new(5)
+	while st.turn < 3 and st.result == "":
+		bot.play_turn(st)
+		game.sync_view()
+		await _clear_ui(game)
+		await game.end_turn()
+		await _wait(0.2)
+	await _clear_ui(game)
+	var lg: Dictionary = st.landings.values()[0] if not st.landings.is_empty() else {}
+	if not lg.is_empty():
+		game.cam.target_zoom = 0.62
+		game.cam.center_on((Hex.to_pixel(lg["pos"]) + Hex.to_pixel(st.capital()["pos"])) * 0.5 + Vector2(0, 260), true)
+		await _wait(0.8)
+		await _shot("25_crossing")
+	st.result = "victory"
+	st.result_reason = "Mission complete: %s." % st.mission["title"]
+	game.call("_show_game_over")
+	await _wait(2.4)
+	await _shot("26_debrief")
+	Settings.skip_animations = false
+	Session.delete_save()
+	Session.reset_campaign()
+
+
+func _start_mission(Session, id: String):
+	var m := Missions.config(id)
+	Session.pending = {"mode": "new", "seed": int(m["seed"]), "difficulty": m["difficulty"], "mission": m}
+	change_scene_to_file("res://Scenes/Game.tscn")
+	await _wait(2.2)
+	return current_scene
 
 
 ## Closes any open dialog and comms card so scripted play can continue.

@@ -33,7 +33,9 @@ func _init() -> void:
 	await _pause_flow()
 	await _continue_flow()
 	await _game_over_flow()
+	await _campaign_flow()
 	Session.delete_save()
+	Session.reset_campaign()
 	print("")
 	print("%d input checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)
@@ -290,10 +292,11 @@ func _menu_flow() -> void:
 	change_scene_to_file("res://Scenes/Main.tscn")
 	await wait(1.0)
 	var menu := current_scene
-	var nb := find_button(menu, "New Campaign")
-	check(nb != null, "New Campaign button exists")
+	check(find_button(menu, "Campaign") != null and find_button(menu, "New Campaign") == null, "the menu offers Campaign and Skirmish")
+	var nb := find_button(menu, "Skirmish")
+	check(nb != null, "Skirmish button exists")
 	await click(center_of(nb))
-	check(menu._new_panel.visible, "clicking New Campaign opens the setup panel")
+	check(menu._new_panel.visible, "clicking Skirmish opens the setup panel")
 	await click(center_of(menu._diff_buttons["recruit"]))
 	check(menu._diff == "recruit", "clicking Recruit selects that difficulty")
 	await click(center_of(menu._seed_edit))
@@ -627,8 +630,8 @@ func _continue_flow() -> void:
 	await until(func(): return current_scene != null and current_scene.has_method("_toggle_new_panel"), 8.0)
 	await wait(1.2)
 	check(not paused, "returning to the main menu unpauses")
-	var cont := find_button(current_scene, "Continue Campaign")
-	check(cont != null, "the main menu offers Continue Campaign")
+	var cont := find_button(current_scene, "Continue")
+	check(cont != null, "the main menu offers Continue")
 	if cont == null:
 		return
 	await click(center_of(cont))
@@ -661,3 +664,171 @@ func _game_over_flow() -> void:
 	await until(func(): return modal_is("GameOverPanel"), 5.0)
 	check(modal_is("GameOverPanel"), "Space reopens the summary")
 	check(not Session.has_save(), "a finished campaign leaves no save to continue")
+
+
+func find_buttons(node: Node, prefix: String, out: Array) -> Array:
+	if node is Button and (node as Button).text.begins_with(prefix) and (node as Button).is_visible_in_tree():
+		out.append(node)
+	for ch in node.get_children():
+		find_buttons(ch, prefix, out)
+	return out
+
+
+func wait_game(mission_id: String) -> void:
+	await until(func(): return current_scene != null and current_scene.has_method("end_turn") and current_scene.state != null and String(current_scene.state.mission.get("id", "")) == mission_id, 10.0)
+	await wait(1.2)
+	attach_game()
+
+
+func force_result(result: String) -> void:
+	st.result = result
+	st.result_reason = "Mission complete: %s." % st.mission.get("title", "") if result == "victory" else "Mission failed: test."
+	game._show_game_over()
+	await until(func(): return modal_is("DebriefPanel"), 8.0)
+	await wait(0.4)
+
+
+func _campaign_flow() -> void:
+	print("- story campaign")
+	Session.delete_save()
+	Session.reset_campaign()
+	Settings.tutorial_done = false
+	Settings.tutorial_hints = true
+	var scores_before: int = Session.highscores().size()
+	change_scene_to_file("res://Scenes/Main.tscn")
+	await wait(1.0)
+	var menu := current_scene
+	check(not Defs.real, "the main menu uses the fictional world's names")
+	await click(center_of(find_button(menu, "Campaign")))
+	await wait(0.4)
+	check(is_a(menu._modal, "CampaignPanel"), "Campaign opens the mission list")
+	var plays: Array = find_buttons(menu._modal, "Play", [])
+	check(plays.size() == Missions.ORDER.size(), "one card per mission (%d)" % plays.size())
+	var open: Array = plays.filter(func(b): return not b.disabled)
+	check(open.size() == 1 and open[0] == plays[0], "only Mission 1 is unlocked at first")
+	await click(center_of(plays[1]))
+	await wait(0.3)
+	check(current_scene == menu, "a locked mission cannot be started")
+	await click(center_of(plays[0]))
+	await wait_game("live_fire")
+	check(st.threat_west and Defs.real, "Mission 1 is fought on the Taiwan map, threat from the west, real names")
+	check(modal_is("BriefingPanel"), "the mission opens with its briefing")
+	check(game.tutorial == null, "the campaign skips the skirmish tutorial")
+	check(find_button(game.hud, "Research") == null, "no research in the campaign")
+	check(game.hud._build_buttons.size() == 2 and game.hud._build_buttons.has("flak") and game.hud._build_buttons.has("radar"), "CONSTRUCT offers only this mission's two structures")
+	await click(center_of(find_button(game._modal, "Begin")))
+	await wait(0.5)
+	check(game._modal == null, "Begin closes the briefing")
+	await until(func(): return game.hud.hint_visible(), 3.0)
+	check(game.hud.hint_visible() and game.hud._hint_label.text.contains("35 mm AA Guns"), "the first mission hint explains the guns")
+	await click(center_of(find_button(game.hud._hint, "Got it")))
+	await wait(0.3)
+	check(not game.hud.hint_visible(), "Got it closes the hint")
+	await key(KEY_F1)
+	await wait(0.4)
+	check(modal_is("BriefingPanel") and find_button(game._modal, "Back to the map") != null, "F1 reopens the briefing as a reference")
+	await click(center_of(find_button(game._modal, "Back to the map")))
+	await wait(0.4)
+	check(game._modal == null, "Back to the map closes it")
+	await key(KEY_R)
+	await key(KEY_O)
+	await wait(0.3)
+	check(game._modal == null, "R and O do nothing in the campaign")
+	await open_pause_menu()
+	var mb := find_button(game._modal, "Mission Briefing")
+	check(mb != null and find_button(game._modal, "How to Play") == null, "the pause menu offers the briefing instead of the sandbox manual")
+	await click(center_of(find_button(game._modal, "Resume")))
+	await wait(0.3)
+	await key(KEY_3)
+	check(game.mode != game.Mode.BUILD, "key 3 does nothing with two structures on offer")
+	await key(KEY_2)
+	check(game.build_kind == "radar", "key 2 selects the radar")
+	await key(KEY_1)
+	check(game.build_kind == "flak", "key 1 selects the guns")
+	var spot := build_spot("flak")
+	await click(hex_screen(spot))
+	await wait(0.3)
+	check(st.structure_at(spot).get("kind", "") == "flak", "clicking a hex builds 35 mm AA Guns")
+	check(game.hud._intel_label.text.contains("Shoot down 4 drones"), "the intel panel lists the mission goals")
+	await key(KEY_ESCAPE)
+	await key(KEY_SPACE)
+	await until(func(): return st.turn == 2 and not game._animating, 40.0)
+	check(st.turn == 2, "the turn ends")
+	await until(func(): return game.hud.comms_visible(), 3.0)
+	check(game.hud.comms_visible() and game.hud._comms_text.text.contains("Radar has the first drones"), "turn 2 brings the scripted radio call")
+	await story()
+	# Win, then go back to the campaign.
+	await force_result("victory")
+	check(modal_is("DebriefPanel"), "a finished mission shows the debrief")
+	var rec: Dictionary = Session.campaign_progress().get("live_fire", {})
+	check(rec.get("done", false) and int(rec.get("stars", 0)) >= 1, "the win is recorded with its stars (%d)" % int(rec.get("stars", 0)))
+	check(not Session.has_save() and Session.highscores().size() == scores_before, "no save left behind and no Hall of Fame entry")
+	check(find_button(game._modal, "Next") != null, "the debrief offers the next mission")
+	await click(center_of(find_button(game._modal, "View Map")))
+	await wait(0.4)
+	check(game._modal == null, "View Map closes the debrief")
+	await key(KEY_SPACE)
+	await until(func(): return modal_is("DebriefPanel"), 5.0)
+	check(modal_is("DebriefPanel"), "Space reopens the debrief")
+	await click(center_of(find_button(game._modal, "Campaign")))
+	await until(func(): return current_scene != null and current_scene.has_method("_toggle_new_panel") and is_a(current_scene._modal, "CampaignPanel"), 8.0)
+	await wait(0.6)
+	menu = current_scene
+	check(is_a(menu._modal, "CampaignPanel"), "Campaign returns to the mission list")
+	check(not Defs.real, "back on the menu, names are fictional again")
+	check(find_buttons(menu._modal, "Replay", []).size() == 1, "Mission 1 now offers Replay")
+	plays = find_buttons(menu._modal, "Play", [])
+	open = plays.filter(func(b): return not b.disabled)
+	check(open.size() == 1, "Mission 2 is unlocked")
+	await click(center_of(open[0]))
+	await wait_game("quarantine")
+	check(modal_is("BriefingPanel"), "Mission 2 opens with its briefing")
+	check(game.hud._build_buttons.size() == st.build_list().size() and game.hud._build_buttons.has("airbase"), "Mission 2 adds the air base")
+	await click(center_of(find_button(game._modal, "Begin")))
+	await wait(0.5)
+	await story()
+	if game.hud.hint_visible():
+		await click(center_of(find_button(game.hud._hint, "Got it")))
+	# Save, quit, continue.
+	await open_pause_menu()
+	await click(center_of(find_button(game._modal, "Main Menu")))
+	await until(func(): return current_scene != null and current_scene.has_method("_toggle_new_panel"), 8.0)
+	await wait(1.0)
+	check(not Defs.real, "peeking at a mission save leaves the menu's names alone")
+	var cont := find_button(current_scene, "Continue")
+	var label_ok := false
+	for l in current_scene._menu_box.get_children():
+		if l is Label and (l as Label).text.contains("Mission 2: Quarantine"):
+			label_ok = true
+	check(cont != null and label_ok, "Continue names the mission in progress")
+	await click(center_of(cont))
+	await wait_game("quarantine")
+	check(Defs.real and st.threat_west and game._modal == null, "Continue restores the mission without a second briefing")
+	# Lose, retry, win, next.
+	await force_result("defeat")
+	check(find_button(game._modal, "Next") == null, "a failed mission offers no Next")
+	rec = Session.campaign_progress().get("quarantine", {})
+	check(not rec.get("done", false) and int(rec.get("attempts", 0)) == 1, "the loss counts as an attempt, not a completion")
+	await click(center_of(find_button(game._modal, "Retry")))
+	await wait_game("quarantine")
+	check(st.turn == 1 and modal_is("BriefingPanel"), "Retry restarts the mission from its briefing")
+	await click(center_of(find_button(game._modal, "Begin")))
+	await wait(0.4)
+	await force_result("victory")
+	await click(center_of(find_button(game._modal, "Next")))
+	await wait_game("cut_off")
+	check(modal_is("BriefingPanel") and st.mission.get("num", 0) == 3, "Next starts Mission 3")
+	# Progress rules.
+	var before: Dictionary = Session.campaign_progress()["live_fire"]
+	Session.record_mission("live_fire", true, 1, int(before["score"]) - 1)
+	Session.record_mission("live_fire", false, 0, 0)
+	rec = Session.campaign_progress()["live_fire"]
+	check(int(rec["stars"]) == int(before["stars"]) and rec["done"] and int(rec["score"]) == int(before["score"]) and int(rec["attempts"]) == int(before["attempts"]) + 2, "weaker replays and losses keep the best result")
+	check(Session.mission_unlocked("cut_off") and not Session.mission_unlocked("missile_night") and not Session.mission_unlocked("hold"), "later missions stay locked until the one before is complete")
+	# A skirmish afterwards is back in the fictional world.
+	Session.start_new(86420, "recruit")
+	await until(func(): return current_scene != null and current_scene.has_method("end_turn") and current_scene.state != null and current_scene.state.seed_value == 86420, 10.0)
+	await wait(1.0)
+	attach_game()
+	check(not Defs.real and not st.threat_west and st.mission.is_empty(), "a skirmish after the campaign uses the fictional world")
+	Settings.tutorial_hints = false

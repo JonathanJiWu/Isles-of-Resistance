@@ -50,6 +50,9 @@ const CABLE_NAMES := ["Lantern-1 Cable Landing", "Seabright Cable Landing", "Old
 ## Neon signage on Tesseran cities (environmental storytelling).
 const SIGNS := ["NOODLES", "KARAOKE", "7G FREE", "BRIGHTLINE", "PHARMACY", "SHELTER →", "OPEN 24H", "HARMONY",
 	"TESSAR FX", "LANTERN", "HALBERD", "DUMPLINGS", "CYBER CAFE", "REPAIRS", "HOTEL", "FERRY", "STRAIT TALK", "VOTE"]
+## Street signs in the campaign: ordinary Taiwanese city life, no brands.
+const SIGNS_REAL := ["NOODLES", "KARAOKE", "BUBBLE TEA", "PHARMACY", "SHELTER →", "OPEN 24H", "NIGHT MARKET", "DUMPLINGS",
+	"BETEL NUT", "HOTEL", "CLINIC", "TEMPLE", "FERRY", "BLOOD DRIVE", "RICE", "LOTTERY", "KTV", "BAKERY"]
 const SIGN_COLORS := [Color(1.0, 0.35, 0.75), Color(0.35, 0.95, 1.0), Color(1.0, 0.82, 0.4), Color(0.6, 1.0, 0.5)]
 
 # --------------------------------------------------------------------------------------------
@@ -626,7 +629,16 @@ const CODAS := {
 
 
 static func person(id: String) -> Dictionary:
+	if Missions.PEOPLE.has(id):
+		return Missions.PEOPLE[id]
 	return PEOPLE.get(id, {"name": id, "title": "", "faction": "tessera"})
+
+
+## A faction from the fictional world or the story campaign.
+static func faction(fid: String) -> Dictionary:
+	if FACTIONS.has(fid):
+		return FACTIONS[fid]
+	return Missions.FACTIONS.get(fid, FACTIONS["tessera"])
 
 
 static func faction_color(fid: String) -> Color:

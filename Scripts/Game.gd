@@ -84,10 +84,20 @@ func _ready() -> void:
 	sync_view()
 	var cap := state.capital()
 	cam.center_on(Hex.to_pixel(cap["pos"]) if not cap.is_empty() else rect.get_center(), true)
+	var focus: Array = state.mission.get("focus", [])
+	if focus.size() == 2:
+		cam.center_on(Hex.to_pixel(Vector2i(int(focus[0]), int(focus[1]))), true)
 	hud.show_selection(Hex.INVALID)
 	hud.banner("TURN %d" % state.turn, UITheme.ACCENT, 1.2)
 	Session.save_game(state)
 	Audio.music("planning")
+	if not state.mission.is_empty():
+		hud.banner(("%s · %s" % [state.mission.get("date", ""), state.mission.get("title", "")]).to_upper(), Color(1.0, 0.55, 0.8), 2.2)
+		if p.get("mode", "new") == "new" and state.turn == 1:
+			_open_briefing()
+		else:
+			_present_story()
+		return
 	hud.banner(EnvGen.theater_title(state.env).to_upper(), Color(1.0, 0.55, 0.8), 2.2)
 	if p.get("mode", "new") == "new" and state.turn == 1 and (p.get("tutorial", false) or not Settings.tutorial_done):
 		_start_tutorial()
@@ -159,6 +169,7 @@ func _connect_hud() -> void:
 		_directive_deferred = false
 		open_directive())
 	hud.comms_dismissed.connect(_present_story)
+	hud.hint_closed.connect(_present_story)
 
 
 func _on_settings_changed() -> void:
@@ -363,7 +374,8 @@ func _on_key(k: InputEventKey) -> void:
 			else:
 				open_pause()
 		KEY_R:
-			open_research()
+			if state.mission.is_empty():
+				open_research()
 		KEY_V:
 			toggle_coverage()
 		KEY_G:
@@ -377,20 +389,23 @@ func _on_key(k: InputEventKey) -> void:
 		KEY_TAB:
 			_cycle_unit()
 		KEY_I:
-			open_intel()
+			if state.mission.is_empty():
+				open_intel()
 		KEY_O:
-			open_ops()
+			if state.mission.is_empty():
+				open_ops()
 		KEY_F1:
 			if _modal == null or not is_instance_valid(_modal):
-				_open_modal(HowToPlayPanel.new())
+				_open_modal(HowToPlayPanel.new() if state.mission.is_empty() else BriefingPanel.new(state, true))
 		_:
 			var n := -1
 			if k.keycode >= KEY_1 and k.keycode <= KEY_9:
 				n = k.keycode - KEY_1
 			elif k.keycode == KEY_0:
 				n = 9
-			if n >= 0 and n < Defs.BUILD_ORDER.size():
-				_on_build_selected(Defs.BUILD_ORDER[n])
+			var bl: Array = state.build_list()
+			if n >= 0 and n < bl.size():
+				_on_build_selected(bl[n])
 	get_viewport().set_input_as_handled()
 
 
@@ -1599,7 +1614,18 @@ func _present_story() -> void:
 	if state.story.pending != "" and not _directive_deferred:
 		open_directive()
 		return
+	if not state.mission.is_empty():
+		if not state.story.hints.is_empty() and not hud.hint_visible() and Settings.tutorial_hints:
+			hud.show_hint(state.story.hints.pop_front())
+		return
 	_maybe_hint()
+
+
+## The mission briefing, shown before the first turn of a campaign mission.
+func _open_briefing() -> void:
+	var b := BriefingPanel.new(state)
+	b.closed.connect(func(): _present_story.call_deferred())
+	_open_modal(b)
 
 
 func open_directive() -> void:
@@ -1649,7 +1675,7 @@ func open_intel() -> void:
 func open_pause() -> void:
 	if _modal != null and is_instance_valid(_modal):
 		return
-	var p := PauseMenu.new(state.seed_value)
+	var p := PauseMenu.new(state.seed_value, "" if state.mission.is_empty() else "Mission %d · %s" % [int(state.mission.get("num", 0)), state.mission.get("title", "")])
 	get_tree().paused = true
 	p.closed.connect(func(): get_tree().paused = false)
 	p.save_requested.connect(func():
@@ -1665,7 +1691,7 @@ func open_pause() -> void:
 		get_tree().paused = false
 		Session.to_menu())
 	p.open_settings.connect(func(): _open_sub(SettingsPanel.new()))
-	p.open_help.connect(func(): _open_sub(HowToPlayPanel.new()))
+	p.open_help.connect(func(): _open_sub(HowToPlayPanel.new() if state.mission.is_empty() else BriefingPanel.new(state, true)))
 	_open_modal(p)
 
 
@@ -1675,6 +1701,10 @@ func _record_result() -> void:
 		return
 	_result_recorded = true
 	Session.delete_save()
+	if not state.mission.is_empty():
+		var won := state.result == "victory"
+		Session.record_mission(String(state.mission.get("id", "")), won, MissionRules.stars(state) if won else 0, state.score)
+		return
 	state.set_meta("rank", Session.add_score(state))
 
 
@@ -1693,7 +1723,18 @@ func _show_game_over() -> void:
 		_summary_wait = true
 		await get_tree().create_timer(1.2).timeout
 		_summary_wait = false
-	if _modal is GameOverPanel:
+	if _modal is GameOverPanel or _modal is DebriefPanel:
+		return
+	if not state.mission.is_empty():
+		var id := String(state.mission.get("id", ""))
+		var d := DebriefPanel.new(state)
+		d.next_mission.connect(func(): Session.start_mission(Missions.next_after(id)))
+		d.retry.connect(func(): Session.start_mission(id))
+		d.to_campaign.connect(func():
+			Session.open_campaign = true
+			Session.to_menu())
+		d.keep_viewing.connect(func(): hud.toast("Press SPACE or the button at bottom right to reopen the debrief"))
+		_open_modal(d)
 		return
 	var p := GameOverPanel.new(state, state.get_meta("rank", -1))
 	p.new_game.connect(func(): Session.start_new(0, state.difficulty))
@@ -1728,7 +1769,7 @@ func _on_tutorial_finished(skipped: bool) -> void:
 
 
 func _maybe_hint() -> void:
-	if not Settings.tutorial_hints or _is_over() or tutorial != null:
+	if not Settings.tutorial_hints or _is_over() or tutorial != null or not state.mission.is_empty():
 		return
 	var key := ""
 	var text := ""

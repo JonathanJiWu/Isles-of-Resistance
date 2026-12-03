@@ -92,7 +92,7 @@ func _init(st: GameState, rank: int) -> void:
 	row.add_theme_constant_override("separation", 12)
 	var view := UITheme.button("View Map", 150, 42)
 	view.pressed.connect(func(): Audio.play("click"); keep_viewing.emit(); close())
-	var again := UITheme.button("New Campaign", 180, 42)
+	var again := UITheme.button("New Skirmish", 180, 42)
 	again.pressed.connect(func(): Audio.play("click"); new_game.emit())
 	var menu := UITheme.button("Main Menu", 150, 42)
 	menu.pressed.connect(func(): Audio.play("click"); main_menu.emit())

@@ -448,6 +448,17 @@ static func ui_glyph(ci: CanvasItem, kind: String, c: Vector2, s: float, col: Co
 ## Faction emblems used on comms cards, directives and the Intel Archive.
 static func emblem(ci: CanvasItem, kind: String, c: Vector2, s: float, col: Color) -> void:
 	match kind:
+		"plum":
+			# Five-petalled plum blossom.
+			for k in 5:
+				var a := -PI * 0.5 + TAU * k / 5.0
+				ci.draw_circle(c + Vector2(cos(a), sin(a)) * 6.5 * s, 4.6 * s, Color(col, 0.35))
+				ci.draw_arc(c + Vector2(cos(a), sin(a)) * 6.5 * s, 4.6 * s, 0, TAU, 16, col, 1.4 * s, true)
+			ci.draw_circle(c, 2.8 * s, Color(1.0, 0.9, 0.55, col.a))
+		"sun":
+			ci.draw_circle(c, 8.5 * s, Color(col, 0.35))
+			ci.draw_arc(c, 8.5 * s, 0, TAU, 28, col, 1.6 * s, true)
+			ci.draw_circle(c, 4.0 * s, col)
 		"lantern":
 			ci.draw_line(c + Vector2(0, -13) * s, c + Vector2(0, -9) * s, col, 1.6 * s)
 			ci.draw_arc(c + Vector2(0, -13) * s, 2.0 * s, PI, TAU, 8, col, 1.4 * s, true)

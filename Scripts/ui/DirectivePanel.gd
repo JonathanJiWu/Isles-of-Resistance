@@ -11,7 +11,7 @@ func _init(st: GameState) -> void:
 	var d: Dictionary = st.story.pending_data()
 	var situation := st.story.pending_is_situation()
 	var p: Dictionary = Lore.person(d["speaker"])
-	var f: Dictionary = Lore.FACTIONS.get(p["faction"], Lore.FACTIONS["tessera"])
+	var f: Dictionary = Lore.faction(p["faction"])
 	panel.add_theme_stylebox_override("panel", UITheme.box(Color(0.04, 0.07, 0.11, 0.98), f["color"], 2, 8, Vector4(26, 20, 26, 20)))
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 14)

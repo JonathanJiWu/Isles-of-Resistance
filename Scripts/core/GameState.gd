@@ -198,6 +198,13 @@ func landing_speed() -> int:
 	return int(mission.get("landing_speed", Defs.LANDING_SPEED))
 
 
+## The buildable structures shown in the CONSTRUCT panel (and on keys 1-0), in order.
+func build_list() -> Array:
+	if mission.has("build"):
+		return Defs.BUILD_ORDER.filter(func(k): return mission["build"].has(k))
+	return Defs.BUILD_ORDER
+
+
 func wave_interval() -> int:
 	if mission.has("interval"):
 		return int(mission["interval"])

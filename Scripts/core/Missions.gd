@@ -226,7 +226,7 @@ const MISSIONS := {
 		"income_mult": 0.4, "first_wave": 2, "interval": 2,
 		"build": ["flak", "radar"], "units": [], "techs": [], "ops": [],
 		"enemies": ["kitefang", "drone"], "enemy_weights": {"kitefang": 2.0, "drone": 1.0},
-		"escalation": [0, 0], "pressure": 10, "systems": {"energy": false},
+		"escalation": [0, 0], "pressure": 10, "systems": {"energy": false}, "hide_stats": ["resolve", "ally"],
 		"focus": [16, 9],
 		"goals": [
 			{"type": "survive", "text": "Hold until the drone waves end"},
@@ -419,7 +419,7 @@ const MISSIONS := {
 		],
 		"events": [
 			{"turn": 1, "landings": true},
-			{"turn": 1, "hint": "Two [b]amphibious groups[/b] are crossing (see the objectives and their dashed routes). Select the [b]Harpoon Coastal Battery[/b] or the [b]Air Base[/b] and press [b]Strike[/b] when a group is in range. The [b]Port[/b] launches drone boats."},
+			{"turn": 1, "hint": "Two [b]amphibious groups[/b] are crossing (see the objectives and their dashed routes). When one is in range, select a [b]Harpoon Battery[/b] and press [b]Fire Harpoons[/b], or an [b]Air Base[/b] and press [b]Air Strike[/b]. A [b]Naval Port[/b] launches uncrewed strike boats."},
 			{"turn": 2, "situation": "evacuation"},
 			{"turn": 3, "beat": {"speaker": "fisher", "text": "We came in early with the catch still in the nets. From the boat you could see them on the horizon: grey ships, and ferries I used to take to Xiamen for my cousin's wedding."}},
 			{"turn": 5, "news": "BREAKING · Amphibious ships sighted in the strait; coastal residents urged to move inland"},

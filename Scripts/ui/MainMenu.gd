@@ -20,9 +20,13 @@ var _ticker_clip: Control
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	Defs.real = false   # the menu, How to Play and Skirmish live in the fictional world
 	_build_background()
 	_build_ui()
 	Audio.music("theme")
+	if Session.open_campaign:
+		Session.open_campaign = false
+		_open(CampaignPanel.new())
 
 
 func _build_background() -> void:
@@ -206,14 +210,21 @@ func _build_ui() -> void:
 	if Session.has_save():
 		var info := Session.save_summary()
 		if not info.is_empty():
-			var cb := _menu_button("Continue Campaign", func(): Session.continue_game())
-			var l := UITheme.label("%s · Turn %d · Wave %d/%d" % [info["difficulty"], info["turn"], info["wave"], info["waves_total"]], 12, UITheme.TEXT_DIM)
-			l.position = Vector2(0, 0)
+			var cb := _menu_button("Continue", func(): Session.continue_game())
+			var what := "Skirmish · %s · Turn %d · Wave %d/%d" % [info["difficulty"], info["turn"], info["wave"], info["waves_total"]]
+			if int(info.get("mission", 0)) > 0:
+				what = "Campaign · Mission %d: %s · Turn %d" % [info["mission"], info["mission_title"], info["turn"]]
+			var l := UITheme.label(what, 12, UITheme.TEXT_DIM)
 			_menu_box.add_child(cb)
 			_menu_box.add_child(l)
-	_menu_box.add_child(_menu_button("New Campaign", _toggle_new_panel))
+	var camp := _menu_button("Campaign", func(): _open(CampaignPanel.new()))
+	camp.tooltip_text = "Defend Taiwan: six short missions, from the first drone incursions to the crossing. Each one adds a few new tools, so it is the best place to start."
+	_menu_box.add_child(camp)
+	var sk := _menu_button("Skirmish", _toggle_new_panel)
+	sk.tooltip_text = "The full sandbox in the fictional Lantern Strait: a random archipelago, every system unlocked, your choice of difficulty."
+	_menu_box.add_child(sk)
 	var training := _menu_button("Field Training", func(): Session.start_new(randi() % 1000000 + 1, "recruit", true))
-	training.tooltip_text = "A one-minute interactive tutorial at the start of a Recruit campaign: camera, building, coverage and your objective."
+	training.tooltip_text = "A one-minute interactive tutorial at the start of a Recruit skirmish: camera, building, coverage and your objective."
 	_menu_box.add_child(training)
 	_menu_box.add_child(_menu_button("How to Play", func(): _open(HowToPlayPanel.new())))
 	_menu_box.add_child(_menu_button("Settings", func(): _open(SettingsPanel.new())))
@@ -257,7 +268,7 @@ func _build_new_panel(row: HBoxContainer) -> void:
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 12)
 	_new_panel.add_child(vb)
-	vb.add_child(UITheme.label("NEW CAMPAIGN", 22, UITheme.ACCENT, UITheme.font_bold))
+	vb.add_child(UITheme.label("SKIRMISH", 22, UITheme.ACCENT, UITheme.font_bold))
 	vb.add_child(UITheme.label("Difficulty", 14, UITheme.TEXT_DIM))
 	var dr := HBoxContainer.new()
 	dr.add_theme_constant_override("separation", 8)

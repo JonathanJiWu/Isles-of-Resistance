@@ -17,7 +17,7 @@ const STRUCTURES := {
 	"sam": {"name": "Patriot Battery", "desc": "Long-range surface-to-air missiles (Patriot and Sky Bow). Devastating against high aircraft and missiles; every shot spends one interceptor from the national stock. Mobile: relocate it to make the enemy lose track."},
 	"bunker": {"name": "Civil Defense Shelters", "desc": "Hardened shelters, metro stations and basements. Neighboring sites and cities take 35% less damage."},
 	"decoy": {"name": "Decoy Site", "desc": "Inflatable and radar-reflective fakes. Enemy planners mistake it for a high-value target."},
-	"missile": {"name": "Harpoon Coastal Battery", "desc": "Truck-mounted anti-ship missiles (Harpoon and Hsiung Feng). Strike spotted landing groups within 12 hexes, 10 supplies a launch. Mobile: move after firing."},
+	"missile": {"name": "Harpoon Battery", "desc": "Truck-mounted anti-ship missiles (Harpoon and Hsiung Feng). Strike spotted landing groups within 12 hexes, 10 supplies a launch. Mobile: move after firing."},
 	"laser": {"name": "Laser Counter-Drone", "desc": "A high-energy laser for drones and missiles: almost free per shot, short-ranged, weaker against big aircraft, degraded by rain, fog and haze, and dark in a blackout."},
 	"ewar": {"name": "EW Jammer", "desc": "Electronic warfare truck. Drones, decoys and loitering munitions within 2 hexes may lose their links every step, and missiles aimed nearby lose accuracy. An emitter. Mobile."},
 }

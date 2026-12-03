@@ -15,6 +15,7 @@ signal ops_pressed
 signal intel_pressed
 signal directive_pressed
 signal comms_dismissed
+signal hint_closed
 signal procure_pressed
 
 const LEFT_W := 252.0
@@ -116,10 +117,10 @@ func _build_top_bar() -> void:
 			["research", Color(0.6, 0.75, 1.0), "Research points: spend them in the Research tree [R]. Produced by your Capital and Research Labs."],
 			["turn", UITheme.TEXT, "Current turn and today's weather."],
 			["wave", Defs.ENEMY_COLOR, "Enemy waves launched so far, and when intelligence expects the next one. Poor intelligence widens the window."],
-			["stock", Color(0.7, 0.88, 1.0), "Interceptor stockpile. Every Longbow SAM shot uses one; trying to stop a ballistic missile uses %d. The Halberd line in Saltmere delivers more each turn, and you can order an emergency batch from OPERATIONS. When it runs dry, the Longbows fall silent." % Defs.BMD_COST],
+			["stock", Color(0.7, 0.88, 1.0), "Interceptor stockpile. Every %s shot uses one; trying to stop a ballistic missile uses %d. %s delivers more each turn, and you can order an emergency batch from OPERATIONS. When it runs dry, the %s fall silent." % [Defs.structure_name("sam"), Defs.BMD_COST, Defs.term("factory").capitalize(), Defs.term("sams")]],
 			["alert", Color(1.0, 0.6, 0.3), ""],
-			["resolve", Defs.GOLD, "Public Resolve: Tessera's will to keep going. Defiant (75+) adds 10% income; Shaken (below 40) and Breaking (below 20) cut it. Losing cities hurts it; repelling waves, sinking carriers and some directives raise it."],
-			["ally", Color(0.55, 0.68, 1.0), "Hesperian Commitment: how much the Federation is willing to help. At 55+ every repelled wave brings an arms shipment, bigger the higher it goes."]]:
+			["resolve", Defs.GOLD, "Public Resolve: " + Defs.term("island") + "'s will to keep going. Defiant (75+) adds 10% income; Shaken (below 40) and Breaking (below 20) cut it. Losing cities hurts it; repelling waves, sinking carriers and some directives raise it."],
+			["ally", Color(0.55, 0.68, 1.0), ("Allied Support: how far the US and its partners are willing to go. At 55+ every repelled raid brings a resupply convoy, bigger the higher it goes." if Defs.real else "Hesperian Commitment: how much the Federation is willing to help. At 55+ every repelled wave brings an arms shipment, bigger the higher it goes.")]]:
 		var chip := HBoxContainer.new()
 		chip.add_theme_constant_override("separation", 6)
 		chip.tooltip_text = k[2]
@@ -136,12 +137,15 @@ func _build_top_bar() -> void:
 		chip.add_child(vb)
 		row.add_child(chip)
 		_chips[k[0]] = [v, s, icon, chip]
+		if not st.mission.is_empty():
+			chip.visible = not (k[0] == "research" or (k[0] == "stock" and not st.mission.get("build", []).has("sam")) or st.mission.get("hide_stats", []).has(k[0]))
 	var sp2 := Control.new()
 	sp2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(sp2)
 	var rb := UITheme.button("Research [R]", 0, 36)
 	rb.pressed.connect(func(): Audio.play("click"); research_pressed.emit())
 	row.add_child(rb)
+	rb.visible = st.mission.is_empty()
 	_cov_btn = UITheme.button("Coverage [V]", 0, 36)
 	_cov_btn.toggle_mode = true
 	_cov_btn.tooltip_text = "Show the combined reach of your air defenses."
@@ -161,7 +165,7 @@ func _build_ticker() -> void:
 	strip.offset_top = 52
 	strip.offset_bottom = 76
 	strip.mouse_filter = Control.MOUSE_FILTER_STOP
-	strip.tooltip_text = "Broadcasts: CCB (Commonwealth state media), HNN (Hesperian), LPB (Lumen Public Broadcasting), Strait Talk (pirate radio) and advertisers. Each tells the same war differently."
+	strip.tooltip_text = "Headlines from Taipei, Fujian, the markets and the region: the same crisis, told from different places." if Defs.real else "Broadcasts: CCB (Commonwealth state media), HNN (Hesperian), LPB (Lumen Public Broadcasting), Strait Talk (pirate radio) and advertisers. Each tells the same war differently."
 	add_child(strip)
 	var hb := HBoxContainer.new()
 	hb.add_theme_constant_override("separation", 0)
@@ -192,7 +196,7 @@ func _build_left_panel() -> void:
 	p.add_child(vb)
 	vb.add_child(UITheme.label("CONSTRUCT", 15, UITheme.ACCENT, UITheme.font_bold))
 	var i := 1
-	for kind in Defs.BUILD_ORDER:
+	for kind in st.build_list():
 		var b := _make_build_button(kind, i % 10)
 		vb.add_child(b)
 		_build_buttons[kind] = b
@@ -214,6 +218,16 @@ func _build_left_panel() -> void:
 	_intel_btn.tooltip_text = "Dossiers, documents, intercepts and contradictory accounts collected during the war."
 	_intel_btn.pressed.connect(func(): Audio.play("click"); intel_pressed.emit())
 	vb.add_child(_intel_btn)
+	if not st.mission.is_empty():
+		var ops: Array = st.mission.get("ops", [])
+		_recon_btn.visible = ops.has("recon")
+		_procure_btn.visible = ops.has("procure")
+		_ops_btn.visible = false
+		_intel_btn.visible = false
+		_recon_btn.tooltip_text = "Fly a reconnaissance sortie: reveal a radius-%d area within %d hexes of %s or an air base until your next turn. Use it to find amphibious groups. Once per turn." % [Defs.RECON_RADIUS, Defs.RECON_RANGE, st.capital().get("name", "the capital")]
+		var any_ops := ops.has("recon") or ops.has("procure")
+		vb.get_child(vb.get_child_count() - 5).visible = any_ops
+		vb.get_child(vb.get_child_count() - 6).visible = any_ops
 
 
 func _make_row_button(kind: String, mode: String, text: String, cost: String) -> Button:
@@ -248,7 +262,7 @@ func _make_row_button(kind: String, mode: String, text: String, cost: String) ->
 
 func _make_build_button(kind: String, hotkey: int) -> Button:
 	var def: Dictionary = Defs.STRUCTURES[kind]
-	var b := _make_row_button(kind, "structure", def["name"], str(def["cost"]))
+	var b := _make_row_button(kind, "structure", Defs.structure_name(kind), str(def["cost"]))
 	b.toggle_mode = true
 	b.set_meta("hotkey", hotkey)
 	b.pressed.connect(func():
@@ -374,7 +388,10 @@ func _build_overlays() -> void:
 	hb.add_child(_hint_label)
 	var close := UITheme.button("Got it", 0, 30)
 	close.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	close.pressed.connect(func(): Audio.play("click"); hide_hint())
+	close.pressed.connect(func():
+		Audio.play("click")
+		hide_hint()
+		hint_closed.emit())
 	hb.add_child(close)
 	add_child(_hint)
 
@@ -504,7 +521,10 @@ func refresh() -> void:
 	_chips["supplies"][1].text = "+%d / turn" % st.income()
 	_chips["research"][0].text = str(st.rp)
 	_chips["research"][1].text = "+%d / turn" % st.rp_income()
-	_subtitle.text = "%s · SCORE %d" % [Defs.DIFFICULTY[st.difficulty]["name"].to_upper(), st.score]
+	if st.mission.is_empty():
+		_subtitle.text = "%s · SCORE %d" % [Defs.DIFFICULTY[st.difficulty]["name"].to_upper(), st.score]
+	else:
+		_subtitle.text = "MISSION %d · %s" % [int(st.mission.get("num", 0)), String(st.mission.get("title", "")).to_upper()]
 	_chips["turn"][0].text = "Turn %d" % st.turn
 	_chips["turn"][1].text = "%s · %s" % ["Enemy phase" if _busy else "Your phase", EnvGen.weather_name(st.weather)]
 	_chips["turn"][1].add_theme_color_override("font_color", Defs.WARN if st.weather in ["storm", "fog"] else UITheme.TEXT_DIM)
@@ -534,6 +554,9 @@ func refresh() -> void:
 	_chips["alert"][2].color = ed["color"]
 	_chips["alert"][2].queue_redraw()
 	_chips["alert"][1].text = "pressure %d%s" % [st.story.pressure, (" → %d" % Defs.ESCALATION_THRESHOLDS[esc]) if esc < 4 else ""]
+	var rng: Array = st.mission.get("escalation", [])
+	if rng.size() == 2 and int(rng[0]) == int(rng[1]):
+		_chips["alert"][1].text = "stage %d of %d" % [esc + 1, Defs.ESCALATION.size()]
 	var ladder: Array = []
 	for i in Defs.ESCALATION.size():
 		ladder.append(("▶ " if i == esc else "   ") + Defs.ESCALATION[i]["name"])
@@ -566,7 +589,7 @@ func refresh() -> void:
 	_recon_btn.disabled = _busy or st.result != "" or st.recon_used_turn == st.turn or st.supplies < Defs.RECON_COST
 	var pc := st.procure_check()
 	_procure_btn.disabled = _busy or st.result != "" or pc != ""
-	_procure_btn.tooltip_text = "Emergency order from the Halberd line: +%d interceptors for %d supplies, once per turn. Stockpile %d/%d.%s" % [Defs.PROCURE_AMOUNT, Defs.PROCURE_COST, st.interceptors, Defs.INTERCEPTOR_CAP, ("\n" + pc) if pc != "" else ""]
+	_procure_btn.tooltip_text = "Emergency order from " + Defs.term("factory") + ": +%d interceptors for %d supplies, once per turn. Stockpile %d/%d.%s" % [Defs.PROCURE_AMOUNT, Defs.PROCURE_COST, st.interceptors, Defs.INTERCEPTOR_CAP, ("\n" + pc) if pc != "" else ""]
 	_ops_btn.disabled = _busy or st.result != ""
 	var ready_ops := 0
 	for op in Lore.OPS:
@@ -588,7 +611,7 @@ func refresh() -> void:
 
 func _structure_tooltip(kind: String, locked: String) -> String:
 	var def: Dictionary = Defs.STRUCTURES[kind]
-	var lines: Array = ["%s  (%d supplies)" % [def["name"], def["cost"]], def["desc"]]
+	var lines: Array = ["%s  (%d supplies)" % [Defs.structure_name(kind), def["cost"]], Defs.structure_desc(kind)]
 	if def.has("weapon"):
 		lines.append("Range %d  |  %d shot%s/phase  |  dmg %d low / %d high  |  %d%% accuracy" % [def["range"], def["shots"], "" if def["shots"] == 1 else "s", st.weapon_damage(def, "low"), st.weapon_damage(def, "high"), int(def["acc"] * 100)])
 	lines.append("HP %d  |  Vision %d" % [def["hp"], def["vision"]])
@@ -609,10 +632,13 @@ func _refresh_end_button() -> void:
 		_end_btn.add_theme_stylebox_override("hover", UITheme.box(Color(0.4, 0.3, 0.08, 1.0), Color.WHITE, 2, 7))
 		_end_sub.text = "A decision awaits before you can end the turn"
 	elif st.result != "":
-		_end_btn.text = "VICTORY  ·  SUMMARY" if st.result == "victory" else "DEFEAT  ·  SUMMARY"
+		if st.mission.is_empty():
+			_end_btn.text = "VICTORY  ·  SUMMARY" if st.result == "victory" else "DEFEAT  ·  SUMMARY"
+		else:
+			_end_btn.text = "COMPLETE  ·  DEBRIEF" if st.result == "victory" else "FAILED  ·  DEBRIEF"
 		_end_btn.add_theme_stylebox_override("normal", UITheme.box(Color(0.1, 0.36, 0.38, 0.97), UITheme.ACCENT, 2, 7))
 		_end_btn.add_theme_stylebox_override("hover", UITheme.box(Color(0.14, 0.46, 0.47, 1.0), Color.WHITE, 2, 7))
-		_end_sub.text = "The campaign is over  ·  SPACE to view the summary"
+		_end_sub.text = "The campaign is over  ·  SPACE to view the summary" if st.mission.is_empty() else "The mission is over  ·  SPACE to view the debrief"
 	else:
 		_end_btn.text = "END TURN  ▸"
 		_end_btn.add_theme_stylebox_override("normal", UITheme.box(Color(0.1, 0.36, 0.38, 0.97), UITheme.ACCENT, 2, 7))
@@ -666,6 +692,12 @@ func _refresh_intel() -> void:
 		lines.append("[color=#8cb8ff][i]%s[/i][/color]" % r["doctrine"])
 	elif st.wave < st.waves_total:
 		lines.append("[color=#9fb0c2]No raids yet. Expect the first around turn %d.[/color]" % st.next_wave_turn)
+	if not st.mission.is_empty():
+		for g in st.mission.get("goals", []):
+			var gs := MissionRules.goal_status(st, g)
+			var mark: String = {"done": "[color=#7ee2b8]✓[/color]", "failed": "[color=#ff6b6b]✗[/color]"}.get(gs, "[color=#ffd166]•[/color]")
+			var prog := MissionRules.goal_progress(st, g)
+			lines.append("%s [color=#e6edf3]%s[/color]%s" % [mark, g.get("text", ""), (" [color=#9fb0c2](%s)[/color]" % prog) if prog != "" else ""])
 	for o in st.story.active_objectives(st):
 		var left: int = int(o["deadline"]) - st.turn
 		var due := ""
@@ -684,8 +716,10 @@ func _refresh_intel() -> void:
 		status.append(("[color=%s]LNG %d day%s[/color]" % ["#ff8a8a" if st.energy <= 3 else "#ffd166", st.energy, "" if st.energy == 1 else "s"]))
 	if not st.landings.is_empty():
 		status.append("[color=#ff6b6b]%d landing group%s at sea[/color]" % [st.landings.size(), "" if st.landings.size() == 1 else "s"])
-	status.append("%d carrier%s afloat" % [st.carriers.size(), "" if st.carriers.size() == 1 else "s"])
-	lines.append("[color=#9fb0c2]%s[/color]" % " · ".join(status))
+	if st.mission.is_empty() or not st.carriers.is_empty():
+		status.append("%d carrier%s afloat" % [st.carriers.size(), "" if st.carriers.size() == 1 else "s"])
+	if not status.is_empty():
+		lines.append("[color=#9fb0c2]%s[/color]" % " · ".join(status))
 	_intel_label.text = "\n".join(lines)
 
 
@@ -823,7 +857,7 @@ func show_selection(h: Vector2i) -> void:
 		return
 	if h == Hex.INVALID or not st.tiles.has(h):
 		_info_title("No selection", "Click a hex for details")
-		_info_text("[color=#9fb0c2]Choose a structure in the [b]CONSTRUCT[/b] panel and click a hex to build it. Select your units and facilities to give orders.\n\n[b]Controls[/b]\nLeft click: select / build / order\nShift+click: keep building\nRight click or Esc: cancel\nWASD / arrows / right-drag: pan\nMouse wheel or Q/E: zoom\n1-0: quick build, R: research\nV: coverage, Tab: next unit\nI: Intel Archive, O: Cyber Ops\nSpace: end turn / skip[/color]")
+		_info_text("[color=#9fb0c2]Choose a structure in the [b]CONSTRUCT[/b] panel and click a hex to build it. Select your units and facilities to give orders.\n\n[b]Controls[/b]\nLeft click: select / build / order\nShift+click: keep building\nRight click or Esc: cancel\nWASD / arrows / right-drag: pan\nMouse wheel or Q/E: zoom\n%s\nV: coverage, Tab: next unit\n%sH: find %s, F1: %s\nSpace: end turn / skip[/color]" % ["1-0: quick build, R: research" if st.mission.is_empty() else "1-%s: quick build" % ("0" if st.build_list().size() >= 10 else str(st.build_list().size())), "I: Intel Archive, O: Cyber Ops\n" if st.mission.is_empty() else "", st.capital().get("name", "the capital"), "how to play" if st.mission.is_empty() else "briefing"])
 		return
 	if not st.explored.has(h) and st.landing_at(h).is_empty():
 		_info_title("Uncharted waters", "Unexplored")
@@ -869,13 +903,13 @@ func show_selection(h: Vector2i) -> void:
 
 func _show_structure(s: Dictionary) -> void:
 	var def: Dictionary = Defs.STRUCTURES[s["kind"]]
-	var title: String = def["name"]
+	var title: String = Defs.structure_name(s["kind"])
 	var sub := ""
 	if s["kind"] == "capital" or s["kind"] == "city":
 		title = s["name"]
-		sub = def["name"]
+		sub = Defs.structure_name(s["kind"])
 		if s.get("foundry", false):
-			sub = "Foundry City · TLW Fab 18"
+			sub = "Science park · chip fabs" if Defs.real else "Foundry City · TLW Fab 18"
 	elif s["kind"] == "decoy":
 		sub = "Enemy believes this is a Research Lab"
 	var known: bool = st.ai.known.has(s["id"])
@@ -918,8 +952,8 @@ func _show_structure(s: Dictionary) -> void:
 	if s["kills"] > 0:
 		rows.append(["Aircraft downed", s["kills"]])
 	_info_stats(rows)
-	_info_text("[color=#9fb0c2]%s[/color]" % def["desc"], 12)
-	if s.get("foundry", false):
+	_info_text("[color=#9fb0c2]%s[/color]" % Defs.structure_desc(s["kind"]), 12)
+	if s.get("foundry", false) and not Defs.real:
 		if st.story.glass == "intact":
 			_info_text("[color=#ffd166]The Glass Shield holds: Commonwealth planners keep Silica Point off their target lists, because they need Fab 18 too.[/color]", 12)
 		else:
@@ -939,15 +973,18 @@ func _show_structure(s: Dictionary) -> void:
 	match s["kind"]:
 		"airbase":
 			var n := st.units_from(s["id"])
-			_info_action("Train Interceptor  (%d)  [%d/2]" % [Defs.UNITS["interceptor"]["cost"], n], st.produce_check(s["id"], "interceptor"), "train", s["id"], Defs.UNITS["interceptor"]["desc"])
+			if st.produce_check(s["id"], "interceptor") != "Not available in this mission":
+				_info_action("Train %s  (%d)  [%d/2]" % ["F-16V" if Defs.real else "Interceptor", Defs.UNITS["interceptor"]["cost"], n], st.produce_check(s["id"], "interceptor"), "train", s["id"], Defs.unit_desc("interceptor"))
 			_info_action("Air Strike  (%d)" % Defs.AIR_STRIKE_COST, st.strike_check(s["id"]), "strike", s["id"], "Launch a strike package at a spotted carrier or landing group within %d hexes." % Defs.AIR_STRIKE_RANGE)
 		"harbor":
 			var n2 := st.units_from(s["id"], "frigate")
-			_info_action("Commission Corvette  (%d)  [%d/2]" % [Defs.UNITS["frigate"]["cost"], n2], st.produce_check(s["id"], "frigate"), "frigate", s["id"], Defs.UNITS["frigate"]["desc"])
+			if st.produce_check(s["id"], "frigate") != "Not available in this mission":
+				_info_action("Commission Corvette  (%d)  [%d/2]" % [Defs.UNITS["frigate"]["cost"], n2], st.produce_check(s["id"], "frigate"), "frigate", s["id"], Defs.unit_desc("frigate"))
 			var nb := st.units_from(s["id"], "droneboat")
-			_info_action("Launch Drone Boats  (%d)  [%d/%d]" % [Defs.UNITS["droneboat"]["cost"], nb, Defs.UNITS["droneboat"]["max_per"]], st.produce_check(s["id"], "droneboat"), "boats", s["id"], Defs.UNITS["droneboat"]["desc"])
+			if st.produce_check(s["id"], "droneboat") != "Not available in this mission":
+				_info_action("Launch %s  (%d)  [%d/%d]" % ["Strike Boats" if Defs.real else "Drone Boats", Defs.UNITS["droneboat"]["cost"], nb, Defs.UNITS["droneboat"]["max_per"]], st.produce_check(s["id"], "droneboat"), "boats", s["id"], Defs.unit_desc("droneboat"))
 		"missile":
-			_info_action("Launch Cruise Missile  (%d)" % Defs.MISSILE_COST, st.strike_check(s["id"]), "strike", s["id"], "Fire at a spotted carrier or landing group within %d hexes." % Defs.MISSILE_RANGE)
+			_info_action("%s  (%d)" % ["Fire Harpoons" if Defs.real else "Launch Cruise Missile", Defs.MISSILE_COST], st.strike_check(s["id"]), "strike", s["id"], "Fire at a spotted carrier or landing group within %d hexes." % Defs.MISSILE_RANGE)
 	if Defs.MOBILE.has(s["kind"]):
 		_info_action("Relocate  (%d)" % Defs.RELOCATE_COST, st.relocate_check(s["id"]), "relocate", s["id"], "Shoot and scoot: move up to %d hexes. Enemy planners lose track of it, but it holds fire during the next raid while it sets up." % Defs.RELOCATE_RANGE)
 	if def.get("build", false):
@@ -969,7 +1006,7 @@ func _show_unit(u: Dictionary) -> void:
 			status = "Ready · on patrol"
 	elif u["moved"]:
 		status = "Moved"
-	_info_title(def["name"], status, IconRect.new(u["kind"], "unit", 44, 1.4))
+	_info_title(Defs.unit_name(u["kind"]), status, IconRect.new(u["kind"], "unit", 44, 1.4))
 	_info_hp(u["hp"], u["max_hp"], Defs.PLAYER_COLOR)
 	var rows: Array = [["Move", "%d hexes" % st.u_move(u)], ["Vision", st.u_vision(u)]]
 	if u["kind"] == "interceptor":
@@ -995,7 +1032,7 @@ func _show_enemy(e: Dictionary) -> void:
 	var sub := "%s altitude" % ("High" if def["alt"] == "high" else "Low")
 	if e["state"] == "rtb":
 		sub += " · returning to base"
-	_info_title(def["name"], sub, IconRect.new(e["kind"], "aircraft", 44, 1.3))
+	_info_title(Defs.enemy_name(e["kind"]), sub, IconRect.new(e["kind"], "aircraft", 44, 1.3))
 	_info_hp(e["hp"], e["max_hp"], Defs.ENEMY_COLOR)
 	var tgt := "—"
 	var t: Dictionary = e["target"]
@@ -1013,15 +1050,15 @@ func _show_enemy(e: Dictionary) -> void:
 		"exit":
 			tgt = "leaving the area"
 	_info_stats([["Speed", "%d hexes / turn" % def["speed"]], ["Payload", def["dmg"] if def["dmg"] > 0 else "none"], ["Intent", tgt]])
-	_info_text("[color=#9fb0c2]%s[/color]" % def["desc"], 12)
+	_info_text("[color=#9fb0c2]%s[/color]" % Defs.enemy_desc(e["kind"]), 12)
 
 
 func _show_landing(lg: Dictionary) -> void:
 	var eta := st.landing_eta(lg)
-	_info_title(lg["name"], "Amphibious landing group", IconRect.new("landing", "glyph", 44, 1.3))
+	_info_title(lg["name"], "Amphibious group (Type 075 / 071)" if Defs.real else "Amphibious landing group", IconRect.new("landing", "glyph", 44, 1.3))
 	_info_hp(lg["hp"], lg["max_hp"], Defs.ENEMY_COLOR)
 	_info_stats([["Heading for", lg["target_name"]], ["Arrives", "in %d turn%s" % [eta, "" if eta == 1 else "s"]], ["Speed", "%d hexes / turn" % Defs.LANDING_SPEED]])
-	_info_text("[color=#9fb0c2]An assault ship, two tank landing ships and an escort. If it reaches the beach, %s falls. Hit it with air strikes, cruise missiles and drone boats; its escorts launch attack helicopters as it closes.[/color]" % lg["target_name"], 12)
+	_info_text("[color=#9fb0c2]%s" % ("An assault ship, landing docks, escorts and requisitioned ferries." if Defs.real else "An assault ship, two tank landing ships and an escort.") + " If it reaches the beach, %s falls. Hit it with air strikes, cruise missiles and drone boats; its escorts launch attack helicopters as it closes.[/color]" % lg["target_name"], 12)
 
 
 func _show_carrier(c: Dictionary) -> void:
@@ -1188,7 +1225,7 @@ func _set_ticker(items: Array) -> void:
 
 func show_comms(beat: Dictionary) -> void:
 	var p: Dictionary = Lore.person(beat["speaker"])
-	var f: Dictionary = Lore.FACTIONS.get(p["faction"], Lore.FACTIONS["tessera"])
+	var f: Dictionary = Lore.faction(p["faction"])
 	for c in _comms_icon_slot.get_children():
 		c.queue_free()
 	_comms_icon_slot.add_child(UITheme.person_emblem(beat["speaker"], 40))

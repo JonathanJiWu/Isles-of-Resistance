@@ -37,13 +37,14 @@ func setup(s: Dictionary) -> void:
 	_t = randf() * 10.0
 	_signs.clear()
 	if kind == "capital":
-		_signs = [["LUMEN", Vector2(-27, -40), Lore.SIGN_COLORS[1]], ["ASSEMBLY", Vector2(20, -24), Lore.SIGN_COLORS[2]]]
+		_signs = [[label.to_upper() if Defs.real else "LUMEN", Vector2(-27, -40), Lore.SIGN_COLORS[1]], ["ASSEMBLY" if not Defs.real else "LEGISLATURE", Vector2(20, -24), Lore.SIGN_COLORS[2]]]
 	elif foundry:
-		_signs = [["TLW · FAB 18", Vector2(-14, -27), Lore.SIGN_COLORS[2]], ["CLEANROOM", Vector2(26, -6), Lore.SIGN_COLORS[1]]]
+		_signs = [["SCIENCE PARK" if Defs.real else "TLW · FAB 18", Vector2(-14, -27), Lore.SIGN_COLORS[2]], ["CLEANROOM", Vector2(26, -6), Lore.SIGN_COLORS[1]]]
 	elif kind == "city":
 		var h: int = absi(hash(label))
+		var signs: Array = Lore.SIGNS_REAL if Defs.real else Lore.SIGNS
 		for k in 2:
-			var txt: String = Lore.SIGNS[(h + k * 7) % Lore.SIGNS.size()]
+			var txt: String = signs[(h + k * 7) % signs.size()]
 			var pos := Vector2(-25, -30) if k == 0 else Vector2(27, -7)
 			_signs.append([txt, pos, Lore.SIGN_COLORS[(h / 3 + k) % Lore.SIGN_COLORS.size()]])
 	if _base == null:

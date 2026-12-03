@@ -8,15 +8,16 @@ signal open_settings
 signal open_help
 
 
-func _init(seed_value: int) -> void:
+## In a campaign mission, "help" reopens the mission briefing instead of the sandbox manual.
+func _init(seed_value: int, mission_title := "") -> void:
 	super(Vector2(380, 0))
-	title("PAUSED", "Map seed %d" % seed_value)
-	for item in [["Resume", "resume"], ["Save Game", "save"], ["How to Play", "help"], ["Settings", "settings"], ["Main Menu", "menu"], ["Quit to Desktop", "quit"]]:
+	title("PAUSED", "Map seed %d" % seed_value if mission_title == "" else mission_title)
+	for item in [["Resume", "resume"], ["Save Game", "save"], ["How to Play" if mission_title == "" else "Mission Briefing", "help"], ["Settings", "settings"], ["Main Menu", "menu"], ["Quit to Desktop", "quit"]]:
 		var b := UITheme.button(item[0], 300, 44)
 		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		b.pressed.connect(_on_item.bind(item[1]))
 		content.add_child(b)
-	var note := UITheme.label("Your campaign autosaves at the start of every turn.", 12, UITheme.TEXT_DIM)
+	var note := UITheme.label("Your game autosaves at the start of every turn.", 12, UITheme.TEXT_DIM)
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	content.add_child(note)
 

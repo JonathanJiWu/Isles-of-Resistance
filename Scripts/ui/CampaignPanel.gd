@@ -1,0 +1,101 @@
+class_name CampaignPanel
+extends Modal
+## Mission select for the story campaign: six missions in order, each unlocked by the one before.
+
+
+func _init() -> void:
+	super(Vector2(900, 0))
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 14)
+	head.add_child(UITheme.person_emblem("duty", 54))
+	var hv := VBoxContainer.new()
+	hv.add_theme_constant_override("separation", -2)
+	hv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hv.add_child(UITheme.label("CAMPAIGN · DEFEND TAIWAN", 28, UITheme.ACCENT, UITheme.font_bold))
+	hv.add_child(UITheme.label("The first two weeks of a war that starts tomorrow. Six short missions, each adding a few new tools.", 14, UITheme.TEXT))
+	head.add_child(hv)
+	content.add_child(head)
+	var note := UITheme.label("Fiction grounded in open-source analysis, not a forecast: real countries, cities and weapon types; every character is invented. Sources are in each mission's debrief.", 12, UITheme.TEXT_DIM)
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note.custom_minimum_size = Vector2(840, 0)
+	content.add_child(note)
+	content.add_child(HSeparator.new())
+	var progress := Session.campaign_progress()
+	for id in Missions.ORDER:
+		content.add_child(_card(id, progress))
+	var foot := HBoxContainer.new()
+	foot.alignment = BoxContainer.ALIGNMENT_END
+	var total := 0
+	for id in progress:
+		total += int(progress[id].get("stars", 0))
+	var stars := UITheme.label("%d / %d stars" % [total, Missions.ORDER.size() * 3], 13, Defs.GOLD, UITheme.font_semibold)
+	stars.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	foot.add_child(stars)
+	var back := UITheme.button("Back", 120, 38)
+	back.pressed.connect(func(): Audio.play("click"); close())
+	foot.add_child(back)
+	content.add_child(foot)
+
+
+func _card(id: String, progress: Dictionary) -> Control:
+	var m: Dictionary = Missions.MISSIONS[id]
+	var unlocked := Session.mission_unlocked(id)
+	var rec: Dictionary = progress.get(id, {})
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", UITheme.box(Color(0.06, 0.1, 0.15, 0.95 if unlocked else 0.6), UITheme.BORDER if unlocked else Color(UITheme.BORDER, 0.35), 1, 6, Vector4(14, 9, 12, 9)))
+	var hb := HBoxContainer.new()
+	hb.add_theme_constant_override("separation", 14)
+	card.add_child(hb)
+	var num := UITheme.label(str(int(m["num"])), 30, UITheme.ACCENT if unlocked else UITheme.TEXT_DIM, UITheme.font_bold)
+	num.custom_minimum_size = Vector2(28, 0)
+	num.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	hb.add_child(num)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 2)
+	vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var title := HBoxContainer.new()
+	title.add_theme_constant_override("separation", 10)
+	title.add_child(UITheme.label(m["title"], 18, UITheme.TEXT if unlocked else UITheme.TEXT_DIM, UITheme.font_bold))
+	title.add_child(UITheme.label("%s · %s" % [m["date"], m["place"]], 12, Defs.GOLD if unlocked else UITheme.TEXT_DIM))
+	vb.add_child(title)
+	var sum := UITheme.label(m["summary"] if unlocked else "Complete the mission before this one to unlock it.", 12, UITheme.TEXT_DIM)
+	sum.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	sum.custom_minimum_size = Vector2(520, 0)
+	vb.add_child(sum)
+	var icons := HBoxContainer.new()
+	icons.add_theme_constant_override("separation", 4)
+	for n in m.get("new", []):
+		var ic := IconRect.new(n["icon"], n["mode"], 24, 0.75 if n["mode"] != "glyph" else 0.95)
+		ic.color = UITheme.ACCENT
+		ic.dimmed = not unlocked
+		ic.tooltip_text = _tool_name(n)
+		icons.add_child(ic)
+	vb.add_child(icons)
+	hb.add_child(vb)
+	var right := VBoxContainer.new()
+	right.alignment = BoxContainer.ALIGNMENT_CENTER
+	right.add_theme_constant_override("separation", 4)
+	var st := int(rec.get("stars", 0))
+	var stars := UITheme.label("★".repeat(st) + "☆".repeat(3 - st), 18, Defs.GOLD if st > 0 else UITheme.TEXT_DIM)
+	stars.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	right.add_child(stars)
+	var b := UITheme.button("Replay" if rec.get("done", false) else "Play", 110, 36)
+	b.disabled = not unlocked
+	b.pressed.connect(func():
+		Audio.play("click")
+		Session.start_mission(id))
+	right.add_child(b)
+	hb.add_child(right)
+	return card
+
+
+## Display name for a "new tools" entry.
+static func _tool_name(n: Dictionary) -> String:
+	match n["mode"]:
+		"structure":
+			return RealNames.STRUCTURES.get(n["icon"], {}).get("name", n["icon"])
+		"unit":
+			return RealNames.UNITS.get(n["icon"], {}).get("name", n["icon"])
+		"aircraft":
+			return RealNames.ENEMIES.get(n["icon"], {}).get("name", n["icon"])
+	return {"stock": "Interceptor stock", "alert": "Ballistic missiles", "recon": "Recon flights", "ally": "Allied support"}.get(n["icon"], String(n["icon"]).capitalize())
