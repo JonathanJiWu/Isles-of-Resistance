@@ -1,6 +1,6 @@
-*The Lantern Strait is closed. A carrier group is holding station in the deep. Tessera's Air Defense Command needs a commander.*
+*Version 1.2 adds a campaign: the defense of Taiwan, in six short missions that teach the game one system at a time.*
 
-**Isles of Resistance** is a turn-based air defense campaign on a hex archipelago. You face an adaptive AI air invasion, in a neon near-future where three powers argue over an island that makes the world's chips.
+**Isles of Resistance** is a turn-based air defense game on a hex map. Defend an island against an adaptive AI air and missile campaign: place guns, radars and missile batteries, fly squadrons, ration interceptors and make hard calls. Play the **Campaign** in the Taiwan Strait, or the open **Skirmish** sandbox in a fictional archipelago.
 
 ## Download
 
@@ -14,29 +14,28 @@
 - **The installer** sets the game up for your account only, so no administrator prompt appears. It adds Start menu and desktop shortcuts. Uninstall it from **Settings → Apps**.
 - **The zip** needs no installation: extract it anywhere and run `IslesOfResistance.exe`.
 - **"Windows protected your PC"?** The game isn't code-signed yet, so SmartScreen warns about new downloads. Click **More info → Run anyway**. You can compare each file against `SHA256SUMS.txt` with `Get-FileHash <file>` in PowerShell.
-- **Saves, Hall of Fame and settings** are kept in `%APPDATA%\Isles of Resistance` and survive updates. To update, run the newer installer over the old one.
+- **Saves, campaign progress, Hall of Fame and settings** are kept in `%APPDATA%\Isles of Resistance` and survive updates. To update, run the newer installer over the old one.
 
 **Requirements:** 64-bit Windows 10 or 11, and a graphics card with OpenGL 3.3 or Direct3D 11. The game falls back to Direct3D 11 automatically when OpenGL isn't available, as on many ARM laptops. About 150 MB of free disk space.
 
-## What's new in 1.1
+## What's new in 1.2
 
-- **A war that escalates.** The conflict climbs and falls through five rungs: Gray Zone, Quarantine, Blockade, Strikes and Assault. Each rung changes what the enemy sends and what it will hit: decoy swarms and loitering munitions, jammers and cruise missiles, ballistic salvos against known bases, and finally landing groups racing for the beaches. Restraint and diplomacy can bring it back down.
-- **Pressure off the battlefield.** A national interceptor stockpile that every SAM shot draws down. An LNG reserve that drains under blockade, with rolling blackouts. Undersea cables whose loss blinds your intelligence. Raid forecasts that are only as good as your intelligence. Thirteen situations, from a tanker stopped for "inspection" to an enemy pilot pulled from the sea, each with real trade-offs and some with deadlines.
-- **New tools.** Shoot-and-scoot SAM and missile launchers, Cicada EW stations, Swiftlet drone boats, hit-to-kill interceptors, emergency interceptor orders, and rebuilding destroyed infrastructure. The enemy gains early-warning planes, EW jets, missile bombers, stealth fighters and amphibious landing groups.
-- **A living archipelago.** Installations you can read at a glance, roads, villages, lighthouses and wind farms, shipping that thins out as the blockade tightens, seasons and weather that matter, and battle damage that stays.
-- **Field Training.** A one-minute interactive tutorial at the start of your first campaign, replayable any time.
-- **Research-based.** The forces and escalation are modeled on open-source analysis of the Taiwan Strait at the level of roles and capabilities, then fictionalized. See [docs/RESEARCH.md](https://github.com/JonathanJiWu/Isles-of-Resistance/blob/v{VERSION}/docs/RESEARCH.md) and [docs/ROSTER_AUDIT.md](https://github.com/JonathanJiWu/Isles-of-Resistance/blob/v{VERSION}/docs/ROSTER_AUDIT.md).
-- **Faster rendering.** Static map layers now draw in a handful of draw calls instead of thousands.
+- **Campaign: Defend Taiwan.** Six short missions tell the story of the first two weeks of a war that starts tomorrow, on a hand-built map of Taiwan with the strait and the Fujian coast to the west. Drone incursions over the north coast, a coast guard "quarantine", cut cables and a gas squeeze, a night of ballistic missiles, an amphibious crossing, and the fight to hold the island.
+- **Learn as you play.** Each mission adds a few tools, threats or decisions, and the interface shows only what you have learned so far. A briefing opens every mission, hints and radio calls explain each mechanic when it first matters, and a debrief awards up to three stars. Missions unlock in order and can be replayed for a better result.
+- **Real places, invented people.** Taiwan, the PRC and PLA, the United States and Japan appear by name, with real cities and weapon types such as Patriot, F-16V, Harpoon, H-6K and J-20. Every character is invented, and no real leader appears or real base is targeted.
+- **The real world, labeled.** Each debrief ends with short notes from open sources, marked Fact, Assessment or Contested, with links. The campaign is fiction grounded in research, not a forecast. Design, sources and boundaries are in [docs/CAMPAIGN.md](https://github.com/JonathanJiWu/Isles-of-Resistance/blob/v{VERSION}/docs/CAMPAIGN.md).
+- **Skirmish.** The full sandbox from 1.1, formerly "New Campaign", is unchanged: random archipelagos, research, cyber ops, carriers, four difficulty levels and the Hall of Fame.
 
-Saves from 1.0 can't be continued in 1.1, because the campaign state has changed. Your Hall of Fame and settings carry over, and returning players aren't sent through Field Training automatically: it's in the main menu.
+Skirmish saves from 1.1 continue in 1.2, and your Hall of Fame and settings carry over.
 
 ## What's in the game
 
-- **Adaptive enemy.** The invader has its own fog of war, routes around your known defenses, and rebuilds each wave to counter your favorite weapons.
-- **Story you play.** Four acts, eight political directives and thirteen situations, each with explicit consequences. You manage Public Resolve, Hesperian Commitment and the Glass Shield over Silica Point. Spend research on cyber ops, follow a live news ticker and intercepted pilot chatter, open the Intel Archive, and reach one of several epilogues.
-- **Strategy.** Generated archipelagos with meaningful terrain, recon flights, an 18-technology research tree, interceptor squadrons, and carrier strikes.
-- **Polish.** Skippable battle animations, procedural music and sound, four difficulty levels with an even ramp, autosave, and a Hall of Fame.
+- **Two ways to play.** The Campaign teaches the game across six scripted missions. Skirmish opens everything at once on a new archipelago every time.
+- **Adaptive enemy.** The attacker has its own fog of war, routes around your known defenses, and rebuilds each raid to counter your favorite weapons.
+- **A war that escalates.** Gray zone, quarantine, blockade, missile strikes and assault. Each rung changes what the enemy sends and what it will hit, from decoy swarms and loitering munitions to ballistic salvos and landing groups.
+- **Pressure off the battlefield.** An interceptor stockpile every missile shot draws down, a gas reserve that drains under blockade, undersea cables whose loss blinds your intelligence, and situations with real trade-offs.
+- **Polish.** Skippable battle animations, procedural music and sound, autosave, a briefing for every mission, and a Hall of Fame for Skirmish.
 
-Full details are in the [README](https://github.com/JonathanJiWu/Isles-of-Resistance#readme). The world bible is in [docs/WORLD.md](https://github.com/JonathanJiWu/Isles-of-Resistance/blob/v{VERSION}/docs/WORLD.md).
+Full details are in the [README](https://github.com/JonathanJiWu/Isles-of-Resistance#readme). The research behind both modes is in [docs/RESEARCH.md](https://github.com/JonathanJiWu/Isles-of-Resistance/blob/v{VERSION}/docs/RESEARCH.md), and Skirmish's world bible is in [docs/WORLD.md](https://github.com/JonathanJiWu/Isles-of-Resistance/blob/v{VERSION}/docs/WORLD.md).
 
 Built with [Godot Engine](https://godotengine.org) 4.4.1. Third-party licenses are in `THIRD-PARTY-NOTICES.txt` next to the game.
