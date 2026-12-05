@@ -6,6 +6,7 @@ func _init():
 	var files := []
 	_collect("res://Scripts", files)
 	_collect("res://tests", files)
+	_collect("res://tools", files)
 	for f in files:
 		var s = load(f)
 		if s == null or not s.can_instantiate():

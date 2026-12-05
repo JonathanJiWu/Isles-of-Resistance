@@ -27,6 +27,7 @@ var ghosts: Node2D
 var air: Node2D
 var overlay_top: DrawLayer
 var effects: Effects
+var _ocean_mat: ShaderMaterial
 var cam: CameraRig
 var ui: CanvasLayer
 var hud: HUD
@@ -73,10 +74,12 @@ func _ready() -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = load("res://Shaders/ocean.gdshader")
 	mat.set_shader_parameter("size", ocean.size)
+	Art.apply_ocean(mat)
 	ocean.material = mat
 	ocean.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	world.add_child(ocean)
 	world.move_child(ocean, 0)
+	_ocean_mat = mat
 	hud.build(state)
 	_connect_hud()
 	Settings.changed.connect(_on_settings_changed)
@@ -397,6 +400,8 @@ func _on_key(k: InputEventKey) -> void:
 		KEY_F1:
 			if _modal == null or not is_instance_valid(_modal):
 				_open_modal(HowToPlayPanel.new() if state.mission.is_empty() else BriefingPanel.new(state, true))
+		KEY_F6:
+			reload_art()
 		_:
 			var n := -1
 			if k.keycode >= KEY_1 and k.keycode <= KEY_9:
@@ -1644,6 +1649,21 @@ func open_directive() -> void:
 			_directive_deferred = true
 		_present_story.call_deferred())
 	_open_modal(p)
+
+
+## Reloads plug-in art from disk (F6), so an artist can see a new file without restarting.
+## Pictures already showing in an open panel (a briefing's mission art) change when it reopens.
+func reload_art() -> void:
+	Art.rescan()
+	for n in s_nodes.values():
+		if is_instance_valid(n):
+			n.refresh_art()
+	if _ocean_mat != null:
+		_ocean_mat.set_shader_parameter("detail_mix", 0.0)
+		Art.apply_ocean(_ocean_mat)
+	# The terrain, decals, aircraft, ships, icons and portraits pick the art up as they redraw.
+	propagate_call("queue_redraw")
+	hud.toast("Art reloaded: %d files from %d folders" % [Art.file_count(), Art.folders().size()])
 
 
 func open_ops() -> void:

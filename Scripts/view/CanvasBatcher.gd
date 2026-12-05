@@ -14,6 +14,11 @@ var _cols := PackedColorArray()
 var _xf := Transform2D.IDENTITY
 var _scale := 1.0
 var _passthrough: Array = []   # [transform, method, args]
+## Optional atlas: when set before drawing, every vertex carries a UV and the mesh is drawn with
+## this texture. Untextured shapes sample `white_uv`, a white texel, so they look as before.
+var texture: Texture2D
+var white_uv := Vector2.ZERO
+var _uvs := PackedVector2Array()
 
 const FEATHER := 1.0
 
@@ -43,6 +48,10 @@ func _tri(a: Vector2, b: Vector2, c: Vector2, ca: Color, cb: Color, cc: Color) -
 	_cols.append(ca)
 	_cols.append(cb)
 	_cols.append(cc)
+	if texture != null:
+		_uvs.append(white_uv)
+		_uvs.append(white_uv)
+		_uvs.append(white_uv)
 
 
 func _quad(a: Vector2, b: Vector2, c: Vector2, d: Vector2, ca: Color, cb: Color, cc: Color, cd: Color) -> void:
@@ -50,7 +59,24 @@ func _quad(a: Vector2, b: Vector2, c: Vector2, d: Vector2, ca: Color, cb: Color,
 	_tri(a, c, d, ca, cc, cd)
 
 
-func draw_colored_polygon(points: PackedVector2Array, color: Color, _uvs = null, _texture = null) -> void:
+## A polygon textured from the atlas (`texture`), with one UV per point.
+func draw_atlas_polygon(points: PackedVector2Array, uvs: PackedVector2Array, color: Color) -> void:
+	if texture == null or points.size() < 3 or uvs.size() != points.size():
+		draw_colored_polygon(points, color)
+		return
+	var idx := Geometry2D.triangulate_polygon(points)
+	for i in range(0, idx.size(), 3):
+		for j in 3:
+			_pts.append(_xf * points[idx[i + j]])
+			_cols.append(color)
+			_uvs.append(uvs[idx[i + j]])
+
+
+## Textured polygons (plug-in art) cannot join the mesh; they are replayed on top, in order.
+func draw_colored_polygon(points: PackedVector2Array, color: Color, uvs = null, tex = null) -> void:
+	if tex != null:
+		_passthrough.append([_xf, "draw_colored_polygon", [points, color, uvs, tex]])
+		return
 	var n := points.size()
 	if n < 3 or color.a <= 0.0:
 		return
@@ -62,7 +88,7 @@ func draw_colored_polygon(points: PackedVector2Array, color: Color, _uvs = null,
 		_tri(points[idx[i]], points[idx[i + 1]], points[idx[i + 2]], color, color, color)
 
 
-func draw_polygon(points: PackedVector2Array, colors: PackedColorArray, _uvs = null, _texture = null) -> void:
+func draw_polygon(points: PackedVector2Array, colors: PackedColorArray, _unused_uvs = null, _unused_texture = null) -> void:
 	if colors.size() <= 1:
 		draw_colored_polygon(points, colors[0] if colors.size() == 1 else Color.WHITE)
 		return
@@ -163,8 +189,8 @@ func draw_string_outline(font: Font, pos: Vector2, text: String, alignment: int 
 	_passthrough.append([_xf, "draw_string_outline", [font, pos, text, alignment, width, font_size, size, modulate, justification_flags, direction, orientation]])
 
 
-func draw_texture(texture: Texture2D, pos: Vector2, modulate: Color = Color.WHITE) -> void:
-	_passthrough.append([_xf, "draw_texture", [texture, pos, modulate]])
+func draw_texture(tex: Texture2D, pos: Vector2, modulate: Color = Color.WHITE) -> void:
+	_passthrough.append([_xf, "draw_texture", [tex, pos, modulate]])
 
 
 # --------------------------------------------------------------------------------------------
@@ -179,6 +205,8 @@ func build() -> ArrayMesh:
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = _pts
 	arrays[Mesh.ARRAY_COLOR] = _cols
+	if texture != null:
+		arrays[Mesh.ARRAY_TEX_UV] = _uvs
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return mesh
@@ -190,7 +218,7 @@ func submit(ci: CanvasItem) -> ArrayMesh:
 	var mesh := build()
 	if mesh != null:
 		ci.draw_set_transform_matrix(Transform2D.IDENTITY)
-		ci.draw_mesh(mesh, null)
+		ci.draw_mesh(mesh, texture)
 	for p in _passthrough:
 		ci.draw_set_transform_matrix(p[0])
 		ci.callv(p[1], p[2])

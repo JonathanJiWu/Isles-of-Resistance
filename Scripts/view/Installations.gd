@@ -33,7 +33,7 @@ const AMBER := Color(1.0, 0.7, 0.25)
 const NEON_PINK := Color(1.0, 0.4, 0.75)
 
 ## How far above the structure's centre the art reaches (for HP bars and labels).
-const HEIGHTS := {"radar": 40.0, "power": 38.0, "capital": 50.0, "city": 32.0, "cable": 30.0, "foundry": 30.0}
+const HEIGHTS := {"radar": 40.0, "power": 38.0, "capital": 50.0, "city": 32.0, "cable": 30.0, "foundry": 30.0, "ewar": 26.0}
 
 
 static func top_extent(kind: String, foundry: bool = false) -> float:
@@ -265,6 +265,7 @@ static func draw_base(ci, info: Dictionary) -> void:
 			"decoy": _decoy(ci, info)
 			"missile": _coastal_battery(ci, info)
 			"laser": _laser(ci, info)
+			"ewar": _ewar(ci, info)
 			"power": _power(ci, info)
 			"cable": _cable(ci, info)
 			_:
@@ -294,6 +295,7 @@ static func draw_live(ci, info: Dictionary, t: float) -> void:
 			"decoy": _decoy_live(ci, t, ph)
 			"missile": _battery_live(ci, info, t, ph)
 			"laser": _laser_live(ci, t, ph)
+			"ewar": _ewar_live(ci, t, ph)
 			"power": _power_live(ci, info, t, ph)
 			"cable": _cable_live(ci, t, ph)
 	var stage: int = info.get("stage", 0)
@@ -308,6 +310,12 @@ static func needs_live(_kind: String) -> bool:
 # --------------------------------------------------------------------------------------------
 # Damage, smoke, fire, ruins
 # --------------------------------------------------------------------------------------------
+
+## Scorch, debris and holes on a damaged installation (also drawn over plug-in art that has no
+## damaged image of its own).
+static func damage_marks(ci, stage: int, seed_value: int, kind: String) -> void:
+	_damage_marks(ci, stage, seed_value, kind)
+
 
 static func _damage_marks(ci, stage: int, seed_value: int, kind: String) -> void:
 	var r := _rng(seed_value * 13 + 7)
@@ -575,6 +583,59 @@ static func _laser_live(ci, t: float, ph: float) -> void:
 	for k in 3:
 		var on := blink(t, 1.0, 0.5, ph + k * 0.33)
 		ci.draw_circle(Vector2(-16 + k * 3, -9.5), 0.8, GREEN_LIGHT if on else Color(0.1, 0.3, 0.15))
+
+
+## Jammer masts of the EW site: [base on the truck bed, height, panel tilt].
+const EWAR_MASTS := [[Vector2(-10.5, -5.5), 17.0, 0.3], [Vector2(7.5, 2.5), 13.0, -0.25]]
+
+
+## Electronic-warfare site: two jammer trucks with telescoping masts and flat panel antennas, a
+## generator under a net and the cables between them.
+static func _ewar(ci, info: Dictionary) -> void:
+	pad(ci, 23.0, GRAVEL, GRAVEL_EDGE)
+	perimeter(ci, 23.0 + 2.5, Defs.PLAYER_COLOR)
+	var cable := Color(0.08, 0.08, 0.1)
+	ci.draw_polyline(PackedVector2Array([Vector2(-12, 10), Vector2(-6, 11), Vector2(2, 9), Vector2(6, 6)]), cable, 1.2, true)
+	ci.draw_polyline(PackedVector2Array([Vector2(-12, 10), Vector2(-15, 5), Vector2(-12, -1)]), cable, 1.2, true)
+	truck(ci, Vector2(-9, -3), 0.35, 13.0, OLIVE)
+	_ewar_mast(ci, EWAR_MASTS[0])
+	truck(ci, Vector2(9, 5), -0.25, 13.0, OLIVE)
+	_ewar_mast(ci, EWAR_MASTS[1])
+	camo_net(ci, Vector2(-12, 11), 6.0, int(info.get("seed", 0)) + 3)
+	box(ci, Vector2(-12, 11), 7.0, 5.0, 4.0, 0.0, OLIVE.darkened(0.05), OLIVE_DARK)
+
+
+static func _ewar_mast(ci, m: Array) -> void:
+	var base: Vector2 = m[0]
+	var h: float = m[1]
+	var top := base + Vector2(0, -h)
+	ci.draw_line(base, base + Vector2(2.0 + h * 0.42, 1.0 + h * 0.2), Color(0, 0, 0, 0.25), 1.4, true)
+	for side in [-1.0, 1.0]:
+		ci.draw_line(base + Vector2(0, -h * 0.6), base + Vector2(side * 6.0, 2.5), Color(0.55, 0.6, 0.64, 0.35), 0.5, true)
+	ci.draw_line(base, base + Vector2(0, -h * 0.55), STEEL_DARK, 1.8, true)
+	ci.draw_line(base + Vector2(0, -h * 0.5), top, STEEL, 1.0, true)
+	# A flat panel antenna facing out, seen at a slant.
+	var right := Vector2(cos(m[2]), sin(m[2]) * 0.5) * 4.0
+	var up := Vector2(0, -3.0)
+	var panel := PackedVector2Array([top - right + up, top + right + up, top + right - up, top - right - up])
+	ci.draw_colored_polygon(panel, Color(0.78, 0.8, 0.8))
+	for k in 2:
+		var f := (k + 1) / 3.0
+		ci.draw_line(panel[0].lerp(panel[1], f), panel[3].lerp(panel[2], f), Color(0.45, 0.5, 0.52, 0.8), 0.6)
+	panel.append(panel[0])
+	ci.draw_polyline(panel, Color(0.3, 0.33, 0.36), 0.8, true)
+
+
+static func _ewar_live(ci, t: float, ph: float) -> void:
+	for i in EWAR_MASTS.size():
+		var m: Array = EWAR_MASTS[i]
+		var top: Vector2 = m[0] + Vector2(0, -m[1])
+		var k := fmod(t * 0.6 + ph + i * 0.5, 1.0)
+		ci.draw_arc(top, 5.0 + k * 14.0, -0.9, 0.9, 10, Color(NEON_PINK, 0.35 * (1.0 - k)), 1.2, true)
+		if blink(t, 1.1, 0.5, ph + i * 0.37):
+			glow(ci, top + Vector2(0, -3.6), NEON_PINK, 0.7, 0.9)
+	if blink(t, 2.4, 0.08, ph + 0.4):
+		glow(ci, Vector2(-9.5, 6.5), RED_LIGHT, 0.7)
 
 
 # --------------------------------------------------------------------------------------------

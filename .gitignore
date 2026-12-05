@@ -9,3 +9,6 @@
 /build/
 /dist/
 /installer/windows/node_modules/
+
+# Art kit output (tools/art_kit.gd --render, --compare)
+/art_kit/

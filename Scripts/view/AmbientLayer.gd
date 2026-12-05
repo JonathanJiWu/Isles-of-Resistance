@@ -130,68 +130,74 @@ func _draw() -> void:
 			Installations.glow(self, top, Installations.RED_LIGHT, 0.9)
 
 
+## Length, width and hull colour of each kind of boat.
+const BOATS := {
+	"container": [26.0, 5.5, Color(0.35, 0.16, 0.16)],
+	"tanker": [28.0, 6.0, Color(0.2, 0.24, 0.3)],
+	"cutter": [15.0, 3.6, Color(0.85, 0.87, 0.9)],
+	"ferry": [14.0, 4.2, Color(0.86, 0.88, 0.9)],
+	"fishing": [8.0, 2.6, Color(0.3, 0.32, 0.36)],
+}
+
+
 func _boat(p: Vector2, rot: float, kind: String) -> void:
-	var len := 8.0
-	var wid := 2.6
-	var hull := Color(0.3, 0.32, 0.36)
-	match kind:
-		"container":
-			len = 26.0
-			wid = 5.5
-			hull = Color(0.35, 0.16, 0.16)
-		"tanker":
-			len = 28.0
-			wid = 6.0
-			hull = Color(0.2, 0.24, 0.3)
-		"cutter":
-			len = 15.0
-			wid = 3.6
-			hull = Color(0.85, 0.87, 0.9)
-		"ferry":
-			len = 14.0
-			wid = 4.2
-			hull = Color(0.86, 0.88, 0.9)
+	var b: Array = BOATS.get(kind, BOATS["fishing"])
+	var length: float = b[0]
+	var width: float = b[1]
 	var ax := Vector2.RIGHT.rotated(rot)
 	var nv := ax.orthogonal()
 	# Wake.
 	for k in 3:
-		var b := p - ax * (len * 0.5 + k * 6.0)
-		draw_line(b + nv * (wid * 0.4 + k * 2.0), b - ax * 5.0 + nv * (wid * 0.6 + k * 3.0), Color(0.8, 0.95, 1.0, 0.18 - k * 0.05), 1.0, true)
-		draw_line(b - nv * (wid * 0.4 + k * 2.0), b - ax * 5.0 - nv * (wid * 0.6 + k * 3.0), Color(0.8, 0.95, 1.0, 0.18 - k * 0.05), 1.0, true)
-	var pts := PackedVector2Array([p - ax * len * 0.5 - nv * wid * 0.5, p + ax * len * 0.32 - nv * wid * 0.5, p + ax * len * 0.5,
-		p + ax * len * 0.32 + nv * wid * 0.5, p - ax * len * 0.5 + nv * wid * 0.5])
+		var w := p - ax * (length * 0.5 + k * 6.0)
+		draw_line(w + nv * (width * 0.4 + k * 2.0), w - ax * 5.0 + nv * (width * 0.6 + k * 3.0), Color(0.8, 0.95, 1.0, 0.18 - k * 0.05), 1.0, true)
+		draw_line(w - nv * (width * 0.4 + k * 2.0), w - ax * 5.0 - nv * (width * 0.6 + k * 3.0), Color(0.8, 0.95, 1.0, 0.18 - k * 0.05), 1.0, true)
+	draw_boat(self, p, rot, kind, t)
+
+
+## Draws one boat (hull, deck detail and running lights, no wake) centered on `p`.
+static func draw_boat(ci: CanvasItem, p: Vector2, rot: float, kind: String, t := 0.0) -> void:
+	if Art.draw(ci, "ships/ambient_" + kind, p, rot):
+		return
+	var b: Array = BOATS.get(kind, BOATS["fishing"])
+	var length: float = b[0]
+	var width: float = b[1]
+	var hull: Color = b[2]
+	var ax := Vector2.RIGHT.rotated(rot)
+	var nv := ax.orthogonal()
+	var pts := PackedVector2Array([p - ax * length * 0.5 - nv * width * 0.5, p + ax * length * 0.32 - nv * width * 0.5, p + ax * length * 0.5,
+		p + ax * length * 0.32 + nv * width * 0.5, p - ax * length * 0.5 + nv * width * 0.5])
 	var sh := PackedVector2Array()
 	for q in pts:
 		sh.append(q + Vector2(1.5, 1.5))
-	draw_colored_polygon(sh, Color(0, 0, 0, 0.3))
-	draw_colored_polygon(pts, hull)
+	ci.draw_colored_polygon(sh, Color(0, 0, 0, 0.3))
+	ci.draw_colored_polygon(pts, hull)
 	match kind:
 		"container":
 			var cols := [Color(0.55, 0.25, 0.2), Color(0.2, 0.35, 0.55), Color(0.6, 0.5, 0.2), Color(0.25, 0.45, 0.35)]
 			for k in 5:
 				var c := p + ax * (-6.0 + k * 3.6)
-				draw_colored_polygon(Icons.xform(PackedVector2Array([Vector2(-1.5, -2), Vector2(1.5, -2), Vector2(1.5, 2), Vector2(-1.5, 2)]), c, rot, 1.0), cols[k % 4])
-			draw_colored_polygon(Icons.xform(PackedVector2Array([Vector2(-2, -2.2), Vector2(2, -2.2), Vector2(2, 2.2), Vector2(-2, 2.2)]), p - ax * 10.0, rot, 1.0), Color(0.88, 0.9, 0.92))
+				ci.draw_colored_polygon(Icons.xform(PackedVector2Array([Vector2(-1.5, -2), Vector2(1.5, -2), Vector2(1.5, 2), Vector2(-1.5, 2)]), c, rot, 1.0), cols[k % 4])
+			ci.draw_colored_polygon(Icons.xform(PackedVector2Array([Vector2(-2, -2.2), Vector2(2, -2.2), Vector2(2, 2.2), Vector2(-2, 2.2)]), p - ax * 10.0, rot, 1.0), Color(0.88, 0.9, 0.92))
 		"tanker":
-			draw_line(p - ax * 8.0, p + ax * 10.0, Color(0.6, 0.55, 0.45), 1.0)
-			draw_colored_polygon(Icons.xform(PackedVector2Array([Vector2(-2, -2.4), Vector2(2, -2.4), Vector2(2, 2.4), Vector2(-2, 2.4)]), p - ax * 11.0, rot, 1.0), Color(0.88, 0.9, 0.92))
+			ci.draw_line(p - ax * 8.0, p + ax * 10.0, Color(0.6, 0.55, 0.45), 1.0)
+			ci.draw_colored_polygon(Icons.xform(PackedVector2Array([Vector2(-2, -2.4), Vector2(2, -2.4), Vector2(2, 2.4), Vector2(-2, 2.4)]), p - ax * 11.0, rot, 1.0), Color(0.88, 0.9, 0.92))
 		"cutter":
-			draw_line(p - ax * 1.0 - nv * 1.9, p + ax * 3.0 + nv * 1.9, Defs.ENEMY_COLOR, 1.4)
-			draw_colored_polygon(Icons.xform(PackedVector2Array([Vector2(-2, -1.4), Vector2(2, -1.4), Vector2(2, 1.4), Vector2(-2, 1.4)]), p - ax * 2.0, rot, 1.0), Color(0.7, 0.72, 0.76))
+			ci.draw_line(p - ax * 1.0 - nv * 1.9, p + ax * 3.0 + nv * 1.9, Defs.ENEMY_COLOR, 1.4)
+			ci.draw_colored_polygon(Icons.xform(PackedVector2Array([Vector2(-2, -1.4), Vector2(2, -1.4), Vector2(2, 1.4), Vector2(-2, 1.4)]), p - ax * 2.0, rot, 1.0), Color(0.7, 0.72, 0.76))
 			if Installations.blink(t, 0.8, 0.5, p.x * 0.01):
-				draw_circle(p - ax * 2.0, 1.2, Color(1.0, 0.3, 0.3, 0.9))
+				ci.draw_circle(p - ax * 2.0, 1.2, Color(1.0, 0.3, 0.3, 0.9))
 		"fishing":
 			var on := 0.75 + 0.25 * sin(t * 1.3 + p.x)
-			draw_circle(p, 5.0, Color(0.9, 1.0, 0.85, 0.08 * on))
-			draw_circle(p + nv * 1.5, 0.9, Color(0.95, 1.0, 0.9, on))
-			draw_circle(p - nv * 1.5, 0.9, Color(0.95, 1.0, 0.9, on))
+			ci.draw_circle(p, 5.0, Color(0.9, 1.0, 0.85, 0.08 * on))
+			ci.draw_circle(p + nv * 1.5, 0.9, Color(0.95, 1.0, 0.9, on))
+			ci.draw_circle(p - nv * 1.5, 0.9, Color(0.95, 1.0, 0.9, on))
 		"ferry":
 			for k in 4:
-				draw_circle(p + ax * (-4.5 + k * 3.0), 0.6, Color(1.0, 0.85, 0.5, 0.9))
+				ci.draw_circle(p + ax * (-4.5 + k * 3.0), 0.6, Color(1.0, 0.85, 0.5, 0.9))
 	# Running lights.
-	draw_circle(p + ax * len * 0.45, 0.7, Color(1, 1, 1, 0.85))
-	draw_circle(p - nv * wid * 0.45, 0.6, Color(1.0, 0.3, 0.3, 0.8))
-	draw_circle(p + nv * wid * 0.45, 0.6, Color(0.3, 1.0, 0.4, 0.8))
+	ci.draw_circle(p + ax * length * 0.45, 0.7, Color(1, 1, 1, 0.85))
+	ci.draw_circle(p - nv * width * 0.45, 0.6, Color(1.0, 0.3, 0.3, 0.8))
+	ci.draw_circle(p + nv * width * 0.45, 0.6, Color(0.3, 1.0, 0.4, 0.8))
 
 
 func _draw_windfarm() -> void:

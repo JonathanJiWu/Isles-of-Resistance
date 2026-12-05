@@ -49,6 +49,9 @@ func _paint() -> void:
 		rng.seed = d["seed"]
 		var p: Vector2 = d["p"]
 		var r: float = d["r"]
+		if Art.draw(_c, "decals/" + String(d["kind"]), p, 0.0, r / (14.0 if d["kind"] == "scorch" else 4.0),
+				Color(1, 1, 1, age_fade), rng.randf() < 0.5):
+			continue
 		match d["kind"]:
 			"scorch":
 				var pts := PackedVector2Array()

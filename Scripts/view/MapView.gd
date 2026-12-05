@@ -85,7 +85,28 @@ func _draw() -> void:
 	_c = null
 
 
+## Plug-in terrain tiles (see Art.terrain_atlas): the tile for hex `h` of terrain `t`, or an
+## empty Rect2 when that terrain is drawn procedurally.
+func _tile(atlas: Dictionary, t: String, h: Vector2i) -> Rect2:
+	var list: Array = atlas.get("tiles", {}).get(t, [])
+	if list.is_empty():
+		return Rect2()
+	return list[int(_hash(h, 3) * list.size()) % list.size()]
+
+
+## Tiles are painted in daylight colours and graded to night like the procedural terrain,
+## unless art.json says "grade": "none".
+func _tile_color(atlas: Dictionary, t: String, h: Vector2i) -> Color:
+	if String(atlas["meta"].get(t, {}).get("grade", "night")) == "none":
+		return Color.WHITE
+	return night(Color.WHITE).lightened((_hash(h, 1) - 0.5) * 0.06)
+
+
 func _paint() -> void:
+	var atlas := Art.terrain_atlas()
+	if not atlas.is_empty():
+		_c.texture = atlas["texture"]
+		_c.white_uv = atlas["white"]
 	var windfarm: Array = env.get("windfarm", [])
 	var fishfarms: Array = env.get("fishfarms", [])
 	var farms: Array = env.get("farms", [])
@@ -95,10 +116,15 @@ func _paint() -> void:
 		if not Defs.TERRAIN[t]["water"]:
 			continue
 		var c := Hex.to_pixel(h)
-		var col: Color = night(Defs.TERRAIN[t]["color"])
-		col.a = 0.42 if t == "deep" else 0.55
-		_c.draw_colored_polygon(Hex.corners(c, Hex.SIZE + 0.6), col)
-		if t == "shallow":
+		var wt := _tile(atlas, t, h)
+		if wt.has_area():
+			var wp := Hex.corners(c, Hex.SIZE + 0.6)
+			_c.draw_atlas_polygon(wp, Art.hex_uvs(wp, c, wt), _tile_color(atlas, t, h))
+		else:
+			var col: Color = night(Defs.TERRAIN[t]["color"])
+			col.a = 0.42 if t == "deep" else 0.55
+			_c.draw_colored_polygon(Hex.corners(c, Hex.SIZE + 0.6), col)
+		if t == "shallow" and not wt.has_area():
 			for k in 3:
 				var p := c + Vector2((_hash(h, k * 9) - 0.5) * 34.0, (_hash(h, k * 9 + 4) - 0.5) * 28.0)
 				_c.draw_circle(p, 2.0 + _hash(h, k) * 2.5, Color(0.25, 0.55, 0.6, 0.12))
@@ -130,14 +156,18 @@ func _paint() -> void:
 		var side := PackedVector2Array([top[1], top[2], top[3],
 			top[3] + Vector2(0, depth), top[2] + Vector2(0, depth), top[1] + Vector2(0, depth)])
 		_c.draw_colored_polygon(side, night(def["side"]))
-		var col: Color = night(def["color"])
-		col = col.lightened((_hash(h, 1) - 0.5) * 0.06)
-		_c.draw_colored_polygon(top, col)
+		var lt := _tile(atlas, t, h)
+		if lt.has_area():
+			_c.draw_atlas_polygon(top, Art.hex_uvs(top, c, lt), _tile_color(atlas, t, h))
+		else:
+			var col: Color = night(def["color"])
+			col = col.lightened((_hash(h, 1) - 0.5) * 0.06)
+			_c.draw_colored_polygon(top, col)
 		_c.draw_polyline(PackedVector2Array([top[3], top[4], top[5], top[0]]), Color(0.5, 0.95, 1.0, 0.1), 1.5, true)
 		_c.draw_polyline(PackedVector2Array([top[0], top[1], top[2], top[3]]), Color(0, 0, 0, 0.12), 1.5, true)
 		if farms.has(h) and not occupied.has(h):
 			_paddies(h, c)
-		else:
+		elif not lt.has_area() or bool(atlas["meta"].get(t, {}).get("decor", false)):
 			_decorate(h, t, c)
 	# Pass 3: roads and bridges.
 	for r in env.get("roads", []):
@@ -165,7 +195,8 @@ func _paint() -> void:
 			Installations.lattice(_c, top_center(tiles, h) + Vector2(10, 2), 18.0, 3.0, 1.0, Color(0.55, 0.6, 0.64))
 	# Pass 5: ruins.
 	for h in ruins:
-		Installations.ruin(_c, String(ruins[h]), top_center(tiles, h), h.x * 31 + h.y * 17)
+		if not Art.draw_ruin(_c, String(ruins[h]), top_center(tiles, h)):
+			Installations.ruin(_c, String(ruins[h]), top_center(tiles, h), h.x * 31 + h.y * 17)
 	# Pass 6: the campaign map's median line and labels.
 	var median: Array = env.get("median", [])
 	if median.size() == 2:

@@ -30,6 +30,18 @@ func _ready() -> void:
 
 
 func _build_background() -> void:
+	var art := Art.tex("ui/menu_background")
+	if art != null:
+		# Plug-in key art replaces the live archipelago.
+		var pic := TextureRect.new()
+		pic.texture = art
+		pic.set_anchors_preset(Control.PRESET_FULL_RECT)
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(pic)
+		_add_shade(0.6)
+		return
 	var vp_container := SubViewportContainer.new()
 	vp_container.set_anchors_preset(Control.PRESET_FULL_RECT)
 	vp_container.stretch = true
@@ -48,6 +60,7 @@ func _build_background() -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = load("res://Shaders/ocean.gdshader")
 	mat.set_shader_parameter("size", ocean.size)
+	Art.apply_ocean(mat)
 	ocean.material = mat
 	_bg_world.add_child(ocean)
 	var hubs: Array = [gen["capital"]]
@@ -94,20 +107,33 @@ func _build_background() -> void:
 	_bg_cam.make_current()
 	for i in 7:
 		_spawn_flyer(true)
-	# Vignette and tint over the backdrop.
+	_add_shade(1.0)
+
+
+## F6 reloads plug-in art from disk and rebuilds the title screen (see docs/ART_GUIDE.md).
+func _unhandled_key_input(e: InputEvent) -> void:
+	if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_F6:
+		Art.rescan()
+		get_tree().reload_current_scene()
+
+
+## Vignette and tint over the backdrop, darker on the left where the menu sits.
+func _add_shade(strength: float) -> void:
 	var shade := ColorRect.new()
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var sh := Shader.new()
 	sh.code = """shader_type canvas_item;
+uniform float strength = 1.0;
 void fragment() {
 	vec2 uv = UV - vec2(0.5);
 	float v = smoothstep(0.25, 0.85, length(uv * vec2(1.0, 1.3)));
 	float left = smoothstep(0.6, 0.05, UV.x) * 0.8;
-	COLOR = vec4(0.01, 0.03, 0.06, clamp(v * 0.75 + left, 0.0, 0.9));
+	COLOR = vec4(0.01, 0.03, 0.06, clamp(v * 0.75 + left, 0.0, 0.9) * strength);
 }"""
 	var sm := ShaderMaterial.new()
 	sm.shader = sh
+	sm.set_shader_parameter("strength", strength)
 	shade.material = sm
 	add_child(shade)
 
@@ -185,14 +211,26 @@ func _build_ui() -> void:
 	title_box.add_theme_constant_override("separation", -26)
 	title_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_child(title_box)
-	var t1 := UITheme.label("ISLES OF", 64, UITheme.TEXT, UITheme.font_bold)
-	var t2 := UITheme.label("RESISTANCE", 80, UITheme.ACCENT, UITheme.font_bold)
-	t1.add_theme_constant_override("outline_size", 10)
-	t1.add_theme_color_override("font_outline_color", Color(0.01, 0.03, 0.06, 0.8))
-	t2.add_theme_constant_override("outline_size", 14)
-	t2.add_theme_color_override("font_outline_color", Color(0.31, 0.82, 0.77, 0.22))
-	title_box.add_child(t1)
-	title_box.add_child(t2)
+	var logo := Art.tex("ui/logo")
+	if logo != null:
+		var lr := TextureRect.new()
+		lr.texture = logo
+		lr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		lr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT
+		lr.custom_minimum_size = Vector2(150.0 * logo.get_width() / maxf(1.0, logo.get_height()), 150)
+		lr.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		lr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		title_box.add_theme_constant_override("separation", 0)
+		title_box.add_child(lr)
+	else:
+		var t1 := UITheme.label("ISLES OF", 64, UITheme.TEXT, UITheme.font_bold)
+		var t2 := UITheme.label("RESISTANCE", 80, UITheme.ACCENT, UITheme.font_bold)
+		t1.add_theme_constant_override("outline_size", 10)
+		t1.add_theme_color_override("font_outline_color", Color(0.01, 0.03, 0.06, 0.8))
+		t2.add_theme_constant_override("outline_size", 14)
+		t2.add_theme_color_override("font_outline_color", Color(0.31, 0.82, 0.77, 0.22))
+		title_box.add_child(t1)
+		title_box.add_child(t2)
 	var sub := UITheme.label("The old order is buffering. A rising power wants its turn. Tessera wants a vote.", 18, UITheme.TEXT)
 	col.add_child(sub)
 	var pro := UITheme.label("Tessera makes nearly every advanced chip on Earth. The Celestine Commonwealth calls it a lost province.\nThe Hesperian Federation calls it “strategically ambiguous.” Tonight, the Commonwealth declared a quarantine.", 14, UITheme.TEXT_DIM)

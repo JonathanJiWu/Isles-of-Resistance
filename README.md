@@ -162,6 +162,7 @@ Every wave is larger than the last, and new weapons arrive with the escalation l
 - **Testing:** a headless GDScript test suite with simulated full games and bot-played missions, plus a rendered mouse-and-keyboard playtest that also drives the campaign screens (`tests/`)
 - **CI/CD:** GitHub Actions runs the test suite on every push (`.github/workflows/tests.yml`). Pushing a version tag builds the Windows x64 and ARM64 installers, plays the exported game, and publishes a GitHub release (`.github/workflows/release.yml`)
 - **Packaging:** Godot export presets for Windows x64 and ARM64 (`export_presets.cfg`), NSIS installers, and a build script that runs on Linux, macOS or Windows (`installer/`)
+- **Art:** everything is drawn in code, and any picture can be replaced by an image file, slot by slot (see [Artwork](#artwork))
 
 The `backend/` folder holds the original C++ server skeleton (WebSocket/REST/SQLite plan) from before the project switched to Godot. The game does not use it; it is kept as a starting point for future online features.
 
@@ -193,9 +194,10 @@ $ godot --headless --path . -s tests/run_tests.gd      # unit tests + simulated 
 $ godot --headless --path . -s tests/run_tests.gd -- --balance   # adds a skirmish balance report
 $ godot --headless --path . -s tests/run_tests.gd -- --missions  # adds a campaign mission report
 ```
-Two more scripts drive the real, rendered game (they need a display, e.g. `xvfb-run` on a server):
+Three more scripts drive the real, rendered game (they need a display, e.g. `xvfb-run` on a server):
 ```sh
 $ godot --path . -s tests/input_playtest.gd -- --sandbox                # plays the game with real mouse/keyboard events
+$ godot --path . -s tests/art_test.gd -- --sandbox                      # installs test images and checks the game shows them
 $ godot --path . -s tests/screenshots.gd -- --sandbox <output_dir>     # captures screenshots of the main screens
 ```
 `--sandbox` keeps these runs away from your real save, settings, campaign progress and Hall of Fame.
@@ -237,6 +239,19 @@ $ godot --headless --path . --export-release "Linux" builds/IslesOfResistance.x8
 ```
 The Web export is a static site that any static host can serve, such as AWS S3 + CloudFront.
 
+## Artwork
+Everything on screen is drawn in code, and any picture can be replaced by an image file, one slot at a time: put `structures/radar.png` into an art folder (on Windows `%APPDATA%\Isles of Resistance\art\`) and press <kbd>F6</kbd> in the game. Whatever has no file keeps its procedural drawing.
+
+- **[docs/ART_GUIDE.md](docs/ART_GUIDE.md)** sets out the requirements (scale, camera, light, palette, naming, content rules, what the game draws on top) and the workflow, including image generators, a review checklist and a production plan.
+- **[docs/art/SLOTS.md](docs/art/SLOTS.md)** lists all 151 slots with their file names, sizes, anchors, briefs and ready-made prompts; **[docs/art/slots.csv](docs/art/slots.csv)** is the same as a production tracker.
+- **The art kit** renders a template and a reference image for every slot, checks deliveries and shows new art next to the old. Every CI run also uploads the rendered kit as the `art-kit` artifact.
+
+```sh
+$ godot --path . -s tools/art_kit.gd -- --render                   # templates, references, contact sheets (needs a display)
+$ godot --headless --path . -s tools/art_kit.gd -- --check=<folder>  # check a delivery
+$ godot --path . -s tools/art_kit.gd -- --compare=<folder>         # procedural and new art side by side
+```
+
 ## Project Structure
 ```
 Scenes/             Main.tscn (title screen) and Game.tscn
@@ -245,7 +260,8 @@ Scripts/
                     Lore (narrative content), Campaign (the story engine: acts, directives, standings,
                     broadcasts, endings),
                     Missions + MissionRules (the Defend Taiwan campaign), TaiwanMap, RealNames
-  view/             MapView, FogView, entity nodes, Effects (particles/projectiles), CameraRig, Icons (vector art)
+  view/             MapView, FogView, entity nodes, Effects (particles/projectiles), CameraRig, Icons (vector art),
+                    Art + ArtSlots (plug-in image files that replace the vector art, slot by slot)
   ui/               HUD, research tree, directives, cyber ops, intel archive, campaign, briefing and
                     debrief panels, modals, MainMenu, theme
   autoload/         Settings, Audio (sound effects & music playback), MusicSynth (procedural composer),
@@ -254,8 +270,11 @@ Scripts/
 Shaders/            animated ocean
 docs/CAMPAIGN.md    the Defend Taiwan campaign: design, learning curve, sources, boundaries
 docs/WORLD.md       Skirmish world bible: setting, factions, characters, tone rules
+docs/ART_GUIDE.md   art requirements and workflow; docs/art/ has every slot's spec and prompts
+Assets/art/         shipped plug-in art (empty until art is approved)
+tools/art_kit.gd    art kit: templates, references, checker, comparison sheets, slot docs
 Assets/fonts/       Chakra Petch (SIL Open Font License)
-tests/              headless tests, test bot, screenshot automation
+tests/              headless tests, test bot, rendered playtest and art test, screenshot automation
 installer/          Windows packaging: build script, NSIS installer, icon/version stamping, release notes
 export_presets.cfg  Windows x64 and ARM64 export presets
 backend/            legacy C++ server skeleton (unused by the game)

@@ -170,10 +170,25 @@ static func kind_color(kind: String) -> Color:
 	return TEXT_DIM
 
 
+## A picture (mission art and the like) cropped to fill `box`, ignoring the mouse.
+static func picture(tex: Texture2D, box: Vector2) -> TextureRect:
+	var pic := TextureRect.new()
+	pic.texture = tex
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	pic.custom_minimum_size = box
+	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return pic
+
+
 ## Emblem IconRect for a person (by Lore id).
 static func person_emblem(person_id: String, size: float = 44.0) -> IconRect:
 	var p: Dictionary = Lore.person(person_id)
 	var f: Dictionary = Lore.faction(p["faction"])
+	if Art.has("portraits/" + person_id):
+		var pic := IconRect.new(person_id, "portrait", size, 1.0)
+		pic.color = f["color"]
+		return pic
 	var icon := IconRect.new(f["emblem"], "emblem", size, size / 30.0)
 	icon.color = f["color"]
 	return icon

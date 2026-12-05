@@ -17,6 +17,8 @@ var _t := 0.0
 var _signs: Array = []
 var _base: DrawLayer
 var _stage := 0
+var _art := {}            # plug-in art for this structure (see Art.structure); {} = procedural
+var _glow: DrawLayer      # additive lights overlay, when the art has one
 
 const ART_SCALE := 1.22
 
@@ -51,13 +53,32 @@ func setup(s: Dictionary) -> void:
 		_base = DrawLayer.new()
 		_base.show_behind_parent = true
 		_base.draw_fn = _draw_base
-		_base.batched = true
 		_base.scale = Vector2(ART_SCALE, ART_SCALE)
 		add_child(_base)
 	_stage = _stage_for(hp, max_hp)
 	info["stage"] = _stage
-	_base.queue_redraw()
+	refresh_art()
 	set_process(true)
+
+
+## Picks up plug-in art (or its removal) and redraws.
+func refresh_art() -> void:
+	_art = Art.structure(kind, info)
+	_base.batched = _art.is_empty()
+	if not _art.is_empty() and _art["lights"] != "":
+		if _glow == null:
+			_glow = DrawLayer.new()
+			var mat := CanvasItemMaterial.new()
+			mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+			_glow.material = mat
+			_glow.draw_fn = _draw_lights
+			add_child(_glow)
+		_glow.visible = true
+		_glow.animate = true
+	elif _glow != null:
+		_glow.visible = false
+		_glow.animate = false
+	_base.queue_redraw()
 
 
 func appear() -> void:
@@ -104,17 +125,35 @@ func _draw_base(l) -> void:
 		var warm := Color(1.0, 0.45, 0.75) if foundry else Color(1.0, 0.6, 0.3)
 		for r in [48.0, 36.0, 25.0]:
 			l.draw_circle(Vector2(0, 4), r, Color(warm, 0.04))
+	if not _art.is_empty():
+		var img := Art.structure_image(_art, _stage)
+		Art.draw(l, img[0], Vector2.ZERO, 0.0, 1.0 / ART_SCALE, Color.WHITE, img[1])
+		if img[2]:
+			Installations.damage_marks(l, _stage, int(info.get("seed", 0)), kind)
+		return
 	Installations.draw_base(l, info)
+
+
+func _draw_lights(l) -> void:
+	var pulse := 0.8 + 0.2 * sin(_t * TAU / maxf(0.1, _art.get("pulse", 2.0)))
+	Art.draw(l, _art["lights"], Vector2.ZERO, 0.0, 1.0, Color(1, 1, 1, pulse), _art["lights_flip"])
 
 
 func _draw() -> void:
 	if kind == "capital" or foundry:
 		_draw_searchlights()
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(ART_SCALE, ART_SCALE))
-	Installations.draw_live(self, info, _t)
+	if _art.is_empty():
+		Installations.draw_live(self, info, _t)
+	else:
+		if _art["anim"] != "":
+			Art.draw(self, _art["anim"], Vector2.ZERO, 0.0, 1.0 / ART_SCALE, Color.WHITE, _art["anim_flip"], Art.anim_frame(_art["anim"], _t))
+		if _stage > 0 and _art["smoke"]:
+			Installations.smoke(self, Vector2(-3, -4), _t, float(int(info.get("seed", 0)) % 97) * 0.13, 1.0 if _stage == 1 else 1.6, _stage >= 2)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	for sg in _signs:
-		_draw_sign(sg[0], sg[1], sg[2])
+	if _art.is_empty() or _art["signs"]:
+		for sg in _signs:
+			_draw_sign(sg[0], sg[1], sg[2])
 	var bar_y := 26.0
 	if hp < max_hp or kind == "capital":
 		EntityNodes.hp_bar(self, Vector2(0, bar_y), 30.0 if kind != "capital" else 38.0, float(hp) / max_hp)
@@ -125,6 +164,8 @@ func _draw() -> void:
 		EntityNodes.outlined_text(self, Vector2(0, 39), label, 11, Color(0.75, 0.85, 0.95, 0.9))
 	if order_ready:
 		var top := -Installations.top_extent(kind, foundry) * ART_SCALE - 6.0
+		if not _art.is_empty() and _art["top"] > 0.0:
+			top = -float(_art["top"]) - 6.0
 		var bob := sin(_t * 3.0) * 2.0
 		var p := Vector2(0, top + bob)
 		draw_circle(p, 9.0, Color(Defs.PLAYER_COLOR, 0.12 + 0.08 * sin(_t * 3.0)))

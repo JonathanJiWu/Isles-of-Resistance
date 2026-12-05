@@ -22,6 +22,7 @@ func _init() -> void:
 	test_campaign_story()
 	test_tension_systems()
 	test_canvas_batcher()
+	test_art_framework()
 	test_taiwan_map()
 	test_story_campaign()
 	test_full_campaigns()
@@ -894,6 +895,266 @@ func test_canvas_batcher() -> void:
 		Installations.draw_base(nb, {"kind": s["kind"], "facing": s.get("facing", -1), "axis": s.get("axis", 0), "seed": 7, "foundry": s.get("foundry", false), "stage": 0, "style": ""})
 	check(nb.vertex_count() > 1000, "installation art records into the batch")
 
+
+# --------------------------------------------------------------------------------------------
+# Plug-in art (Scripts/view/Art.gd, ArtSlots.gd, tools/art_kit.gd)
+# --------------------------------------------------------------------------------------------
+
+func test_art_framework() -> void:
+	section("plug-in art: the slot catalogue")
+	var seen := {}
+	var dupes: Array = []
+	var bad: Array = []
+	for s in ArtSlots.all():
+		if seen.has(s["id"]):
+			dupes.append(s["id"])
+		seen[s["id"]] = true
+		var size: Vector2 = s["size"]
+		var a: Vector2 = s["anchor"]
+		if size.x <= 0 or size.y <= 0 or a.x < 0 or a.y < 0 or a.x > size.x or a.y > size.y or String(s["brief"]).strip_edges() == "":
+			bad.append(s["id"])
+	check(dupes.is_empty(), "slot ids are unique %s" % [dupes])
+	check(bad.is_empty(), "every slot has a canvas, an anchor on it and a brief %s" % [bad])
+	var missing: Array = []
+	var need: Array = ["structures/city_towers", "structures/city_oldtown", "structures/city_port", "structures/foundry",
+		"structures/ruin", "terrain/ocean", "terrain/mainland", "ui/menu_background", "ui/logo"]
+	for k in Defs.STRUCTURES:
+		need.append_array(["structures/" + k, "icons/structures/" + k])
+	for k in Defs.ENEMIES:
+		need.append_array(["aircraft/" + k, "icons/enemies/" + k])
+	for k in Defs.UNITS:
+		need.append_array(["aircraft/" + k if k == "interceptor" else "ships/" + k, "icons/units/" + k])
+	for k in Lore.PEOPLE.keys() + Missions.PEOPLE.keys():
+		need.append("portraits/" + k)
+	for k in Missions.MISSIONS:
+		need.append("missions/" + k)
+	for t in GameState.create(4242, "veteran").tiles.values():
+		need.append("terrain/" + t)
+	for role in LandingNode.SHIPS:
+		need.append("ships/landing_" + role)
+	for kind in AmbientLayer.BOATS:
+		need.append("ships/ambient_" + kind)
+	for n in need:
+		if not ArtSlots.has_slot(n) and not missing.has(n):
+			missing.append(n)
+	check(missing.is_empty(), "everything the game draws has a slot; missing %s" % [missing])
+	for k in ArtSlots.FACING:
+		check(ArtSlots.spec("structures/" + k).get("facing", false), "%s takes facing variants" % k)
+	check(ArtSlots.pixels("structures/radar") == Vector2i(384, 448), "a structure is 384 × 448 px at 4 px per unit")
+	check(ArtSlots.pixels("fx/explosion") == Vector2i(192, 192), "effects are made at 2 px per unit, per frame")
+
+	section("plug-in art: file names")
+	var p := ArtSlots.parse("structures/harbor_f3_damaged")
+	check(p["slot"] == "structures/harbor" and p["facing"] == 3 and p["state"] == "damaged" and p["error"] == "", "slot, facing and state are read from the name")
+	p = ArtSlots.parse("real/aircraft/bomber")
+	check(p["slot"] == "aircraft/bomber" and p["real"] and p["error"] == "", "real/ marks the campaign version")
+	p = ArtSlots.parse("structures/city_port_f1_lights")
+	check(p["slot"] == "structures/city_port" and p["facing"] == 1 and p["state"] == "lights", "slot names may contain underscores")
+	p = ArtSlots.parse("terrain/plains_3")
+	check(p["slot"] == "terrain/plains" and p["variant"] == 3 and p["error"] == "", "numbered variants")
+	check(ArtSlots.parse("aircraft/gunship_anim")["state"] == "anim", "animation strips")
+	check(ArtSlots.parse("structures/radar_ruin")["state"] == "ruin", "ruins")
+	for wrong in ["structures/radar_f2", "structures/harbor_f6", "terrain/plains_5", "aircraft/bomber_damaged",
+			"structures/castle", "structures/harbor_damaged_f3", "icons/structures/nothing"]:
+		check(ArtSlots.parse(wrong)["error"] != "", "\"%s\" is rejected" % wrong)
+	check(ArtSlots.slot_of("icons/glyphs/supplies") == "icons/glyphs/supplies", "icon slots are found by their full path")
+
+	section("plug-in art: loading, placement and fallbacks")
+	var dir := OS.get_user_data_dir().path_join("art_unit_test")
+	var dir2 := OS.get_user_data_dir().path_join("art_unit_test_2")
+	_rm_tree(dir)
+	_rm_tree(dir2)
+	# Opaque from 24 units below the top of the canvas: the art reaches 48 units above the anchor.
+	_art_png(dir, "structures/harbor", Vector2i(384, 448), Rect2i(48, 96, 288, 300), Color.RED)
+	_art_png(dir, "structures/harbor_f1", Vector2i(384, 448), Rect2i(48, 96, 288, 300), Color.GREEN)
+	_art_png(dir, "structures/harbor_damaged", Vector2i(384, 448), Rect2i(48, 96, 288, 300), Color.ORANGE)
+	_art_png(dir, "structures/flak", Vector2i(384, 448), Rect2i(48, 96, 288, 300), Color.RED)
+	_art_png(dir, "structures/radar", Vector2i(384, 448), Rect2i(48, 96, 288, 300), Color.RED)
+	_art_png(dir, "structures/radar_lights", Vector2i(384, 448), Rect2i(150, 100, 20, 20), Color.WHITE)
+	_art_png(dir, "structures/city", Vector2i(384, 448), Rect2i(48, 96, 288, 300), Color.GRAY)
+	_art_png(dir, "structures/city_oldtown", Vector2i(384, 448), Rect2i(48, 96, 288, 300), Color.BROWN)
+	_art_png(dir, "aircraft/bomber", Vector2i(192, 192), Rect2i(20, 60, 150, 70), Color.WHITE)
+	_art_png(dir, "real/aircraft/bomber", Vector2i(192, 192), Rect2i(20, 60, 150, 70), Color.BLUE)
+	_art_png(dir, "aircraft/Fighter.PNG", Vector2i(192, 192), Rect2i(20, 60, 150, 70), Color.WHITE)
+	_art_png(dir, "fx/explosion", Vector2i(192 * 8, 192), Rect2i(0, 0, 192 * 8, 192), Color.YELLOW)
+	_art_png(dir, "terrain/plains", Vector2i(256, 288), Rect2i(0, 0, 256, 288), Color.YELLOW)
+	_art_png(dir, "terrain/plains_2", Vector2i(256, 288), Rect2i(0, 0, 256, 288), Color.GREEN_YELLOW)
+	_art_png(dir, "terrain/forest", Vector2i(256, 288), Rect2i(0, 0, 256, 288), Color.DARK_GREEN)
+	_art_png(dir, "icons/structures/flak", Vector2i(128, 128), Rect2i(16, 16, 96, 96), Color.ORANGE)
+	_art_png(dir, "icons/glyphs/supplies", Vector2i(128, 128), Rect2i(16, 16, 96, 96), Color.WHITE)
+	_art_png(dir, "icons/glyphs/research", Vector2i(128, 128), Rect2i(16, 16, 96, 96), Color.WHITE)
+	_art_png(dir2, "aircraft/bomber", Vector2i(192, 192), Rect2i(20, 60, 150, 70), Color.PURPLE)
+	_art_json(dir, {"structures/flak": {"mirror": false}, "fx/explosion": {"fps": 16}, "icons/glyphs/research": {"tint": false},
+		"real/aircraft/bomber": {"fps": 4}})
+	var was_real := Defs.real
+	Defs.real = false
+	Art.extra_dirs = [dir]
+	Art.standard_dirs = false
+	Art.rescan()
+	check(Art.file_count() == 18 and Art.folders() == [dir], "the folder's 18 images are found (%d)" % Art.file_count())
+	check(Art.has("structures/harbor") and not Art.has("structures/sam"), "an installed slot has art; the others stay procedural")
+	check(Art.has("aircraft/fighter"), "file names match whatever their case")
+	var t := Art.tex("structures/harbor")
+	check(t != null and t.get_width() == 384 and t.get_height() == 448, "images load at their own size")
+	check(is_equal_approx(Art.top("structures/harbor"), 48.0), "the art's height above the anchor is measured (%.1f)" % Art.top("structures/harbor"))
+
+	var b := CanvasBatcher.new()
+	check(Art.draw(b, "aircraft/bomber", Vector2(100, 50)), "an installed image draws")
+	var pts: PackedVector2Array = b._passthrough[0][2][0]
+	check(pts[0].is_equal_approx(Vector2(76, 26)) and pts[2].is_equal_approx(Vector2(124, 74)), "it is placed by its anchor")
+	b = CanvasBatcher.new()
+	Art.draw(b, "aircraft/bomber", Vector2.ZERO, PI / 2)
+	pts = b._passthrough[0][2][0]
+	check(pts[0].is_equal_approx(Vector2(24, -24)), "and rotated about it")
+	b = CanvasBatcher.new()
+	Art.draw(b, "structures/harbor", Vector2.ZERO, 0.0, 1.0, Color.WHITE, true)
+	pts = b._passthrough[0][2][0]
+	var uvs: PackedVector2Array = b._passthrough[0][2][2]
+	check(pts[0].is_equal_approx(Vector2(-48, -72)) and uvs[0] == Vector2(1, 0), "mirroring flips the image about the anchor")
+	check(not Art.draw(b, "aircraft/drone", Vector2.ZERO), "a slot without an image draws nothing (the caller draws it procedurally)")
+
+	check(Art.frames("fx/explosion") == 8, "a strip's frames are counted from its width (%d)" % Art.frames("fx/explosion"))
+	check(Art.anim_frame("fx/explosion", 0.25) == 4, "art.json sets the frame rate")
+	b = CanvasBatcher.new()
+	Art.draw(b, "fx/explosion", Vector2.ZERO, 0.0, 1.0, Color.WHITE, false, 3)
+	uvs = b._passthrough[0][2][2]
+	check(is_equal_approx(uvs[0].x, 0.375) and is_equal_approx(uvs[1].x, 0.5), "a strip draws one frame")
+
+	var a := Art.structure("harbor", {"facing": 0})
+	check(a.get("key") == "structures/harbor" and not a["flip"], "a coastal site with the sea to the east uses the image as it is")
+	a = Art.structure("harbor", {"facing": 3})
+	check(a.get("key") == "structures/harbor" and a["flip"], "with the sea to the west it is mirrored")
+	a = Art.structure("harbor", {"facing": 1})
+	check(a.get("key") == "structures/harbor_f1" and not a["flip"], "a facing variant replaces the mirrored copy")
+	check(Art.structure_image(a, 1) == ["structures/harbor_damaged", false, false], "a damage image replaces the procedural marks")
+	check(Art.structure_image(a, 2)[0] == "structures/harbor_damaged", "without a critical image the damaged one stays")
+	check(Art.structure_image(Art.structure("radar", {}), 1) == ["structures/radar", false, true], "without damage images the marks are drawn over the art")
+	check(not Art.structure("flak", {"facing": 3})["flip"], "art.json can forbid mirroring")
+	check(Art.structure("radar", {})["lights"] == "structures/radar_lights", "a lights overlay is picked up")
+	check(Art.structure("city", {"style": "oldtown"})["slot"] == "structures/city_oldtown", "a city style has its own image")
+	check(Art.structure("city", {"style": "towers"})["slot"] == "structures/city", "other styles fall back to the generic city")
+	check(Art.structure("city", {"foundry": true})["slot"] == "structures/city", "so does the foundry")
+	check(Art.structure("sam", {"facing": 0}).is_empty(), "a structure without art stays procedural")
+
+	check(Art.icon_key("structure", "flak") == "icons/structures/flak" and Art.icon_key("structure", "radar") == "", "build icons are found, or left to the procedural ones")
+	check(Art.icon_tinted("icons/glyphs/supplies") and not Art.icon_tinted("icons/glyphs/research"), "glyphs are tinted unless art.json says not")
+
+	var atlas := Art.terrain_atlas()
+	check(not atlas.is_empty() and atlas["tiles"].get("plains", []).size() == 2 and atlas["tiles"].get("forest", []).size() == 1,
+		"terrain tiles and their variants are packed into one atlas")
+	if not atlas.is_empty():
+		var uv: Rect2 = atlas["tiles"]["plains"][0]
+		var c := Vector2(300, 200)
+		check(Art.hex_uvs(PackedVector2Array([c]), c, uv)[0].is_equal_approx(uv.get_center()), "a hex's center maps to its tile's center")
+
+	check(not Art.path_of("aircraft/bomber").contains("/real/"), "Skirmish uses the shared image")
+	Defs.real = true
+	check(Art.path_of("aircraft/bomber").contains("/real/"), "the campaign prefers the real/ version")
+	check(int(Art.meta("aircraft/bomber").get("fps", 0)) == 4, "and its art.json entry")
+	Defs.real = false
+	check(not Art.meta("aircraft/bomber").has("fps"), "which Skirmish ignores")
+
+	Art.extra_dirs = [dir2, dir]
+	Art.rescan()
+	check(Art.path_of("aircraft/bomber").begins_with(dir2), "the first folder searched wins")
+	Art.enabled = false
+	check(not Art.has("structures/harbor") and Art.structure("harbor", {"facing": 0}).is_empty() and Art.icon_key("structure", "flak") == ""
+		and Art.terrain_atlas().is_empty(), "with art turned off everything is procedural")
+	Art.enabled = true
+	Art.extra_dirs = []
+	Art.rescan()
+	check(not Art.has("structures/harbor"), "art taken away is gone after a rescan")
+	Art.standard_dirs = true
+	Art.rescan()
+	Defs.real = was_real
+
+	section("plug-in art: the art kit")
+	var Kit = load("res://tools/art_kit.gd")
+	check(Kit != null, "the art kit compiles")
+	if Kit == null:
+		return
+	var empty: Array = []
+	for s in ArtSlots.all():
+		var pr: String = Kit.prompt(s)
+		if pr.length() < 60 or Kit.negative(s) == "" or Kit.priority(s["id"]) < 1 or Kit.priority(s["id"]) > 3:
+			empty.append(s["id"])
+		if s["cat"] == "structures" and not String(Kit.state_prompt(s, "damaged")).contains(ArtSlots.DAMAGE["damaged"]):
+			empty.append(s["id"] + " (damaged)")
+	check(empty.is_empty(), "every slot has a prompt, a negative prompt and a priority %s" % [empty])
+	check(String(Kit.prompt(ArtSlots.spec("aircraft/bomber"), true)).contains("H-6K"), "campaign prompts add the real-world look")
+	check(Kit.ratio(ArtSlots.spec("structures/radar")) == "6:7", "aspect ratios are reduced (%s)" % Kit.ratio(ArtSlots.spec("structures/radar")))
+	var md := FileAccess.get_file_as_string("res://docs/art/SLOTS.md").replace("\r\n", "\n")
+	var csv := FileAccess.get_file_as_string("res://docs/art/slots.csv").replace("\r\n", "\n")
+	check(md == Kit.slots_md() and csv == Kit.slots_csv(),
+		"docs/art/SLOTS.md and slots.csv match the catalogue (regenerate: godot --headless --path . -s tools/art_kit.gd -- --docs)")
+
+	var chk := OS.get_user_data_dir().path_join("art_unit_check")
+	_rm_tree(chk)
+	_art_png(chk, "structures/radar", Vector2i(384, 448), Rect2i(48, 96, 288, 300), Color.RED)
+	_art_png(chk, "structures/flak", Vector2i(400, 400), Rect2i(48, 96, 288, 300), Color.RED)
+	_art_png(chk, "aircraft/drone", Vector2i(192, 192), Rect2i(0, 0, 192, 192), Color.GRAY)
+	_art_png(chk, "aircraft/kitefang", Vector2i(40, 40), Rect2i(10, 10, 20, 20), Color.GRAY)
+	_art_png(chk, "aircraft/aew", Vector2i(72, 72), Rect2i(10, 10, 50, 50), Color.GRAY)
+	_art_png(chk, "icons/glyphs/supplies", Vector2i(128, 128), Rect2i(16, 16, 96, 96), Color.RED)
+	_art_png(chk, "terrain/plains", Vector2i(256, 288), Rect2i(0, 0, 60, 60), Color.YELLOW)
+	_art_png(chk, "terrain/deep", Vector2i(256, 288), Rect2i(0, 0, 256, 288), Color.NAVY_BLUE)
+	_art_png(chk, "fx/airburst", Vector2i(64, 64), Rect2i(8, 8, 48, 48), Color.ORANGE)
+	var ocean := Image.create(256, 256, false, Image.FORMAT_RGBA8)
+	for x in 256:
+		ocean.fill_rect(Rect2i(x, 0, 1, 256), Color(0.0, 0.1, x / 255.0))
+	ocean.save_png(chk.path_join("terrain/ocean.png"))
+	_art_png(chk, "structures/radar_f2", Vector2i(384, 448), Rect2i(48, 96, 288, 300), Color.RED)
+	_art_png(chk, "structures/castle", Vector2i(384, 448), Rect2i(48, 96, 288, 300), Color.RED)
+	var expect := {
+		"structures/radar": "", "structures/flak": "error:wrong shape", "aircraft/drone": "error:no transparency",
+		"aircraft/kitefang": "error:too small", "aircraft/aew": "warn:low resolution",
+		"icons/glyphs/supplies": "warn:the game colours this icon", "terrain/plains": "warn:of the hexagon is transparent",
+		"terrain/deep": "warn:overlays", "fx/airburst": "warn:only one frame", "terrain/ocean": "warn:do not wrap",
+		"structures/radar_f2": "error:no facing variants", "structures/castle": "error:no slot",
+	}
+	for key in expect:
+		var res: Array = Kit.check_file(chk.path_join(key + ".png"), key + ".png")
+		var want: String = expect[key]
+		if want == "":
+			check(res.is_empty(), "the checker passes a correct %s (%s)" % [key, res])
+			continue
+		var level := want.get_slice(":", 0)
+		var text := want.get_slice(":", 1)
+		var hit := res.any(func(r): return r[0] == level and String(r[1]).contains(text))
+		check(hit, "the checker reports \"%s\" for %s (%s)" % [text, key, res])
+	_art_json(chk, {"structures/radar": {"fps": "fast", "sparkle": true}, "structures/nothing": {}})
+	var meta := {}
+	var mres: Array = Kit.check_meta(chk, meta)
+	check(mres.size() == 3 and meta.has("structures/radar"), "the checker reads art.json and flags unknown slots, options and wrong types (%s)" % [mres])
+	_rm_tree(chk)
+	_rm_tree(dir)
+	_rm_tree(dir2)
+
+
+## A test image: transparent, with `rect` filled in `col`.
+static func _art_png(dir: String, key: String, size: Vector2i, rect: Rect2i, col: Color) -> void:
+	var img := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
+	img.fill_rect(rect, col)
+	var path := dir.path_join(key if key.get_extension() != "" else key + ".png")
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	img.save_png(path)
+
+
+static func _art_json(dir: String, data: Dictionary) -> void:
+	DirAccess.make_dir_recursive_absolute(dir)
+	var f := FileAccess.open(dir.path_join(Art.META_FILE), FileAccess.WRITE)
+	f.store_string(JSON.stringify(data))
+	f.close()
+
+
+static func _rm_tree(dir: String) -> void:
+	if not DirAccess.dir_exists_absolute(dir):
+		return
+	for sub in DirAccess.get_directories_at(dir):
+		_rm_tree(dir.path_join(sub))
+	for f in DirAccess.get_files_at(dir):
+		DirAccess.remove_absolute(dir.path_join(f))
+	DirAccess.remove_absolute(dir)
 
 func test_taiwan_map() -> void:
 	section("taiwan map and a western threat")

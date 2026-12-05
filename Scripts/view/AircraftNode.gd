@@ -119,12 +119,14 @@ func _draw() -> void:
 		EntityNodes.hp_bar(self, Vector2(0, -18), 24.0, float(hp) / max_hp, Defs.ENEMY_COLOR.lerp(Color.WHITE, 0.2))
 
 
-const _WINGSPAN := {"bomber": 15.0, "fighter": 9.0, "drone": 8.0, "stealth": 14.0, "gunship": 0.0, "missile": 0.0,
+## Half the wingspan in world units: the blinking navigation lights sit at the wingtips, 4 units
+## behind the centre. Plug-in aircraft art puts its wingtips here (the art kit marks them).
+const WINGSPAN := {"bomber": 15.0, "fighter": 9.0, "drone": 8.0, "stealth": 14.0, "gunship": 0.0, "missile": 0.0,
 	"decoy": 8.0, "kitefang": 0.0, "jammer": 9.5, "aew": 13.0}
 
 
 func _draw_nav_lights(bob: Vector2) -> void:
-	var span: float = _WINGSPAN.get(kind, 0.0)
+	var span: float = WINGSPAN.get(kind, 0.0)
 	if span <= 0.0 or _dying:
 		return
 	var blink := 0.6 + 0.4 * sin(_t * 4.0 + id)

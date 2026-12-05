@@ -13,6 +13,9 @@ func _init(st: GameState, reopened := false) -> void:
 	var p: Dictionary = Lore.person(m.get("speaker", "duty"))
 	var f: Dictionary = Lore.faction(p["faction"])
 	panel.add_theme_stylebox_override("panel", UITheme.box(Color(0.04, 0.07, 0.11, 0.98), f["color"], 2, 8, Vector4(26, 18, 26, 18)))
+	var art := Art.tex("missions/" + String(m.get("id", "")))
+	if art != null:
+		content.add_child(UITheme.picture(art, Vector2(848, 150)))
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 14)
 	head.add_child(UITheme.person_emblem(m.get("speaker", "duty"), 56))
@@ -88,3 +91,4 @@ func _init(st: GameState, reopened := false) -> void:
 		close())
 	foot.add_child(go)
 	content.add_child(foot)
+

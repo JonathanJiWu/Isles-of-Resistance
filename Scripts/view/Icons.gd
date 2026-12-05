@@ -85,7 +85,17 @@ static func poly(ci: CanvasItem, pts: PackedVector2Array, fill: Color, line: Col
 # Aircraft and ships
 # --------------------------------------------------------------------------------------------
 
-static func aircraft(ci: CanvasItem, kind: String, c: Vector2, rot: float, s: float, t: float, enemy: bool = true, alpha: float = 1.0) -> void:
+static func aircraft(ci, kind: String, c: Vector2, rot: float, s: float, t: float, enemy: bool = true, alpha: float = 1.0) -> void:
+	if Art.draw(ci, "aircraft/" + kind, c, rot, s, Color(1, 1, 1, alpha)):
+		# Plug-in art: keep only the generic moving parts the image leaves to the game.
+		var anim := "aircraft/%s_anim" % kind
+		if Art.has(anim):
+			Art.draw(ci, anim, c, rot, s, Color(1, 1, 1, alpha), false, Art.anim_frame(anim, t))
+		elif kind == "gunship":
+			_rotor(ci, c, rot, s, t, alpha)
+		if kind == "missile":
+			_exhaust(ci, c, rot, s, t, alpha)
+		return
 	var fill := ENEMY_FILL if enemy else Defs.PLAYER_COLOR
 	var line := ENEMY_LINE if enemy else Color(0.02, 0.2, 0.22)
 	if kind == "stealth":
@@ -101,19 +111,11 @@ static func aircraft(ci: CanvasItem, kind: String, c: Vector2, rot: float, s: fl
 			ci.draw_line(tail_end + Vector2.UP.rotated(rot) * 3.0 * s, tail_end - Vector2.UP.rotated(rot) * 3.0 * s, Color(line, line.a), 1.5 * s, true)
 			poly(ci, pts, fill, line)
 			ci.draw_circle(c + Vector2.RIGHT.rotated(rot) * 5.0 * s, 2.0 * s, Color(0.6, 0.85, 1.0, 0.8 * alpha))
-			var spin := t * 28.0
-			for k in 2:
-				var a := spin + k * PI * 0.5
-				var d := Vector2.RIGHT.rotated(a) * 13.0 * s
-				ci.draw_line(c - d, c + d, Color(0.1, 0.1, 0.1, 0.55 * alpha), 1.6 * s, true)
-			ci.draw_arc(c, 13.0 * s, 0, TAU, 24, Color(1, 1, 1, 0.08 * alpha), 6.0 * s, true)
+			_rotor(ci, c, rot, s, t, alpha)
 		"missile":
 			poly(ci, pts, Color(0.85, 0.85, 0.8, alpha), line)
 			ci.draw_line(c + Vector2.RIGHT.rotated(rot) * 6.0 * s, c + Vector2.RIGHT.rotated(rot) * 9.0 * s, Color(fill, alpha), 3.0 * s)
-			var flick := 0.7 + 0.3 * sin(t * 40.0)
-			var back := c + Vector2.RIGHT.rotated(rot) * -9.5 * s
-			var flame := PackedVector2Array([back + Vector2.UP.rotated(rot) * 1.5 * s, back - Vector2.UP.rotated(rot) * 1.5 * s, back - Vector2.RIGHT.rotated(rot) * 7.0 * s * flick])
-			ci.draw_colored_polygon(flame, Color(1.0, 0.7, 0.2, 0.9 * alpha))
+			_exhaust(ci, c, rot, s, t, alpha)
 		"aew":
 			poly(ci, pts, fill, line)
 			var dome := c + Vector2(-2, 0).rotated(rot) * s
@@ -142,7 +144,27 @@ static func aircraft(ci: CanvasItem, kind: String, c: Vector2, rot: float, s: fl
 				ci.draw_circle(c + Vector2(4, 0).rotated(rot) * s, 1.6 * s, Color(0.85, 1.0, 1.0, 0.9 * alpha))
 
 
+## The spinning main rotor of a helicopter: two blades and a blur disc.
+static func _rotor(ci, c: Vector2, _rot: float, s: float, t: float, alpha: float) -> void:
+	var spin := t * 28.0
+	for k in 2:
+		var a := spin + k * PI * 0.5
+		var d := Vector2.RIGHT.rotated(a) * 13.0 * s
+		ci.draw_line(c - d, c + d, Color(0.1, 0.1, 0.1, 0.55 * alpha), 1.6 * s, true)
+	ci.draw_arc(c, 13.0 * s, 0, TAU, 24, Color(1, 1, 1, 0.08 * alpha), 6.0 * s, true)
+
+
+## A missile's flickering exhaust flame, behind its tail (9.5 units back from the centre).
+static func _exhaust(ci, c: Vector2, rot: float, s: float, t: float, alpha: float) -> void:
+	var flick := 0.7 + 0.3 * sin(t * 40.0)
+	var back := c + Vector2.RIGHT.rotated(rot) * -9.5 * s
+	var flame := PackedVector2Array([back + Vector2.UP.rotated(rot) * 1.5 * s, back - Vector2.UP.rotated(rot) * 1.5 * s, back - Vector2.RIGHT.rotated(rot) * 7.0 * s * flick])
+	ci.draw_colored_polygon(flame, Color(1.0, 0.7, 0.2, 0.9 * alpha))
+
+
 static func shadow(ci: CanvasItem, kind: String, c: Vector2, rot: float, s: float, alpha: float = 1.0) -> void:
+	if Art.draw(ci, "aircraft/" + kind, c, rot, s, Color(0, 0, 0, 0.25 * alpha)):
+		return
 	if kind == "gunship":
 		ci.draw_circle(c, 7.0 * s, Color(0, 0, 0, 0.25 * alpha))
 		return
@@ -150,6 +172,8 @@ static func shadow(ci: CanvasItem, kind: String, c: Vector2, rot: float, s: floa
 
 
 static func frigate(ci: CanvasItem, c: Vector2, rot: float, s: float, alpha: float = 1.0) -> void:
+	if Art.draw(ci, "ships/frigate", c, rot, s, Color(1, 1, 1, alpha)):
+		return
 	var hull := xform(shape("frigate"), c, rot, s)
 	poly(ci, hull, Color(0.62, 0.72, 0.76, alpha), Color(0.05, 0.12, 0.15, alpha))
 	var deck := xform(PackedVector2Array([Vector2(-6, -3), Vector2(4, -3), Vector2(4, 3), Vector2(-6, 3)]), c, rot, s)
@@ -168,13 +192,23 @@ static func droneboat(ci: CanvasItem, c: Vector2, rot: float, s: float, alpha: f
 		var bob := sin(t * 3.0 + k * 1.7) * 0.6
 		ci.draw_line(p - ax * 5.0 * s + nv * 1.5 * s, p - ax * 11.0 * s + nv * 3.5 * s, Color(1, 1, 1, 0.3 * alpha), 1.0 * s)
 		ci.draw_line(p - ax * 5.0 * s - nv * 1.5 * s, p - ax * 11.0 * s - nv * 3.5 * s, Color(1, 1, 1, 0.3 * alpha), 1.0 * s)
-		var hull := xform(PackedVector2Array([Vector2(6, 0), Vector2(2, -2), Vector2(-5, -2), Vector2(-5, 2), Vector2(2, 2)]), p + nv * bob, rot, s)
-		poly(ci, hull, Color(0.22, 0.27, 0.3, alpha), Color(0.04, 0.08, 0.1, alpha), 1.0)
-		ci.draw_circle(p + nv * bob + ax * 2.5 * s, 1.1 * s, Color(1.0, 0.55, 0.2, alpha))
-		ci.draw_circle(p + nv * bob - ax * 2.5 * s, 0.8 * s, Color(Defs.PLAYER_COLOR, alpha))
+		droneboat_hull(ci, p + nv * bob, rot, s, alpha)
+
+
+## One drone boat (the group draws three in a vee).
+static func droneboat_hull(ci: CanvasItem, p: Vector2, rot: float, s: float, alpha: float = 1.0) -> void:
+	if Art.draw(ci, "ships/droneboat", p, rot, s, Color(1, 1, 1, alpha)):
+		return
+	var ax := Vector2.RIGHT.rotated(rot)
+	var hull := xform(PackedVector2Array([Vector2(6, 0), Vector2(2, -2), Vector2(-5, -2), Vector2(-5, 2), Vector2(2, 2)]), p, rot, s)
+	poly(ci, hull, Color(0.22, 0.27, 0.3, alpha), Color(0.04, 0.08, 0.1, alpha), 1.0)
+	ci.draw_circle(p + ax * 2.5 * s, 1.1 * s, Color(1.0, 0.55, 0.2, alpha))
+	ci.draw_circle(p - ax * 2.5 * s, 0.8 * s, Color(Defs.PLAYER_COLOR, alpha))
 
 
 static func carrier(ci: CanvasItem, c: Vector2, rot: float, s: float, alpha: float = 1.0) -> void:
+	if Art.draw(ci, "ships/carrier", c, rot, s, Color(1, 1, 1, alpha)):
+		return
 	var hull := xform(shape("carrier"), c, rot, s)
 	poly(ci, hull, Color(0.33, 0.35, 0.38, alpha), Color(0.08, 0.08, 0.1, alpha), 1.5)
 	var deck := xform(PackedVector2Array([Vector2(-19, -6), Vector2(16, -6), Vector2(21, 0), Vector2(16, 6), Vector2(-19, 6)]), c, rot, s)

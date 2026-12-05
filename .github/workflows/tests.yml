@@ -37,3 +37,25 @@ jobs:
           timeout 900 xvfb-run -a -s "-screen 0 1600x900x24"
           "$RUNNER_TEMP/godot" --path . --resolution 1600x900 --rendering-driver opengl3
           -s tests/input_playtest.gd -- --sandbox
+
+      - name: Check the shipped art
+        run: timeout 300 "$RUNNER_TEMP/godot" --headless --path . -s tools/art_kit.gd -- --check=res://Assets/art
+
+      - name: Plug-in art in the game (rendered)
+        run: >
+          timeout 600 xvfb-run -a -s "-screen 0 1600x900x24"
+          "$RUNNER_TEMP/godot" --path . --resolution 1600x900 --rendering-driver opengl3
+          -s tests/art_test.gd -- --sandbox
+
+      - name: Render the art kit (templates, references, slot list)
+        run: >
+          timeout 600 xvfb-run -a -s "-screen 0 1600x900x24"
+          "$RUNNER_TEMP/godot" --path . --rendering-driver opengl3
+          -s tools/art_kit.gd -- --render
+
+      - name: Upload the art kit
+        uses: actions/upload-artifact@v4
+        with:
+          name: art-kit
+          path: art_kit/
+          retention-days: 14

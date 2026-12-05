@@ -8,6 +8,7 @@ var _shots: Array = []
 var _beams: Array = []
 var _texts: Array = []
 var _rings: Array = []
+var _anims: Array = []   # plug-in effect strips (fx/explosion ...), played once
 var _rng := RandomNumberGenerator.new()
 
 
@@ -21,6 +22,7 @@ func clear_all() -> void:
 	_beams.clear()
 	_texts.clear()
 	_rings.clear()
+	_anims.clear()
 	queue_redraw()
 
 
@@ -36,14 +38,27 @@ func _part(p: Vector2, v: Vector2, life: float, size: float, col: Color, grow: f
 	_parts.append({"p": p, "v": v, "life": life, "max": life, "size": size, "col": col, "grow": grow, "drag": drag, "kind": kind})
 
 
+## Plays a plug-in effect strip once, if the art is installed. Returns whether it did.
+func _anim(key: String, p: Vector2, size: float) -> bool:
+	if not Art.has(key):
+		return false
+	var m := Art.meta(key)
+	var dur := float(m.get("duration", ArtSlots.spec(key).get("duration", 0.6)))
+	if m.has("fps"):
+		dur = Art.frames(key) / maxf(1.0, float(m["fps"]))
+	_anims.append({"key": key, "p": p, "s": size, "life": dur, "max": dur, "flip": _rng.randf() < 0.5})
+	return true
+
+
 func explosion(p: Vector2, size: float = 1.0) -> void:
-	_rings.append({"p": p, "r0": 4.0 * size, "r1": 34.0 * size, "life": 0.45, "max": 0.45, "col": Color(1.0, 0.85, 0.5, 0.8)})
-	# Light flash that briefly lights up the surroundings.
-	_part(p, Vector2.ZERO, 0.24, 52.0 * size, Color(1.0, 0.78, 0.45, 0.32), 60.0, 0.0, 4)
-	_part(p, Vector2.ZERO, 0.18, 22.0 * size, Color(1.0, 0.95, 0.75, 0.95), 30.0, 0.0)
-	for i in int(3 * size):
-		var a := _rng.randf() * TAU
-		_part(p + Vector2.RIGHT.rotated(a) * 6.0 * size, Vector2.RIGHT.rotated(a) * 30.0, _rng.randf_range(0.35, 0.55), _rng.randf_range(7, 11) * size, Color(1.0, _rng.randf_range(0.35, 0.55), 0.1, 0.85), 10.0, 2.0)
+	if not _anim("fx/explosion", p, size):
+		_rings.append({"p": p, "r0": 4.0 * size, "r1": 34.0 * size, "life": 0.45, "max": 0.45, "col": Color(1.0, 0.85, 0.5, 0.8)})
+		# Light flash that briefly lights up the surroundings.
+		_part(p, Vector2.ZERO, 0.24, 52.0 * size, Color(1.0, 0.78, 0.45, 0.32), 60.0, 0.0, 4)
+		_part(p, Vector2.ZERO, 0.18, 22.0 * size, Color(1.0, 0.95, 0.75, 0.95), 30.0, 0.0)
+		for i in int(3 * size):
+			var a := _rng.randf() * TAU
+			_part(p + Vector2.RIGHT.rotated(a) * 6.0 * size, Vector2.RIGHT.rotated(a) * 30.0, _rng.randf_range(0.35, 0.55), _rng.randf_range(7, 11) * size, Color(1.0, _rng.randf_range(0.35, 0.55), 0.1, 0.85), 10.0, 2.0)
 	for i in int(6 * size):
 		var a := _rng.randf_range(-PI, 0)
 		_part(p, Vector2.RIGHT.rotated(a) * _rng.randf_range(60.0, 170.0) * size, _rng.randf_range(0.55, 0.95), _rng.randf_range(1.6, 3.0), Color(0.12, 0.1, 0.09), 0.0, 0.3, 3)
@@ -62,9 +77,10 @@ func explosion(p: Vector2, size: float = 1.0) -> void:
 
 ## Destruction of an installation: double shockwave, big flash and a smoke column that lingers.
 func demolition(p: Vector2, size: float = 1.0) -> void:
-	explosion(p, 1.6 * size)
-	_rings.append({"p": p, "r0": 10.0, "r1": 90.0 * size, "life": 0.7, "max": 0.7, "col": Color(1.0, 0.9, 0.7, 0.7)})
-	_rings.append({"p": p, "r0": 6.0, "r1": 60.0 * size, "life": 0.5, "max": 0.5, "col": Color(1.0, 0.6, 0.3, 0.8)})
+	if not _anim("fx/demolition", p, size):
+		explosion(p, 1.6 * size)
+		_rings.append({"p": p, "r0": 10.0, "r1": 90.0 * size, "life": 0.7, "max": 0.7, "col": Color(1.0, 0.9, 0.7, 0.7)})
+		_rings.append({"p": p, "r0": 6.0, "r1": 60.0 * size, "life": 0.5, "max": 0.5, "col": Color(1.0, 0.6, 0.3, 0.8)})
 	for i in 14:
 		var g := _rng.randf_range(0.12, 0.22)
 		_part(p + Vector2(_rng.randf_range(-12, 12), _rng.randf_range(-6, 6)), Vector2(_rng.randf_range(-6, 10), _rng.randf_range(-26, -14)),
@@ -73,11 +89,15 @@ func demolition(p: Vector2, size: float = 1.0) -> void:
 
 func airburst(p: Vector2) -> void:
 	var off := Vector2(_rng.randf_range(-10, 10), _rng.randf_range(-10, 10))
+	if _anim("fx/airburst", p + off, 1.0):
+		return
 	_part(p + off, Vector2.ZERO, 0.12, 9.0, Color(1.0, 0.8, 0.4, 0.9), 20.0, 0.0)
 	_part(p + off, Vector2(0, -6), _rng.randf_range(0.8, 1.3), 7.0, Color(0.12, 0.12, 0.13, 0.7), 9.0, 1.0)
 
 
 func splash(p: Vector2) -> void:
+	if _anim("fx/splash", p, 1.0):
+		return
 	for i in 8:
 		var a := _rng.randf_range(-PI * 0.9, -PI * 0.1)
 		_part(p, Vector2.RIGHT.rotated(a) * _rng.randf_range(30, 80), 0.6, 2.0, Color(0.85, 0.95, 1.0, 0.85), 0.0, 0.5, 2)
@@ -119,8 +139,12 @@ func beam(a: Vector2, b: Vector2, col: Color, dur: float = 0.25) -> void:
 
 func _process(delta: float) -> void:
 	var d := delta * speed
-	if _parts.is_empty() and _shots.is_empty() and _beams.is_empty() and _texts.is_empty() and _rings.is_empty():
+	if _parts.is_empty() and _shots.is_empty() and _beams.is_empty() and _texts.is_empty() and _rings.is_empty() and _anims.is_empty():
 		return
+	for i in range(_anims.size() - 1, -1, -1):
+		_anims[i]["life"] -= d
+		if _anims[i]["life"] <= 0.0:
+			_anims.remove_at(i)
 	for i in range(_parts.size() - 1, -1, -1):
 		var q: Dictionary = _parts[i]
 		q["life"] -= d
@@ -176,6 +200,10 @@ func _shot_pos(s: Dictionary, k: float) -> Vector2:
 
 
 func _draw() -> void:
+	for a in _anims:
+		var k := 1.0 - float(a["life"]) / float(a["max"])
+		var n := Art.frames(a["key"])
+		Art.draw(self, a["key"], a["p"], 0.0, a["s"], Color.WHITE, a["flip"], mini(n - 1, int(k * n)))
 	for r in _rings:
 		var k: float = 1.0 - r["life"] / r["max"]
 		var col: Color = r["col"]
