@@ -25,6 +25,8 @@
 - **Real places, invented people.** Taiwan, the PRC and PLA, the United States and Japan appear by name, with real cities and weapon types such as Patriot, F-16V, Harpoon, H-6K and J-20. Every character is invented, and no real leader appears or real base is targeted.
 - **The real world, labeled.** Each debrief ends with short notes from open sources, marked Fact, Assessment or Contested, with links. The campaign is fiction grounded in research, not a forecast. Design, sources and boundaries are in [docs/CAMPAIGN.md](https://github.com/JonathanJiWu/Isles-of-Resistance/blob/v{VERSION}/docs/CAMPAIGN.md).
 - **Skirmish.** The full sandbox from 1.1, formerly "New Campaign", is unchanged: random archipelagos, research, cyber ops, carriers, four difficulty levels and the Hall of Fame.
+- **Your own art.** Any picture in the game can be replaced by an image file, one at a time: put files in `%APPDATA%\Isles of Resistance\art` and press F6 in the game to see them. The [art guide](https://github.com/JonathanJiWu/Isles-of-Resistance/blob/v{VERSION}/docs/ART_GUIDE.md) lists every image with its size and a brief.
+- **Fixed:** the electronic warfare site has its own building and masts instead of a bare pad.
 
 Skirmish saves from 1.1 continue in 1.2, and your Hall of Fame and settings carry over.
 
