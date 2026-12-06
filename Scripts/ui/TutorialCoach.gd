@@ -46,6 +46,11 @@ func _init(p_game) -> void:
 	_build()
 
 
+## Screen y of the coach panel's top edge (the HUD lifts its toasts above it).
+func top_edge() -> float:
+	return _panel.get_global_rect().position.y if visible else INF
+
+
 func _build() -> void:
 	_panel = PanelContainer.new()
 	_panel.add_theme_stylebox_override("panel", UITheme.box(Color(0.03, 0.07, 0.11, 0.96), UITheme.ACCENT, 2, 9, Vector4(18, 12, 18, 14)))

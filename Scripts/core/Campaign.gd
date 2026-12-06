@@ -295,8 +295,10 @@ func on_city_hit(name: String) -> void:
 	flags["city_hit"] = true
 
 
+## Striking a carrier is a step up the ladder; hitting a landing group at sea is self-defense.
 func on_strike(st: GameState, target: Dictionary) -> void:
-	add_pressure(st, 2)
+	if st.carriers.has(target.get("id", -1)):
+		add_pressure(st, 1)
 
 
 func on_landing_destroyed(st: GameState, lg: Dictionary) -> void:
@@ -337,7 +339,8 @@ func on_carrier_sunk(st: GameState, c: Dictionary) -> void:
 	report["carriers_sunk"].append(c.get("name", "a carrier"))
 	adjust("resolve", 8)
 	adjust("ally", 4)
-	add_pressure(st, 6)
+	# A lost carrier makes the Commonwealth's planners hesitate before the next step.
+	add_pressure(st, -4)
 
 
 func on_carrier_seen(st: GameState) -> void:
@@ -635,6 +638,7 @@ func update_objectives(st: GameState) -> void:
 		if outcome == "":
 			continue
 		o["status"] = outcome
+		st.emit_event({"type": "objective", "status": outcome, "text": objective_title(st, o)})
 		var tmpl: Dictionary = Situations.OBJECTIVES[o["kind"]]
 		if outcome == "done":
 			st.log_msg("Objective complete: %s." % objective_title(st, o), "good")

@@ -48,6 +48,13 @@ var _last_ruins := -1
 var _result_recorded := false
 var _directive_deferred := false
 var _summary_wait := false
+## END TURN ignores presses until this time (msec), so a double-tap on SKIP or SPACE cannot end
+## the next turn by accident.
+var _end_lock_ms := 0
+## While the enemy phase plays, the camera glides to attacks the player cannot see, then returns.
+var _follow_phase := false
+var _follow_home := Vector2.INF
+var _follow_next_ms := 0
 var tutorial: TutorialCoach
 
 
@@ -189,7 +196,7 @@ func _notification(what: int) -> void:
 
 
 func _autosave() -> void:
-	if state != null and state.phase == "player" and not _animating and state.result == "":
+	if state != null and state.phase == "player" and state.result == "":
 		Session.save_game(state)
 
 
@@ -369,6 +376,8 @@ func _on_key(k: InputEventKey) -> void:
 				skip()
 			elif _is_over():
 				_show_game_over()
+			elif hud.comms_visible():
+				hud.dismiss_comms()
 			else:
 				end_turn()
 		KEY_ESCAPE:
@@ -390,7 +399,8 @@ func _on_key(k: InputEventKey) -> void:
 			if tutorial != null:
 				tutorial.notify("capital")
 		KEY_TAB:
-			_cycle_unit()
+			if not _animating:
+				_cycle_unit()
 		KEY_I:
 			if state.mission.is_empty():
 				open_intel()
@@ -408,6 +418,8 @@ func _on_key(k: InputEventKey) -> void:
 				n = k.keycode - KEY_1
 			elif k.keycode == KEY_0:
 				n = 9
+			elif k.keycode == KEY_MINUS:
+				n = 10
 			var bl: Array = state.build_list()
 			if n >= 0 and n < bl.size():
 				_on_build_selected(bl[n])
@@ -483,11 +495,11 @@ func _hover_landing(h: Vector2i) -> String:
 
 func _hover_text(h: Vector2i) -> String:
 	var lt := _hover_landing(h)
-	if lt != "":
-		return lt
 	if not state.explored.has(h):
-		return "[b]Uncharted[/b]"
+		return (lt if lt != "" else "[b]Uncharted[/b]") + _hover_naval_order(h)
 	var lines: Array = []
+	if lt != "":
+		lines.append(lt)
 	var tdef: Dictionary = Defs.TERRAIN[state.terrain(h)]
 	var head := "[b]%s[/b]" % tdef["name"]
 	var s := state.structure_at(h)
@@ -528,7 +540,24 @@ func _hover_text(h: Vector2i) -> String:
 					break
 			if _reach.has(h):
 				lines.append("[color=#4fd1c5]Move here[/color]")
-	return "\n".join(lines)
+	return "\n".join(lines) + _hover_naval_order(h)
+
+
+## The order line for a carrier or landing group under the cursor while a strike or a drone boat
+## attack is being aimed.
+func _hover_naval_order(h: Vector2i) -> String:
+	var tid := _naval_at(h)
+	if tid < 0 or not state.naval_visible(state.naval_by_id(tid)):
+		return ""
+	if mode == Mode.STRIKE and strike_sid >= 0:
+		if state.strike_targets(strike_sid).has(tid):
+			return "\n[color=#ffd166]Click to strike[/color]"
+		return "\n[color=#ff6b6b]Out of strike range[/color]"
+	if mode == Mode.UNIT and state.units.get(selected_unit, {}).get("kind", "") == "droneboat":
+		if _targets.has(tid):
+			return "\n[color=#ffd166]Click to attack[/color]"
+		return "\n[color=#ff6b6b]Out of reach[/color]"
+	return ""
 
 
 func _on_left_click(h: Vector2i) -> void:
@@ -558,6 +587,7 @@ func _on_left_click(h: Vector2i) -> void:
 					_select(h)
 				else:
 					hud.show_selection(h)
+					_on_hover_changed()
 		Mode.RECON:
 			var err := state.recon_check(h)
 			if err != "":
@@ -685,6 +715,7 @@ func _select_unit(u: Dictionary) -> void:
 	_reach = state.unit_reachable(u)
 	_targets = state.boat_targets(u) if u["kind"] == "droneboat" else state.unit_targets(u)
 	overlay_low.queue_redraw()
+	_on_hover_changed()
 
 
 func _cycle_unit() -> void:
@@ -692,7 +723,7 @@ func _cycle_unit() -> void:
 	list.sort_custom(func(a, b): return a["id"] < b["id"])
 	var ready: Array = []
 	for u in list:
-		if not state.unit_reachable(u).is_empty() or not state.unit_targets(u).is_empty():
+		if not state.unit_reachable(u).is_empty() or not state.unit_targets(u).is_empty() or not state.boat_targets(u).is_empty():
 			ready.append(u)
 	if ready.is_empty():
 		hud.toast("No units awaiting orders")
@@ -835,12 +866,14 @@ func _run_player_events(events: Array) -> void:
 		_record_result()
 	mode = Mode.BUSY
 	await play_events(events)
+	_lock_end_turn()
 	if state.result != "":
 		_show_game_over()
 		return
 	mode = Mode.IDLE
 	sync_view()
 	hud.show_selection(selected)
+	_on_hover_changed()
 
 
 func toggle_coverage() -> void:
@@ -854,7 +887,7 @@ func toggle_coverage() -> void:
 # --------------------------------------------------------------------------------------------
 
 func end_turn() -> void:
-	if _animating or state.phase != "player" or mode == Mode.OVER:
+	if _animating or state.phase != "player" or mode == Mode.OVER or Time.get_ticks_msec() < _end_lock_ms:
 		return
 	if state.story.pending != "":
 		_directive_deferred = false
@@ -869,10 +902,16 @@ func end_turn() -> void:
 	var events := state.end_turn()
 	if _is_over():
 		_record_result()
-	if not Settings.skip_animations:
+	if not Settings.skip_animations and _has_action(events):
 		Audio.music("battle", 0.8)
+	_follow_phase = Settings.follow_action
+	_follow_home = Vector2.INF
 	await play_events(events)
+	_follow_phase = false
+	if _follow_home != Vector2.INF:
+		cam.center_on(_follow_home)
 	hud.set_busy(false)
+	_lock_end_turn()
 	if state.result != "":
 		_show_game_over()
 		return
@@ -881,18 +920,108 @@ func end_turn() -> void:
 	selected = Hex.INVALID
 	hud.show_selection(Hex.INVALID)
 	Audio.play("turn")
-	hud.banner("TURN %d" % state.turn, UITheme.ACCENT, 1.0)
+	var summary := _raid_summary(events)
+	hud.banner("TURN %d" % state.turn, UITheme.ACCENT, 1.0 if summary == "" else 2.6, summary)
 	Session.save_game(state)
 	sync_view()
 	_directive_deferred = false
 	_present_story()
 
 
+## Whether an enemy phase has anything worth battle music: shots, attacks or visible aircraft.
+func _has_action(events: Array) -> bool:
+	for ev in events:
+		if ev["type"] in ["shot", "attack", "ballistic", "salvo_warning", "strike", "wave"]:
+			return true
+		if ev["type"] == "move" and ev.get("ent", "") == "enemy" and ev.get("vis", false):
+			return true
+	return false
+
+
+## One line on what the enemy phase achieved and cost, shown under the turn banner.
+func _raid_summary(events: Array) -> String:
+	var downed := 0
+	var hits := 0
+	var hp := 0
+	var units_lost := 0
+	var lost: Array = []
+	for ev in events:
+		match ev["type"]:
+			"destroyed":
+				if ev.get("quiet", false):
+					continue
+				match ev.get("tgt", ""):
+					"enemy":
+						downed += 1
+					"unit":
+						units_lost += 1
+					"structure":
+						var nm: String = ev.get("name", "")
+						lost.append(nm if nm != "" else Defs.structure_name(ev["kind"]))
+			"damage":
+				if ev.get("tgt", "") == "structure":
+					hits += 1
+					hp += int(ev["dmg"])
+	var parts: Array = []
+	if downed > 0:
+		parts.append("%d aircraft downed" % downed)
+	if hits > 0:
+		parts.append("%d hit%s taken (%d damage)" % [hits, "" if hits == 1 else "s", hp])
+	if units_lost > 0:
+		parts.append("%d unit%s lost" % [units_lost, "" if units_lost == 1 else "s"])
+	if not lost.is_empty():
+		parts.append("destroyed: " + ", ".join(lost))
+	return "  ·  ".join(parts)
+
+
+## During the enemy phase, glide to an attack the player cannot currently see.
+func _follow(p: Vector2) -> void:
+	if not _follow_phase or _skip or cam.sees(p):
+		return
+	var now := Time.get_ticks_msec()
+	if now < _follow_next_ms:
+		return
+	_follow_next_ms = now + 1500
+	if _follow_home == Vector2.INF:
+		_follow_home = cam.position
+	cam.center_on(p)
+
+
+## Screen shake, scaled by the setting and only for what is on screen.
+func _shake(amount: float, p: Vector2) -> void:
+	if Settings.screen_shake <= 0.0 or not cam.sees(p, 60.0):
+		return
+	cam.shake(amount * 0.6 * Settings.screen_shake)
+
+
+## Big losses get a banner, not just an explosion: each one changes the war.
+func _loss_banner(f: Dictionary) -> void:
+	var nm: String = f.get("name", "")
+	match f.get("kind", ""):
+		"capital":
+			return
+		"city":
+			hud.banner("CITY LOST" + ("  ·  " + nm.to_upper() if nm != "" else ""), Defs.ENEMY_COLOR, 1.8, "Its supplies and people are gone")
+		"power":
+			hud.banner("POWER PLANT DESTROYED", Defs.ENEMY_COLOR, 1.8, "Rolling blackouts for 3 turns, and the gas reserve drains faster")
+		"cable":
+			hud.banner("CABLE STATION DESTROYED", Defs.ENEMY_COLOR, 1.8, "Communications degraded")
+		_:
+			hud.banner("%s DESTROYED" % (nm if nm != "" else Defs.structure_name(f["kind"])).to_upper(), Defs.ENEMY_COLOR, 1.2)
+
+
 func _on_end_turn_button() -> void:
-	if _is_over():
+	if _animating:
+		skip()
+	elif _is_over():
 		_show_game_over()
 	else:
 		end_turn()
+
+
+func _lock_end_turn(ms: int = 700) -> void:
+	_end_lock_ms = Time.get_ticks_msec() + ms
+	hud.lock_end_button(ms / 1000.0)
 
 
 func skip() -> void:
@@ -920,10 +1049,17 @@ func play_events(events: Array) -> void:
 		if ev["type"] == "log":
 			pending_logs += 1
 	hud.log_hold(pending_logs)
+	# The wave alert must reach the player even when the animation is skipped.
 	var wave_report := {}
+	var wave_shown := false
+	for ev in events:
+		if ev["type"] == "wave":
+			wave_report = ev["report"]
 	var i := 0
 	while i < events.size() and not _skip:
 		var ev: Dictionary = events[i]
+		sp = Settings.anim_speed
+		effects.speed = sp
 		match ev["type"]:
 			"phase":
 				hud.banner(ev["text"], Defs.ENEMY_COLOR, 0.8)
@@ -958,12 +1094,26 @@ func play_events(events: Array) -> void:
 					e_nodes.erase(ev["id"])
 					n.depart()
 			"wave":
-				wave_report = ev["report"]
+				wave_shown = true
 				Audio.play("alarm")
-				hud.wave_alert(wave_report)
+				hud.wave_alert(ev["report"])
 				await _wait(1.8 / sp)
 			"wave_cleared":
-				Audio.play("cleared")
+				if ev.get("withdrew", false):
+					hud.banner("WAVE %d WITHDRAWS  ·  +%d" % [ev["wave"], int(ev.get("pts", 0))], Defs.WARN, 1.3, "Repel a wave (down half of it, lose no city) for full points and allied help")
+				else:
+					Audio.play("cleared")
+					hud.banner("WAVE %d REPELLED  ·  +%d" % [ev["wave"], int(ev.get("pts", 0))], Defs.GOOD, 1.3)
+				await _wait(0.9 / sp)
+			"sam_dry":
+				Audio.play("alarm", -8.0)
+				hud.banner("%s OUT OF INTERCEPTORS" % Defs.term("sams").to_upper(), Defs.WARN, 1.4, "Order more from OPERATIONS")
+				await _wait(0.6 / sp)
+			"objective":
+				var done: bool = ev["status"] == "done"
+				Audio.play("cleared" if done else "alarm", -4.0)
+				hud.banner("OBJECTIVE COMPLETE" if done else "OBJECTIVE FAILED", Defs.GOOD if done else Defs.ENEMY_COLOR, 1.6, String(ev["text"]))
+				await _wait(0.9 / sp)
 			"salvo_warning":
 				Audio.play("alarm")
 				hud.banner("BALLISTIC MISSILES INBOUND", Defs.ENEMY_COLOR, 1.2)
@@ -1002,7 +1152,7 @@ func play_events(events: Array) -> void:
 	_animating = false
 	hud.log_release()
 	sync_view()
-	if skipped and not wave_report.is_empty():
+	if skipped and not wave_shown and not wave_report.is_empty():
 		hud.wave_alert(wave_report, 3.0)
 
 
@@ -1151,6 +1301,7 @@ func _launch(ev: Dictionary, follow: Array, delay: float, sp: float, token: int)
 			"ballistic":
 				b = _top(ev["to"])
 				a = b + Vector2(360, -620)
+				_follow(b)
 				Audio.play("whistle", -2.0)
 				if ev["intercepted"] and ev["by"] != Hex.INVALID:
 					var meet := a.lerp(b, 0.72)
@@ -1199,6 +1350,7 @@ func _launch(ev: Dictionary, follow: Array, delay: float, sp: float, token: int)
 				var en: AircraftNode = e_nodes.get(ev["id"])
 				a = en.position if en != null else _top(ev["from"])
 				b = _top(ev["to"])
+				_follow(b)
 				if not hit:
 					b += Vector2(randf_range(-20, 20), randf_range(-14, 14))
 				match ev["weapon"]:
@@ -1277,7 +1429,7 @@ func _impact(ev: Dictionary, follow: Array, sp: float) -> void:
 				effects.explosion(p, 0.9 if ev["weapon"] != "rockets" else 0.6)
 				decals.add_scorch(p + Vector2(randf_range(-12, 12), randf_range(-8, 10)), randf_range(7.0, 11.0))
 				Audio.play("explosion", -4.0)
-				cam.shake(5.0 if ev["weapon"] == "bombs" or ev["weapon"] == "impact" else 2.5)
+				_shake(5.0 if ev["weapon"] == "bombs" or ev["weapon"] == "impact" else 2.5, p)
 		"strike":
 			var cn: Node2D = c_nodes.get(ev["cid"], l_nodes.get(ev["cid"]))
 			p = cn.position if cn != null else Hex.to_pixel(ev["to"])
@@ -1298,7 +1450,7 @@ func _impact(ev: Dictionary, follow: Array, sp: float) -> void:
 				effects.explosion(p, 1.4)
 				decals.add_crater(p + Vector2(randf_range(-10, 10), randf_range(-6, 8)), 5.5)
 				Audio.play("big_explosion", -3.0)
-				cam.shake(8.0)
+				_shake(8.0, p)
 	_apply_follow(follow, sp)
 
 
@@ -1360,7 +1512,8 @@ func _apply_follow(follow: Array, _sp: float) -> void:
 						effects.demolition(p)
 						decals.add_scorch(p, 24.0)
 						Audio.play("big_explosion")
-						cam.shake(10.0)
+						_shake(10.0, p)
+						_loss_banner(f)
 						if s != null:
 							s_nodes.erase(f["id"])
 							var tw := s.create_tween()
@@ -1375,6 +1528,8 @@ func _apply_follow(follow: Array, _sp: float) -> void:
 							effects.explosion(u.position, 0.8)
 							Audio.play("explosion", -4.0)
 							u.die()
+						if not f.get("quiet", false):
+							hud.banner("%s LOST" % Defs.unit_name(f["kind"]).to_upper(), Defs.ENEMY_COLOR, 1.3)
 					"carrier":
 						var c: CarrierNode = c_nodes.get(f["id"])
 						if c != null:
@@ -1382,7 +1537,7 @@ func _apply_follow(follow: Array, _sp: float) -> void:
 							effects.explosion(c.position, 2.0)
 							effects.explosion(c.position + Vector2(14, 4), 1.4)
 							Audio.play("big_explosion")
-							cam.shake(12.0)
+							_shake(12.0, c.position)
 							c.sink()
 						hud.banner("CARRIER SUNK", Defs.GOLD, 1.6)
 					"landing":
@@ -1394,13 +1549,13 @@ func _apply_follow(follow: Array, _sp: float) -> void:
 								effects.dust(ln2.position + Vector2(14, -6))
 								Audio.play("alarm", -4.0)
 								hud.banner("ENEMY LANDING ASHORE", Defs.ENEMY_COLOR, 1.8)
-								cam.shake(6.0)
+								_shake(6.0, ln2.position)
 								ln2.sink()
 							else:
 								effects.explosion(ln2.position, 1.6)
 								effects.explosion(ln2.position + Vector2(-12, 6), 1.0)
 								Audio.play("big_explosion")
-								cam.shake(10.0)
+								_shake(10.0, ln2.position)
 								ln2.sink()
 								hud.banner("LANDING GROUP DESTROYED", Defs.GOLD, 1.6)
 			"exit":
@@ -1554,7 +1709,7 @@ func _draw_top(l: DrawLayer) -> void:
 				l.draw_line(n2.position + Vector2.RIGHT.rotated(a) * (r + 2), n2.position + Vector2.RIGHT.rotated(a) * (r + 8), Color(Defs.GOLD, 0.95), 2.0)
 	if mode == Mode.STRIKE and strike_sid >= 0:
 		for cid in state.strike_targets(strike_sid):
-			var cn: CarrierNode = c_nodes.get(cid)
+			var cn: Node2D = c_nodes.get(cid, l_nodes.get(cid))
 			if cn != null:
 				l.draw_arc(cn.position, 30.0 + sin(t * 6.0) * 3.0, 0, TAU, 32, Color(Defs.GOLD, 0.95), 2.5, true)
 
@@ -1565,16 +1720,19 @@ func _draw_top(l: DrawLayer) -> void:
 
 func _open_modal(m: Modal) -> void:
 	if _modal != null and is_instance_valid(_modal):
-		_modal.queue_free()
+		_modal.close()
 	_modal = m
 	hud.set_tooltip("")
+	cam.keyboard_enabled = false
 	ui.add_child(m)
 	m.open_anim()
 	m.closed.connect(func():
 		if _modal == m:
 			_modal = null
+			cam.keyboard_enabled = true
 		if not _animating:
-			sync_view())
+			sync_view()
+			_present_story.call_deferred())
 
 
 ## Opens a dialog on top of the current one (e.g. Settings from the pause menu).
@@ -1588,6 +1746,9 @@ func open_research() -> void:
 		return
 	if _modal is ResearchPanel:
 		_modal.close()
+		return
+	if _animating:
+		hud.toast("Research opens when the enemy phase ends")
 		return
 	var p := ResearchPanel.new(state)
 	p.research.connect(func(id):
@@ -1667,7 +1828,10 @@ func reload_art() -> void:
 
 
 func open_ops() -> void:
-	if _is_over() or _animating:
+	if _is_over():
+		return
+	if _animating:
+		hud.toast("Operations open when the enemy phase ends")
 		return
 	if _modal is CyberOpsPanel:
 		_modal.close()
@@ -1701,8 +1865,8 @@ func open_pause() -> void:
 	p.save_requested.connect(func():
 		if _is_over():
 			hud.toast("The campaign is over")
-		elif _animating or state.phase != "player":
-			hud.toast("Cannot save during the enemy phase")
+		elif state.phase != "player":
+			hud.toast("Cannot save right now")
 		elif Session.save_game(state):
 			hud.toast("Game saved")
 		p.close())
@@ -1710,6 +1874,7 @@ func open_pause() -> void:
 		_autosave()
 		get_tree().paused = false
 		Session.to_menu())
+	p.quit_to_desktop.connect(_autosave)
 	p.open_settings.connect(func(): _open_sub(SettingsPanel.new()))
 	p.open_help.connect(func(): _open_sub(HowToPlayPanel.new() if state.mission.is_empty() else BriefingPanel.new(state, true)))
 	_open_modal(p)
@@ -1741,7 +1906,7 @@ func _show_game_over() -> void:
 		Audio.play("victory" if state.result == "victory" else "defeat")
 		hud.banner("VICTORY" if state.result == "victory" else "DEFEAT", Defs.GOLD if state.result == "victory" else Defs.ENEMY_COLOR, 2.0)
 		_summary_wait = true
-		await get_tree().create_timer(1.2).timeout
+		await get_tree().create_timer(1.2, false).timeout
 		_summary_wait = false
 	if _modal is GameOverPanel or _modal is DebriefPanel:
 		return

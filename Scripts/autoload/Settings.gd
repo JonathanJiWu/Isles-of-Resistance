@@ -17,6 +17,8 @@ var show_grid := true
 var show_intents := true
 var tutorial_hints := true
 var tutorial_done := false       # the one-minute field training has been completed or skipped
+var screen_shake := 1.0          # 0 off, 0.5 gentle, 1 full
+var follow_action := true        # the camera glides to attacks off screen during the enemy phase
 
 
 func _ready() -> void:
@@ -73,6 +75,8 @@ func save_settings() -> void:
 	cfg.set_value("game", "show_intents", show_intents)
 	cfg.set_value("game", "tutorial_hints", tutorial_hints)
 	cfg.set_value("game", "tutorial_done", tutorial_done)
+	cfg.set_value("game", "screen_shake", screen_shake)
+	cfg.set_value("game", "follow_action", follow_action)
 	cfg.set_value("display", "fullscreen", fullscreen)
 	cfg.save(PATH)
 
@@ -93,6 +97,8 @@ func load_settings() -> void:
 	tutorial_hints = cfg.get_value("game", "tutorial_hints", tutorial_hints)
 	# A settings file from 1.0 has no tutorial key: that player already knows the game.
 	tutorial_done = cfg.get_value("game", "tutorial_done", true)
+	screen_shake = cfg.get_value("game", "screen_shake", screen_shake)
+	follow_action = cfg.get_value("game", "follow_action", follow_action)
 	fullscreen = cfg.get_value("display", "fullscreen", fullscreen)
 
 

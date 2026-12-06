@@ -8,6 +8,7 @@ var panel: PanelContainer
 var content: VBoxContainer
 var dismiss_on_backdrop := true
 var _backdrop: ColorRect
+var _closing := false
 
 
 func _init(min_size: Vector2 = Vector2(520, 0)) -> void:
@@ -41,10 +42,57 @@ func open_anim() -> void:
 
 
 func close() -> void:
+	if _closing:
+		return
+	_closing = true
 	closed.emit()
 	var tw := create_tween()
 	tw.tween_property(self, "modulate:a", 0.0, 0.14)
 	tw.tween_callback(queue_free)
+
+
+## A yes/no question shown on top of `host`; `on_ok` runs only if the player confirms.
+static func ask(host: Node, heading: String, body: String, ok_text: String, on_ok: Callable) -> Modal:
+	var m := Modal.new(Vector2(500, 0))
+	m.title(heading)
+	var l := UITheme.label(body, 15, UITheme.TEXT)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.custom_minimum_size = Vector2(440, 0)
+	m.content.add_child(l)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 12)
+	var cancel := UITheme.button("Cancel", 150, 42)
+	cancel.pressed.connect(func():
+		Audio.play("click")
+		m.close())
+	row.add_child(cancel)
+	var ok := UITheme.button(ok_text, 200, 42)
+	ok.pressed.connect(func():
+		Audio.play("click")
+		m.close()
+		on_ok.call())
+	row.add_child(ok)
+	m.content.add_child(row)
+	host.add_child(m)
+	m.open_anim()
+	return m
+
+
+## Runs `start` at once, or after the player agrees to replace the saved game (one save slot).
+static func replace_save_then(host: Node, start: Callable) -> void:
+	if not Session.has_save():
+		start.call()
+		return
+	var info := Session.save_summary()
+	var what := "your saved game"
+	if not info.is_empty():
+		if int(info.get("mission", 0)) > 0:
+			what = "your saved game (Mission %d: %s, turn %d)" % [info["mission"], info["mission_title"], info["turn"]]
+		else:
+			what = "your saved game (%s skirmish, turn %d)" % [info["difficulty"], info["turn"]]
+	ask(host, "Replace saved game?", "Starting this game replaces %s. There is one save slot." % what, "Start anyway", start)
 
 
 func title(text: String, subtitle: String = "") -> void:

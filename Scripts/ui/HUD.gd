@@ -32,6 +32,8 @@ var _end_btn: Button
 var _end_sub: Label
 var _banner: PanelContainer
 var _banner_label: Label
+var _banner_sub: Label
+var _intercept_queue: Array = []
 var _wave_panel: PanelContainer
 var _wave_box: VBoxContainer
 var _tooltip: PanelContainer
@@ -43,6 +45,8 @@ var _hint_label: RichTextLabel
 var _cov_btn: Button
 var _intel_label: RichTextLabel
 var _busy := false
+var _research_btn: Button
+var _end_lock_tween: Tween
 var _log_hold := 0
 var _active_build := ""
 var _wave_tween: Tween
@@ -146,6 +150,7 @@ func _build_top_bar() -> void:
 	rb.pressed.connect(func(): Audio.play("click"); research_pressed.emit())
 	row.add_child(rb)
 	rb.visible = st.mission.is_empty()
+	_research_btn = rb
 	_cov_btn = UITheme.button("Coverage [V]", 0, 36)
 	_cov_btn.toggle_mode = true
 	_cov_btn.tooltip_text = "Show the combined reach of your air defenses."
@@ -195,9 +200,10 @@ func _build_left_panel() -> void:
 	vb.add_theme_constant_override("separation", 4)
 	p.add_child(vb)
 	vb.add_child(UITheme.label("CONSTRUCT", 15, UITheme.ACCENT, UITheme.font_bold))
-	var i := 1
+	var keys := ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-"]
+	var i := 0
 	for kind in st.build_list():
-		var b := _make_build_button(kind, i % 10)
+		var b := _make_build_button(kind, keys[i] if i < keys.size() else "")
 		vb.add_child(b)
 		_build_buttons[kind] = b
 		i += 1
@@ -260,11 +266,19 @@ func _make_row_button(kind: String, mode: String, text: String, cost: String) ->
 	return b
 
 
-func _make_build_button(kind: String, hotkey: int) -> Button:
+func _make_build_button(kind: String, hotkey: String) -> Button:
 	var def: Dictionary = Defs.STRUCTURES[kind]
 	var b := _make_row_button(kind, "structure", Defs.structure_name(kind), str(def["cost"]))
 	b.toggle_mode = true
 	b.set_meta("hotkey", hotkey)
+	if hotkey != "":
+		# The quick-build key, as a small badge on the icon's corner.
+		var key := UITheme.label(hotkey, 11, Color(0.8, 0.88, 0.95), UITheme.font_bold)
+		key.position = Vector2(4, 16)
+		key.add_theme_constant_override("outline_size", 4)
+		key.add_theme_color_override("font_outline_color", Color(0.02, 0.04, 0.07))
+		key.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(key)
 	b.pressed.connect(func():
 		Audio.play("click")
 		build_selected.emit(kind))
@@ -362,15 +376,23 @@ func _build_overlays() -> void:
 	_banner.offset_top = 92
 	_banner.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_banner.modulate.a = 0.0
+	var bv := VBoxContainer.new()
+	bv.add_theme_constant_override("separation", 0)
+	bv.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_banner.add_child(bv)
 	_banner_label = UITheme.label("", 26, UITheme.ACCENT, UITheme.font_bold)
 	_banner_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_banner.add_child(_banner_label)
+	bv.add_child(_banner_label)
+	_banner_sub = UITheme.label("", 14, UITheme.TEXT)
+	_banner_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_banner_sub.visible = false
+	bv.add_child(_banner_sub)
 	add_child(_banner)
 
 	_hint = PanelContainer.new()
 	_hint.add_theme_stylebox_override("panel", UITheme.box(Color(0.05, 0.12, 0.16, 0.95), UITheme.ACCENT, 1, 7, Vector4(14, 10, 14, 10)))
 	_hint.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_hint.offset_top = 150
+	_hint.offset_top = 172
 	_hint.custom_minimum_size = Vector2(560, 0)
 	_hint.offset_left = -280
 	_hint.offset_right = 280
@@ -397,7 +419,7 @@ func _build_overlays() -> void:
 
 	_comms = PanelContainer.new()
 	_comms.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_comms.offset_top = 150
+	_comms.offset_top = 172
 	_comms.custom_minimum_size = Vector2(640, 0)
 	_comms.offset_left = -320
 	_comms.offset_right = 320
@@ -420,10 +442,8 @@ func _build_overlays() -> void:
 	head.add_child(names)
 	var cont := UITheme.button("Continue  ▸", 0, 32)
 	cont.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	cont.pressed.connect(func():
-		Audio.play("click")
-		_comms.visible = false
-		comms_dismissed.emit())
+	cont.tooltip_text = "SPACE"
+	cont.pressed.connect(dismiss_comms)
 	head.add_child(cont)
 	cv.add_child(head)
 	_comms_text = RichTextLabel.new()
@@ -545,6 +565,7 @@ func refresh() -> void:
 		_chips["wave"][1].text = "next: end of turn %d" % st.next_wave_turn
 		_chips["wave"][1].add_theme_color_override("font_color", Defs.WARN if cd == 1 else UITheme.TEXT_DIM)
 	_chips["stock"][0].text = "%d/%d" % [st.interceptors, Defs.INTERCEPTOR_CAP]
+	_chips["stock"][0].add_theme_color_override("font_color", Defs.BAD if st.interceptors < 6 else (Defs.WARN if st.interceptors < 12 else UITheme.TEXT))
 	_chips["stock"][1].text = "+%d / turn" % st.interceptor_regen()
 	_chips["stock"][1].add_theme_color_override("font_color", Defs.BAD if st.interceptors < 6 else (Defs.WARN if st.interceptors < 12 else UITheme.TEXT_DIM))
 	var esc := st.escalation()
@@ -587,10 +608,19 @@ func refresh() -> void:
 		b.set_pressed_no_signal(_active_build == kind)
 		b.tooltip_text = _structure_tooltip(kind, locked)
 	_recon_btn.disabled = _busy or st.result != "" or st.recon_used_turn == st.turn or st.supplies < Defs.RECON_COST
+	if not _recon_btn.has_meta("tip"):
+		_recon_btn.set_meta("tip", _recon_btn.tooltip_text)
+	var why := ""
+	if st.recon_used_turn == st.turn:
+		why = "Already flown this turn."
+	elif st.supplies < Defs.RECON_COST:
+		why = "Needs %d supplies." % Defs.RECON_COST
+	_recon_btn.tooltip_text = _recon_btn.get_meta("tip") + ("\n" + why if why != "" else "")
 	var pc := st.procure_check()
 	_procure_btn.disabled = _busy or st.result != "" or pc != ""
 	_procure_btn.tooltip_text = "Emergency order from " + Defs.term("factory") + ": +%d interceptors for %d supplies, once per turn. Stockpile %d/%d.%s" % [Defs.PROCURE_AMOUNT, Defs.PROCURE_COST, st.interceptors, Defs.INTERCEPTOR_CAP, ("\n" + pc) if pc != "" else ""]
 	_ops_btn.disabled = _busy or st.result != ""
+	_research_btn.disabled = _busy or st.result != ""
 	var ready_ops := 0
 	for op in Lore.OPS:
 		if st.story.op_check(st, op) == "":
@@ -611,10 +641,14 @@ func refresh() -> void:
 
 func _structure_tooltip(kind: String, locked: String) -> String:
 	var def: Dictionary = Defs.STRUCTURES[kind]
-	var lines: Array = ["%s  (%d supplies)" % [Defs.structure_name(kind), def["cost"]], Defs.structure_desc(kind)]
+	var key: String = _build_buttons[kind].get_meta("hotkey", "") if _build_buttons.has(kind) else ""
+	var lines: Array = ["%s  (%d supplies)%s" % [Defs.structure_name(kind), def["cost"], ("  ·  key %s" % key) if key != "" else ""], Defs.structure_desc(kind)]
+	# Current figures, with research and weather applied (hills add 1 range and vision on site).
+	var probe := {"kind": kind, "pos": Hex.INVALID}
 	if def.has("weapon"):
-		lines.append("Range %d  |  %d shot%s/phase  |  dmg %d low / %d high  |  %d%% accuracy" % [def["range"], def["shots"], "" if def["shots"] == 1 else "s", st.weapon_damage(def, "low"), st.weapon_damage(def, "high"), int(def["acc"] * 100)])
-	lines.append("HP %d  |  Vision %d" % [def["hp"], def["vision"]])
+		var shots := st.s_shots(probe)
+		lines.append("Range %d  |  %d shot%s/phase  |  dmg %d low / %d high  |  %d%% accuracy" % [def["range"], shots, "" if shots == 1 else "s", st.weapon_damage(def, "low"), st.weapon_damage(def, "high"), int(def["acc"] * 100)])
+	lines.append("HP %d  |  Vision %d" % [def["hp"], st.s_vision(probe)])
 	if locked != "":
 		lines.append("LOCKED: " + locked)
 	return "\n".join(lines)
@@ -726,6 +760,15 @@ func _refresh_intel() -> void:
 func set_busy(v: bool) -> void:
 	_busy = v
 	refresh()
+
+
+## Dims END TURN while it ignores presses, so a second tap on SKIP cannot end the next turn.
+func lock_end_button(sec: float) -> void:
+	if _end_lock_tween:
+		_end_lock_tween.kill()
+	_end_btn.modulate.a = 0.45
+	_end_lock_tween = create_tween()
+	_end_lock_tween.tween_property(_end_btn, "modulate:a", 1.0, sec).set_ease(Tween.EASE_IN)
 
 
 func set_active_build(kind: String) -> void:
@@ -988,7 +1031,36 @@ func _show_structure(s: Dictionary) -> void:
 	if Defs.MOBILE.has(s["kind"]):
 		_info_action("Relocate  (%d)" % Defs.RELOCATE_COST, st.relocate_check(s["id"]), "relocate", s["id"], "Shoot and scoot: move up to %d hexes. Enemy planners lose track of it, but it holds fire during the next raid while it sets up." % Defs.RELOCATE_RANGE)
 	if def.get("build", false):
-		_info_action("Demolish  (+%d)" % st.demolish_refund(s), "", "demolish", s["id"], "Remove this structure and recover part of its cost.")
+		_info_demolish(s)
+
+
+## Demolish takes two clicks: the first arms the button for a few seconds, the second confirms.
+func _info_demolish(s: Dictionary) -> void:
+	var label := "Demolish  (+%d)" % st.demolish_refund(s)
+	var warn := st.demolish_warning(s["id"])
+	var b := UITheme.button(label, 0, 36)
+	b.disabled = _busy or st.result != ""
+	b.tooltip_text = "Remove this structure and recover part of its cost." + ("\n" + warn if warn != "" else "")
+	var sid: int = s["id"]
+	b.pressed.connect(func():
+		if b.get_meta("armed", false):
+			Audio.play("click")
+			action_pressed.emit("demolish", sid)
+			return
+		Audio.play("click")
+		b.set_meta("armed", true)
+		b.text = "Click again to demolish"
+		b.add_theme_color_override("font_color", Defs.BAD)
+		b.add_theme_color_override("font_hover_color", Defs.BAD)
+		if warn != "":
+			toast(warn)
+		get_tree().create_timer(3.0).timeout.connect(func():
+			if is_instance_valid(b):
+				b.set_meta("armed", false)
+				b.text = label
+				b.remove_theme_color_override("font_color")
+				b.remove_theme_color_override("font_hover_color")))
+	_info_box.add_child(b)
 
 
 func _show_unit(u: Dictionary) -> void:
@@ -1000,10 +1072,14 @@ func _show_unit(u: Dictionary) -> void:
 	elif u["kind"] == "interceptor":
 		if u["attacked"]:
 			status = "Engaged this turn"
+		elif u.get("new", false):
+			status = "Just deployed · on patrol"
 		elif u["moved"]:
 			status = "Moved · on patrol"
 		else:
 			status = "Ready · on patrol"
+	elif u.get("new", false):
+		status = "Just deployed · moves next turn"
 	elif u["moved"]:
 		status = "Moved"
 	_info_title(Defs.unit_name(u["kind"]), status, IconRect.new(u["kind"], "unit", 44, 1.4))
@@ -1071,9 +1147,11 @@ func _show_carrier(c: Dictionary) -> void:
 # Transient UI
 # --------------------------------------------------------------------------------------------
 
-func banner(text: String, col: Color = UITheme.ACCENT, hold: float = 1.1) -> void:
+func banner(text: String, col: Color = UITheme.ACCENT, hold: float = 1.1, sub: String = "") -> void:
 	_banner_label.text = text
 	_banner_label.add_theme_color_override("font_color", col)
+	_banner_sub.text = sub
+	_banner_sub.visible = sub != ""
 	_banner.add_theme_stylebox_override("panel", UITheme.box(Color(0.03, 0.06, 0.1, 0.9), col, 1, 6, Vector4(28, 8, 28, 8)))
 	_banner.reset_size()
 	_banner.offset_left = -_banner.size.x * 0.5
@@ -1091,6 +1169,14 @@ func toast(text: String) -> void:
 	_toast.reset_size()
 	_toast.offset_left = -_toast.size.x * 0.5
 	_toast.offset_right = _toast.size.x * 0.5
+	# Above everything, and above the field-training coach when it sits at the bottom.
+	var top := 120.0
+	for c in get_children():
+		if c.has_method("top_edge") and c.visible:
+			top = maxf(top, size.y - c.top_edge() + 12.0 + _toast.size.y)
+	_toast.offset_top = -top
+	_toast.offset_bottom = -top + _toast.size.y
+	move_child(_toast, -1)
 	if _toast_tween:
 		_toast_tween.kill()
 	_toast_tween = create_tween()
@@ -1244,11 +1330,33 @@ func comms_visible() -> bool:
 	return _comms.visible
 
 
+## Closes the comms card (its Continue button, or SPACE) and lets the next story beat through.
+func dismiss_comms() -> void:
+	if not _comms.visible:
+		return
+	Audio.play("click")
+	_comms.visible = false
+	comms_dismissed.emit()
+
+
+## Intercepted transmissions queue up, so a second one never replaces the first unread.
 func show_intercept(speaker: String, text: String, hold: float = 3.2) -> void:
-	_intercept_label.text = "[color=#ff8fc7][b]INTERCEPT · %s[/b][/color]\n[color=#f3dce9]“%s”[/color]" % [speaker, text]
+	_intercept_queue.append([speaker, text, hold])
+	if _intercept_queue.size() == 1:
+		_next_intercept()
+
+
+func _next_intercept() -> void:
+	if _intercept_queue.is_empty():
+		return
+	var it: Array = _intercept_queue[0]
+	_intercept_label.text = "[color=#ff8fc7][b]INTERCEPT · %s[/b][/color]\n[color=#f3dce9]“%s”[/color]" % [it[0], it[1]]
 	if _intercept_tween:
 		_intercept_tween.kill()
 	_intercept_tween = create_tween()
 	_intercept_tween.tween_property(_intercept, "modulate:a", 1.0, 0.2)
-	_intercept_tween.tween_interval(hold)
+	_intercept_tween.tween_interval(it[2])
 	_intercept_tween.tween_property(_intercept, "modulate:a", 0.0, 0.5)
+	_intercept_tween.tween_callback(func():
+		_intercept_queue.pop_front()
+		_next_intercept())

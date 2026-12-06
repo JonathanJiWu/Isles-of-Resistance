@@ -249,7 +249,7 @@ func test_events_wellformed() -> void:
 	var bot := TestBot.new(3)
 	var known_types := ["phase", "beat_start", "beat_end", "move", "spawn", "volley_start", "volley_end", "shot",
 		"attack", "damage", "destroyed", "exit", "log", "wave", "wave_cleared", "turn", "game_over", "strike", "recon", "intercept",
-		"salvo", "ballistic", "salvo_warning"]
+		"salvo", "ballistic", "salvo_warning", "sam_dry", "objective"]
 	var depth_ok := true
 	var types_ok := true
 	for i in 30:
@@ -638,9 +638,15 @@ func test_tension_systems() -> void:
 		check(not st.ai.known.has(sam["id"]), "enemy planners lose track of a relocated site")
 		check(sam["redeploying"] and sam["acted"] and st.supplies == sup - Defs.RELOCATE_COST, "relocation costs supplies and the site must set up again")
 		check(st.relocate_check(sam["id"]) != "", "one move per turn")
+		var quiet := st.enemies.is_empty()
 		st.end_turn()
+		if st.result == "" and quiet:
+			check(sam.get("redeploying", false), "after a quiet night the site is still setting up for the next raid")
+			var far: Vector2i = st.ai.sector_hexes(st, st.main_sector())[0]
+			st._add_enemy("drone", far, st.main_sector())
+			st.end_turn()
 		if st.result == "":
-			check(not sam.get("redeploying", true), "the site is ready again the next turn")
+			check(not sam.get("redeploying", true), "the site is ready again once a raid has passed")
 	check(Defs.MOBILE.has("missile") and Defs.MOBILE.has("ewar") and not Defs.MOBILE.has("radar"), "only launchers and jammers are mobile")
 
 	# ---- Ballistic salvos at the Strikes rung.

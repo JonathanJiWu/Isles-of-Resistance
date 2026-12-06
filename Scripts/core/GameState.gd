@@ -63,6 +63,7 @@ var forced_weather := ""        # a forecast storm that will arrive next turn
 
 var _sink = null                # event array receiving log events while resolving
 var _phase_kills := 0
+var _phase_had_air := true       # enemy aircraft flew during the last enemy phase (a real raid)
 var _phase_hits := 0
 var _attacker_wave := 0
 var _dry_logged := false
@@ -143,7 +144,7 @@ func _setup(p_seed: int, p_difficulty: String, p_mission: Dictionary = {}) -> vo
 	waves_total = d["waves"]
 	stats = {"kills": {}, "kills_total": 0, "structures_lost": 0, "cities_lost": 0, "units_lost": 0,
 		"built": 0, "shots": 0, "hits": 0, "damage_taken": 0, "carriers_sunk": 0, "techs": 0,
-		"strikes": 0, "final_bonus": 0, "wave_damage": {}}
+		"strikes": 0, "final_bonus": 0, "wave_damage": {}, "wave_spawned": {}, "wave_kills": {}, "wave_cities": {}}
 	for h in Hex.in_range(gen["capital"], 4):
 		if tiles.has(h):
 			explored[h] = true
@@ -425,8 +426,10 @@ func s_vision(s: Dictionary) -> int:
 	return maxi(v, 1)
 
 
-func weapon_damage(def: Dictionary, alt: String) -> int:
-	if alt == "low":
+## Damage against a target at an altitude. Lasers burn small targets (drones, decoys, loitering
+## and cruise munitions) at full power at any altitude.
+func weapon_damage(def: Dictionary, alt: String, role: String = "") -> int:
+	if alt == "low" or (def.get("weapon", "") == "laser" and role in ["scout", "decoy", "seek", "missile"]):
 		return def["dmg_low"]
 	var hi: int = def["dmg_high"]
 	if def.get("weapon", "") == "flak" and has_tech("proximity_fuzes"):
@@ -614,6 +617,7 @@ func build(kind: String, h: Vector2i) -> Dictionary:
 	supplies -= build_cost(kind)
 	var s := _add_structure(kind, h)
 	stats["built"] += 1
+	_rehome_orphans()
 	compute_visibility()
 	return s
 
@@ -638,9 +642,42 @@ func demolish(sid: int) -> bool:
 	supplies += demolish_refund(s)
 	structures.erase(sid)
 	ai.on_structure_destroyed(s)
-	compute_visibility()
 	log_msg("%s decommissioned." % Defs.structure_name(s["kind"]))
+	_rehome_orphans()
+	compute_visibility()
 	return true
+
+
+## What demolishing a site costs beyond the site itself: its squadrons ("" if nothing).
+func demolish_warning(sid: int) -> String:
+	var s: Dictionary = structures.get(sid, {})
+	if s.is_empty() or s["kind"] != "airbase":
+		return ""
+	var n := units_from(sid, "interceptor")
+	if n == 0:
+		return ""
+	for o in structures.values():
+		if o["kind"] == "airbase" and o["id"] != sid:
+			return "Its %d squadron%s will move to the nearest other airbase." % [n, "" if n == 1 else "s"]
+	return "Its %d squadron%s will be grounded until you build another airbase." % [n, "" if n == 1 else "s"]
+
+
+## Squadrons and boats whose base is gone move to the nearest base of the same kind. With none
+## left, interceptors stay grounded until a new airbase is built, which then takes them in.
+func _rehome_orphans() -> void:
+	for u in units.values():
+		if structures.has(u["home"]):
+			continue
+		var from: String = Defs.UNITS[u["kind"]]["from"]
+		var best := {}
+		for s in structures.values():
+			if s["kind"] == from and (best.is_empty() or Hex.distance(s["pos"], u["pos"]) < Hex.distance(best["pos"], u["pos"])):
+				best = s
+		if best.is_empty():
+			continue
+		u["home"] = best["id"]
+		if u["kind"] == "interceptor":
+			log_msg("%s re-based to %s." % [Defs.unit_name(u["kind"]), best["name"] if best["name"] != "" else Defs.structure_name(best["kind"])])
 
 
 func repair_amount(s: Dictionary) -> int:
@@ -739,7 +776,7 @@ func produce(sid: int, ukind: String) -> Dictionary:
 	supplies -= def["cost"]
 	var mhp := unit_max_hp(ukind)
 	var u := {"id": next_id, "cls": "unit", "kind": ukind, "pos": _deploy_hex(s, ukind), "hp": mhp, "max_hp": mhp,
-		"moved": true, "attacked": false, "react": true, "home": sid, "shots_left": 0, "heading": PI}
+		"moved": true, "attacked": false, "react": true, "home": sid, "shots_left": 0, "heading": PI, "new": true}
 	next_id += 1
 	units[u["id"]] = u
 	stats["built"] += 1
@@ -824,7 +861,9 @@ func unit_grounded(u: Dictionary) -> String:
 		if weather == "storm":
 			return "Grounded by the storm"
 		var home: Dictionary = structures.get(u["home"], {})
-		if home.is_empty() or not airbase_operational(home):
+		if home.is_empty():
+			return "Grounded: no airbase"
+		if not airbase_operational(home):
 			return "Grounded: home runway cratered"
 	return ""
 
@@ -879,7 +918,7 @@ func relocate_check(sid: int, h: Vector2i = Hex.INVALID) -> String:
 	if phase != "player":
 		return "Only on your turn"
 	if s["acted"]:
-		return "Already acted this turn"
+		return "Already relocated this turn"
 	if supplies < Defs.RELOCATE_COST:
 		return "Not enough supplies"
 	if h == Hex.INVALID:
@@ -937,7 +976,7 @@ func relocate(sid: int, h: Vector2i) -> bool:
 
 ## Interceptors delivered each turn by the Halberd line (more while the Foundry stands).
 func interceptor_regen() -> int:
-	return 2 + (1 if story != null and story.foundry_alive(self) else 0)
+	return int(mission.get("interceptor_regen", 1)) + (1 if story != null and story.foundry_alive(self) else 0)
 
 
 func landing_at(h: Vector2i) -> Dictionary:
@@ -1251,8 +1290,10 @@ func strike_check(sid: int, cid: int = -1) -> String:
 	var s: Dictionary = structures.get(sid, {})
 	if s.is_empty():
 		return "No launch site"
+	if s.get("fired", false):
+		return "Already fired this turn"
 	if s["acted"]:
-		return "Already acted this turn"
+		return "Setting up after relocating"
 	if s["kind"] == "airbase" and not airbase_operational(s):
 		return "Runway cratered: repair the airbase first"
 	if s["kind"] == "airbase" and weather == "storm":
@@ -1276,7 +1317,7 @@ func strike(sid: int, cid: int) -> Array:
 	_sink = events
 	var s: Dictionary = structures[sid]
 	var c: Dictionary = naval_by_id(cid)
-	s["acted"] = true
+	s["fired"] = true
 	supplies -= strike_cost(s)
 	stats["strikes"] += 1
 	ai.reveal(sid)
@@ -1352,7 +1393,9 @@ func start_player_turn() -> void:
 	repairs_used = 0
 	supplies += income()
 	rp += rp_income()
+	_rehome_orphans()
 	for u in units.values():
+		u.erase("new")
 		u["moved"] = false
 		u["attacked"] = false
 		u["react"] = true
@@ -1368,8 +1411,11 @@ func start_player_turn() -> void:
 					break
 	for s in structures.values():
 		s["acted"] = false
+		s["fired"] = false
 		s["repaired"] = false
-		s["redeploying"] = false
+		# A relocated site sets up during the next real raid, not just the next quiet night.
+		if _phase_had_air:
+			s["redeploying"] = false
 	for e in enemies.values():
 		e["reacted"] = false
 	recon = recon.filter(func(r): return r["expires"] > turn)
@@ -1424,6 +1470,7 @@ func _enemy_phase(events: Array) -> void:
 		e["reacted"] = false
 		e["attacked"] = false
 	ai.begin_phase(self)
+	_phase_had_air = not enemies.is_empty()
 	_move_carriers(events)
 	var launching := wave < waves_total and turn >= next_wave_turn
 	if launching and weather == "storm":
@@ -1487,13 +1534,13 @@ func _enemy_phase(events: Array) -> void:
 		if e["fuel"] <= 0 and e["state"] != "rtb":
 			e["state"] = "rtb"
 			e["target"] = {}
+	_check_waves_cleared(events)
 	if launching:
 		_launch_wave(events)
 	for c in carriers.values():
 		c["hp"] = mini(c["max_hp"], c["hp"] + 3)
 	ai.update_known(self)
 	ai.assign_targets(self)
-	_check_waves_cleared(events)
 	if _phase_kills > 0 or _phase_hits > 0:
 		var kind := "good" if _phase_kills >= _phase_hits else "warn"
 		log_msg("Enemy phase report: %d aircraft downed, %d hits taken." % [_phase_kills, _phase_hits], kind)
@@ -1517,6 +1564,7 @@ func _ballistic_salvo(events: Array) -> void:
 		return
 	cands.sort_custom(func(a, b): return a[0] > b[0])
 	events.append({"type": "salvo_warning", "count": mini(n, cands.size())})
+	_phase_had_air = true
 	if story != null:
 		story.report["salvo"] = true
 	log_msg("BALLISTIC MISSILE LAUNCH DETECTED: %d inbound from the mainland." % mini(n, cands.size()), "bad")
@@ -1763,6 +1811,9 @@ func _launch_wave(events: Array) -> void:
 		comp[kind] = comp.get(kind, 0) + 1
 		events.append({"type": "spawn", "id": e["id"], "kind": kind, "pos": pos, "vis": enemy_detected(e)})
 	next_wave_turn = turn + wave_interval()
+	if not stats.has("wave_spawned"):
+		stats["wave_spawned"] = {}
+	stats["wave_spawned"][wave] = plan["units"].size()
 	var report := {
 		"wave": wave, "total": waves_total, "count": plan["units"].size(),
 		"sector": plan["sector"] if sector_seen else "",
@@ -1789,7 +1840,7 @@ func _update_forecast() -> void:
 	if wave >= waves_total or countdown() > 2 or ai == null:
 		return
 	var plan: Dictionary = ai.plan_wave(self, wave + 1, true)
-	var conf := intel_confidence()
+	var conf := 2 if (story != null and story.reveal_next > 0) else intel_confidence()
 	var n: int = plan["units"].size()
 	var spread: float = [0.5, 0.3, 0.1][conf]
 	var lo := maxi(1, int(floor(n * (1.0 - spread * intel_rng.randf_range(0.5, 1.0)))))
@@ -1828,11 +1879,34 @@ func _check_waves_cleared(events: Array) -> void:
 				break
 		if not remaining:
 			waves_cleared[w] = true
-			var pts := int(round(100 * diff()["score_mult"]))
-			score += pts
-			events.append({"type": "wave_cleared", "wave": w})
-			log_msg("Wave %d repelled! (+%d)" % [w, pts], "good")
-			story.on_wave_cleared(self, w)
+			if wave_repelled(w):
+				var pts := int(round(100 * diff()["score_mult"]))
+				score += pts
+				events.append({"type": "wave_cleared", "wave": w, "pts": pts})
+				log_msg("Wave %d repelled! (+%d)" % [w, pts], "good")
+				story.on_wave_cleared(self, w)
+			else:
+				var pts2 := int(round(30 * diff()["score_mult"]))
+				score += pts2
+				events.append({"type": "wave_cleared", "wave": w, "pts": pts2, "withdrew": true})
+				log_msg("Wave %d has withdrawn after doing its damage. (+%d)" % [w, pts2], "warn")
+
+
+## A wave counts as repelled when it lost at least half its aircraft and no city fell to it.
+## Anything else simply flew home: no resolve boost and no allied shipment.
+func wave_repelled(w: int) -> bool:
+	var spawned: int = stats.get("wave_spawned", {}).get(w, 0)
+	var kills: int = stats.get("wave_kills", {}).get(w, 0)
+	if stats.get("wave_cities", {}).get(w, 0) > 0:
+		return false
+	return spawned == 0 or kills * 2 >= spawned
+
+
+func _bump_wave_stat(key: String, w: int) -> void:
+	if not stats.has(key):
+		stats[key] = {}
+	var d: Dictionary = stats[key]
+	d[w] = d.get(w, 0) + 1
 
 
 func _check_end(events: Array) -> void:
@@ -1904,6 +1978,7 @@ func _reaction_fire(events: Array) -> void:
 			if not _dry_logged:
 				_dry_logged = true
 				log_msg("%s are out of interceptors and cannot fire." % Defs.term("sams").capitalize(), "bad")
+				events.append({"type": "sam_dry"})
 			continue
 		shooters.append(s)
 	for u in units.values():
@@ -1945,7 +2020,7 @@ func _pick_target(pos: Vector2i, r: int, wdef: Dictionary) -> Dictionary:
 		if Hex.distance(e["pos"], pos) > r or not enemy_detected(e):
 			continue
 		var edef: Dictionary = Defs.ENEMIES[e["kind"]]
-		var dmg := weapon_damage(wdef, edef["alt"])
+		var dmg := weapon_damage(wdef, edef["alt"], edef["role"])
 		var sc: float = edef["threat"] * 6.0 + dmg * 0.8
 		if e["hp"] <= dmg:
 			sc += 12.0
@@ -1989,7 +2064,7 @@ func _fire(sh: Dictionary, wdef: Dictionary, e: Dictionary, events: Array) -> vo
 		if edef["role"] == "missile" and has_tech("hit_to_kill"):
 			acc += 0.1
 	var hit := _roll(acc)
-	var dmg := _vary(weapon_damage(wdef, edef["alt"]))
+	var dmg := _vary(weapon_damage(wdef, edef["alt"], edef["role"]))
 	events.append({"type": "shot", "weapon": wdef["weapon"], "src": sh["cls"], "src_id": sh["id"], "from": sh["pos"],
 		"to": e["pos"], "dst": "enemy", "dst_id": e["id"], "hit": hit, "dmg": dmg})
 	stats["shots"] += 1
@@ -2230,6 +2305,7 @@ func _destroy_structure(s: Dictionary, events: Array) -> void:
 			log_msg("%s HAS FALLEN!" % s["name"], "bad")
 		"city":
 			stats["cities_lost"] += 1
+			_bump_wave_stat("wave_cities", _attacker_wave)
 			log_msg("The city of %s has been destroyed!" % s["name"], "bad")
 		_:
 			stats["structures_lost"] += 1
@@ -2237,7 +2313,7 @@ func _destroy_structure(s: Dictionary, events: Array) -> void:
 			if s["kind"] == "power":
 				brownout_turns = maxi(brownout_turns, 3)
 				log_msg("The grid is on emergency generation: rolling blackouts for 3 turns, and the LNG reserve will drain faster from now on.", "bad")
-	events.append({"type": "destroyed", "tgt": "structure", "id": s["id"], "pos": s["pos"], "kind": s["kind"]})
+	events.append({"type": "destroyed", "tgt": "structure", "id": s["id"], "pos": s["pos"], "kind": s["kind"], "name": s.get("name", "")})
 	compute_visibility()
 	if s["kind"] == "capital":
 		_check_end(events)
@@ -2266,6 +2342,7 @@ func _damage_enemy(e: Dictionary, dmg: int, events: Array, source: String, shoot
 		enemies.erase(e["id"])
 		var kills: Dictionary = stats["kills"]
 		kills[e["kind"]] = kills.get(e["kind"], 0) + 1
+		_bump_wave_stat("wave_kills", int(e.get("wave", 0)))
 		stats["kills_total"] += 1
 		var pts := int(round(Defs.ENEMIES[e["kind"]]["score"] * diff()["score_mult"]))
 		score += pts
@@ -2289,6 +2366,12 @@ func choose_directive(idx: int) -> bool:
 
 func run_op(op: String) -> bool:
 	return story.run_op(self, op)
+
+
+## Adds a presentation event to the stream being played back (enemy phase, strikes), if any.
+func emit_event(ev: Dictionary) -> void:
+	if _sink != null:
+		_sink.append(ev)
 
 
 func log_msg(text: String, kind: String = "info") -> void:

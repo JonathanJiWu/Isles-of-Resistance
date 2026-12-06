@@ -36,7 +36,7 @@ Each turn you collect supplies and research, then build, research, move units an
 [color=#ffd166]Supplies[/color] come from your Capital (+12), Cities (+5 each) and Harbors (+6). Losing a city cuts your income. [color=#99bfff]Research[/color] comes from the Capital (+3) and Research Labs (+4). Balance new defenses, research and counterattacks.
 
 [b][color=#4fd1c5]TERRAIN[/color][/b]
-[b]Hills[/b]: weapons gain +1 range, structures +1 vision.  [b]Forest[/b]: camouflage. The enemy only spots structures here from an adjacent hex.  [b]Mountains[/b]: radar only (+2 vision); low-flying aircraft must fly around them.  [b]Coast[/b]: Harbors must touch the sea. Frigates sail any water.
+[b]Hills[/b]: weapons gain +1 range, structures +1 vision.  [b]Forest[/b]: camouflage. The enemy only spots structures here from an adjacent hex.  [b]Mountains[/b]: radar only (+2 vision); low-flying aircraft must fly around them.  [b]Coast[/b]: Harbors must touch the sea. Corvettes and drone boats sail any water.
 
 [b][color=#4fd1c5]ALTITUDE MATTERS[/color][/b]
 [b]Flak[/b] shreds [i]low[/i] flyers (loitering munitions, helicopters, cruise missiles) but barely scratches [i]high[/i] aircraft. [b]SAM Sites[/b] are the opposite, and every shot costs an interceptor. [b]Lasers[/b] are short-ranged point defense, best against drones and missiles, weaker against big aircraft, and degraded by rain, fog and haze. [b]EW Stations[/b] make drones, decoys and loitering munitions lose control near them. [b]Radar coverage[/b] adds accuracy to every weapon firing into it; enemy jammers take it away. Hover a structure in the build menu to see its numbers.
@@ -51,7 +51,7 @@ Each map has its own season. Fog shortens everyone's vision; rain, fog and haze 
 The enemy only knows what its aircraft have seen, plus any defense that has fired at them. It routes around known air defenses, remembers where it took losses, picks a new approach vector, and re-balances each wave to counter your favorite weapons. Watch the [color=#8cb8ff]HQ Intelligence[/color] reports. Red dashed [b]intent lines[/b] show where spotted aircraft are heading.
 
 [b][color=#4fd1c5]FOG OF WAR & RECON[/color][/b]
-You only see what your structures and units can see. Radar Stations see far, Frigates patrol the sea, and a [b]Recon Flight[/b] (15 supplies, once per turn) reveals any area within 12 hexes of your Capital or an Airbase. Research Improved Radar, Coastwatchers, Phased Array (detects [b]stealth bombers[/b]) and Satellite Uplink.
+You only see what your structures and units can see. Radar Stations see far, Corvettes patrol the sea, and a [b]Recon Flight[/b] (15 supplies, once per turn) reveals any area within 12 hexes of your Capital or an Airbase. Research Improved Radar, Coastwatchers, Phased Array (detects [b]stealth bombers[/b]) and Satellite Uplink.
 
 [b][color=#4fd1c5]AIR POWER[/color][/b]
 Airbases train [b]Interceptor[/b] squadrons. Move them (within 6 hexes of an Airbase) next to an enemy and attack, or leave them idle: idle squadrons [b]patrol[/b] and engage the first enemy within 2 hexes during the enemy phase. Beware fighter escorts.

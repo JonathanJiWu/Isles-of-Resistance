@@ -123,12 +123,16 @@ func ring(p: Vector2, r0: float, r1: float, dur: float, col: Color) -> void:
 
 
 func float_text(p: Vector2, text: String, col: Color, size: int = 16) -> void:
-	_texts.append({"p": p + Vector2(_rng.randf_range(-6, 6), -14), "text": text, "col": col, "life": 1.2, "max": 1.2, "size": size})
+	# Readable at any animation speed: at least 0.8 s on screen.
+	var life := 1.2 * maxf(1.0, speed / 1.5)
+	_texts.append({"p": p + Vector2(_rng.randf_range(-6, 6), -14), "text": text, "col": col, "life": life, "max": life, "size": size})
 
 
 ## Generic projectile. kind: tracer | missile | bomb | rocket | flak
+## `dur` is in real seconds (callers already divide by the animation speed), so it is converted to
+## effect time here, which runs `speed` times faster.
 func projectile(kind: String, a: Vector2, b: Vector2, dur: float, col: Color, on_hit: Callable = Callable(), arc: float = 0.0) -> void:
-	_shots.append({"kind": kind, "a": a, "b": b, "t": 0.0, "dur": maxf(dur, 0.01), "col": col, "on_hit": on_hit, "arc": arc, "trail": 0.0})
+	_shots.append({"kind": kind, "a": a, "b": b, "t": 0.0, "dur": maxf(dur * speed, 0.01), "col": col, "on_hit": on_hit, "arc": arc, "trail": 0.0})
 
 
 func beam(a: Vector2, b: Vector2, col: Color, dur: float = 0.25) -> void:

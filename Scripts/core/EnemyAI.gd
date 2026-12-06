@@ -421,7 +421,7 @@ func _pick_aa_target(st: GameState, e: Dictionary, targeted: Dictionary) -> Dict
 	var hp: float = maxf(e["hp"], 8.0)
 	for id in known:
 		var s: Dictionary = st.structures.get(id, {})
-		if s.is_empty() or s["kind"] == "capital" or not Defs.STRUCTURES[s["kind"]].has("weapon"):
+		if s.is_empty() or s["kind"] == "capital" or s["kind"] == "city" or not Defs.STRUCTURES[s["kind"]].has("weapon"):
 			continue
 		var base: float = 5.0 + struct_kills.get(id, 0) * 3.0
 		if s["kind"] == "sam" or s["kind"] == "laser":
@@ -601,7 +601,9 @@ func _astar(st: GameState, e: Dictionary, goal: Vector2i) -> Array:
 func plan_wave(st: GameState, w: int, preview: bool = false) -> Dictionary:
 	compute_threat(st)
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash([st.seed_value, w, known.size(), int(st.stats.get("kills_total", 0)), st.structures.size()])
+	# Fixed per wave: the plan still adapts to what the enemy knows (through the weights below),
+	# but building or demolishing something it cannot see never re-rolls the forecast.
+	rng.seed = hash([st.seed_value, w])
 	var d: Dictionary = st.diff()
 	var esc := st.escalation()
 	var alive := float(st.carriers.size())
@@ -626,6 +628,8 @@ func plan_wave(st: GameState, w: int, preview: bool = false) -> Dictionary:
 				flak += 1.0
 			"capital":
 				flak += 0.5
+			"city":
+				flak += 0.25
 			"sam":
 				sam += 1.0
 				emitters += 1.0
@@ -749,7 +753,9 @@ func plan_wave(st: GameState, w: int, preview: bool = false) -> Dictionary:
 		if i0 < units.size():
 			units[i0] = "bomber"
 
-	var sector := _choose_sector(st, rng)
+	var srng := RandomNumberGenerator.new()
+	srng.seed = hash([st.seed_value, w, 1])
+	var sector := _choose_sector(st, srng)
 	if not preview:
 		if last_sector != "" and sector != last_sector and sector_losses.get(last_sector, 0.0) >= 8.0:
 			notes.append("Heavy losses on the %s approach have pushed the enemy to a new vector." % last_sector)

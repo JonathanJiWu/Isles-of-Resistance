@@ -25,19 +25,30 @@ func _init() -> void:
 	speed.item_selected.connect(func(i): Settings.set_and_save("anim_speed", Settings.SPEEDS[i]))
 	grid.add_child(speed)
 	_toggle(grid, "Skip battle animations", "skip_animations")
+	_toggle(grid, "Follow the action", "follow_action")
+	grid.add_child(UITheme.label("Screen shake", 15))
+	var shake := OptionButton.new()
+	shake.focus_mode = Control.FOCUS_NONE
+	var levels := [0.0, 0.5, 1.0]
+	for i in levels.size():
+		shake.add_item(["Off", "Gentle", "Full"][i], i)
+		if is_equal_approx(levels[i], Settings.screen_shake):
+			shake.select(i)
+	shake.item_selected.connect(func(i): Settings.set_and_save("screen_shake", levels[i]))
+	grid.add_child(shake)
 	_toggle(grid, "Show enemy intent lines", "show_intents")
 	_toggle(grid, "Show hex grid", "show_grid")
 	_toggle(grid, "Edge-of-screen panning", "edge_pan")
 	_toggle(grid, "Tutorial hints", "tutorial_hints")
 	grid.add_child(UITheme.label("One-minute field training", 15))
-	var replay := UITheme.button("Replay in next campaign" if Settings.tutorial_done else "Runs in next campaign", 0, 32)
+	var replay := UITheme.button("Replay in next skirmish" if Settings.tutorial_done else "Runs in next skirmish", 0, 32)
 	replay.add_theme_font_size_override("font_size", 13)
 	replay.disabled = not Settings.tutorial_done
-	replay.tooltip_text = "Run the one-minute interactive tutorial at the start of your next new campaign."
+	replay.tooltip_text = "Run the one-minute interactive tutorial at the start of your next new skirmish. Field Training on the main menu runs it any time."
 	replay.pressed.connect(func():
 		Audio.play("click")
 		Settings.set_and_save("tutorial_done", false)
-		replay.text = "Runs in next campaign"
+		replay.text = "Runs in next skirmish"
 		replay.disabled = true)
 	grid.add_child(replay)
 	_toggle(grid, "Fullscreen", "fullscreen")

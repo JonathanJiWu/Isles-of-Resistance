@@ -89,7 +89,7 @@ func _card(id: String, progress: Dictionary) -> Control:
 	b.disabled = not unlocked
 	b.pressed.connect(func():
 		Audio.play("click")
-		Session.start_mission(id))
+		Modal.replace_save_then(self, func(): Session.start_mission(id)))
 	right.add_child(b)
 	hb.add_child(right)
 	return card

@@ -261,7 +261,8 @@ func _build_ui() -> void:
 	var sk := _menu_button("Skirmish", _toggle_new_panel)
 	sk.tooltip_text = "The full sandbox in the fictional Lantern Strait: a random archipelago, every system unlocked, your choice of difficulty."
 	_menu_box.add_child(sk)
-	var training := _menu_button("Field Training", func(): Session.start_new(randi() % 1000000 + 1, "recruit", true))
+	var training := _menu_button("Field Training", func():
+		Modal.replace_save_then(self, func(): Session.start_new(randi() % 1000000 + 1, "recruit", true)))
 	training.tooltip_text = "A one-minute interactive tutorial at the start of a Recruit skirmish: camera, building, coverage and your objective."
 	_menu_box.add_child(training)
 	_menu_box.add_child(_menu_button("How to Play", func(): _open(HowToPlayPanel.new())))
@@ -366,7 +367,7 @@ func _start() -> void:
 	var sd := int(_seed_edit.text) if _seed_edit.text.is_valid_int() else 0
 	if sd <= 0:
 		sd = hash(_seed_edit.text) % 1000000 + 1
-	Session.start_new(absi(sd), _diff)
+	Modal.replace_save_then(self, func(): Session.start_new(absi(sd), _diff))
 
 
 func _build_scores() -> void:

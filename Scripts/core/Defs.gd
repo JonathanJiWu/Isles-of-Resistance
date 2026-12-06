@@ -44,11 +44,11 @@ const MUTED := Color(0.62, 0.69, 0.78)
 const TERRAIN := {
 	"deep": {
 		"name": "Deep Ocean", "water": true, "color": Color(0.07, 0.24, 0.39), "elev": 0,
-		"desc": "Open sea. Only AA Frigates can sail here. The enemy carrier fleet lurks in the far eastern deep.",
+		"desc": "Open sea. Corvettes and drone boats can sail here. The enemy carrier fleet lurks far out in the deep.",
 	},
 	"shallow": {
 		"name": "Shallows", "water": true, "color": Color(0.16, 0.44, 0.59), "elev": 0,
-		"desc": "Coastal waters. AA Frigates can sail here.",
+		"desc": "Coastal waters. Corvettes and drone boats can sail here.",
 	},
 	"beach": {
 		"name": "Beach", "water": false, "color": Color(0.85, 0.77, 0.54), "side": Color(0.62, 0.53, 0.33), "elev": 0,
@@ -85,7 +85,8 @@ const STRUCTURES := {
 	},
 	"city": {
 		"name": "City", "build": false, "hp": 80, "vision": 2, "income": 5, "value": 7,
-		"desc": "Population center. Provides +5 supplies per turn while it stands. Losing one shakes Public Resolve.",
+		"range": 1, "shots": 1, "dmg_low": 8, "dmg_high": 4, "acc": 0.6, "weapon": "flak",
+		"desc": "Population center with light anti-air guns of its own. Provides +5 supplies per turn while it stands. Losing one shakes Public Resolve.",
 	},
 	"power": {
 		"name": "Power Station", "build": false, "hp": 70, "vision": 1, "value": 6,
@@ -134,7 +135,7 @@ const STRUCTURES := {
 		"desc": "Truck-mounted anti-ship missiles: strike spotted carriers and landing groups within 12 hexes (10 supplies per launch). Mobile launchers survive by moving: relocate after firing.",
 	},
 	"laser": {
-		"name": "Lumen Laser", "build": true, "cost": 90, "hp": 45, "vision": 2, "tech": "directed_energy",
+		"name": "Lumen Laser", "build": true, "cost": 70, "hp": 45, "vision": 2, "tech": "directed_energy",
 		"range": 1, "shots": 4, "dmg_low": 18, "dmg_high": 9, "acc": 0.9, "weapon": "laser", "value": 4,
 		"desc": "Halberd Dynamics directed-energy point defense: almost free per shot and superb against drones, decoys and missiles, but short-ranged, weaker against big aircraft, degraded by rain, fog and haze, and dark when the grid fails. The firing key is a subscription.",
 	},
@@ -194,12 +195,12 @@ const ENEMIES := {
 	"jammer": {
 		"name": "Static EW Jet", "hp": 28, "speed": 5, "alt": "high", "dmg": 0, "acc": 0.0, "vision": 3,
 		"cost": 4, "fuel": 5, "score": 35, "role": "jammer", "threat": 5, "attack_range": 0, "min_escalation": 2,
-		"desc": "Electronic-warfare jet escorting the raid. Defenses within 2 hexes of it lose their radar bonus and 20% accuracy.",
+		"desc": "Electronic-warfare jet escorting the raid. Your weapons lose their radar bonus and 20% accuracy (interceptors 10%) against aircraft within 2 hexes of it.",
 	},
 	"aew": {
 		"name": "Skylark AEW&C", "hp": 40, "speed": 3, "alt": "high", "dmg": 0, "acc": 0.0, "vision": 6,
 		"cost": 5, "fuel": 10, "score": 60, "role": "aew", "threat": 3, "attack_range": 0, "min_escalation": 1, "min_wave": 2,
-		"desc": "Airborne early warning radar. Orbits beyond your missiles, reveals your sites to the raid and adds 10% to every enemy attack while it flies. A priority target for interceptors.",
+		"desc": "Airborne early warning radar. Orbits beyond your missiles, reveals your sites to the raid and makes every enemy attack on them 10% more accurate while it flies. A priority target for interceptors.",
 	},
 	"bomber": {
 		"name": "Monsoon Missile Bomber", "hp": 48, "speed": 3, "alt": "high", "dmg": 0, "acc": 0.85, "vision": 1,

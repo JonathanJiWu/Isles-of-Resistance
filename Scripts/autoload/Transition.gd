@@ -23,6 +23,8 @@ func go(path: String) -> void:
 	var tw := create_tween()
 	tw.tween_property(_rect, "color:a", 1.0, 0.35)
 	await tw.finished
+	# Never carry a paused tree (pause menu) into the next scene.
+	get_tree().paused = false
 	get_tree().change_scene_to_file(path)
 	await get_tree().process_frame
 	await get_tree().process_frame

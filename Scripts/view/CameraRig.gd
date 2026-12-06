@@ -15,6 +15,9 @@ var _drag_button := 0
 var _shake := 0.0
 var _glide_target := Vector2.ZERO
 var _gliding := false
+## The world point that stays under the cursor while the zoom eases to target_zoom (wheel, keys).
+var _zoom_anchor := Vector2.ZERO
+var _anchored := false
 
 
 func _ready() -> void:
@@ -43,6 +46,7 @@ func handle_input(event: InputEvent) -> bool:
 		if last_drag_distance > 5.0:
 			position -= mm.relative / zoom.x
 			_gliding = false
+			_anchored = false
 			_clamp()
 		return true
 	elif event is InputEventMagnifyGesture:
@@ -60,14 +64,14 @@ func _zoom_at(factor: float, world_point: Vector2) -> void:
 	target_zoom = clampf(target_zoom * factor, MIN_ZOOM, MAX_ZOOM)
 	if is_equal_approx(old, target_zoom):
 		return
-	# Keep the point under the cursor stable.
-	var ratio := old / target_zoom
-	position = world_point + (position - world_point) * ratio
+	# _process eases the zoom and keeps this point under the cursor as it does.
+	_zoom_anchor = world_point
+	_anchored = true
 	_gliding = false
-	_clamp()
 
 
 func center_on(p: Vector2, instant: bool = false) -> void:
+	_anchored = false
 	if instant:
 		position = p
 		_gliding = false
@@ -78,25 +82,34 @@ func center_on(p: Vector2, instant: bool = false) -> void:
 
 
 func shake(amount: float) -> void:
-	_shake = minf(_shake + amount, 14.0)
+	_shake = minf(_shake + amount, 9.0)
+
+
+## Whether a world point is on screen and not hidden under the HUD panels.
+func sees(world_p: Vector2, margin: float = 0.0) -> bool:
+	var vp := get_viewport_rect().size
+	var screen := (world_p - global_position) * zoom + vp * 0.5
+	var clear := Rect2(Vector2(270, 84), vp - Vector2(610, 274)).grow(margin)
+	return clear.has_point(screen)
 
 
 func _process(delta: float) -> void:
 	var move := Vector2.ZERO
 	if keyboard_enabled and not _focus_blocked():
-		if Input.is_action_pressed("ui_left") or Input.is_key_pressed(KEY_A):
+		# Physical keys, so WASD sits in the same place on AZERTY and other layouts.
+		if Input.is_action_pressed("ui_left") or Input.is_physical_key_pressed(KEY_A):
 			move.x -= 1
-		if Input.is_action_pressed("ui_right") or Input.is_key_pressed(KEY_D):
+		if Input.is_action_pressed("ui_right") or Input.is_physical_key_pressed(KEY_D):
 			move.x += 1
-		if Input.is_action_pressed("ui_up") or Input.is_key_pressed(KEY_W):
+		if Input.is_action_pressed("ui_up") or Input.is_physical_key_pressed(KEY_W):
 			move.y -= 1
-		if Input.is_action_pressed("ui_down") or Input.is_key_pressed(KEY_S):
+		if Input.is_action_pressed("ui_down") or Input.is_physical_key_pressed(KEY_S):
 			move.y += 1
-		if Input.is_key_pressed(KEY_Q):
+		if Input.is_physical_key_pressed(KEY_Q):
 			_zoom_at(1.0 - delta * 1.5, global_position)
-		if Input.is_key_pressed(KEY_E):
+		if Input.is_physical_key_pressed(KEY_E):
 			_zoom_at(1.0 + delta * 1.5, global_position)
-	if edge_pan and DisplayServer.window_is_focused():
+	if edge_pan and keyboard_enabled and DisplayServer.window_is_focused():
 		var vp := get_viewport()
 		var m := vp.get_mouse_position()
 		var size := vp.get_visible_rect().size
@@ -119,10 +132,17 @@ func _process(delta: float) -> void:
 			_gliding = false
 		_clamp()
 	var z := lerpf(zoom.x, target_zoom, minf(1.0, delta * 12.0))
+	if _anchored:
+		position = _zoom_anchor + (position - _zoom_anchor) * (zoom.x / z)
+		_clamp()
+		if is_equal_approx(z, target_zoom):
+			_anchored = false
 	zoom = Vector2(z, z)
 	if _shake > 0.0:
-		offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _shake
-		_shake = move_toward(_shake, 0.0, delta * 30.0)
+		# Smooth noise rather than a new random offset every frame: a jolt, not a jitter.
+		var t := Time.get_ticks_msec() / 1000.0
+		offset = Vector2(sin(t * 47.0) + 0.5 * sin(t * 83.0 + 1.3), cos(t * 41.0) + 0.5 * sin(t * 71.0 + 2.1)) * _shake * 0.66
+		_shake = move_toward(_shake, 0.0, delta * 24.0)
 	else:
 		offset = Vector2.ZERO
 

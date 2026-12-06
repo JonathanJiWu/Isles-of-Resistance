@@ -4,6 +4,8 @@ extends Modal
 
 signal save_requested
 signal quit_to_menu
+## Emitted just before the game quits, so the game in progress can be saved.
+signal quit_to_desktop
 signal open_settings
 signal open_help
 
@@ -36,4 +38,5 @@ func _on_item(action: String) -> void:
 		"menu":
 			quit_to_menu.emit()
 		"quit":
+			quit_to_desktop.emit()
 			get_tree().quit()
