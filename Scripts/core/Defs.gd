@@ -300,17 +300,17 @@ const DIFFICULTY := {
 		"desc": "8 waves of light raids and generous supplies. Recommended for your first campaign.",
 	},
 	"regular": {
-		"name": "Regular", "supplies": 130, "base": 16.5, "growth": 9.8, "waves": 10, "carriers": 2, "carrier_hp": 140,
+		"name": "Regular", "supplies": 130, "base": 16.5, "growth": 10.1, "waves": 10, "carriers": 2, "carrier_hp": 140,
 		"cities": 4, "interceptors": 24, "esc_rate": 6, "landings": 1, "landing_hp": 130, "salvo": 2, "score_mult": 1.0,
 		"desc": "10 waves. A fair fight once you know your flak from your SAMs.",
 	},
 	"veteran": {
-		"name": "Veteran", "supplies": 110, "base": 19.8, "growth": 10.0, "waves": 10, "carriers": 2, "carrier_hp": 160,
+		"name": "Veteran", "supplies": 100, "base": 19.8, "growth": 10.7, "waves": 10, "carriers": 2, "carrier_hp": 160,
 		"cities": 4, "interceptors": 20, "esc_rate": 6, "landings": 1, "landing_hp": 150, "salvo": 3, "score_mult": 1.25,
 		"desc": "10 heavier waves. The adaptive enemy punishes one-dimensional defenses.",
 	},
 	"commander": {
-		"name": "Commander", "supplies": 100, "base": 19.5, "growth": 9.4, "waves": 12, "carriers": 3, "carrier_hp": 180,
+		"name": "Commander", "supplies": 100, "base": 19.5, "growth": 10.2, "waves": 12, "carriers": 3, "carrier_hp": 180,
 		"cities": 4, "interceptors": 18, "esc_rate": 6, "landings": 2, "landing_hp": 130, "salvo": 3, "score_mult": 1.5,
 		"desc": "12 waves and three carriers. The enemy commits everything. Score x1.5.",
 	},

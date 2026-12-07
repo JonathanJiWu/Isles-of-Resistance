@@ -130,7 +130,7 @@ Skirmish has four levels. Campaign missions have fixed, hand-tuned difficulty.
 |---|---|---|---|---|
 | Recruit | 8 | 2 | 150 | Light raids. Recommended for your first skirmish. |
 | Regular | 10 | 2 | 130 | A fair fight once you know your flak from your SAMs. |
-| Veteran | 10 | 2 | 110 | Heavier waves that punish one-dimensional defenses. |
+| Veteran | 10 | 2 | 100 | Heavier waves that punish one-dimensional defenses. |
 | Commander | 12 | 3 | 100 | The enemy commits everything, and two landing fleets sail at Assault. Score x1.5. |
 
 Every wave is larger than the last, and new weapons arrive with the escalation ladder (decoys and loitering munitions at Quarantine, jammers and cruise missiles at Blockade, ballistic salvos at Strikes, landing groups at Assault), phased in over several waves rather than all at once. Escalation climbs faster on harder levels, and the interceptor stockpile starts smaller. The levels were tuned with simulated games so each one is a similar step up from the previous one (`tests/run_tests.gd -- --balance` prints the numbers).

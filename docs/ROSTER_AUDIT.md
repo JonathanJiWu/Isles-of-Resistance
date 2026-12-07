@@ -158,6 +158,8 @@ Bots play 24 seeds per row (`godot --headless -s tests/run_tests.gd -- --balance
 - **Landing groups were invisible until the last moment.** They are now tracked within 7 hexes of any site, spawn about 12 hexes out rather than at the map edge, and turn back if the war steps down from Assault.
 - **Later rungs stacked too much.** Escalation no longer also inflates raid budgets (×1.15 at Assault became ×1.0), because the rung's new weapons are the escalation. Salvo sizes, the veteran and commander wave budgets, and landing-group strength were trimmed.
 
+**Re-tuned in December 2026.** The gameplay polish made defending easier: cities carry light anti-aircraft guns, lasers burn drones and decoys at any height, and the enemy plans raids by warhead, spreading them over more targets. To keep the ladder, Regular and Commander raids grow faster and Veteran starts with 100 supplies instead of 110. Over 48 seeds per row the full bot now wins 100 / 98 / 73 / 25% and the half-hearted bot 100 / 50 / 21 / 4%. Averaged over both bots, each level is a similar step down from the last (100 / 74 / 47 / 15%), though Veteran is somewhat easier for the full bot than the target above.
+
 The bot is a heuristic stand-in. It does not use situations well (it picks options at random) or exploit relocation fully, so a thoughtful player should do better than it on every difficulty.
 
 ## Limits
