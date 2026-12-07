@@ -238,7 +238,7 @@ const ESCALATION := [
 		"desc": "Patrols, drones and pressure short of open war. Raids are small, probe your defenses and avoid towns."},
 	{"name": "Quarantine", "budget": 0.95, "civil": 0.55, "infra": 0.6, "interval": 3, "color": Color(1.0, 0.82, 0.4),
 		"desc": "Shipping is \"inspected\". Raids grow, military sites are fair game and decoy swarms appear."},
-	{"name": "Blockade", "budget": 1.0, "civil": 0.8, "infra": 1.4, "interval": 3, "color": Color(1.0, 0.6, 0.3),
+	{"name": "Blockade", "budget": 1.0, "civil": 0.55, "infra": 1.4, "interval": 3, "color": Color(1.0, 0.6, 0.3),
 		"desc": "Ships are turned away: the LNG reserve drains a day every other turn. Power, cables and ports become targets."},
 	{"name": "Strikes", "budget": 1.0, "civil": 1.0, "infra": 1.3, "interval": 3, "color": Color(1.0, 0.42, 0.42),
 		"desc": "Ballistic salvos open every raid, aimed at runways, radars and launchers. Stealth fighters hunt emitters."},
@@ -300,7 +300,7 @@ const DIFFICULTY := {
 		"desc": "8 waves of light raids and generous supplies. Recommended for your first campaign.",
 	},
 	"regular": {
-		"name": "Regular", "supplies": 130, "base": 16.5, "growth": 9.1, "waves": 10, "carriers": 2, "carrier_hp": 140,
+		"name": "Regular", "supplies": 130, "base": 16.5, "growth": 9.8, "waves": 10, "carriers": 2, "carrier_hp": 140,
 		"cities": 4, "interceptors": 24, "esc_rate": 6, "landings": 1, "landing_hp": 130, "salvo": 2, "score_mult": 1.0,
 		"desc": "10 waves. A fair fight once you know your flak from your SAMs.",
 	},

@@ -185,13 +185,14 @@ const INTERCEPTS := {
 	],
 }
 
-## Lines on the raid alert, from our side.
+## Lines on the raid alert, from our side (spoken by WAVE_SPEAKER, the duty officer).
+const WAVE_SPEAKER := "Col. Chou"
 const WAVE_LINES := [
-	"Col. Chou: \"Radar has them over the strait. Guns, stay ready.\"",
-	"Col. Chou: \"They are probing for the gaps. Do not give them any.\"",
-	"Col. Chou: \"Every site they know about is a target. Move what you can.\"",
-	"Col. Chou: \"Same time as last night. They are tired too.\"",
-	"Col. Chou: \"Big raid. Save the Patriots for what matters.\"",
+	"Radar has them over the strait. Guns, stay ready.",
+	"They are probing for the gaps. Do not give them any.",
+	"Every site they know about is a target. Move what you can.",
+	"Same time as last night. They are tired too.",
+	"Big raid. Save the Patriots for what matters.",
 ]
 
 ## Ticker lines between headlines (outlets are generic, not real organizations).
@@ -237,7 +238,7 @@ const MISSIONS := {
 			{"type": "kills", "kinds": ["drone"], "count": 1, "text": "Bring down a WZ-7"},
 		],
 		"events": [
-			{"turn": 1, "hint": "Choose [b]35 mm AA Guns[/b] in CONSTRUCT (or press [b]1[/b]) and click a hex near the radar north of Taipei. Guns on hills reach one hex farther. Then press [b]END TURN[/b]."},
+			{"turn": 1, "hint": "Choose [b]35 mm AA Guns[/b] in CONSTRUCT (or press [b]1[/b]) and click a hex near the radar just south of Taipei. Guns on hills reach one hex farther. Then press [b]END TURN[/b]."},
 			{"turn": 2, "beat": {"speaker": "duty", "text": "Radar has the first drones over the strait. The red dashed lines show where each one is heading. Our guns fire on their own when the drones come in range: you only decide where the guns stand."}},
 			{"turn": 3, "hint": "The [b]WZ-7[/b] flies high: guns barely scratch it, and it is only watching. The low [b]attack drones[/b] are the danger. Hover any aircraft to see its altitude and target."},
 			{"turn": 4, "beat": {"speaker": "radio", "text": "This is Su A-chu, and if you're awake at this hour you heard the sirens. They were not a drill. Stay off the roads in the north, check on your neighbors, and keep this station on."}},
@@ -267,21 +268,22 @@ const MISSIONS := {
 		"income_mult": 0.45, "first_wave": 2, "interval": 2,
 		"build": ["flak", "radar", "airbase", "harbor"], "units": ["interceptor"], "techs": [], "ops": [],
 		"enemies": ["fighter", "drone", "kitefang", "aew"], "enemy_weights": {"fighter": 2.0, "drone": 0.8, "kitefang": 1.0},
-		"escalation": [1, 1], "pressure": 35, "systems": {"energy": false},
+		"escalation": [1, 1], "pressure": 35, "systems": {"energy": false}, "ally": 52,
 		"start": [{"kind": "airbase", "at": [12, 15]}],
-		"focus": [13, 13],
+		"focus": [13, 13], "aew_center": [12, 15],
 		"goals": [
 			{"type": "survive", "text": "Hold until the probing raids end"},
 			{"type": "kills", "kinds": ["fighter"], "count": 2, "text": "Shoot down 2 J-16s"},
 		],
 		"bonus": [
-			{"type": "objective", "kind": "intercept_aew", "text": "Bring down the KJ-500"},
+			{"type": "kills", "kinds": ["aew"], "count": 1, "text": "Bring down a KJ-500"},
 			{"type": "no_city_hits", "text": "No city takes a hit"},
 		],
 		"events": [
 			{"turn": 1, "hint": "Click the [b]Air Base[/b] near Taichung and press [b]Train F-16V[/b]. Next turn, click the squadron to move it (highlighted hexes) or attack a ringed enemy; [b]Tab[/b] selects the next ready squadron."},
 			{"turn": 2, "situation": "inspection"},
 			{"turn": 3, "beat": {"speaker": "pilot", "text": "Viper flight up. They're testing how fast we come out and how close we let them get. Today the answer is: fast, and not very."}},
+			{"turn": 5, "hint": "The [b]KJ-500[/b] circling off the coast directs the raid: every enemy attack is sharper while it flies. It never fights back, but J-16s escort it. Send two F-16Vs together; squadrons must stay within 6 hexes of an air base."},
 			{"turn": 5, "situation": "deepfake"},
 			{"turn": 6, "news": "STATE MEDIA (BEIJING) · Coast Guard reports \"orderly inspections\" of vessels bound for Taiwan"},
 		],
@@ -300,18 +302,19 @@ const MISSIONS := {
 		"briefing": "At 18:40 both cables at the north-east landing station went dark. A freighter with its transponder off spent the evening dragging its anchor over them. Our data now runs over microwave relays and a thin satellite link, so expect a blurrier picture of the raids.\n\nAt 20:00 Beijing declared the quarantine a \"closure\" of the sea and air around Taiwan. The LNG carriers are turning back. We have about eight days of gas, and the West Coast LNG Power Station is now a target: H-6K bombers will fire cruise missiles at it from beyond your guns. Patriot batteries can stop them, but every interceptor you fire is one we may not get back.",
 		"new": [
 			{"icon": "sam", "mode": "structure", "text": "Long range, deadly against high aircraft and missiles. Every shot spends one interceptor."},
-			{"icon": "stock", "mode": "glyph", "text": "Interceptor stock, at the top. A few more arrive each turn; Order Interceptors buys an emergency batch."},
-			{"icon": "power", "mode": "structure", "text": "Badly damaged, or out of gas, and rolling blackouts cut income and switch off lasers and jammers. Repair it; rebuild it from the ruins if it falls."},
+			{"icon": "stock", "mode": "glyph", "text": "Interceptor stock, at the top. One more arrives each turn while Hsinchu's fabs stand; Order Interceptors buys an emergency batch."},
+			{"icon": "power", "mode": "structure", "text": "Badly damaged, or out of gas, and rolling blackouts cut income and switch off lasers and jammers. Repair it, and don't let it fall: losing it ends the mission."},
 			{"icon": "decoy", "mode": "aircraft", "text": "Old jets turned into drones to make you waste interceptors. Let the guns have them."},
 			{"icon": "bomber", "mode": "aircraft", "text": "Fires two cruise missiles from 4 hexes away, then turns for home. Kill it before it gets there."},
+			{"icon": "jammer", "mode": "aircraft", "text": "Electronic-warfare jet: your weapons lose their radar bonus and some accuracy near it. Shoot it down first."},
 		],
 		"map": "taiwan", "seed": 1303, "difficulty": "regular",
-		"overrides": {"supplies": 170, "waves": 5, "base": 10.0, "growth": 3.5, "interceptors": 22, "landings": 0, "salvo": 0, "esc_rate": 0},
-		"income_mult": 0.45, "first_wave": 2, "interval": 2, "energy": 8,
+		"overrides": {"supplies": 170, "waves": 5, "base": 10.0, "growth": 3.5, "interceptors": 18, "landings": 0, "salvo": 0, "esc_rate": 0},
+		"income_mult": 0.45, "first_wave": 2, "interval": 2, "energy": 8, "interceptor_regen": 0,
 		"build": ["flak", "radar", "airbase", "harbor", "sam"], "units": ["interceptor"], "techs": ["guided_missiles"], "ops": ["procure"],
 		"enemies": ["bomber", "missile", "decoy", "fighter", "drone", "jammer"],
 		"enemy_weights": {"bomber": 2.0, "decoy": 2.5, "fighter": 1.0, "drone": 0.5, "jammer": 0.6, "missile": 0.6},
-		"escalation": [2, 2], "pressure": 50, "systems": {},
+		"escalation": [2, 2], "pressure": 50, "systems": {}, "ally": 53,
 		"start": [{"kind": "airbase", "at": [12, 15]}, {"kind": "sam", "at": [12, 16]}],
 		"focus": [12, 15],
 		"goals": [
@@ -319,7 +322,7 @@ const MISSIONS := {
 			{"type": "protect", "kind": "power", "text": "Keep the LNG power station standing"},
 		],
 		"bonus": [
-			{"type": "interceptors_min", "count": 8, "text": "Finish with 8 or more interceptors"},
+			{"type": "interceptors_min", "count": 12, "text": "Finish with 12 or more interceptors"},
 			{"type": "no_blackout", "text": "No rolling blackouts at the end"},
 		],
 		"events": [
@@ -358,7 +361,7 @@ const MISSIONS := {
 		"techs": ["guided_missiles", "hit_to_kill", "hardened_shelters", "deception", "electronic_warfare", "phased_array"], "ops": ["procure"],
 		"enemies": ["ballistic", "bomber", "missile", "decoy", "kitefang", "stealth", "fighter", "jammer", "drone"],
 		"enemy_weights": {"bomber": 1.5, "kitefang": 1.6, "stealth": 1.0, "decoy": 1.5, "fighter": 1.0, "missile": 0.8, "jammer": 0.5},
-		"escalation": [3, 3], "pressure": 70, "systems": {},
+		"escalation": [3, 3], "pressure": 70, "systems": {}, "ally": 53,
 		"start": [{"kind": "airbase", "at": [12, 15]}, {"kind": "sam", "at": [12, 16]}, {"kind": "sam", "at": [15, 10]}],
 		"known": ["airbase", "sam", "radar"],
 		"focus": [13, 13],
@@ -371,7 +374,7 @@ const MISSIONS := {
 			{"type": "lost_max", "count": 3, "text": "Lose 3 installations or fewer"},
 		],
 		"events": [
-			{"turn": 1, "hint": "The enemy already knows your air base and both Patriot batteries ([i]spotted by enemy[/i] in their panel). Select a battery and press [b]Relocate[/b]: the salvo will hit empty ground. Build [b]Shelters[/b] next to what cannot move."},
+			{"turn": 1, "hint": "The enemy already knows your air base and both Patriot batteries ([i]spotted by enemy[/i] in their panel). A battery you [b]Relocate[/b] drops off their list and the missile meant for it hits the empty site, but it can't fire during the next raid: move one and keep the other covering the air base. Build [b]Shelters[/b] next to what cannot move; a [b]Decoy Site[/b] draws a missile of its own."},
 			{"turn": 2, "beat": {"speaker": "radio", "text": "If you're hearing booms in Taichung and Chiayi: those are missiles, and some of them are being stopped. Go to the nearest shelter, take water and your medication, and keep this station on."}},
 			{"turn": 3, "hint": "[b]J-20s[/b] and [b]anti-radiation drones[/b] home in on radars, Patriots and jammers. Guns and shelters around your emitters keep them alive."},
 			{"turn": 4, "situation": "downed_pilot"},
@@ -400,7 +403,7 @@ const MISSIONS := {
 		"map": "taiwan", "seed": 1505, "difficulty": "regular",
 		"overrides": {"supplies": 220, "waves": 4, "base": 9.0, "growth": 3.0, "interceptors": 26, "landings": 2, "landing_hp": 100, "salvo": 1, "esc_rate": 0},
 		"landing_targets": ["Taichung", "Tainan"], "landing_speed": 1,
-		"income_mult": 0.5, "first_wave": 2, "interval": 2, "energy": 6,
+		"income_mult": 0.5, "first_wave": 2, "interval": 2, "energy": 14,
 		"build": ["flak", "radar", "airbase", "harbor", "sam", "missile", "bunker", "decoy", "ewar"], "units": ["interceptor", "droneboat"],
 		"techs": ["guided_missiles", "hit_to_kill", "cruise_missiles", "uncrewed_systems", "naval_aa", "hardened_shelters", "deception", "electronic_warfare"],
 		"ops": ["procure", "recon"],
@@ -418,9 +421,9 @@ const MISSIONS := {
 			{"type": "objective", "kind": "evacuate", "text": "Complete the evacuation"},
 		],
 		"events": [
-			{"turn": 1, "landings": true},
+			{"turn": 1, "landings": true, "news": "ENERGY · An escorted LNG convoy reached Taichung overnight: the gas reserve is back to two weeks"},
 			{"turn": 1, "hint": "Two [b]amphibious groups[/b] are crossing (see the objectives and their dashed routes). When one is in range, select a [b]Harpoon Battery[/b] and press [b]Fire Harpoons[/b], or an [b]Air Base[/b] and press [b]Air Strike[/b]. A [b]Naval Port[/b] launches uncrewed strike boats."},
-			{"turn": 2, "situation": "evacuation"},
+			{"turn": 2, "situation": "evacuation", "city": "Tainan"},
 			{"turn": 3, "beat": {"speaker": "fisher", "text": "We came in early with the catch still in the nets. From the boat you could see them on the horizon: grey ships, and ferries I used to take to Xiamen for my cousin's wedding."}},
 			{"turn": 5, "news": "BREAKING · Amphibious ships sighted in the strait; coastal residents urged to move inland"},
 		],
@@ -445,7 +448,7 @@ const MISSIONS := {
 		"map": "taiwan", "seed": 1606, "difficulty": "regular",
 		"overrides": {"supplies": 250, "waves": 6, "base": 11.0, "growth": 3.5, "interceptors": 30, "landings": 2, "landing_hp": 120, "salvo": 2, "esc_rate": 3},
 		"landing_targets": ["Taoyuan", "Chiayi"], "landing_speed": 1,
-		"income_mult": 0.55, "first_wave": 2, "interval": 2, "energy": 5,
+		"income_mult": 0.55, "first_wave": 2, "interval": 2, "energy": 6,
 		"build": ["flak", "radar", "harbor", "airbase", "sam", "bunker", "decoy", "missile", "laser", "ewar"],
 		"units": ["interceptor", "frigate", "droneboat"],
 		"techs": ["guided_missiles", "hit_to_kill", "cruise_missiles", "uncrewed_systems", "naval_aa", "hardened_shelters", "deception", "electronic_warfare", "directed_energy", "phased_array", "improved_radar", "rapid_flak"],
@@ -453,7 +456,7 @@ const MISSIONS := {
 		"enemies": ["ballistic", "gunship", "fighter", "bomber", "missile", "decoy", "kitefang", "drone", "jammer", "aew", "stealth"],
 		"escalation": [3, 4], "pressure": 76, "systems": {},
 		"start": [{"kind": "airbase", "at": [12, 15]}, {"kind": "sam", "at": [12, 16]}, {"kind": "sam", "at": [15, 10]}, {"kind": "missile", "at": [12, 13]}, {"kind": "harbor", "at": [11, 17]}],
-		"ally": 50,
+		"ally": 60, "foundry_value": 7.0,
 		"focus": [13, 14],
 		"goals": [
 			{"type": "survive", "text": "Hold until the last raid ends"},

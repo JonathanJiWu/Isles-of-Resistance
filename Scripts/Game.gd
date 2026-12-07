@@ -43,7 +43,6 @@ var _targets: Array = []
 var _animating := false
 var _skip := false
 var _token := 0
-var _hints := {}
 var _last_ruins := -1
 var _result_recorded := false
 var _directive_deferred := false
@@ -96,7 +95,7 @@ func _ready() -> void:
 	cam.center_on(Hex.to_pixel(cap["pos"]) if not cap.is_empty() else rect.get_center(), true)
 	var focus: Array = state.mission.get("focus", [])
 	if focus.size() == 2:
-		cam.center_on(Hex.to_pixel(Vector2i(int(focus[0]), int(focus[1]))), true)
+		cam.center_on(Hex.to_pixel(state.mission_cell(focus)), true)
 	hud.show_selection(Hex.INVALID)
 	hud.banner("TURN %d" % state.turn, UITheme.ACCENT, 1.2)
 	Session.save_game(state)
@@ -1451,6 +1450,8 @@ func _impact(ev: Dictionary, follow: Array, sp: float) -> void:
 				decals.add_crater(p + Vector2(randf_range(-10, 10), randf_range(-6, 8)), 5.5)
 				Audio.play("big_explosion", -3.0)
 				_shake(8.0, p)
+				if ev.get("ghost", false):
+					effects.float_text(p + Vector2(0, -18), "EMPTY SITE", Defs.GOOD, 15)
 	_apply_follow(follow, sp)
 
 
@@ -1781,7 +1782,7 @@ func _present_story() -> void:
 		open_directive()
 		return
 	if not state.mission.is_empty():
-		if not state.story.hints.is_empty() and not hud.hint_visible() and Settings.tutorial_hints:
+		if not state.story.hints.is_empty() and not hud.hint_visible():
 			hud.show_hint(state.story.hints.pop_front())
 		return
 	_maybe_hint()
@@ -1888,7 +1889,7 @@ func _record_result() -> void:
 	Session.delete_save()
 	if not state.mission.is_empty():
 		var won := state.result == "victory"
-		Session.record_mission(String(state.mission.get("id", "")), won, MissionRules.stars(state) if won else 0, state.score)
+		Session.record_mission(String(state.mission.get("id", "")), won, MissionRules.stars(state) if won else 0, state.score, MissionRules.bonus_met(state))
 		return
 	state.set_meta("rank", Session.add_score(state))
 
@@ -1956,38 +1957,26 @@ func _on_tutorial_finished(skipped: bool) -> void:
 func _maybe_hint() -> void:
 	if not Settings.tutorial_hints or _is_over() or tutorial != null or not state.mission.is_empty():
 		return
-	var key := ""
-	var text := ""
-	var has_airbase := false
+	var has_airbase := not state.structure_of_kind("airbase").is_empty()
 	var has_units := not state.units.is_empty()
-	for s in state.structures.values():
-		if s["kind"] == "airbase":
-			has_airbase = true
 	var spotted := false
 	for e in state.enemies.values():
 		if state.enemy_detected(e):
 			spotted = true
-	if state.turn == 1:
-		key = "start"
-		text = "[b]Welcome, Commander.[/b] Pick a structure in [color=#4fd1c5]CONSTRUCT[/color] (or press 1-0) and click a hex to build. [b]Flak[/b] guards against low flyers, [b]Research Labs[/b] speed up research. Hover anything for details, then press [b]SPACE[/b] to end your turn."
-	elif state.turn == 2:
-		key = "research"
-		text = "You have research points. Press [b]R[/b] to open the tree. [b]Guided Missiles[/b] unlocks Longbow SAM Sites, the answer to the Monsoon bombers that flak can barely touch."
-	elif spotted and state.wave >= 1:
-		key = "intent"
-		text = "[color=#ff7a7a]Enemy aircraft spotted![/color] Dashed red lines show their [b]intended targets[/b]. Your defenses fire automatically during the enemy phase. Press [b]V[/b] to see your coverage."
-	elif has_airbase and not has_units:
-		key = "airbase"
-		text = "Select your [b]Airbase[/b] to train Interceptors. Fly them next to enemy aircraft and attack, or leave them idle to [b]patrol[/b]."
-	elif has_units and state.wave >= 1:
-		key = "units"
-		text = "Select a squadron (or press [b]Tab[/b]) to see where it can fly. Ringed enemies can be attacked right away."
-	elif state.wave >= 2 and state.turn >= 6:
-		key = "adapt"
-		text = "The enemy [b]adapts[/b]: it remembers where it took losses and counters your favorite weapons. Read the [color=#8cb8ff]HQ Intelligence[/color] report (bottom right) and diversify your defenses."
-	elif state.turn >= 9:
-		key = "carriers"
-		text = "Enemy [b]carriers[/b] hide in the eastern sea. Find one with a [b]Recon Flight[/b], then strike it from an Airbase or Missile Battery. Sinking them all wins the war."
-	if key != "" and not _hints.has(key):
-		_hints[key] = true
-		hud.show_hint(text)
+	# In order: the first hint whose moment has come and that this game hasn't shown yet (kept in
+	# the save, so loading doesn't repeat them). A shown hint never blocks the ones after it.
+	var hints := [
+		["start", state.turn == 1, "[b]Welcome, Commander.[/b] Pick a structure in [color=#4fd1c5]CONSTRUCT[/color] (or press 1-0) and click a hex to build. [b]Flak[/b] guards against low flyers, [b]Research Labs[/b] speed up research. Hover anything for details, then press [b]SPACE[/b] to end your turn."],
+		["research", state.rp >= 20, "You have research points. Press [b]R[/b] to open the tree. [b]Guided Missiles[/b] unlocks Longbow SAM Sites, the answer to the Monsoon bombers that flak can barely touch."],
+		["intent", spotted and state.wave >= 1, "[color=#ff7a7a]Enemy aircraft spotted![/color] Dashed red lines show their [b]intended targets[/b]. Your defenses fire automatically during the enemy phase. Press [b]V[/b] to see your coverage."],
+		["airbase", has_airbase and not has_units, "Select your [b]Airbase[/b] to train Interceptors. Fly them next to enemy aircraft and attack, or leave them idle to [b]patrol[/b]."],
+		["units", has_units and state.wave >= 1, "Select a squadron (or press [b]Tab[/b]) to see where it can fly. Ringed enemies can be attacked right away."],
+		["adapt", state.wave >= 2 and state.turn >= 6, "The enemy [b]adapts[/b]: it remembers where it took losses and counters your favorite weapons. Read the [color=#8cb8ff]HQ Intelligence[/color] report (bottom right) and diversify your defenses."],
+		["carriers", state.turn >= 9, "Enemy [b]carriers[/b] hide in the eastern sea. Find one with a [b]Recon Flight[/b], then strike it from an Airbase or Missile Battery. Sinking them all wins the war."],
+	]
+	for h in hints:
+		var key := "hint_" + String(h[0])
+		if h[1] and not state.story.flags.has(key):
+			state.story.flags[key] = true
+			hud.show_hint(h[2])
+			return

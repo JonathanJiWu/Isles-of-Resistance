@@ -168,7 +168,7 @@ const SITUATIONS := {
 const OBJECTIVES := {
 	"evacuate": {"title": "Evacuate {city}", "detail": "Keep {city} standing and unhit until turn {deadline}.", "turns": 2,
 		"reward": {"resolve": 10}, "penalty": {"resolve": -12}},
-	"intercept_aew": {"title": "Down the Skylark", "detail": "Shoot down the airborne radar before it leaves (turn {deadline}).", "turns": 1,
+	"intercept_aew": {"title": "Down the {aew}", "detail": "Shoot down the airborne radar before it leaves (turn {deadline}).", "turns": 1,
 		"reward": {"confidence": 2, "resolve": 3}, "penalty": {}},
 	"stop_landing": {"title": "Stop {name}", "detail": "Sink it before it reaches {city} (ETA {eta}).",
 		"reward": {}, "penalty": {}},

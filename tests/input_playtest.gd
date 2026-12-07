@@ -195,7 +195,9 @@ func find_enabled_button(node: Node, prefix: String) -> Button:
 var directives_clicked := 0
 
 
-## Clears story UI the way a player would: Continue on comms cards, Choose on directives.
+## Clears story UI the way a player would: Continue on comms cards, Choose on directives. Then
+## waits out the short end-turn lock that follows an enemy phase (it stops a double press of
+## Space from skipping the player's turn), so the caller's next END TURN counts.
 func story() -> void:
 	for guard in 10:
 		await frames(3)
@@ -211,9 +213,11 @@ func story() -> void:
 				directives_clicked += 1
 			continue
 		if st.story.pending != "" and not game._animating:
+			await until(func(): return Time.get_ticks_msec() >= game._end_lock_ms, 2.0)
 			await click(center_of(game.hud._end_btn))
 			continue
 		break
+	await until(func(): return Time.get_ticks_msec() >= game._end_lock_ms, 2.0)
 
 
 func attach_game() -> void:
@@ -289,6 +293,8 @@ func _tutorial_flow() -> void:
 
 func _menu_flow() -> void:
 	print("- main menu")
+	# A skirmish in the save slot, so Deploy has a saved game to ask about replacing.
+	Session.save_game(load("res://Scripts/core/GameState.gd").create(13579, "recruit"))
 	change_scene_to_file("res://Scenes/Main.tscn")
 	await wait(1.0)
 	var menu := current_scene
@@ -304,6 +310,16 @@ func _menu_flow() -> void:
 	await type_text("24680")
 	check(menu._seed_edit.text == "24680", "typing a seed into the field (got '%s')" % menu._seed_edit.text)
 	await click(center_of(find_button(menu, "Deploy")))
+	await wait(0.5)
+	check(Session.has_save() and find_button(menu, "Start anyway") != null, "with a game saved, Deploy asks before replacing it")
+	var ask := find_button(menu, "Start anyway")
+	if ask != null:
+		await click(center_of(find_button(ask.get_parent(), "Cancel")))
+		await wait(0.5)
+		check(current_scene == menu and find_button(menu, "Start anyway") == null and Session.has_save(), "Cancel keeps the saved game and the menu")
+		await click(center_of(find_button(menu, "Deploy")))
+		await wait(0.5)
+		await click(center_of(find_button(menu, "Start anyway")))
 	await until(func(): return current_scene != null and current_scene.has_method("end_turn"), 8.0)
 	await wait(1.2)
 	check(current_scene.has_method("end_turn"), "Deploy starts a campaign")
@@ -405,6 +421,10 @@ func _turn_flow() -> void:
 	await key(KEY_SPACE)
 	await until(func(): return not game._animating and st.turn > t0, 30.0)
 	check(st.turn == t0 + 1, "Space ends the turn")
+	# A second press right after the enemy phase (a double tap) must not skip the new turn.
+	await key(KEY_SPACE)
+	await wait(0.2)
+	check(st.turn == t0 + 1 and not game._animating, "a double press of Space doesn't skip the next turn")
 	# Play into the first wave with the End Turn button, skipping animations with Space.
 	var guard := 0
 	while st.wave < 1 and guard < 4:
@@ -651,6 +671,7 @@ func _game_over_flow() -> void:
 		var b := st._add_enemy("bomber", cap["pos"], "East")
 		b["target"] = {"type": "structure", "id": cap["id"], "pos": cap["pos"]}
 	game.sync_view()
+	await until(func(): return Time.get_ticks_msec() >= game._end_lock_ms, 2.0)
 	await key(KEY_SPACE)
 	await until(func(): return modal_is("GameOverPanel"), 30.0)
 	check(st.result == "defeat" and modal_is("GameOverPanel"), "losing the Capital ends the campaign with a summary")
@@ -824,6 +845,9 @@ func _campaign_flow() -> void:
 	Session.record_mission("live_fire", false, 0, 0)
 	rec = Session.campaign_progress()["live_fire"]
 	check(int(rec["stars"]) == int(before["stars"]) and rec["done"] and int(rec["score"]) == int(before["score"]) and int(rec["attempts"]) == int(before["attempts"]) + 2, "weaker replays and losses keep the best result")
+	# Loaded at run time: naming the class would compile the panel (and its autoloads) before they exist.
+	var tip: String = load("res://Scripts/ui/CampaignPanel.gd")._stars_tip(Missions.MISSIONS["live_fire"], rec)
+	check(tip.begins_with("★ Win the mission") and tip.contains("Lose no installation") and tip.contains("Bring down a WZ-7"), "the stars tooltip lists the win and each bonus goal")
 	check(Session.mission_unlocked("cut_off") and not Session.mission_unlocked("missile_night") and not Session.mission_unlocked("hold"), "later missions stay locked until the one before is complete")
 	# A skirmish afterwards is back in the fictional world.
 	Session.start_new(86420, "recruit")

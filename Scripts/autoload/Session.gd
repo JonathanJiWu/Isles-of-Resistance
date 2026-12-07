@@ -123,7 +123,7 @@ func campaign_progress() -> Dictionary:
 
 
 ## Records a finished mission, keeping the best stars and score.
-func record_mission(id: String, won: bool, stars: int, score: int) -> void:
+func record_mission(id: String, won: bool, stars: int, score: int, bonus: Array = []) -> void:
 	var all := campaign_progress()
 	var rec: Dictionary = all.get(id, {"done": false, "stars": 0, "score": 0, "attempts": 0})
 	rec["attempts"] = int(rec.get("attempts", 0)) + 1
@@ -131,6 +131,15 @@ func record_mission(id: String, won: bool, stars: int, score: int) -> void:
 		rec["done"] = true
 		rec["stars"] = maxi(int(rec.get("stars", 0)), stars)
 		rec["score"] = maxi(int(rec.get("score", 0)), score)
+		# Every bonus goal met in any winning run, so the mission card can say which are left.
+		var met: Array = rec.get("bonus", []).duplicate()
+		for i in bonus:
+			if not met.has(int(i)):
+				met.append(int(i))
+		met.sort()
+		rec["bonus"] = met
+		# A star stays earned: bonus goals met in different winning runs all count.
+		rec["stars"] = maxi(int(rec["stars"]), 1 + met.size())
 	all[id] = rec
 	var cfg := ConfigFile.new()
 	cfg.set_value("campaign", "missions", all)

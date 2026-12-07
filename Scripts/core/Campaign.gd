@@ -166,6 +166,7 @@ func on_turn_start(st: GameState) -> void:
 		if st.turn > 1:
 			news = _mission_news(st)
 		MissionRules.run_events(st)
+		_maybe_gas_choice(st)
 		update_objectives(st)
 		_reset_report()
 		return
@@ -174,6 +175,7 @@ func on_turn_start(st: GameState) -> void:
 		_enter_act(st, a)
 	if pending == "" and next_directive < schedule.size() and st.wave >= int(schedule[next_directive][1]) and st.result == "":
 		pending = schedule[next_directive][0]
+		last_situation_turn = st.turn  # no random situation right on the heels of a directive
 	if pending == "" and st.result == "":
 		_maybe_situation(st)
 	update_objectives(st)
@@ -200,7 +202,7 @@ static func act_for_wave(w: int, total: int) -> int:
 		return 0
 	if w <= a2:
 		return 1
-	if w <= total - 1:
+	if w <= total - 2:
 		return 2
 	return 3
 
@@ -275,6 +277,7 @@ func on_wave_launched(st: GameState, rep: Dictionary) -> void:
 	rep["act"] = a
 	var lines: Array = Missions.WAVE_LINES if mission_mode else Lore.WAVE_LINES[a]
 	rep["briefing"] = lines[rng.randi_range(0, lines.size() - 1)]
+	rep["speaker"] = Missions.WAVE_SPEAKER if mission_mode else "Capt. Ardent"
 	if reveal_next > 0 and rep["composition"].is_empty():
 		reveal_next -= 1
 		rep["revealed"] = true
@@ -521,6 +524,18 @@ func _maybe_situation(st: GameState) -> void:
 	_start_situation(st, pick)
 
 
+## In a mission the gas never runs out silently: with a day or less left, the grid operator asks
+## how to ration it (at most twice, and not on the heels of another decision).
+func _maybe_gas_choice(st: GameState) -> void:
+	if pending != "" or st.result != "" or st.energy > 1 or st.escalation() < 2:
+		return
+	if not st.mission.get("systems", {}).get("energy", true) or not Missions.SITUATIONS.has("blackout"):
+		return
+	if situations_seen.get("blackout", 0) >= 2 or st.turn - last_situation_turn < 2:
+		return
+	_start_situation(st, "blackout")
+
+
 func _eligible(st: GameState, sid: String) -> bool:
 	var d: Dictionary = Situations.SITUATIONS[sid]
 	var esc: Array = d.get("esc", [0, 4])
@@ -544,7 +559,7 @@ func _coastal_city(st: GameState) -> Dictionary:
 	return {}
 
 
-func _start_situation(st: GameState, sid: String) -> void:
+func _start_situation(st: GameState, sid: String, city_name: String = "") -> void:
 	var d: Dictionary = _situation_data(sid)
 	if d.is_empty():
 		return
@@ -552,7 +567,13 @@ func _start_situation(st: GameState, sid: String) -> void:
 	last_situation_turn = st.turn
 	situations_seen[sid] = situations_seen.get(sid, 0) + 1
 	var ctx := {}
-	var city: Dictionary = _coastal_city(st) if d.get("requires_city", "") == "coastal" else {}
+	var city: Dictionary = {}
+	if city_name != "":
+		for s in st.structures.values():
+			if s["kind"] in ["city", "capital"] and s["name"] == city_name:
+				city = s
+	if city.is_empty() and d.get("requires_city", "") == "coastal":
+		city = _coastal_city(st)
 	if city.is_empty():
 		var cities: Array = []
 		for s in st.structures.values():
@@ -604,6 +625,7 @@ func objective_detail(st: GameState, o: Dictionary) -> String:
 func _objective_ctx(st: GameState, o: Dictionary) -> Dictionary:
 	var c: Dictionary = o["ctx"].duplicate()
 	c["deadline"] = o["deadline"]
+	c["aew"] = Defs.enemy_name("aew").trim_suffix(" AEW&C")
 	if o["kind"] == "stop_landing":
 		var lg: Dictionary = st.landings.get(o["target"], {})
 		c["eta"] = ("%d turn%s" % [st.landing_eta(lg), "" if st.landing_eta(lg) == 1 else "s"]) if not lg.is_empty() else "-"
@@ -688,6 +710,38 @@ func option_check(st: GameState, effects: Dictionary, option: Dictionary = {}) -
 	return ""
 
 
+## Whether this mission holds the escalation ladder on one rung.
+func rung_locked(st: GameState) -> bool:
+	if st.mission.is_empty():
+		return false
+	var r: Array = st.mission.get("escalation", [0, 4])
+	return int(r[0]) == int(r[1])
+
+
+## An option's effects as they will apply (and as the decision panel lists them). A technology
+## already researched pays its research cost instead. When the mission holds the ladder on one
+## rung, an escalation change cannot move it, so it changes the size of the next two raids
+## (2% per point): otherwise the escalating answer would be a free one.
+func effective_effects(st: GameState, effects: Dictionary) -> Dictionary:
+	var owned: bool = effects.has("free_tech") and st.has_tech(effects["free_tech"])
+	var locked: bool = effects.has("escalation") and rung_locked(st)
+	if not owned and not locked:
+		return effects
+	var e := effects.duplicate(true)
+	if owned:
+		# A technology already researched is worth its research cost instead.
+		e["rp"] = int(e.get("rp", 0)) + int(Defs.TECHS[e["free_tech"]]["cost"])
+		e.erase("free_tech")
+	if locked:
+		var m := 1.0 + 0.02 * int(e["escalation"])
+		e.erase("escalation")
+		if e.has("budget"):
+			e["budget"] = [float(e["budget"][0]) * m, maxi(int(e["budget"][1]), 2)]
+		else:
+			e["budget"] = [m, 2]
+	return e
+
+
 static func effect_lines(effects: Dictionary) -> Array:
 	var out: Array = []
 	var names := {"ally": Defs.term("ally"), "resolve": "Public Resolve", "supplies": "supplies", "rp": "research"}
@@ -767,7 +821,7 @@ func choose(st: GameState, idx: int) -> bool:
 	if not situation:
 		next_directive += 1
 	st.log_msg("%s · %s: %s." % ["Situation" if situation else "Directive", d["title"], opts[idx]["label"]], "intel")
-	_apply(st, effects)
+	_apply(st, effective_effects(st, effects))
 	if Lore.DECISION_NEWS.has(last_decision):
 		news.push_front(Lore.DECISION_NEWS[last_decision])
 	return true
@@ -786,9 +840,15 @@ func _apply(st: GameState, e: Dictionary) -> void:
 	adjust("ally", int(e.get("ally", 0)))
 	if e.has("budget"):
 		budget_mods.append({"mult": float(e["budget"][0]), "waves": int(e["budget"][1])})
-	if e.has("free_tech") and not st.has_tech(e["free_tech"]):
-		st.techs[e["free_tech"]] = true
-		st.log_msg("Technology acquired: %s." % Defs.TECHS[e["free_tech"]]["name"], "good")
+	if e.has("free_tech"):
+		var tech: Dictionary = Defs.TECHS[e["free_tech"]]
+		if not st.has_tech(e["free_tech"]):
+			st.techs[e["free_tech"]] = true
+			st.log_msg("Technology acquired: %s." % tech["name"], "good")
+		else:
+			# Already researched: the deal is worth its research cost instead of nothing.
+			st.rp += int(tech["cost"])
+			st.log_msg("%s was already in service: +%d research instead." % [tech["name"], int(tech["cost"])], "good")
 	if e.has("foundry_mult"):
 		foundry_mult *= float(e["foundry_mult"])
 	if e.has("accuracy"):

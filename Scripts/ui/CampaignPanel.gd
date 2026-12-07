@@ -84,7 +84,13 @@ func _card(id: String, progress: Dictionary) -> Control:
 	var st := int(rec.get("stars", 0))
 	var stars := UITheme.label("★".repeat(st) + "☆".repeat(3 - st), 18, Defs.GOLD if st > 0 else UITheme.TEXT_DIM)
 	stars.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	stars.mouse_filter = Control.MOUSE_FILTER_STOP
+	stars.tooltip_text = _stars_tip(m, rec) if unlocked else ""
 	right.add_child(stars)
+	if rec.get("done", false):
+		var best := UITheme.label("Best %d" % int(rec.get("score", 0)), 11, UITheme.TEXT_DIM)
+		best.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		right.add_child(best)
 	var b := UITheme.button("Replay" if rec.get("done", false) else "Play", 110, 36)
 	b.disabled = not unlocked
 	b.pressed.connect(func():
@@ -93,6 +99,18 @@ func _card(id: String, progress: Dictionary) -> Control:
 	right.add_child(b)
 	hb.add_child(right)
 	return card
+
+
+## What each star is for: the win, then each bonus goal (marked when a winning run met it).
+static func _stars_tip(m: Dictionary, rec: Dictionary) -> String:
+	var bonus: Array = m.get("bonus", [])
+	var met: Array = rec.get("bonus", [])
+	if not rec.has("bonus") and int(rec.get("stars", 0)) > bonus.size():
+		met = range(bonus.size())  # recorded before bonus goals were tracked, with every star
+	var lines: Array = ["%s Win the mission" % ("★" if rec.get("done", false) else "☆")]
+	for i in bonus.size():
+		lines.append("%s %s" % ["★" if met.has(i) else "☆", bonus[i].get("text", "")])
+	return "\n".join(lines)
 
 
 ## Display name for a "new tools" entry.

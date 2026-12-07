@@ -183,6 +183,13 @@ func diff() -> Dictionary:
 	return _diff_cache
 
 
+## A mission position as a hex: [column, row] on the Taiwan map, axial on generated maps.
+func mission_cell(at: Array) -> Vector2i:
+	if mission.get("map", "") == "taiwan":
+		return TaiwanMap.cell(int(at[0]), int(at[1]))
+	return Vector2i(int(at[0]), int(at[1]))
+
+
 ## Whether this mission's enemy has a weapon type ("ballistic" for missile salvos).
 func mission_allows(kind: String) -> bool:
 	return mission.is_empty() or not mission.has("enemies") or mission["enemies"].has(kind)
@@ -617,6 +624,9 @@ func build(kind: String, h: Vector2i) -> Dictionary:
 	supplies -= build_cost(kind)
 	var s := _add_structure(kind, h)
 	stats["built"] += 1
+	if kind == "decoy":
+		# Built to be seen: enemy surveillance picks it up as a new high-value site.
+		ai.reveal(s["id"])
 	_rehome_orphans()
 	compute_visibility()
 	return s
@@ -962,15 +972,19 @@ func relocate(sid: int, h: Vector2i) -> bool:
 	var s: Dictionary = structures[sid]
 	supplies -= Defs.RELOCATE_COST
 	var from: Vector2i = s["pos"]
+	var was_known: bool = ai.known.has(sid)
 	s["pos"] = h
 	s["facing"] = _facing_for(h)
 	s["acted"] = true
 	s["redeploying"] = true
+	# Enemy planners still hold the coordinates they last had: the next missile meant for it lands
+	# there (moving again before a raid leaves those stale coordinates as they were).
+	if was_known:
+		s["ghost_pos"] = from
 	ai.known.erase(sid)
 	ai.struct_kills.erase(sid)
 	compute_visibility()
 	log_msg("%s relocated: enemy planners have lost track of it. It sets up again during the next raid." % Defs.structure_name(s["kind"]))
-	set_meta("relocated_from", from)
 	return true
 
 
@@ -1416,6 +1430,7 @@ func start_player_turn() -> void:
 		# A relocated site sets up during the next real raid, not just the next quiet night.
 		if _phase_had_air:
 			s["redeploying"] = false
+			s.erase("ghost_pos")
 	for e in enemies.values():
 		e["reacted"] = false
 	recon = recon.filter(func(r): return r["expires"] > turn)
@@ -1553,13 +1568,18 @@ func _enemy_phase(events: Array) -> void:
 ## radars and launchers. Only SAMs with Hit-to-Kill interceptors can try to stop them.
 func _ballistic_salvo(events: Array) -> void:
 	var n: int = int(diff()["salvo"]) + (1 if wave >= waves_total / 2 else 0)
-	var prio := {"airbase": 10.0, "sam": 9.0, "radar": 8.0, "missile": 7.5, "ewar": 6.5, "power": 6.0, "laser": 5.5, "harbor": 4.0, "lab": 3.0}
+	# A decoy is built to look like the best target on the island; a relocated site leaves its old
+	# coordinates on the enemy's list, and the missile meant for it falls on the empty site.
+	var prio := {"airbase": 10.0, "decoy": 9.5, "sam": 9.0, "radar": 8.0, "missile": 7.5, "ewar": 6.5, "power": 6.0, "laser": 5.5, "harbor": 4.0, "lab": 3.0}
 	var cands: Array = []
 	for id in ai.known:
 		var s: Dictionary = structures.get(id, {})
 		if s.is_empty() or not prio.has(s["kind"]):
 			continue
-		cands.append([prio[s["kind"]] + rng.randf() * 3.0, s])
+		cands.append([prio[s["kind"]] + rng.randf() * 3.0, s, false])
+	for s in structures.values():
+		if s.has("ghost_pos") and not ai.known.has(s["id"]) and prio.has(s["kind"]):
+			cands.append([prio[s["kind"]] + rng.randf() * 3.0, s, true])
 	if cands.is_empty():
 		return
 	cands.sort_custom(func(a, b): return a[0] > b[0])
@@ -1572,6 +1592,19 @@ func _ballistic_salvo(events: Array) -> void:
 		var target: Dictionary = cands[i][1]
 		if not structures.has(target["id"]):
 			continue
+		if cands[i][2]:
+			var gp: Vector2i = target["ghost_pos"]
+			target.erase("ghost_pos")
+			var occupant := structure_at(gp)
+			if occupant.is_empty():
+				var gv := _open_volley(events)
+				events.append({"type": "ballistic", "to": gp, "tid": -1, "intercepted": false, "by": Hex.INVALID, "ghost": true})
+				_close_volley(events, gv)
+				stats["bm_wasted"] = stats.get("bm_wasted", 0) + 1
+				log_msg("A ballistic missile cratered the empty site the %s left behind." % Defs.structure_name(target["kind"]), "good")
+				continue
+			# Something new stands on the old coordinates, and the missile finds it instead.
+			target = occupant
 		var vi := _open_volley(events)
 		var intercepted := false
 		var by := Hex.INVALID

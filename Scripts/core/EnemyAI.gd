@@ -277,7 +277,8 @@ func assign_targets(st: GameState) -> void:
 					e["target"] = _pick_orbit(st, e)
 		var t: Dictionary = e["target"]
 		if t.get("type", "") == "structure":
-			targeted[t["id"]] = targeted.get(t["id"], 0) + 1
+			# Planners count warheads, not airframes: a bomber's cruise missiles fill a slot each.
+			targeted[t["id"]] = targeted.get(t["id"], 0) + int(Defs.ENEMIES[e["kind"]].get("salvo", 1))
 
 
 func _target_scout(st: GameState, e: Dictionary) -> void:
@@ -346,7 +347,7 @@ func _pick_value_target(st: GameState, e: Dictionary, targeted: Dictionary, caut
 func target_value(st: GameState, s: Dictionary) -> float:
 	var v: float = VALUE.get(s["kind"], 2.0)
 	if s.get("foundry", false) and st.story != null:
-		v = st.story.foundry_value()
+		v = float(st.mission.get("foundry_value", st.story.foundry_value()))
 	var lvl: Dictionary = Defs.ESCALATION[clampi(st.escalation(), 0, 4)]
 	if CIVIL.has(s["kind"]) and not s.get("foundry", false):
 		v *= float(lvl["civil"]) if s["kind"] != "capital" else maxf(0.5, float(lvl["civil"]))
@@ -400,15 +401,22 @@ func _pick_escort(st: GameState, e: Dictionary) -> Dictionary:
 func _pick_orbit(st: GameState, e: Dictionary) -> Dictionary:
 	var cap: Dictionary = st.capital()
 	var center: Vector2i = cap["pos"] if not cap.is_empty() else e["pos"]
+	var lo := 6
+	var hi := 10
+	if st.mission.has("aew_center"):
+		# A mission can keep its early-warning plane within reach of the player's air base.
+		center = st.mission_cell(st.mission["aew_center"])
+		lo = 4
+		hi = 7
 	var best: Vector2i = e["pos"]
 	var best_sc := -INF
 	for h in st.cells:
 		var d := Hex.distance(h, center)
-		if d < 6 or d > 10:
+		if d < lo or d > hi:
 			continue
 		if st.toward_threat(h) < st.toward_threat(center):
 			continue
-		var sc: float = -threat_at(h, "high") * 3.0 - absf(d - 8.0) - Hex.distance(h, e["pos"]) * 0.15 + st.rng.randf()
+		var sc: float = -threat_at(h, "high") * 3.0 - absf(d - (lo + hi) * 0.5) - Hex.distance(h, e["pos"]) * 0.15 + st.rng.randf()
 		if sc > best_sc:
 			best_sc = sc
 			best = h

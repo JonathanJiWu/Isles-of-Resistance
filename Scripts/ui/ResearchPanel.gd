@@ -27,7 +27,7 @@ func _init(p_state: GameState) -> void:
 	close_b.pressed.connect(func(): Audio.play("click"); close())
 	head.add_child(close_b)
 	content.add_child(head)
-	var sub := UITheme.label("Unlock new defenses and upgrades. Research points are produced by your Capital and Research Labs each turn.", 13, UITheme.TEXT_DIM)
+	var sub := UITheme.label("Unlock new defenses and upgrades. Research points come each turn from your capital, your Research Labs and, while it stands, %s." % ("the Hsinchu science park" if Defs.real else "the Foundry"), 13, UITheme.TEXT_DIM)
 	content.add_child(sub)
 	_tree = Control.new()
 	_tree.custom_minimum_size = Vector2(3 * CARD.x + 2 * GAP.x + 20, 6 * CARD.y + 5 * GAP.y + 10)
@@ -108,15 +108,25 @@ func refresh() -> void:
 	_tree.queue_redraw()
 
 
+## Prerequisite links. Each runs in the gaps between cards, never across one: a link that skips a
+## tier drops down the gap after its source, crosses in the gap between rows and comes into its
+## target from the gap before it. Vertical runs get a lane by target row so they don't merge.
 func _draw_links() -> void:
 	for id in Defs.TECHS:
 		var def: Dictionary = Defs.TECHS[id]
 		var to: PanelContainer = _cards[id]["panel"]
+		var lane: float = GAP.x * (0.3 + 0.08 * int(def["row"]))
 		for r in def["req"]:
 			var from: PanelContainer = _cards[r]["panel"]
 			var a := from.position + Vector2(CARD.x, CARD.y * 0.5)
 			var b := to.position + Vector2(0, CARD.y * 0.5)
 			var col := UITheme.ACCENT if st.has_tech(r) else Color(0.3, 0.38, 0.45, 0.7)
-			var mid := (a.x + b.x) * 0.5
-			_tree.draw_polyline(PackedVector2Array([a, Vector2(mid, a.y), Vector2(mid, b.y), b]), col, 2.0, true)
+			var pts := PackedVector2Array([a, Vector2(a.x + lane, a.y)])
+			if int(def["tier"]) - int(Defs.TECHS[r]["tier"]) > 1:
+				var ry := to.position.y - GAP.y * 0.5
+				pts.append_array([Vector2(a.x + lane, ry), Vector2(b.x - GAP.x + lane, ry), Vector2(b.x - GAP.x + lane, b.y)])
+			else:
+				pts.append(Vector2(a.x + lane, b.y))
+			pts.append(b)
+			_tree.draw_polyline(pts, col, 2.0, true)
 			_tree.draw_circle(b, 3.5, col)

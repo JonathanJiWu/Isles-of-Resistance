@@ -38,7 +38,10 @@ func _init(st: GameState) -> void:
 	var opts: Array = d["options"]
 	for i in opts.size():
 		content.add_child(_option(st, i, opts[i]))
-	var foot := UITheme.label("Esc to decide later. You must decide before ending the turn.%s" % ("  Escalation changes move the pressure toward the next rung of the ladder." if situation else ""), 12, UITheme.TEXT_DIM)
+	var ladder := ""
+	if situation:
+		ladder = "  Here the ladder is fixed: escalation changes the size of the next raids." if st.story.rung_locked(st) else "  Escalation changes move the pressure toward the next rung of the ladder."
+	var foot := UITheme.label("Esc to decide later. You must decide before ending the turn.%s" % ladder, 12, UITheme.TEXT_DIM)
 	foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	content.add_child(foot)
 
@@ -58,7 +61,7 @@ func _option(st: GameState, idx: int, opt: Dictionary) -> Control:
 	fx.fit_content = true
 	fx.add_theme_font_size_override("normal_font_size", 13)
 	var parts: Array = []
-	for line in Campaign.effect_lines(opt["effects"]):
+	for line in Campaign.effect_lines(st.story.effective_effects(st, opt["effects"])):
 		parts.append("[color=#%s]%s[/color]" % [_tone(line).to_html(false), line])
 	fx.text = "  ·  ".join(parts)
 	vb.add_child(fx)

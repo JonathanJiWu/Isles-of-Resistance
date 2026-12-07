@@ -10,8 +10,7 @@ static func setup(st: GameState) -> void:
 	for t in m.get("techs", []):
 		st.techs[t] = true
 	for s in m.get("start", []):
-		var at: Array = s["at"]
-		var h := TaiwanMap.cell(int(at[0]), int(at[1])) if m.get("map", "") == "taiwan" else Vector2i(int(at[0]), int(at[1]))
+		var h := st.mission_cell(s["at"])
 		if st.tiles.has(h) and st.structure_at(h).is_empty() and not st.is_water(h):
 			st._add_structure(String(s["kind"]), h)
 	if m.has("energy"):
@@ -51,7 +50,7 @@ static func run_events(st: GameState) -> void:
 		if ev.get("landings", false):
 			story.launch_landings(st)
 		if ev.has("situation") and story.pending == "":
-			story._start_situation(st, String(ev["situation"]))
+			story._start_situation(st, String(ev["situation"]), String(ev.get("city", "")))
 
 
 # --------------------------------------------------------------------------------------------
@@ -164,6 +163,18 @@ static func evaluate(st: GameState) -> Dictionary:
 	if all_done:
 		return {"result": "victory", "reason": "Mission complete: %s." % st.mission.get("title", "")}
 	return {"result": "", "reason": ""}
+
+
+## Indexes of the bonus goals met in a won mission.
+static func bonus_met(st: GameState) -> Array:
+	var out: Array = []
+	if st.result != "victory":
+		return out
+	var b: Array = st.mission.get("bonus", [])
+	for i in b.size():
+		if goal_status(st, b[i]) == "done":
+			out.append(i)
+	return out
 
 
 ## Stars for a finished mission: one for the win, one per bonus goal met.

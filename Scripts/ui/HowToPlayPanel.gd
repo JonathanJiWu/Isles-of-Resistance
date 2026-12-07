@@ -30,7 +30,7 @@ Spend research points on hacks [O]: make the enemy forget your sites, scramble t
 The Commonwealth's carrier groups are launching wave after wave of aircraft at the archipelago. [b]Protect your Capital[/b]. If it falls, the war is lost. You win by surviving every wave (and seeing off any invasion fleet at sea), or by finding and [b]sinking every enemy carrier[/b].
 
 [b][color=#4fd1c5]TURNS[/color][/b]
-Each turn you collect supplies and research, then build, research, move units and launch operations. Press [b]END TURN[/b] (Space). In the enemy phase, aircraft fly toward their targets and your defenses [b]fire automatically[/b] at anything in range. Battle animations can be skipped with Space.
+Each turn you collect supplies and research, then build, research, move units and launch operations. Press [b]END TURN[/b] (Space or Enter). In the enemy phase, aircraft fly toward their targets and your defenses [b]fire automatically[/b] at anything in range. Battle animations can be skipped with Space; when the raid is over, a banner sums up what was shot down and what was lost.
 
 [b][color=#4fd1c5]RESOURCES[/color][/b]
 [color=#ffd166]Supplies[/color] come from your Capital (+12), Cities (+5 each) and Harbors (+6). Losing a city cuts your income. [color=#99bfff]Research[/color] comes from the Capital (+3) and Research Labs (+4). Balance new defenses, research and counterattacks.
@@ -39,10 +39,10 @@ Each turn you collect supplies and research, then build, research, move units an
 [b]Hills[/b]: weapons gain +1 range, structures +1 vision.  [b]Forest[/b]: camouflage. The enemy only spots structures here from an adjacent hex.  [b]Mountains[/b]: radar only (+2 vision); low-flying aircraft must fly around them.  [b]Coast[/b]: Harbors must touch the sea. Corvettes and drone boats sail any water.
 
 [b][color=#4fd1c5]ALTITUDE MATTERS[/color][/b]
-[b]Flak[/b] shreds [i]low[/i] flyers (loitering munitions, helicopters, cruise missiles) but barely scratches [i]high[/i] aircraft. [b]SAM Sites[/b] are the opposite, and every shot costs an interceptor. [b]Lasers[/b] are short-ranged point defense, best against drones and missiles, weaker against big aircraft, and degraded by rain, fog and haze. [b]EW Stations[/b] make drones, decoys and loitering munitions lose control near them. [b]Radar coverage[/b] adds accuracy to every weapon firing into it; enemy jammers take it away. Hover a structure in the build menu to see its numbers.
+[b]Flak[/b] shreds [i]low[/i] flyers (loitering munitions, helicopters, cruise missiles) but barely scratches [i]high[/i] aircraft. [b]SAM Sites[/b] are the opposite, and every shot costs an interceptor. [b]Lasers[/b] are short-ranged point defense: full damage on drones, decoys and missiles at any height, weaker against big aircraft, and degraded by rain, fog and haze. [b]EW Stations[/b] make drones, decoys and loitering munitions lose control near them. [b]Radar coverage[/b] adds accuracy to every weapon firing into it; enemy jammers take it away. Hover a structure in the build menu to see its numbers.
 
 [b][color=#4fd1c5]SHOOT AND SCOOT[/color][/b]
-SAM sites, missile batteries and EW stations are mobile. [b]Relocate[/b] one (10 supplies, up to 2 hexes) and enemy planners lose track of it, but it holds fire during the next raid while it sets up. Ballistic missiles only go for sites the enemy knows about.
+SAM sites, missile batteries and EW stations are mobile. [b]Relocate[/b] one (10 supplies, up to 2 hexes) and enemy planners lose track of it, but it holds fire during the next raid while it sets up. Ballistic missiles only go for sites the enemy knows about, and the one meant for a site that moved lands on the empty ground it left. [b]Decoy Sites[/b] are built to be found and draw missiles too. A missile battery fires once per turn: fire first, then move, because a battery can't fire on the turn it relocates.
 
 [b][color=#4fd1c5]WEATHER[/color][/b]
 Each map has its own season. Fog shortens everyone's vision; rain, fog and haze degrade lasers; storms ground aircraft on both sides and delay raids.
@@ -51,7 +51,7 @@ Each map has its own season. Fog shortens everyone's vision; rain, fog and haze 
 The enemy only knows what its aircraft have seen, plus any defense that has fired at them. It routes around known air defenses, remembers where it took losses, picks a new approach vector, and re-balances each wave to counter your favorite weapons. Watch the [color=#8cb8ff]HQ Intelligence[/color] reports. Red dashed [b]intent lines[/b] show where spotted aircraft are heading.
 
 [b][color=#4fd1c5]FOG OF WAR & RECON[/color][/b]
-You only see what your structures and units can see. Radar Stations see far, Corvettes patrol the sea, and a [b]Recon Flight[/b] (15 supplies, once per turn) reveals any area within 12 hexes of your Capital or an Airbase. Research Improved Radar, Coastwatchers, Phased Array (detects [b]stealth bombers[/b]) and Satellite Uplink.
+You only see what your structures and units can see. Radar Stations see far, Corvettes patrol the sea, and a [b]Recon Flight[/b] (15 supplies, once per turn) reveals any area within 12 hexes of your Capital or an Airbase. Research Improved Radar, Coastwatchers, Phased Array (detects [b]stealth fighters[/b]) and Satellite Uplink.
 
 [b][color=#4fd1c5]AIR POWER[/color][/b]
 Airbases train [b]Interceptor[/b] squadrons. Move them (within 6 hexes of an Airbase) next to an enemy and attack, or leave them idle: idle squadrons [b]patrol[/b] and engage the first enemy within 2 hexes during the enemy phase. Beware fighter escorts.
@@ -60,7 +60,7 @@ Airbases train [b]Interceptor[/b] squadrons. Move them (within 6 hexes of an Air
 Enemy carriers hide in the eastern deep. Spot one, then hit it with an [b]Air Strike[/b] from an Airbase (range 10) or a [b]Cruise Missile[/b] from a Missile Battery (range 12). Every carrier sunk shrinks future waves; sinking them all wins the war. The same weapons, and Harbor-launched [b]drone boats[/b], hit landing groups. Coastal radars track landing groups within 7 hexes of any of your sites.
 
 [b][color=#4fd1c5]CONTROLS[/color][/b]
-Left click: select / build / order  ·  Shift+click: keep building  ·  Right click or Esc: cancel  ·  WASD, arrows or right-drag: pan  ·  Mouse wheel or Q/E: zoom  ·  1-0: quick build  ·  R: research  ·  V: coverage overlay  ·  Tab: next ready unit  ·  H: center on Capital  ·  I: Intel Archive  ·  O: Cyber Ops  ·  Space: end turn / skip animations"""
+Left click: select / build / order  ·  Shift+click: keep building  ·  Right click or Esc: cancel  ·  WASD, arrows or right-drag: pan  ·  Mouse wheel or Q/E: zoom  ·  1-0 and -: quick build  ·  R: research  ·  V: coverage overlay  ·  Tab: next ready unit  ·  H: center on Capital  ·  I: Intel Archive  ·  O: Cyber Ops  ·  Space or Enter: end turn / skip animations / continue a radio call"""
 
 
 func _init() -> void:

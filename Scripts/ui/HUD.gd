@@ -732,6 +732,13 @@ func _refresh_intel() -> void:
 			var mark: String = {"done": "[color=#7ee2b8]✓[/color]", "failed": "[color=#ff6b6b]✗[/color]"}.get(gs, "[color=#ffd166]•[/color]")
 			var prog := MissionRules.goal_progress(st, g)
 			lines.append("%s [color=#e6edf3]%s[/color]%s" % [mark, g.get("text", ""), (" [color=#9fb0c2](%s)[/color]" % prog) if prog != "" else ""])
+		# Bonus goals (a star each): visible during play, not just in the briefing and debrief. A goal
+		# held so far ("lose no installation") shows its count, so a lit star doesn't read as banked.
+		for g in st.mission.get("bonus", []):
+			var bs := MissionRules.goal_status(st, g)
+			var bprog := MissionRules.goal_progress(st, g)
+			lines.append("%s [color=%s]%s[/color]%s" % ["[color=#ffd166]★[/color]" if bs == "done" else "[color=#6b7a89]☆[/color]",
+				"#6b7a89" if bs == "failed" else "#b8c4d0", g.get("text", ""), (" [color=#9fb0c2](%s)[/color]" % bprog) if bprog != "" else ""])
 	for o in st.story.active_objectives(st):
 		var left: int = int(o["deadline"]) - st.turn
 		var due := ""
@@ -1133,7 +1140,7 @@ func _show_landing(lg: Dictionary) -> void:
 	var eta := st.landing_eta(lg)
 	_info_title(lg["name"], "Amphibious group (Type 075 / 071)" if Defs.real else "Amphibious landing group", IconRect.new("landing", "glyph", 44, 1.3))
 	_info_hp(lg["hp"], lg["max_hp"], Defs.ENEMY_COLOR)
-	_info_stats([["Heading for", lg["target_name"]], ["Arrives", "in %d turn%s" % [eta, "" if eta == 1 else "s"]], ["Speed", "%d hexes / turn" % Defs.LANDING_SPEED]])
+	_info_stats([["Heading for", lg["target_name"]], ["Arrives", "in %d turn%s" % [eta, "" if eta == 1 else "s"]], ["Speed", "%d hex%s / turn" % [st.landing_speed(), "" if st.landing_speed() == 1 else "es"]]])
 	_info_text("[color=#9fb0c2]%s" % ("An assault ship, landing docks, escorts and requisitioned ferries." if Defs.real else "An assault ship, two tank landing ships and an escort.") + " If it reaches the beach, %s falls. Hit it with air strikes, cruise missiles and drone boats; its escorts launch attack helicopters as it closes.[/color]" % lg["target_name"], 12)
 
 
@@ -1216,7 +1223,7 @@ func wave_alert(r: Dictionary, auto_hide: float = 4.0) -> void:
 	d.fit_content = true
 	d.add_theme_font_size_override("normal_font_size", 14)
 	d.add_theme_font_size_override("italics_font_size", 14)
-	var brief: String = ("[color=#e6edf3]Capt. Ardent: “%s”[/color]\n" % r["briefing"]) if r.has("briefing") else ""
+	var brief: String = ("[color=#e6edf3]%s: “%s”[/color]\n" % [r.get("speaker", "Capt. Ardent"), r["briefing"]]) if r.has("briefing") else ""
 	d.text = "[center]%s[color=#8cb8ff][i]HQ Intelligence: %s[/i][/color][/center]" % [brief, r["doctrine"]]
 	d.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_wave_box.add_child(d)

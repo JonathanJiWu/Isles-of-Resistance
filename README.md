@@ -35,7 +35,7 @@ The campaign is fought on a hand-built map of Taiwan, with the strait and the Fu
 | 5 | The Crossing | Recon flights, Harpoon batteries, air strikes and strike boats against amphibious groups |
 | 6 | Hold the Island | Everything at once, plus lasers, corvettes and allied convoys |
 
-Each mission opens with a briefing (the situation, the new tools, the objectives), teaches with hints and radio calls as it goes, and ends with a debrief that awards up to three stars. The debrief closes with short notes on the real world, each labeled **Fact**, **Assessment** or **Contested** and sourced. The campaign is fiction grounded in open-source analysis, not a forecast. It stays at the level of roles and capabilities, names no real leaders and targets no real bases. Design, sources and boundaries are in **[docs/CAMPAIGN.md](docs/CAMPAIGN.md)**.
+Each mission opens with a briefing (the situation, the new tools, the objectives), teaches with hints and radio calls as it goes, and ends with a debrief that awards up to three stars: one for the win and one for each bonus goal, which the intel panel tracks during play. A star stays earned once a winning run has met its goal, and each mission card lists which goals are left. The debrief closes with short notes on the real world, each labeled **Fact**, **Assessment** or **Contested** and sourced. The campaign is fiction grounded in open-source analysis, not a forecast. It stays at the level of roles and capabilities, names no real leaders and targets no real bases. Design, sources and boundaries are in **[docs/CAMPAIGN.md](docs/CAMPAIGN.md)**.
 
 | | |
 |---|---|
@@ -68,16 +68,17 @@ The setting draws on contemporary themes (contested sovereignty, maritime chokep
   - Forests camouflage structures.
   - Mountains host long-range radar and force low-flying aircraft to detour.
   - Harbors must touch the coast.
-  - Frigates sail the open water.
-- **Fog of war.** You only see what your structures and units can see. Extend it with Radar Stations, AA Frigates, once-per-turn Recon Flights, and recon research (Improved Radar, Coastwatchers, Phased Array, Satellite Uplink). Phased Array is also what reveals stealth bombers.
-- **Resource management.** Supplies come from your Capital, Cities and Harbors, and research points from your Capital and Labs. Spend them across construction, units, repairs, research and counterattacks. Losing a city cuts your income.
+  - Corvettes and drone boats sail the open water.
+- **Fog of war.** You only see what your structures and units can see. Extend it with Radar Stations, Lantern-class corvettes, once-per-turn Recon Flights, and recon research (Improved Radar, Coastwatchers, Phased Array, Satellite Uplink). Phased Array is also what reveals stealth fighters.
+- **Resource management.** Supplies come from your Capital, Cities and Harbors, and research points from your Capital, Labs and the Silica Point foundry. Spend them across construction, units, repairs, research and counterattacks. Losing a city cuts your income.
 - **Adaptive enemy AI.** The enemy has its own fog of war: it only knows what its aircraft have seen, plus any defense that fired at them.
   - It routes around known air defenses and remembers where it took losses.
+  - It plans by warhead: a bomber's two cruise missiles count as two attacks, so a raid spreads over several targets instead of piling onto one.
   - It shifts its approach vector between waves.
   - It re-balances each wave against your favorite weapons: decoy swarms and low munitions against SAM networks, standoff missile bombers over flak belts, anti-radiation drones against radars, fighter escorts once interceptors appear.
   - Every wave comes with an HQ Intelligence report describing how the enemy is adapting.
 - **An escalation ladder.** Gray Zone, Quarantine, Blockade, Strikes, Assault. Raids and your own boldest choices push pressure up; restraint and diplomacy bring it down. Each rung changes what the enemy sends and what it will hit: decoys and loitering munitions, then jammers, cruise missiles and attacks on power and ports, then ballistic salvos against known bases, and finally landing groups racing for the beaches on a clock.
-- **Sustainment and uncertainty.** A national interceptor stockpile that every SAM shot draws down; an LNG reserve that drains under blockade, with rolling blackouts that darken lasers and jammers; a cable landing whose loss degrades intelligence; raid forecasts with a confidence level that widens or sharpens what you know; and shoot-and-scoot launchers that vanish from the enemy's target lists when they move.
+- **Sustainment and uncertainty.** A national interceptor stockpile that every SAM shot draws down; an LNG reserve that drains under blockade, with rolling blackouts that darken lasers and jammers; a cable landing whose loss degrades intelligence; raid forecasts with a confidence level that widens or sharpens what you know; and shoot-and-scoot launchers that vanish from the enemy's target lists when they move: the next ballistic missile meant for one craters the empty site, and decoy sites draw missiles of their own.
 - **Situations.** Thirteen dynamic dilemmas (a tanker stopped for "inspection", an anchor dragged across the cables, an enemy pilot pulled from the sea, an evacuation under fire, a typhoon, a pause offer) with explicit trade-offs in supplies, gas, morale, alliances, intelligence and escalation. Some set timed objectives.
 - **Weather and seasons.** Every map has a theater and a season with its own weather: fog shortens vision, rain and haze degrade lasers, storms ground aircraft on both sides.
 - **A story that plays.** A skirmish runs in four acts: *Quarantine*, *The Glass Shield*, *The Long Night* and *Terms*.
@@ -93,10 +94,10 @@ The setting draws on contemporary themes (contested sovereignty, maritime chokep
 - **Installations you can read at a glance.** Radar dishes turn, SAM launchers sit in revetments, the airbase has a runway, hangars and a tower, harbors have cranes and ships, the power station vents steam, and damage shows as scorched, broken structures.
 - **A living archipelago.** Roads and bridges, villages and rice paddies, lighthouses, wind farms, fish farms, a temple; shipping lanes whose traffic thins out as the blockade tightens; weather (rain, storms, fog banks, haze) and craters and scorch marks that build up where the war has been.
 - **Field Training.** A one-minute interactive tutorial at the start of your first skirmish covers the situation, the camera, building, coverage and the objective. It can be skipped, and replayed from the main menu or Settings.
-- **Real-time battle animations.** Flak bursts, SAM trails, laser beams, dogfights, falling bombs, explosions and screen shake play out during the enemy phase. Skip them at any time with <kbd>Space</kbd>, speed them up, or turn them off in Settings.
+- **Real-time battle animations.** Flak bursts, SAM trails, laser beams, dogfights, falling bombs, explosions and screen shake play out during the enemy phase. Skip them at any time with <kbd>Space</kbd>, speed them up, or turn them off in Settings. The camera follows the action when it happens off-screen, a banner sums up each raid (aircraft downed, hits taken, sites lost), and screen shake can be set to Off, Gentle or Full.
 - **Neon night look.** Night-graded terrain, glowing coastlines, flickering city signage, searchlights over Lumen and Silica Point, and blinking navigation lights.
 - **Grounded in research.** Forces, escalation and pressures are modeled on open-source analysis of the Taiwan Strait at the level of roles and capabilities: by name in the campaign, fictionalized in Skirmish. See [docs/RESEARCH.md](docs/RESEARCH.md) and the force audit in [docs/ROSTER_AUDIT.md](docs/ROSTER_AUDIT.md).
-- **Polish.** Animated title screen, four skirmish difficulty levels with an even ramp, autosave and Continue, a Hall of Fame, tutorial hints, an in-game How to Play guide, and settings for audio, animation speed and display.
+- **Polish.** Animated title screen, four skirmish difficulty levels with an even ramp, autosave and Continue, a Hall of Fame, tutorial hints, an in-game How to Play guide, and settings for audio, animation speed, camera follow, screen shake and display.
 - **Music and sound.** Three procedurally composed music cues (title theme, a calm planning track and a driving battle track that crossfades in during the enemy phase) plus synthesized sound effects. The music is rendered on background threads on first launch and cached.
 - **No external assets.** All art is procedural vector drawing and every sound is synthesized in code. The only bundled asset is the [Chakra Petch](https://fonts.google.com/specimen/Chakra+Petch) font (SIL OFL).
 
@@ -110,15 +111,15 @@ The setting draws on contemporary themes (contested sovereignty, maritime chokep
 ## How to Play
 New to the game? Start with the **Campaign**: it introduces the steps below one mission at a time. They describe a skirmish, where everything is available from the start (in the campaign, structures and weapons use their real-world names).
 
-1. **Build.** Pick a structure in the **CONSTRUCT** panel (or press <kbd>1</kbd>–<kbd>0</kbd>) and click a hex. Hover a button to see its stats, and hold <kbd>Shift</kbd> to place several.
-2. **Mind the altitude, and the price.** Flak shreds *low* flyers (loitering munitions, helicopters, cruise missiles) but barely scratches *high* aircraft. SAM Sites are the opposite, but every shot spends an interceptor, and decoys are built to make you waste them. Lasers and EW Stations handle drones cheaply at short range. Radar coverage adds accuracy to every weapon firing into it.
+1. **Build.** Pick a structure in the **CONSTRUCT** panel (or press <kbd>1</kbd>–<kbd>0</kbd> and <kbd>-</kbd>) and click a hex. Hover a button to see its stats, and hold <kbd>Shift</kbd> to place several.
+2. **Mind the altitude, and the price.** Flak shreds *low* flyers (loitering munitions, helicopters, cruise missiles) but barely scratches *high* aircraft. SAM Sites are the opposite, but every shot spends an interceptor, and decoys are built to make you waste them. Lasers burn drones, decoys and cruise missiles at any height, and EW Stations jam drones; both work at short range. Radar coverage adds accuracy to every weapon firing into it.
 3. **Research** (<kbd>R</kbd>). Guided Missiles (SAM Sites) is a strong first pick.
 4. **Read the intel.** Red dashed lines show where spotted aircraft are heading. The HQ Intelligence panel tells you how the enemy is adapting.
 5. **Fly interceptors.** Airbases train squadrons. Move them next to an enemy and attack, or leave them idle to patrol. Idle squadrons engage anything that comes within 2 hexes.
 6. **Strike back.** Fly a Recon Flight over the eastern sea, then hit spotted carriers, and later landing groups, from an Airbase (range 10) or a Missile Battery (range 12).
-7. **Keep the island running.** Watch the interceptor stock and the escalation chip at the top, and the forecast, objectives, gas and comms in the intel panel. Move SAM sites and launchers the enemy has spotted, protect the power station and cable landing, and rebuild them if they fall.
+7. **Keep the island running.** Watch the interceptor stock and the escalation chip at the top, and the forecast, objectives, gas and comms in the intel panel. Move SAM sites and launchers the enemy has spotted (a moved site sits out the next raid; a missile battery fires once a turn, so fire first, then move), protect the power station and cable landing, and rebuild them if they fall.
 8. **Decide.** Answer directives and situations when they arrive. Check the ticker, the intercepts and the Intel Archive (<kbd>I</kbd>), and use Cyber Ops (<kbd>O</kbd>) when research allows.
-9. Press <kbd>Space</kbd> to end your turn.
+9. Press <kbd>Space</kbd> or <kbd>Enter</kbd> to end your turn.
 
 **Win** by surviving every wave (and seeing off any landing fleet at sea) or by sinking every carrier. **Lose** if your Capital falls.
 
@@ -142,7 +143,7 @@ Every wave is larger than the last, and new weapons arrive with the escalation l
 | Cancel | Right click or <kbd>Esc</kbd> |
 | Pan | <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, arrow keys, right/middle drag |
 | Zoom | Mouse wheel, <kbd>Q</kbd>/<kbd>E</kbd> |
-| Quick build | <kbd>1</kbd>–<kbd>0</kbd> |
+| Quick build | <kbd>1</kbd>–<kbd>0</kbd>, <kbd>-</kbd> |
 | Research tree (Skirmish) | <kbd>R</kbd> |
 | Intel Archive (Skirmish) | <kbd>I</kbd> |
 | Cyber Ops (Skirmish) | <kbd>O</kbd> |
@@ -151,7 +152,7 @@ Every wave is larger than the last, and new weapons arrive with the escalation l
 | Next ready unit | <kbd>Tab</kbd> |
 | Center on Capital | <kbd>H</kbd> |
 | Toggle grid | <kbd>G</kbd> |
-| End turn / skip animations | <kbd>Space</kbd> |
+| End turn / skip animations / continue a radio call | <kbd>Space</kbd> or <kbd>Enter</kbd> |
 | Menu | <kbd>Esc</kbd> |
 
 ## Technology Stack

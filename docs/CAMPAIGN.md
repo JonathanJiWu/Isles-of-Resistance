@@ -28,20 +28,21 @@ Each mission is shaped for teaching:
 - **Only what you have learned.** The CONSTRUCT panel offers only that mission's structures, and the top bar shows only the resources it has introduced. Research, cyber operations and the Intel Archive belong to Skirmish; the campaign hands out its upgrades as the story goes.
 - **Briefing first.** The briefing gives the situation, explains each new tool and threat in a line, and lists the objectives and bonus goals. <kbd>F1</kbd>, or *Mission Briefing* in the pause menu, opens it again.
 - **Scripted moments.** Hints explain a mechanic on the turn it first matters. Radio calls from the duty officer, a pilot, a grid dispatcher, a fishing captain or a community radio host carry the story. Situations ask for a decision, and every option lists its consequences.
-- **Stars.** Winning earns one star, and each bonus goal one more, up to three. A replay keeps your best result.
+- **Stars.** Winning earns one star, and each bonus goal one more, up to three. The intel panel tracks the bonus goals during play. A star stays earned: bonus goals met in different winning runs all count, the mission card's tooltip shows which are left, and the card keeps your best score.
+- **Decisions that cost something.** Where a mission holds the escalation ladder on one rung, an option's escalation change can't move it, so it changes the size of the next two raids instead (2% per point), and the decision panel says so. When a mission's gas is down to its last day, the grid operator asks how to ration it rather than letting the lights go out silently.
 - **Unlocking.** Mission 1 is open; each later mission unlocks when the one before it is complete.
-- **Tuned with a bot.** Each mission has a fixed map seed and difficulty. `tests/run_tests.gd -- --missions --seeds=8` plays every mission with the test bot and reports win rates, lengths and why it lost. The current numbers (8 seeds each):
+- **Tuned with a bot.** Each mission has a fixed map seed and difficulty. `tests/run_tests.gd -- --missions --seeds=8` plays every mission with the test bot and reports win rates, lengths, stars and why it lost. The current numbers (8 seeds each, the first being the seed the mission ships with; stars are averaged over all games, a loss counting as none):
 
-| Mission | Full bot wins | Novice bot wins | Average length |
-|---|---|---|---|
-| 1 Live Fire | 100% | 100% | 11 turns |
-| 2 Quarantine | 88% | 75% | 13 turns |
-| 3 Cut Off | 100% | 88% | 15 turns |
-| 4 Missile Night | 100% | 88% | 14 turns |
-| 5 The Crossing | 100% | 0% | 13 turns |
-| 6 Hold the Island | 100% | 0% | 18 turns |
+| Mission | Full bot wins | Full bot stars | Novice bot wins | Novice bot stars | Average length |
+|---|---|---|---|---|---|
+| 1 Live Fire | 100% | 2.9 | 100% | 2.9 | 11 turns |
+| 2 Quarantine | 100% | 2.2 | 88% | 1.8 | 13 turns |
+| 3 Cut Off | 100% | 2.9 | 75% | 1.0 | 15 turns |
+| 4 Missile Night | 100% | 3.0 | 50% | 1.5 | 14 turns |
+| 5 The Crossing | 100% | 2.4 | 0% | 0 | 13 turns |
+| 6 Hold the Island | 100% | 2.5 | 0% | 0 | 17 turns |
 
-The full bot uses every tool it is given. The novice bot builds every other turn and never flies or strikes. Missions 5 and 6 are won by sinking the landing groups, so the novice bot cannot win them: playing passively will not hold the beaches, which is the point of those missions.
+The full bot uses every tool it is given. The novice bot builds every other turn and never flies or strikes, so its win rate falls mission by mission as the campaign asks more of the player. Missions 5 and 6 are won by sinking the landing groups, so the novice bot cannot win them: playing passively will not hold the beaches, which is the point of those missions.
 
 ![A mission briefing](screenshots/briefing.png)
 
@@ -100,10 +101,10 @@ Where analysts disagree, as on whether requisitioned civilian ferries could make
 ## Adding or changing a mission
 Missions are data in `Scripts/core/Missions.gd`; the rules that run them are in `Scripts/core/MissionRules.gd`.
 - **Identity:** `num`, `title`, `date`, `place`, `summary`, `speaker` (one of `Missions.PEOPLE`), `briefing`, and `new` (the tools and threats introduced, shown in the briefing and on the mission card).
-- **Setup:** `map` (`"taiwan"`), `seed`, `difficulty`, `overrides` (supplies, waves, raid budget, interceptors, landings, salvos), `income_mult`, `first_wave`, `interval`, `start` (prebuilt structures), `known` (sites the enemy already knows), `focus` (where the camera starts), `landing_targets`, `landing_speed`.
+- **Setup:** `map` (`"taiwan"`), `seed`, `difficulty`, `overrides` (supplies, waves, raid budget, interceptors, landings, salvos), `income_mult`, `first_wave`, `interval`, `start` (prebuilt structures), `known` (sites the enemy already knows), `focus` (where the camera starts), `landing_targets`, `landing_speed`, `energy` (days of gas at the start), `interceptor_regen` (interceptors delivered each turn, plus one while Hsinchu stands), `ally` (allied support; 55 or more brings a convoy after each repelled raid), `aew_center` (where the early-warning plane orbits, 4 to 7 hexes out), `foundry_value` (how much the enemy wants Hsinchu). Positions are `[column, row]` on the Taiwan map.
 - **What is allowed:** `build`, `units`, `techs` (granted, not researched), `ops`, `enemies` (an allowlist; `"ballistic"` enables salvos), `enemy_weights`, `escalation` (the rung range), `pressure`, `systems` (for example `{"energy": false}`), `hide_stats`.
 - **Goals:** `goals` must all be met to win; `bonus` goals earn stars. Types: `survive`, `kills`, `protect`, `sink_landings`, `objective`, `lost_max`, `interceptors_min`, `no_city_lost`, `no_city_hits`, `no_blackout`, `bm_intercepts`.
-- **Events** fire on a given turn: `beat` (a radio call), `hint`, `news`, `comms` (degraded communications), `give` (supplies or interceptors), `pressure`, `landings`, `situation`.
+- **Events** fire on a given turn: `beat` (a radio call), `hint`, `news`, `comms` (degraded communications), `give` (supplies or interceptors), `pressure`, `landings`, `situation` (with an optional `city` for situations about one city). Mission hints show even when tutorial hints are off in Settings, since they are the mission's instructions.
 - **Debrief:** `debrief_win`, `debrief_loss`, and `reality` notes, each with `label`, `text`, `source` and `url`.
 
 `tests/run_tests.gd` checks every mission for consistency (numbering, speakers, sourced notes, allowed content, reachable goals) and plays each one with the bot. `tests/input_playtest.gd` drives the campaign screens with real mouse and keyboard input.

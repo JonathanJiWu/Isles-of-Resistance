@@ -688,6 +688,65 @@ func test_tension_systems() -> void:
 			var tries := ev5.filter(func(x): return x["type"] == "ballistic" and x["by"] != Hex.INVALID).size()
 			check(tries >= 1 and st2.interceptors == 20 - tries * Defs.BMD_COST, "Hit-to-Kill Longbows engage salvos at %d interceptors per try" % Defs.BMD_COST)
 
+	# ---- A relocated site leaves its old coordinates on the enemy's list; decoys draw missiles.
+	var st3 := GameState.create(785, "veteran")
+	st3.techs["guided_missiles"] = true
+	st3.techs["deception"] = true
+	st3.techs["hardened_shelters"] = true
+	st3.supplies = 900
+	st3.story.add_pressure(st3, 45)
+	var sam3 := st3.build("sam", _first_land(st3, "sam", st3.capital()["pos"]))
+	if not sam3.is_empty():
+		st3.ai.known.clear()
+		st3.ai.reveal(sam3["id"])
+		var old_pos: Vector2i = sam3["pos"]
+		var spots := st3.relocate_sites(sam3["id"])
+		if not spots.is_empty() and st3.relocate(sam3["id"], spots[0]):
+			check(sam3.get("ghost_pos", Hex.INVALID) == old_pos, "a relocated site leaves its old coordinates on the enemy's list")
+			var hp3: int = sam3["hp"]
+			var ev6: Array = []
+			st3._ballistic_salvo(ev6)
+			var ghosts := ev6.filter(func(x): return x["type"] == "ballistic" and x.get("ghost", false))
+			check(ghosts.size() == 1 and ghosts[0]["to"] == old_pos and not ghosts[0]["intercepted"], "the missile meant for it lands on the empty site")
+			check(sam3["hp"] == hp3 and not sam3.has("ghost_pos"), "the moved site is untouched, and its old site draws only one missile")
+			# Build on the old site after moving away, and the missile meant for the empty site finds it.
+			var spots2 := st3.relocate_sites(sam3["id"])
+			var back_pos: Vector2i = sam3["pos"]
+			sam3["acted"] = false
+			st3.ai.reveal(sam3["id"])
+			if not spots2.is_empty() and st3.relocate(sam3["id"], spots2[0]):
+				var filler: Dictionary = st3.build("flak", back_pos) if st3.build_check("flak", back_pos) == "" else {}
+				if not filler.is_empty():
+					var ev8: Array = []
+					st3.ai.known.clear()
+					st3._ballistic_salvo(ev8)
+					var hits8 := ev8.filter(func(x): return x["type"] == "ballistic")
+					check(hits8.size() == 1 and hits8[0]["tid"] == filler["id"] and not hits8[0].get("ghost", false), "a site built where a moved one stood takes the missile meant for the old coordinates")
+	var lab3 := st3.build("bunker", _first_land(st3, "bunker", st3.capital()["pos"], 4))
+	var dec3 := st3.build("decoy", _first_land(st3, "decoy", st3.capital()["pos"], 4))
+	if not dec3.is_empty() and not lab3.is_empty():
+		check(st3.ai.known.has(dec3["id"]), "enemy surveillance picks up a new decoy site")
+		st3.ai.known.clear()
+		st3.ai.reveal(dec3["id"])
+		st3.ai.reveal(lab3["id"])
+		var ev7: Array = []
+		st3._ballistic_salvo(ev7)
+		var hits7 := ev7.filter(func(x): return x["type"] == "ballistic")
+		check(not hits7.is_empty() and hits7[0]["tid"] == dec3["id"], "a decoy draws the first missile of a salvo")
+	# Lasers: full damage on drones, decoys and missiles at any height, weaker on big aircraft.
+	var las: Dictionary = Defs.STRUCTURES["laser"]
+	check(st3.weapon_damage(las, "high", "decoy") == int(las["dmg_low"]) and st3.weapon_damage(las, "high", "scout") == int(las["dmg_low"]), "lasers burn decoys and drones wherever they fly")
+	check(st3.weapon_damage(las, "high", "strike") == int(las["dmg_high"]) and int(las["dmg_high"]) < int(las["dmg_low"]), "lasers are weaker against big aircraft")
+	# Repelled or withdrawn: half the raid shot down and no city lost.
+	st3.stats["wave_spawned"] = {7: 10}
+	st3.stats["wave_kills"] = {7: 5}
+	check(st3.wave_repelled(7), "a raid that loses half its aircraft is repelled")
+	st3.stats["wave_kills"] = {7: 4}
+	check(not st3.wave_repelled(7), "a raid that mostly survives withdraws")
+	st3.stats["wave_kills"] = {7: 10}
+	st3.stats["wave_cities"] = {7: 1}
+	check(not st3.wave_repelled(7), "a raid that took a city was not repelled")
+
 	# ---- Landing groups at Assault.
 	st = GameState.create(784, "regular")
 	st.story.add_pressure(st, 60)
@@ -966,8 +1025,9 @@ func test_art_framework() -> void:
 	check(ArtSlots.slot_of("icons/glyphs/supplies") == "icons/glyphs/supplies", "icon slots are found by their full path")
 
 	section("plug-in art: loading, placement and fallbacks")
-	var dir := OS.get_user_data_dir().path_join("art_unit_test")
-	var dir2 := OS.get_user_data_dir().path_join("art_unit_test_2")
+	# Per-process folders, so test runs started side by side can't delete each other's files.
+	var dir := OS.get_user_data_dir().path_join("art_unit_test_%d" % OS.get_process_id())
+	var dir2 := OS.get_user_data_dir().path_join("art_unit_test_2_%d" % OS.get_process_id())
 	_rm_tree(dir)
 	_rm_tree(dir2)
 	# Opaque from 24 units below the top of the canvas: the art reaches 48 units above the anchor.
@@ -1094,7 +1154,7 @@ func test_art_framework() -> void:
 	check(md == Kit.slots_md() and csv == Kit.slots_csv(),
 		"docs/art/SLOTS.md and slots.csv match the catalogue (regenerate: godot --headless --path . -s tools/art_kit.gd -- --docs)")
 
-	var chk := OS.get_user_data_dir().path_join("art_unit_check")
+	var chk := OS.get_user_data_dir().path_join("art_unit_check_%d" % OS.get_process_id())
 	_rm_tree(chk)
 	_art_png(chk, "structures/radar", Vector2i(384, 448), Rect2i(48, 96, 288, 300), Color.RED)
 	_art_png(chk, "structures/flak", Vector2i(400, 400), Rect2i(48, 96, 288, 300), Color.RED)
@@ -1253,6 +1313,17 @@ func test_story_campaign() -> void:
 	section("story campaign missions")
 	var c0 := checks
 	check(Missions.ORDER.size() == 6 and Missions.ORDER.all(func(id): return Missions.MISSIONS.has(id)), "six missions in order")
+	# The raid alert names its speaker: the duty officer in the campaign, Captain Ardent in Skirmish.
+	check(String(Missions.PEOPLE["duty"]["name"]).begins_with(Missions.WAVE_SPEAKER) and Missions.WAVE_LINES.all(func(l): return not String(l).contains("\"") and not String(l).contains(": ")),
+		"campaign raid alert lines are plain speech, spoken by the duty officer")
+	var skr := {"composition": {}}
+	var sk_st := GameState.create(2468, "regular")
+	sk_st.story.on_wave_launched(sk_st, skr)
+	var mr := {"composition": {}}
+	var m_st := GameState.create(int(Missions.MISSIONS["live_fire"]["seed"]), Missions.MISSIONS["live_fire"]["difficulty"], Missions.config("live_fire"))
+	m_st.story.on_wave_launched(m_st, mr)
+	check(skr.get("speaker", "") == "Capt. Ardent" and mr.get("speaker", "") == Missions.WAVE_SPEAKER and Missions.WAVE_LINES.has(mr.get("briefing", "")),
+		"each mode's raid alert has its own speaker (%s / %s)" % [skr.get("speaker", ""), mr.get("speaker", "")])
 	var seen_tools := {}
 	for i in Missions.ORDER.size():
 		var id: String = Missions.ORDER[i]
@@ -1333,6 +1404,37 @@ func test_story_campaign() -> void:
 				check(MissionRules.stars(g) >= 1, "%s: a win earns stars" % id)
 				break
 		check(won, "%s can be won" % id)
+	# Mission positions are [column, row] on the Taiwan map.
+	check(q.mission_cell([17, 9]) == TaiwanMap.cell(17, 9) and q.mission_cell([17, 9]) != Vector2i(17, 9), "mission positions convert from map columns and rows")
+	# Quarantine's KJ-500 works within reach of the Taichung air base.
+	var qa := GameState.create(1202, "regular", Missions.config("quarantine"))
+	var aew: Dictionary = qa._add_enemy("aew", qa.ai.sector_hexes(qa, qa.main_sector())[0], qa.main_sector())
+	var orbit: Dictionary = qa.ai._pick_orbit(qa, aew)
+	var od := Hex.distance(orbit["pos"], qa.mission_cell(Missions.MISSIONS["quarantine"]["aew_center"]))
+	check(od >= 4 and od <= 7, "Quarantine's KJ-500 orbits within reach of the air base (%d hexes)" % od)
+	check(Missions.MISSIONS["quarantine"]["bonus"].any(func(g): return g.get("kinds", []).has("aew")), "any KJ-500 kill earns Quarantine's bonus")
+	# A fixed rung turns escalation into raid size; a technology already owned pays research.
+	var fx: Dictionary = c.story.effective_effects(c, {"escalation": 6, "supplies": 15})
+	check(not fx.has("escalation") and is_equal_approx(float(fx["budget"][0]), 1.12) and int(fx["budget"][1]) == 2 and fx["supplies"] == 15, "on a fixed rung, escalation makes the next raids bigger instead")
+	check(c.story.effective_effects(c, {"escalation": -6})["budget"][0] < 1.0, "and de-escalation makes them smaller")
+	var sk0 := GameState.create(5, "regular")
+	check(sk0.story.effective_effects(sk0, {"escalation": 6}).has("escalation"), "in Skirmish escalation still moves the ladder")
+	sk0.techs["guided_missiles"] = true
+	var fx2: Dictionary = sk0.story.effective_effects(sk0, {"free_tech": "guided_missiles"})
+	check(not fx2.has("free_tech") and int(fx2["rp"]) == int(Defs.TECHS["guided_missiles"]["cost"]), "a technology you already have is paid out in research")
+	# The gas never runs out silently in a mission: the grid asks how to ration it first.
+	var gas := GameState.create(1505, "regular", Missions.config("crossing"))
+	check(gas.energy == int(Missions.MISSIONS["crossing"]["energy"]), "The Crossing starts with its gas reserve")
+	gas.story.pending = ""
+	gas.turn = 6
+	gas.energy = 1
+	gas.story._maybe_gas_choice(gas)
+	check(gas.story.pending == "blackout", "a mission running out of gas brings the load-shedding decision")
+	# The evacuation in The Crossing is for Tainan, on the landing route.
+	var ev2c := GameState.create(1505, "regular", Missions.config("crossing"))
+	ev2c.story.pending = ""
+	ev2c.story._start_situation(ev2c, "evacuation", "Tainan")
+	check(ev2c.story.situation_ctx.get("city", "") == "Tainan", "a scripted evacuation names its city")
 	var sk := GameState.create(5, "regular")
 	check(not Defs.real and Defs.structure_name("sam") == "Longbow SAM Site", "Skirmish keeps the fictional names")
 	print("    %d checks" % (checks - c0))
@@ -1373,8 +1475,10 @@ func mission_report() -> void:
 			var reasons := {}
 			for i in n:
 				var cfg := Missions.config(id)
-				var st := GameState.create(1000 + i * 37, cfg["difficulty"], cfg)
-				var bot := TestBot.new(1000 + i * 37, skill)
+				# The first run uses the seed the mission ships with: the game players actually get.
+				var sd: int = int(cfg["seed"]) if i == 0 else 1000 + i * 37
+				var st := GameState.create(sd, cfg["difficulty"], cfg)
+				var bot := TestBot.new(sd, skill)
 				while st.result == "" and st.turn < 40:
 					bot.play_turn(st)
 					st.end_turn()
