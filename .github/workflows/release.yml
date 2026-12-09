@@ -1,12 +1,16 @@
 name: Release
 
-# Push a tag like v1.0.1 (matching application/config/version in project.godot)
-# to build the Windows installers and publish them as a GitHub release.
-# Or run it by hand (Actions > Release > Run workflow) on a branch with a tag
-# name: the tag is created at that branch's commit if it doesn't exist yet.
+# Builds the Windows installers and publishes them as a GitHub release:
+# - Automatically, when main gets a version (application/config/version in
+#   project.godot) that has no tag yet: the commit is tagged v<version> and
+#   released. Pushes that don't change the version release nothing.
+# - When a tag like v1.0.1 (matching that version) is pushed.
+# - By hand (Actions > Release > Run workflow) on a branch with a tag name:
+#   the tag is created at that branch's commit if it doesn't exist yet.
 # Re-running for an existing release replaces its files.
 on:
   push:
+    branches: [main]
     tags: ["v*"]
   workflow_dispatch:
     inputs:
@@ -22,11 +26,51 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Which tag to build, and whether there is anything to release at all.
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      tag: ${{ steps.plan.outputs.tag }}
+      release: ${{ steps.plan.outputs.release }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Decide what to release
+        id: plan
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "push" ] && [ "$GITHUB_REF_TYPE" = "branch" ]; then
+            VERSION="$(sed -n 's/^config\/version="\(.*\)"$/\1/p' project.godot)"
+            TAG="v$VERSION"
+            if [ -z "$VERSION" ]; then
+              echo "::error::No application/config/version in project.godot"
+              exit 1
+            elif git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null; then
+              echo "$TAG is already released. To publish a new one, change application/config/version in project.godot."
+              RELEASE=false
+            else
+              # Claim the tag now, so a push to main during the build can't release this version again.
+              # (Tags pushed with the workflow's own token don't start another run.)
+              git tag "$TAG" "$GITHUB_SHA"
+              git push origin "refs/tags/$TAG"
+              echo "Releasing $TAG from $GITHUB_SHA."
+              RELEASE=true
+            fi
+          else
+            TAG="${INPUT_TAG:-$GITHUB_REF_NAME}"
+            RELEASE=true
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "release=$RELEASE" >> "$GITHUB_OUTPUT"
+
   windows:
+    needs: plan
+    if: needs.plan.outputs.release == 'true'
     runs-on: ubuntu-24.04
     env:
       GODOT_VERSION: 4.4.1
-      TAG: ${{ inputs.tag || github.ref_name }}
+      TAG: ${{ needs.plan.outputs.tag }}
     steps:
       # The pushed tag, or the branch or tag chosen for a manual run.
       - uses: actions/checkout@v4
@@ -78,6 +122,14 @@ jobs:
           ln -sfn ~/godot/templates "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
           sudo apt-get update -q
           sudo apt-get install -y -q nsis xvfb libgl1-mesa-dri
+
+      # A release can now start from any push to main, so it runs the full test suite itself
+      # rather than counting on the separate Tests workflow.
+      - name: Run the test suite
+        run: |
+          timeout 300 "$HOME/godot/godot" --headless --path . --import
+          timeout 300 "$HOME/godot/godot" --headless --path . -s tests/check_scripts.gd
+          timeout 900 "$HOME/godot/godot" --headless --path . -s tests/run_tests.gd -- --sandbox
 
       - name: Build installers and zips (x64 and ARM64)
         run: GODOT="$HOME/godot/godot" installer/build_windows.sh "$VERSION"

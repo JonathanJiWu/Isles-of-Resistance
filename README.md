@@ -161,7 +161,7 @@ Every wave is larger than the last, and new weapons arrive with the escalation l
 - **Game logic:** a deterministic, engine-independent simulation (`Scripts/core`) that emits event streams for the view layer to animate
 - **Persistence:** local saves, settings and high scores in Godot's `user://` directory
 - **Testing:** a headless GDScript test suite with simulated full games and bot-played missions, plus a rendered mouse-and-keyboard playtest that also drives the campaign screens (`tests/`)
-- **CI/CD:** GitHub Actions runs the test suite on every push (`.github/workflows/tests.yml`). Pushing a version tag builds the Windows x64 and ARM64 installers, plays the exported game, and publishes a GitHub release (`.github/workflows/release.yml`)
+- **CI/CD:** GitHub Actions runs the test suite on every push (`.github/workflows/tests.yml`). A new version on `main` (or a pushed version tag) runs the tests again, builds the Windows x64 and ARM64 installers, plays the exported game, and publishes a GitHub release (`.github/workflows/release.yml`)
 - **Packaging:** Godot export presets for Windows x64 and ARM64 (`export_presets.cfg`), NSIS installers, and a build script that runs on Linux, macOS or Windows (`installer/`)
 - **Art:** everything is drawn in code, and any picture can be replaced by an image file, slot by slot (see [Artwork](#artwork))
 
@@ -226,12 +226,14 @@ It needs Godot 4.4.1 with its export templates (**Editor → Manage Export Templ
 The installer's artwork (`installer/windows/icon.ico`, `welcome.bmp`, `header.bmp`) is generated from `icon.svg` by `installer/windows/make_assets.py`.
 
 ### Publishing a release
-Set `application/config/version` in `project.godot`, commit, and push a matching tag:
+Set `application/config/version` in `project.godot` and get the change onto `main`, by pushing or by merging a pull request. The **Release** workflow sees a version with no tag yet, tags that commit (`v1.0.1` for version 1.0.1) and publishes it. Pushes to `main` that leave the version alone publish nothing, so bump the version only when you mean to ship.
+
+You can also push a matching tag yourself:
 ```sh
 $ git tag v1.0.1
 $ git push origin v1.0.1
 ```
-Or open **Actions → Release → Run workflow**, pick the branch and enter the tag name; the tag is created at that commit. Either way, the **Release** workflow builds both architectures, plays the exported game with the mouse-and-keyboard playtest, and publishes the GitHub release with every file attached. File names stay the same from release to release, so the download links at the top of this README always point to the newest version.
+Or open **Actions → Release → Run workflow**, pick the branch and enter the tag name; the tag is created at that commit. Each way, the **Release** workflow runs the test suite, builds both architectures, plays the exported game with the mouse-and-keyboard playtest, and publishes the GitHub release with every file attached. If a build fails after the tag was made, use **Re-run failed jobs** on that run, or run the workflow by hand with the same tag. File names stay the same from release to release, so the download links at the top of this README always point to the newest version.
 
 ### Other platforms
 Add presets for macOS, Linux or Web under **Project → Export**. For example:
