@@ -291,6 +291,17 @@ func _campaign_shots(Settings, Session) -> void:
 	Settings.tutorial_hints = true
 	Settings.skip_animations = false
 	var game = await _start_mission(Session, "live_fire")
+	# The first time, the prologue comes first: show its Tainan page, then the last one.
+	for i in 3:
+		game._modal.next_page()
+	await _wait(0.8)
+	await _shot("21a_prologue")
+	for i in 3:
+		game._modal.next_page()
+	await _wait(0.8)
+	await _shot("21b_prologue_end")
+	game._modal.next_page()
+	await _wait(1.0)
 	await _shot("21_briefing")
 	game._modal.close()
 	await _wait(0.8)
@@ -334,6 +345,20 @@ func _campaign_shots(Settings, Session) -> void:
 	game.call("_show_game_over")
 	await _wait(2.4)
 	await _shot("26_debrief")
+	# The last mission's debrief, then the epilogue's first page.
+	Session.record_mission("missile_night", true, 1, 100)
+	Session.record_mission("crossing", true, 1, 100)
+	game = await _start_mission(Session, "hold")
+	game._modal.close()
+	await _wait(0.6)
+	game.state.result = "victory"
+	game.state.result_reason = "Mission complete: %s." % game.state.mission["title"]
+	game.call("_show_game_over")
+	await _wait(2.4)
+	await _shot("27_debrief_hold")
+	game._modal.open_epilogue()
+	await _wait(1.0)
+	await _shot("28_epilogue")
 	Settings.skip_animations = false
 	Session.delete_save()
 	Session.reset_campaign()

@@ -31,6 +31,16 @@ func _init() -> void:
 	var stars := UITheme.label("%d / %d stars" % [total, Missions.ORDER.size() * 3], 13, Defs.GOLD, UITheme.font_semibold)
 	stars.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	foot.add_child(stars)
+	foot.add_theme_constant_override("separation", 10)
+	var pro := UITheme.button("Prologue", 120, 38)
+	pro.tooltip_text = "%s: the war's first hour, at home." % Missions.PROLOGUE["title"]
+	pro.pressed.connect(func(): Audio.play("click"); read(Missions.PROLOGUE, "prologue"))
+	foot.add_child(pro)
+	var epi := UITheme.button("Epilogue", 120, 38)
+	epi.disabled = not Session.campaign_complete()
+	epi.tooltip_text = "Win the last mission to read it." if epi.disabled else "%s: the same people, forty days on." % Missions.EPILOGUE["title"]
+	epi.pressed.connect(func(): Audio.play("click"); read(Missions.EPILOGUE, "epilogue"))
+	foot.add_child(epi)
 	var back := UITheme.button("Back", 120, 38)
 	back.pressed.connect(func(): Audio.play("click"); close())
 	foot.add_child(back)
@@ -99,6 +109,14 @@ func _card(id: String, progress: Dictionary) -> Control:
 	right.add_child(b)
 	hb.add_child(right)
 	return card
+
+
+## Opens the prologue or epilogue on top of the mission list.
+func read(data: Dictionary, key: String) -> void:
+	var sp := StoryPanel.new(data, "Close")
+	sp.closed.connect(func(): Session.mark_story_seen(key))
+	add_child(sp)
+	sp.open_anim()
 
 
 ## What each star is for: the win, then each bonus goal (marked when a winning run met it).

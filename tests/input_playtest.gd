@@ -695,6 +695,26 @@ func find_buttons(node: Node, prefix: String, out: Array) -> Array:
 	return out
 
 
+## Every RichTextLabel's text under `node`, joined (debrief bodies and the like).
+func rich_text(node: Node) -> String:
+	var out := ""
+	if node is RichTextLabel:
+		out += (node as RichTextLabel).get_parsed_text() + "\n"
+	for ch in node.get_children():
+		out += rich_text(ch)
+	return out
+
+
+## The StoryPanel (prologue or epilogue) opened on top of `host`, or null.
+func story_panel(host: Node) -> Node:
+	if host == null or not is_instance_valid(host):
+		return null
+	for ch in host.get_children():
+		if is_a(ch, "StoryPanel") and not ch.is_queued_for_deletion():
+			return ch
+	return null
+
+
 func wait_game(mission_id: String) -> void:
 	await until(func(): return current_scene != null and current_scene.has_method("end_turn") and current_scene.state != null and String(current_scene.state.mission.get("id", "")) == mission_id, 10.0)
 	await wait(1.2)
@@ -733,6 +753,40 @@ func _campaign_flow() -> void:
 	await click(center_of(plays[0]))
 	await wait_game("live_fire")
 	check(st.threat_west and Defs.real, "Mission 1 is fought on the Taiwan map, threat from the west, real names")
+	# The first time, the prologue comes before the briefing: the war's first hour, at home.
+	check(modal_is("StoryPanel") and game._modal.page == 0 and not Session.story_seen("prologue"), "Mission 1 opens with the prologue the first time")
+	var pro = game._modal
+	check(pro._time.text == "03:51" and pro._body.get_parsed_text().contains("Agus Setiawan") and pro._back.disabled, "the prologue starts at sea at 03:51, with Back disabled")
+	await key(KEY_RIGHT)
+	await wait(0.2)
+	check(pro.page == 1 and pro._place.text == "KEELUNG", "Right turns the page")
+	await click(center_of(pro._back))
+	await wait(0.2)
+	check(pro.page == 0, "Back turns it back")
+	await key(KEY_SPACE)
+	await wait(0.2)
+	await click(center_of(find_button(pro, "Next")))
+	await wait(0.2)
+	check(pro.page == 2 and pro._time.text == "04:02", "Space and Next each turn a page")
+	await key(KEY_LEFT)
+	await wait(0.2)
+	check(pro.page == 1, "Left goes back a page")
+	for guard in 12:
+		if pro.page >= pro.pages.size() - 1:
+			break
+		await key(KEY_ENTER)
+		await wait(0.15)
+	check(pro.page == pro.pages.size() - 1 and pro._time.text == "04:40" and pro._note.visible and pro._note.text.contains("invented"), "the last page is 04:40 and says its people are invented")
+	check(find_button(pro, "To the briefing") != null, "the last page leads to the briefing")
+	check(pro._skip.disabled and pro._skip.modulate.a == 0.0 and pro._skip.mouse_filter == Control.MOUSE_FILTER_IGNORE, "the last page drops the Skip button, which would only repeat it")
+	await key(KEY_LEFT)
+	await wait(0.2)
+	check(not pro._skip.disabled and pro._skip.modulate.a == 1.0, "and Skip comes back a page earlier")
+	await key(KEY_RIGHT)
+	await wait(0.2)
+	await click(center_of(find_button(pro, "To the briefing")))
+	await wait(0.6)
+	check(Session.story_seen("prologue"), "the prologue is marked as read")
 	check(modal_is("BriefingPanel"), "the mission opens with its briefing")
 	check(game.tutorial == null, "the campaign skips the skirmish tutorial")
 	check(find_button(game.hud, "Research") == null, "no research in the campaign")
@@ -782,6 +836,8 @@ func _campaign_flow() -> void:
 	# Win, then go back to the campaign.
 	await force_result("victory")
 	check(modal_is("DebriefPanel"), "a finished mission shows the debrief")
+	var dtext := rich_text(game._modal)
+	check(dtext.contains("ON THE ISLAND") and dtext.contains("Hsu Pei-chen") and dtext.contains(MissionRules.home_note(st)["text"].left(30)), "the debrief has a note from home")
 	var rec: Dictionary = Session.campaign_progress().get("live_fire", {})
 	check(rec.get("done", false) and int(rec.get("stars", 0)) >= 1, "the win is recorded with its stars (%d)" % int(rec.get("stars", 0)))
 	check(not Session.has_save() and Session.highscores().size() == scores_before, "no save left behind and no Hall of Fame entry")
@@ -797,6 +853,17 @@ func _campaign_flow() -> void:
 	await wait(0.6)
 	menu = current_scene
 	check(is_a(menu._modal, "CampaignPanel"), "Campaign returns to the mission list")
+	# The prologue can be read again from the mission list; the epilogue waits for the last mission.
+	var pb := find_button(menu._modal, "Prologue")
+	var eb := find_button(menu._modal, "Epilogue")
+	check(pb != null and eb != null and not pb.disabled and eb.disabled, "the mission list offers the prologue; the epilogue is locked")
+	await click(center_of(pb))
+	await wait(0.4)
+	var again = story_panel(menu._modal)
+	check(again != null and again.page == 0 and find_button(again, "Close") != null and find_button(again, "Skip") == null, "Prologue opens it again, with Close instead of Skip")
+	await key(KEY_ESCAPE)
+	await wait(0.4)
+	check(story_panel(menu._modal) == null and is_a(menu._modal, "CampaignPanel"), "Esc closes it and leaves the mission list open")
 	check(not Defs.real, "back on the menu, names are fictional again")
 	check(find_buttons(menu._modal, "Replay", []).size() == 1, "Mission 1 now offers Replay")
 	plays = find_buttons(menu._modal, "Play", [])
@@ -850,6 +917,32 @@ func _campaign_flow() -> void:
 	var tip: String = load("res://Scripts/ui/CampaignPanel.gd")._stars_tip(Missions.MISSIONS["live_fire"], rec)
 	check(tip.begins_with("★ Win the mission") and tip.contains("Lose no installation") and tip.contains("Bring down a WZ-7"), "the stars tooltip lists the win and each bonus goal")
 	check(Session.mission_unlocked("cut_off") and not Session.mission_unlocked("missile_night") and not Session.mission_unlocked("hold"), "later missions stay locked until the one before is complete")
+	check(Session.story_seen("prologue"), "recording results keeps the prologue marked as read")
+	# The last mission: no prologue, and its debrief leads to the epilogue.
+	for id in ["cut_off", "missile_night", "crossing"]:
+		Session.record_mission(id, true, 1, 100)
+	Session.start_mission("hold")
+	await wait_game("hold")
+	check(modal_is("BriefingPanel"), "Mission 6 opens with its briefing, no prologue")
+	await click(center_of(find_button(game._modal, "Begin")))
+	await wait(0.4)
+	await force_result("victory")
+	check(find_button(game._modal, "Next") == null and find_button(game._modal, "Epilogue") != null, "the last debrief offers the epilogue instead of a next mission")
+	check(rich_text(game._modal).contains("Su A-chu"), "the last note from home is from the radio")
+	await click(center_of(find_button(game._modal, "Epilogue")))
+	await wait(0.5)
+	var ep = story_panel(game._modal)
+	check(ep != null and ep.story["title"] == "Forty Days" and ep._time.text == "03:51", "Epilogue opens Forty Days")
+	for guard in 12:
+		if ep.page >= ep.pages.size() - 1:
+			break
+		await key(KEY_RIGHT)
+		await wait(0.15)
+	check(ep.page == ep.pages.size() - 1 and ep._body.get_parsed_text().contains("Nothing happens") and not ep._who.visible, "it ends at 04:40, when nothing happens")
+	await click(center_of(ep._next))
+	await wait(0.5)
+	check(story_panel(game._modal) == null and modal_is("DebriefPanel") and Session.story_seen("epilogue"), "closing it returns to the debrief and marks it read")
+	check(Session.campaign_complete(), "the campaign is complete")
 	# A skirmish afterwards is back in the fictional world.
 	Session.start_new(86420, "recruit")
 	await until(func(): return current_scene != null and current_scene.has_method("end_turn") and current_scene.state != null and current_scene.state.seed_value == 86420, 10.0)

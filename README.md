@@ -35,12 +35,15 @@ The campaign is fought on a hand-built map of Taiwan, with the strait and the Fu
 | 5 | The Crossing | Recon flights, Harpoon batteries, air strikes and strike boats against amphibious groups |
 | 6 | Hold the Island | Everything at once, plus lasers, corvettes and allied convoys |
 
+The war also happens to people who never see the map. A prologue follows six of them, all invented, through the hour before the first mission: a deckhand off Keelung, a night clerk, a radio host, a breakfast-shop owner in Tainan whose mother lives in Fujian, a caregiver and the eighty-eight-year-old she looks after, and a high school student. When a city is hit, someone who lives there calls in. Every debrief ends with a note from home, and winning the last mission opens an epilogue forty days on.
+
 Each mission opens with a briefing (the situation, the new tools, the objectives), teaches with hints and radio calls as it goes, and ends with a debrief that awards up to three stars: one for the win and one for each bonus goal, which the intel panel tracks during play. A star stays earned once a winning run has met its goal, and each mission card lists which goals are left. The debrief closes with short notes on the real world, each labeled **Fact**, **Assessment** or **Contested** and sourced. The campaign is fiction grounded in open-source analysis, not a forecast. It stays at the level of roles and capabilities, names no real leaders and targets no real bases. Design, sources and boundaries are in **[docs/CAMPAIGN.md](docs/CAMPAIGN.md)**.
 
 | | |
 |---|---|
 | ![The campaign's mission list](docs/screenshots/campaign.png) | ![A mission briefing](docs/screenshots/briefing.png) |
 | ![Mission 1: the first hint over northern Taiwan](docs/screenshots/mission.png) | ![Mission 5: amphibious groups crossing the strait](docs/screenshots/crossing.png) |
+| ![The prologue: 04:11 in Tainan](docs/screenshots/prologue.png) | ![A debrief: the note from home, then the real world](docs/screenshots/debrief.png) |
 
 ## Skirmish
 The Celestine Commonwealth is climbing an escalation ladder, from gray-zone pressure through quarantine, blockade and missile strikes to an amphibious assault. Its raids mix reconnaissance drones, decoy swarms, loitering munitions, fighters, jammers, early-warning planes, missile bombers, cruise and ballistic missiles and stealth fighters. Build air defenses, protect the gas and the cables, ration your interceptors, run reconnaissance, research new weapons, and decide when to strike back at the carriers and landing fleets. Keep your Capital standing until every wave is repelled, or sink the whole fleet to end the war early. Between waves, the war's politics, and its emergencies, come to your desk.
@@ -61,7 +64,7 @@ Everyone else is navigating the weather:
 The setting draws on contemporary themes (contested sovereignty, maritime chokepoints, semiconductor supply chains, export controls, deterrence, cyber and information war) without retelling real events. No faction is simply good or evil. Commonwealth pilots are people with families, Hesperian officials have their own agenda, and Tesserans argue loudly with each other. The full world bible, covering factions, characters, history, hardware and tone rules, is in **[docs/WORLD.md](docs/WORLD.md)**.
 
 ## Features
-- **A campaign that teaches.** Six missions on a map of Taiwan, each introducing a few tools, threats or decisions. The interface shows only what you have learned, and each mission has a briefing, scripted hints and radio calls, a debrief with stars, and sourced real-world notes. See [Campaign](#campaign-defend-taiwan).
+- **A campaign that teaches.** Six missions on a map of Taiwan, each introducing a few tools, threats or decisions. The interface shows only what you have learned, and each mission has a briefing, scripted hints and radio calls, a debrief with stars, and sourced real-world notes. A prologue, calls from cities as they are hit, a note from home in each debrief and an epilogue follow the civilians living through it. See [Campaign](#campaign-defend-taiwan).
 - **Turn-based strategy.** You and the AI alternate turns. On your turn you build, research, fly your squadrons and launch operations. In the enemy phase, aircraft fly toward their targets while your defenses fire automatically.
 - **Hex-based map with meaningful terrain.** Every skirmish generates a new archipelago from a seed; the campaign uses a hand-built map of Taiwan.
   - Hills give weapons +1 range.
@@ -246,7 +249,7 @@ The Web export is a static site that any static host can serve, such as AWS S3 +
 Everything on screen is drawn in code, and any picture can be replaced by an image file, one slot at a time: put `structures/radar.png` into an art folder (on Windows `%APPDATA%\Isles of Resistance\art\`) and press <kbd>F6</kbd> in the game. Whatever has no file keeps its procedural drawing.
 
 - **[docs/ART_GUIDE.md](docs/ART_GUIDE.md)** sets out the requirements (scale, camera, light, palette, naming, content rules, what the game draws on top) and the workflow, including image generators, a review checklist and a production plan.
-- **[docs/art/SLOTS.md](docs/art/SLOTS.md)** lists all 151 slots with their file names, sizes, anchors, briefs and ready-made prompts; **[docs/art/slots.csv](docs/art/slots.csv)** is the same as a production tracker.
+- **[docs/art/SLOTS.md](docs/art/SLOTS.md)** lists all 158 slots with their file names, sizes, anchors, briefs and ready-made prompts; **[docs/art/slots.csv](docs/art/slots.csv)** is the same as a production tracker.
 - **The art kit** renders a template and a reference image for every slot, checks deliveries and shows new art next to the old. Every CI run also uploads the rendered kit as the `art-kit` artifact.
 
 ```sh

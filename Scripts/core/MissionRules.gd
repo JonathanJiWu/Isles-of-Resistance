@@ -165,6 +165,21 @@ static func evaluate(st: GameState) -> Dictionary:
 	return {"result": "", "reason": ""}
 
 
+## The debrief's note from home: the mission's "home" speaker and the text that fits the outcome:
+## "loss", or on a win "spared" when the note's own goal ("when") is met and "hit" when it is not.
+## {city} becomes the first city hit in the mission.
+static func home_note(st: GameState) -> Dictionary:
+	var h: Dictionary = st.mission.get("home", {})
+	if h.is_empty() or st.result == "":
+		return {}
+	var key := "loss"
+	if st.result == "victory":
+		key = "spared" if goal_status(st, h.get("when", {})) == "done" else "hit"
+	var hit: Array = st.story.cities_hit
+	var city: String = String(hit[0]) if not hit.is_empty() else "the north"
+	return {"speaker": String(h["speaker"]), "key": key, "text": String(h.get(key, "")).replace("{city}", city)}
+
+
 ## Indexes of the bonus goals met in a won mission.
 static func bonus_met(st: GameState) -> Array:
 	var out: Array = []

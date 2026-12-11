@@ -4,7 +4,7 @@ The game draws all of its art in code. Every picture it draws is a **slot**, and
 
 This guide covers what every image has to follow (scale, view, light, palette, naming, what the game adds on top) and how to make the images, including with image generators. Two generated documents hold the per-slot details:
 
-- **[art/SLOTS.md](art/SLOTS.md)**: all 151 slots, each with its file name, pixel size, anchor, priority, brief, optional extra files and ready-made prompts.
+- **[art/SLOTS.md](art/SLOTS.md)**: all 158 slots, each with its file name, pixel size, anchor, priority, brief, optional extra files and ready-made prompts.
 - **[art/slots.csv](art/slots.csv)**: the same data as a spreadsheet for tracking production (status, artist and notes columns are left empty for you).
 
 The **art kit** (`tools/art_kit.gd`) renders a template and a reference image for every slot, checks delivered files, and puts new art side by side with the procedural art. See [The art kit](#the-art-kit).
@@ -166,9 +166,9 @@ Sizes are at the recommended scale. Each slot's exact size, anchor and brief are
 | Decals | `decals/` | 2 | 40 × 28, 12 × 12 | 160 × 112, 48 × 48 | Centre | Transparent | Scaled to the blast |
 | Effects | `fx/` | 4 | 32–160 per frame | 64–320 per frame, in a strip | Centre | Transparent | Scaled to the blast |
 | UI icons | `icons/` | 54 | 32 × 32 | 128 × 128 | Centre | Transparent | 24–52 px |
-| Portraits | `portraits/` | 32 | 64 × 64 | 256 × 256 | Centre | Any (cropped to a circle) | 44–56 px circle |
+| Portraits | `portraits/` | 37 | 64 × 64 | 256 × 256 | Centre | Any (cropped to a circle) | 44–56 px circle |
 | Menus | `ui/` | 2 | — | 1920 × 1080, 1200 × 360 | — | Opaque; logo transparent | Full screen; 150 px tall |
-| Mission art | `missions/` | 6 | — | 1280 × 720 | — | Opaque | 848 × 150 banner, 112 × 63 thumbnail |
+| Mission art | `missions/` | 8 | — | 1280 × 720 | — | Opaque | 848 × 150 banner, 112 × 63 thumbnail; 772 × 170 on the prologue and epilogue |
 
 ### Structures
 
@@ -240,6 +240,7 @@ Sizes are at the recommended scale. Each slot's exact size, anchor and brief are
 
 - 1280 × 720 (16:9). The **briefing** shows a wide banner (848 × 150 on screen) cut from the **middle band** of the image, about 1280 × 226 px around the centre line; the **campaign list** shows the whole picture as a 112 × 63 thumbnail. Keep the action in the middle third.
 - These are illustrations of the campaign's situations at the level of a news photograph or a poster: no real buildings, no identifiable real bases, no real people.
+- `missions/prologue` and `missions/epilogue` head the campaign's two story pages as a 772 × 170 banner cut from the middle band. They are about ordinary places at night (a street corner, a harbor), not about weapons: keep them quiet, generic and free of brand names.
 
 ## File names and formats
 
@@ -383,13 +384,13 @@ For each image before it is accepted:
 
 ## Production plan
 
-**Scope.** 151 slots; a complete set, with every structure in its three damage states plus ruin and four variants of each land and water tile, is about 232 images. Facing variants, lights overlays, animation strips and the 39 campaign versions are optional on top.
+**Scope.** 158 slots; a complete set, with every structure in its three damage states plus ruin and four variants of each land and water tile, is about 239 images. Facing variants, lights overlays, animation strips and the 39 campaign versions are optional on top.
 
 | Priority | Slots | Images | What |
 |---|---:|---:|---|
 | 1 | 28 | 88 | What every player sees first: the capital, the city and its three styles, the foundry, the power station, cable landing, flak battery, radar, SAM site, airbase and harbor; the drone, Kitefang, fighter, bomber, cruise missile and the player's interceptor; seven land and water tiles; the title background and logo. |
-| 2 | 109 | 127 | The core cast: the remaining structures and the generic ruin, the other aircraft, all warships and the amphibious group, the ocean and mainland, all effects, all 54 UI icons and 32 portraits. |
-| 3 | 14 | 17 | Finishing touches: the research lab, civilian traffic, decals and the six mission illustrations. |
+| 2 | 114 | 132 | The core cast: the remaining structures and the generic ruin, the other aircraft, all warships and the amphibious group, the ocean and mainland, all effects, all 54 UI icons and 37 portraits. |
+| 3 | 16 | 19 | Finishing touches: the research lab, civilian traffic, decals, the six mission illustrations and the pictures for the campaign's prologue and epilogue. |
 
 **Suggested milestones:**
 

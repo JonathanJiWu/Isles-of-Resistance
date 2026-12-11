@@ -49,6 +49,8 @@ var rng := RandomNumberGenerator.new()
 var mission_mode := false         # running a story-campaign mission (see Missions.gd)
 var hints: Array = []             # coaching notes queued by mission events
 var landings_launched := false
+var cities_hit: Array = []        # every city hit this game, in the order it was first hit
+var city_voices := 0              # city voice cards shown so far (campaign missions)
 
 
 # --------------------------------------------------------------------------------------------
@@ -296,9 +298,21 @@ func on_hit() -> void:
 	report["hits"] += 1
 
 
-func on_city_hit(name: String) -> void:
+## A city or the capital took damage. In a campaign mission, the first hit on a city brings a
+## voice from it (Missions.CITY_VOICES), unless the same hit destroyed it.
+func on_city_hit(name: String, destroyed: bool = false) -> void:
 	report["city_hit"] = name
 	flags["city_hit"] = true
+	if name == "" or cities_hit.has(name):
+		return
+	cities_hit.append(name)
+	if not mission_mode or destroyed or city_voices >= Missions.CITY_VOICE_LIMIT:
+		return
+	var v: Dictionary = Missions.CITY_VOICES.get(name, {})
+	if v.is_empty():
+		return
+	city_voices += 1
+	beats.append({"speaker": v["speaker"], "text": v["text"]})
 
 
 ## Striking a carrier is a step up the ladder; hitting a landing group at sea is self-defense.
@@ -1112,7 +1126,7 @@ const _FIELDS := ["resolve", "escalation", "pressure", "last_situation_turn", "s
 	"objective_seq", "sunk_landings", "withdrawn_landings", "situation_ctx", "ally", "flags", "choices", "schedule", "next_directive", "pending", "budget_mods",
 	"glass", "foundry_id", "foundry_mult", "accuracy_bonus", "strike_lock_until", "no_new_types", "convoy",
 	"reveal_next", "act", "codex", "codex_unseen", "news", "beats", "ops_ready", "merge_used_wave", "shipments",
-	"last_decision", "used_intercepts", "report", "mission_mode", "hints", "landings_launched"]
+	"last_decision", "used_intercepts", "report", "mission_mode", "hints", "landings_launched", "cities_hit", "city_voices"]
 
 
 func to_dict() -> Dictionary:

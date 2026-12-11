@@ -103,7 +103,10 @@ func _ready() -> void:
 	if not state.mission.is_empty():
 		hud.banner(("%s · %s" % [state.mission.get("date", ""), state.mission.get("title", "")]).to_upper(), Color(1.0, 0.55, 0.8), 2.2)
 		if p.get("mode", "new") == "new" and state.turn == 1:
-			_open_briefing()
+			if _wants_prologue():
+				_open_prologue()
+			else:
+				_open_briefing()
 		else:
 			_present_story()
 		return
@@ -1792,6 +1795,22 @@ func _present_story() -> void:
 			hud.show_hint(state.story.hints.pop_front())
 		return
 	_maybe_hint()
+
+
+## The prologue opens Mission 1 the first time it is played (and again after a campaign reset).
+func _wants_prologue() -> bool:
+	return String(state.mission.get("id", "")) == Missions.ORDER[0] and not Session.story_seen("prologue")
+
+
+## Before Dawn: the war's first hour at home, then the briefing. Skipping it counts as seen.
+func _open_prologue() -> void:
+	var sp := StoryPanel.new(Missions.PROLOGUE, "To the briefing")
+	Audio.music("", 1.0)
+	sp.closed.connect(func():
+		Session.mark_story_seen("prologue")
+		Audio.music("planning")
+		_open_briefing())
+	_open_modal(sp)
 
 
 ## The mission briefing, shown before the first turn of a campaign mission.

@@ -42,6 +42,10 @@ func _init(st: GameState) -> void:
 	parts.append("[font_size=15]%s[/font_size]" % m.get("debrief_win" if win else "debrief_loss", ""))
 	if not win:
 		parts.append("[color=#ff8a8a]%s[/color]" % st.result_reason)
+	var home := MissionRules.home_note(st)
+	if String(home.get("text", "")) != "":
+		var who: Dictionary = Lore.person(home["speaker"])
+		parts.append("[b][color=#ffd166]ON THE ISLAND[/color][/b]  [color=#9fb0c2]%s · %s[/color]\n[font_size=15]%s[/font_size]" % [who["name"], who["title"], home["text"]])
 	var goals: Array = []
 	for g in m.get("goals", []):
 		goals.append(_line(st, g, false))
@@ -75,7 +79,20 @@ func _init(st: GameState) -> void:
 		var go := UITheme.button("Next: %s  ▸" % Missions.MISSIONS[nxt]["title"], 230, 40)
 		go.pressed.connect(func(): Audio.play("click"); next_mission.emit())
 		foot.add_child(go)
+	elif win:
+		var ep := UITheme.button("Epilogue  ▸", 170, 40)
+		ep.tooltip_text = "%s: the people from the prologue, forty days on." % Missions.EPILOGUE["title"]
+		ep.pressed.connect(func(): Audio.play("click"); open_epilogue())
+		foot.add_child(ep)
 	content.add_child(foot)
+
+
+## Forty Days, after the last mission is won. It opens on top of the debrief.
+func open_epilogue() -> void:
+	var sp := StoryPanel.new(Missions.EPILOGUE, "Close")
+	sp.closed.connect(func(): Session.mark_story_seen("epilogue"))
+	add_child(sp)
+	sp.open_anim()
 
 
 static func _line(st: GameState, g: Dictionary, bonus: bool) -> String:

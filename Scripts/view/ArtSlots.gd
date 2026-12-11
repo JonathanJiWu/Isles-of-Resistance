@@ -52,7 +52,7 @@ const CATEGORIES := {
 		"shown": "The title screen."},
 	"missions": {"title": "Mission art", "size": Vector2(1280, 720), "anchor": Vector2(640, 360), "ppu": 1, "view": "keyart",
 		"states": [], "extras": [],
-		"shown": "The top of the mission briefing (cropped to a wide banner) and a thumbnail in the campaign list."},
+		"shown": "The top of the mission briefing (cropped to a wide banner) and a thumbnail in the campaign list; the prologue and epilogue pictures head their pages."},
 }
 
 ## What the damage states show, unless a slot says otherwise. Made from the intact image (same
@@ -221,6 +221,8 @@ const MISSIONS := [
 	{"id": "missile_night", "brief": "Ballistic missile trails falling through clouds and interceptors climbing to meet them, an air base with hardened shelters below, flashes on the horizon. A generic base, not a real one."},
 	{"id": "crossing", "brief": "The Taiwan Strait at dawn from a coastal bluff: anti-ship missile trucks in the foreground, a line of amphibious ships and ferries on the horizon, helicopters low over the water."},
 	{"id": "hold", "brief": "Night over the whole island from very high up: the lights of the coastal cities, scattered fires, interceptor trails and ships in the strait, the first light of dawn far to the east. Resolve, not despair."},
+	{"id": "prologue", "name": "Prologue: Before Dawn", "brief": "Before dawn in a Taiwanese harbor town, seen from across an empty street: a lit convenience store on the corner, scooters parked outside, wet asphalt, and far out at sea the dark shapes of night fishing boats with their lamps switched off. Ordinary, quiet, about to change. A generic street with no real landmark and no brand names or logos."},
+	{"id": "epilogue", "name": "Epilogue: Forty Days", "brief": "The small hours forty days later: night fishing boats strung out along a coast under rows of green lamps, the lights of a town behind them, a lone scooter on the harbor road, tape still crossed on a shop window. Calm and a little worn. A generic place with no real landmark."},
 ]
 
 static var _all: Array = []
@@ -336,7 +338,7 @@ static func _build() -> void:
 		_add("ui", e)
 	for e in MISSIONS:
 		var m: Dictionary = Missions.MISSIONS.get(e["id"], {})
-		_add("missions", e, "Mission %d: %s" % [int(m.get("num", 0)), m.get("title", e["id"])])
+		_add("missions", e, e["name"] if e.has("name") else "Mission %d: %s" % [int(m.get("num", 0)), m.get("title", e["id"])])
 
 
 ## Look notes for each portrait. Everyone is invented: no real person's likeness.
@@ -373,6 +375,11 @@ const PORTRAIT_LOOKS := {
 	"liaison": "US liaison officer in their late thirties: an operational camouflage uniform without unit patches, a headset, focused.",
 	"jsdf": "Japanese naval liaison officer in their forties in a working uniform without unit insignia, measured.",
 	"plapilot": "A fighter pilot seen in the cockpit with the visor down and the oxygen mask on: the face stays hidden; we only know the callsign.",
+	"clerk": "Convenience-store night clerk in her late twenties: a plain store polo with no logo under a cardigan, hair in a low ponytail, tired eyes, bright shelf lights behind.",
+	"deckhand": "Indonesian fishing-boat deckhand in his thirties: a faded rain jacket and a knit cap, rope-worn hands, green deck-lamp light on the water behind.",
+	"shopkeeper": "Breakfast-shop owner in her early forties: an apron over a sweater, sleeves pushed up, flour on her forearms, steam from a griddle behind. Calm and guarded.",
+	"caregiver": "Indonesian live-in caregiver in her thirties: a headscarf and a cardigan, house keys on a lanyard, a small oxygen battery pack in one hand, warm stairwell light.",
+	"student": "High-school student of sixteen in a plain track jacket with no crest, sitting on a hallway floor at night, her face lit by the phone in her hand.",
 }
 
 

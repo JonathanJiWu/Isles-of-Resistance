@@ -124,6 +124,7 @@ func campaign_progress() -> Dictionary:
 
 ## Records a finished mission, keeping the best stars and score.
 func record_mission(id: String, won: bool, stars: int, score: int, bonus: Array = []) -> void:
+	var cfg := _campaign_cfg()
 	var all := campaign_progress()
 	var rec: Dictionary = all.get(id, {"done": false, "stars": 0, "score": 0, "attempts": 0})
 	rec["attempts"] = int(rec.get("attempts", 0)) + 1
@@ -141,9 +142,39 @@ func record_mission(id: String, won: bool, stars: int, score: int, bonus: Array 
 		# A star stays earned: bonus goals met in different winning runs all count.
 		rec["stars"] = maxi(int(rec["stars"]), 1 + met.size())
 	all[id] = rec
-	var cfg := ConfigFile.new()
 	cfg.set_value("campaign", "missions", all)
 	cfg.save(CAMPAIGN_PATH)
+
+
+## The campaign file as it is on disk (missions and story pages read), or an empty one.
+func _campaign_cfg() -> ConfigFile:
+	var cfg := ConfigFile.new()
+	if cfg.load(CAMPAIGN_PATH) != OK:
+		cfg = ConfigFile.new()
+	return cfg
+
+
+## Whether the player has been shown a story page set ("prologue", "epilogue").
+func story_seen(key: String) -> bool:
+	var seen = _campaign_cfg().get_value("story", "seen", [])
+	return typeof(seen) == TYPE_ARRAY and seen.has(key)
+
+
+func mark_story_seen(key: String) -> void:
+	if story_seen(key):
+		return
+	var cfg := _campaign_cfg()
+	var seen = cfg.get_value("story", "seen", [])
+	if typeof(seen) != TYPE_ARRAY:
+		seen = []
+	seen.append(key)
+	cfg.set_value("story", "seen", seen)
+	cfg.save(CAMPAIGN_PATH)
+
+
+## True once the last mission has been won.
+func campaign_complete() -> bool:
+	return bool(campaign_progress().get(Missions.ORDER[Missions.ORDER.size() - 1], {}).get("done", false))
 
 
 ## The first mission is always open; each later one opens when the one before it is complete.

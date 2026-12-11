@@ -25,6 +25,7 @@ func _init() -> void:
 	test_art_framework()
 	test_taiwan_map()
 	test_story_campaign()
+	test_civilian_story()
 	test_full_campaigns()
 	if OS.get_cmdline_user_args().has("--balance"):
 		balance_report()
@@ -1306,6 +1307,122 @@ func test_taiwan_map() -> void:
 	var bytes := var_to_bytes(s3.to_dict())
 	var back := GameState.from_dict(bytes_to_var(bytes))
 	check(back != null and back.threat_west and back.mission.get("map", "") == "taiwan" and var_to_bytes(back.to_dict()) == bytes, "a Taiwan game saves and loads")
+	print("    %d checks" % (checks - c0))
+
+
+## The people at home: the prologue and epilogue pages, the city voices and each mission's note
+## from home, and the rules that pick them.
+func test_civilian_story() -> void:
+	section("civilians: prologue, city voices, notes from home, epilogue")
+	var c0 := checks
+	var civil := ["clerk", "deckhand", "shopkeeper", "caregiver", "student"]
+	for k in civil:
+		check(Missions.PEOPLE.has(k) and Missions.PEOPLE[k]["faction"] == "civil", "%s is one of the civilians" % k)
+	var texts: Array = []
+	var clock := RegEx.create_from_string("^\\d\\d:\\d\\d$")
+	for data in [Missions.PROLOGUE, Missions.EPILOGUE]:
+		var pages: Array = data["pages"]
+		check(pages.size() >= 6 and String(data["title"]) != "" and String(data["date"]) != "", "%s: a title, a date and %d pages" % [data["kicker"], pages.size()])
+		for p in pages:
+			check(clock.search(String(p["time"])) != null and String(p["place"]) != "", "%s: %s has a time and a place" % [data["kicker"], p["time"]])
+			check(String(p["who"]) == "" or Missions.PEOPLE.has(p["who"]), "%s: %s follows someone the campaign knows" % [data["kicker"], p["time"]])
+			check(String(p["text"]).length() >= 40, "%s: %s has its text" % [data["kicker"], p["time"]])
+			texts.append(p["text"])
+		for k in civil:
+			check(pages.any(func(p): return p["who"] == k), "%s: %s is in it" % [data["kicker"], k])
+	var pro: Array = Missions.PROLOGUE["pages"]
+	var in_order := true
+	for i in range(1, pro.size()):
+		if String(pro[i]["time"]) <= String(pro[i - 1]["time"]):
+			in_order = false
+	check(in_order, "the prologue's pages run forward in time")
+	check(String(Missions.MISSIONS["live_fire"]["date"]).ends_with(String(pro[pro.size() - 1]["time"])), "the prologue ends at the minute Mission 1 begins")
+	check(String(pro[pro.size() - 1].get("note", "")).contains("invented"), "the prologue says its people are invented")
+	# Every city on the Taiwan map has a voice, spoken by someone the campaign knows.
+	var names: Array = [TaiwanMap.CAPITAL["name"]]
+	for c in TaiwanMap.CITIES:
+		names.append(c["name"])
+	for n in names:
+		var v: Dictionary = Missions.CITY_VOICES.get(n, {})
+		check(not v.is_empty() and Missions.PEOPLE.has(v.get("speaker", "")) and String(v.get("text", "")).length() > 40, "%s has a voice" % n)
+		texts.append(v.get("text", ""))
+	check(Missions.CITY_VOICES.size() == names.size(), "every city voice belongs to a city on the map")
+	# Every mission has a note from home for each outcome.
+	for id in Missions.ORDER:
+		var h: Dictionary = Missions.MISSIONS[id].get("home", {})
+		check(Missions.PEOPLE.has(h.get("speaker", "")), "%s: the note from home has a speaker" % id)
+		check(String(h.get("when", {}).get("type", "")) in ["no_city_hits", "no_city_lost", "no_blackout", "lost_max"], "%s: the note turns on a known goal" % id)
+		for key in ["spared", "hit", "loss"]:
+			check(String(h.get(key, "")).length() > 60, "%s: a %s note" % [id, key])
+			texts.append(String(h.get(key, "")).replace("{city}", "Chiayi"))
+		check(not String(h.get("spared", "")).contains("{") and not String(h.get("loss", "")).contains("{"), "%s: only the hit note names a city" % id)
+		check(not String(h.get("hit", "")).contains("{city}") or h["when"]["type"] == "no_city_hits", "%s: {city} only where a city must have been hit" % id)
+		for ev in Missions.MISSIONS[id].get("events", []):
+			if ev.has("beat") and Missions.PEOPLE[ev["beat"]["speaker"]]["faction"] == "civil":
+				texts.append(ev["beat"]["text"])
+	# Plain text: nothing left to fill in, no brands or landmarks.
+	var bad: Array = []
+	for t in texts:
+		for w in ["{", "}", "  ", "7-Eleven", "FamilyMart", "WeChat", "LINE ", "Uber", "Foodpanda", "Taipei 101", "Science Park", "Chiang Kai-shek", "Sun Moon Lake"]:
+			if String(t).contains(w):
+				bad.append("%s in \"%s\"" % [w, String(t).left(40)])
+	check(bad.is_empty(), "the civilian texts are clean %s" % [bad])
+
+	# A city's first hit in a mission brings its voice: once per city, CITY_VOICE_LIMIT a mission.
+	var st := GameState.create(1101, "regular", Missions.config("live_fire"))
+	var cities := {}
+	for s in st.structures.values():
+		if s["kind"] == "city":
+			cities[s["name"]] = s
+	var n0: int = st.story.beats.size()
+	st._damage_structure(cities["Keelung"], 1, [])
+	check(st.story.beats.size() == n0 + 1 and st.story.beats[-1]["speaker"] == "clerk" and st.story.beats[-1]["text"] == Missions.CITY_VOICES["Keelung"]["text"], "the first hit on Keelung brings Keelung's voice")
+	st._damage_structure(cities["Keelung"], 1, [])
+	check(st.story.beats.size() == n0 + 1, "a second hit on the same city does not repeat it")
+	st._damage_structure(cities["Tainan"], 1, [])
+	check(st.story.beats.size() == n0 + 2 and st.story.beats[-1]["speaker"] == "shopkeeper", "a second city speaks too")
+	st._damage_structure(cities["Hualien"], 1, [])
+	check(st.story.beats.size() == n0 + Missions.CITY_VOICE_LIMIT, "no more than %d city voices in a mission" % Missions.CITY_VOICE_LIMIT)
+	check(st.story.cities_hit == ["Keelung", "Tainan", "Hualien"], "the cities hit are remembered in order")
+	var back := GameState.from_dict(bytes_to_var(var_to_bytes(st.to_dict())))
+	check(back.story.cities_hit == st.story.cities_hit and back.story.city_voices == Missions.CITY_VOICE_LIMIT, "a save keeps the cities hit and the voices heard")
+	var st2 := GameState.create(1101, "regular", Missions.config("live_fire"))
+	var yl: Dictionary = {}
+	for s in st2.structures.values():
+		if s.get("name", "") == "Yilan":
+			yl = s
+	var b0: int = st2.story.beats.size()
+	st2._damage_structure(yl, int(yl["hp"]) + 50, [])
+	check(st2.story.beats.size() == b0 + 1 and st2.story.beats[-1]["text"] == Missions.BEATS["first_city_lost"]["text"], "a city destroyed by its first hit gets the lost-city call, not its voice")
+	var sk := GameState.create(2468, "regular")
+	var skc: Dictionary = {}
+	for s in sk.structures.values():
+		if s["kind"] == "city":
+			skc = s
+			break
+	var sb0: int = sk.story.beats.size()
+	sk._damage_structure(skc, 1, [])
+	check(sk.story.beats.size() == sb0 and sk.story.flags.has("city_hit"), "Skirmish cities have no campaign voices")
+
+	# The note from home follows the outcome.
+	var lf := GameState.create(1101, "regular", Missions.config("live_fire"))
+	var home: Dictionary = Missions.MISSIONS["live_fire"]["home"]
+	check(MissionRules.home_note(lf).is_empty(), "no note from home while the mission runs")
+	lf.result = "victory"
+	var hn := MissionRules.home_note(lf)
+	check(hn.get("speaker", "") == "clerk" and hn.get("key", "") == "spared" and hn.get("text", "") == home["spared"], "a win with no city hit brings the quiet note")
+	for s in lf.structures.values():
+		if s.get("name", "") == "Taoyuan":
+			lf._damage_structure(s, 1, [])
+	hn = MissionRules.home_note(lf)
+	check(hn.get("key", "") == "hit" and String(hn.get("text", "")).contains("Taoyuan") and not String(hn.get("text", "")).contains("{"), "a win with a city hit names the first city hit")
+	lf.result = "defeat"
+	check(MissionRules.home_note(lf).get("key", "") == "loss", "a loss brings the loss note")
+	var co := GameState.create(1303, "regular", Missions.config("cut_off"))
+	co.result = "victory"
+	check(MissionRules.home_note(co).get("key", "") == "spared", "Cut Off with the lights on: the quiet note")
+	co.brownout_turns = 3
+	check(MissionRules.home_note(co).get("key", "") == "hit" and MissionRules.home_note(co)["speaker"] == "caregiver", "Cut Off with rolling blackouts: the battery run")
 	print("    %d checks" % (checks - c0))
 
 

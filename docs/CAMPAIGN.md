@@ -2,6 +2,8 @@
 
 The campaign tells the story of the first two weeks of a war that starts tomorrow, from the desk of Taiwan's air-defense commander. It has six short missions, each about 10 to 18 turns. Every mission adds a few new tools, threats or decisions, so a new player learns the game one system at a time. By the last mission, the whole game is in play.
 
+The commander sees tracks on a map. Alongside them, the campaign follows a few people the war happens to: a prologue in the hour before the first mission, calls from cities as they are hit, a note from home in every debrief, and an epilogue forty days on (see [The people at home](#the-people-at-home)).
+
 It sits beside **Skirmish**, the open sandbox in the fictional Lantern Strait (see [WORLD.md](WORLD.md)). Skirmish is unchanged.
 
 ![The mission list](screenshots/campaign.png)
@@ -27,7 +29,7 @@ It sits beside **Skirmish**, the open sandbox in the fictional Lantern Strait (s
 Each mission is shaped for teaching:
 - **Only what you have learned.** The CONSTRUCT panel offers only that mission's structures, and the top bar shows only the resources it has introduced. Research, cyber operations and the Intel Archive belong to Skirmish; the campaign hands out its upgrades as the story goes.
 - **Briefing first.** The briefing gives the situation, explains each new tool and threat in a line, and lists the objectives and bonus goals. <kbd>F1</kbd>, or *Mission Briefing* in the pause menu, opens it again.
-- **Scripted moments.** Hints explain a mechanic on the turn it first matters. Radio calls from the duty officer, a pilot, a grid dispatcher, a fishing captain or a community radio host carry the story. Situations ask for a decision, and every option lists its consequences.
+- **Scripted moments.** Hints explain a mechanic on the turn it first matters. Radio calls from the duty officer, a pilot, a grid dispatcher, a fishing captain or a community radio host carry the story, and the first time a city is hit, someone who lives there calls in. Situations ask for a decision, and every option lists its consequences.
 - **Stars.** Winning earns one star, and each bonus goal one more, up to three. The intel panel tracks the bonus goals during play. A star stays earned: bonus goals met in different winning runs all count, the mission card's tooltip shows which are left, and the card keeps your best score.
 - **Decisions that cost something.** Where a mission holds the escalation ladder on one rung, an option's escalation change can't move it, so it changes the size of the next two raids instead (2% per point), and the decision panel says so. When a mission's gas is down to its last day, the grid operator asks how to ration it rather than letting the lights go out silently.
 - **Unlocking.** Mission 1 is open; each later mission unlocks when the one before it is complete.
@@ -45,6 +47,29 @@ Each mission is shaped for teaching:
 The full bot uses every tool it is given. The novice bot builds every other turn and never flies or strikes, so its win rate falls mission by mission as the campaign asks more of the player. Missions 5 and 6 are won by sinking the landing groups, so the novice bot cannot win them: playing passively will not hold the beaches, which is the point of those missions.
 
 ![A mission briefing](screenshots/briefing.png)
+
+## The people at home
+Six civilians carry the other side of the story. Like every character, they are invented; the cities they live in are the real ones on your map.
+
+| Person | Who they are | Where they appear |
+|---|---|---|
+| Agus Setiawan | Deckhand on a Keelung night boat, from Indonesia | Prologue, epilogue, Mission 2's debrief |
+| Hsu Pei-chen | Night clerk at a convenience store in Keelung | Prologue, epilogue, Keelung's call, Mission 1's debrief |
+| Su A-chu | Overnight host on a community radio station in Taipei | Prologue, epilogue, the calls for the other six cities, Mission 6's debrief |
+| Zheng Yanling | Owner of a breakfast shop in Tainan, born in Fujian | Prologue, epilogue, Tainan's call, a call in Mission 2, Mission 5's debrief |
+| Siti Rahmawati | Live-in caregiver in Yilan, from Indonesia | Prologue, epilogue, Yilan's call, a call in Mission 3, Mission 3's debrief |
+| Ho Hsin-yi | High school student in Taoyuan | Prologue, epilogue, Taoyuan's call, a call in Mission 4, Mission 4's debrief |
+
+Two earlier characters call in too: Ko Jia-wen, an engineer, when Hsinchu is hit, and Lin Bao-chu, a fishing captain, for Magong.
+- **Prologue: Before Dawn.** Seven pages before Mission 1's first briefing, from 03:51 to 04:40 on Day 0. Agus counts drones passing over his boat, Pei-chen's manager asks her to stay open, Yanling's mother calls from Fujian to say it is only an exercise, Siti gets Mrs. Tseng down the stairs, and Hsin-yi's brother leaves for his reserve unit. It ends at 04:40 in the operations center, where Mission 1 begins. It shows once; *Prologue* on the mission list opens it again.
+- **Calls from the cities.** The first time a city is hit in a mission, someone who lives there comes on the radio. There are at most two a mission, so they stay rare. A city destroyed by its first hit gets the duty officer's report instead. Skirmish has none.
+- **On the island.** Every debrief ends its story with a note from that mission's civilian. Each note has three versions: one if the mission spared them (each mission picks the goal that decides it: no city hit, no city lost, no blackout, or few sites lost), one for a win that cost them something, and one for a loss.
+- **Calls and news during missions.** Three radio calls in Missions 2 to 4, and news lines about schools, water limits, prescriptions, trains, hotlines for migrant workers, and families on both sides of the strait.
+- **Epilogue: Forty Days.** Day 41, the same people at the same hours. It opens from Mission 6's debrief once you win it, and from the mission list after that.
+
+It is written plainly and kept small: no speeches, no flags, and the other side is not faceless. Yanling's family is in Fujian, and her brother's ferry was requisitioned "for the exercise". People are invented, places are real cities, and no landmark, brand or real person is named. `tests/run_tests.gd` checks this against a list of brand and landmark names.
+
+![The prologue: 04:11 in Tainan](screenshots/prologue.png)
 
 ## The map
 The campaign is fought on a hand-built map of Taiwan, rasterized from longitude and latitude onto 22 × 31 hexes (about 19 km across a hex, so it is stylized, not to scale).
@@ -85,7 +110,7 @@ The rules are the same as in Skirmish; the campaign uses real-world names.
 | Landing group | Amphibious group (Type 075 / 071 and requisitioned ferries) |
 | Hesperian Commitment | Allied Support |
 
-![A debrief with its reality notes](screenshots/debrief.png)
+![A debrief: the note from home, then the real world](screenshots/debrief.png)
 
 ## Sources
 The briefings and reality notes draw on the research collected in [RESEARCH.md](RESEARCH.md) and [research/](research/). The main sources:
@@ -106,5 +131,8 @@ Missions are data in `Scripts/core/Missions.gd`; the rules that run them are in 
 - **Goals:** `goals` must all be met to win; `bonus` goals earn stars. Types: `survive`, `kills`, `protect`, `sink_landings`, `objective`, `lost_max`, `interceptors_min`, `no_city_lost`, `no_city_hits`, `no_blackout`, `bm_intercepts`.
 - **Events** fire on a given turn: `beat` (a radio call), `hint`, `news`, `comms` (degraded communications), `give` (supplies or interceptors), `pressure`, `landings`, `situation` (with an optional `city` for situations about one city). Mission hints show even when tutorial hints are off in Settings, since they are the mission's instructions.
 - **Debrief:** `debrief_win`, `debrief_loss`, and `reality` notes, each with `label`, `text`, `source` and `url`.
+- **Home:** `home` is the debrief's note from the island: `speaker` (a civilian from `Missions.PEOPLE`), `when` (a goal, written as in `goals`, that decides whether the mission spared them), and the `spared`, `hit` and `loss` texts. `{city}` in `hit` becomes the first city hit, so use it only when `when` is `no_city_hits`.
 
-`tests/run_tests.gd` checks every mission for consistency (numbering, speakers, sourced notes, allowed content, reachable goals) and plays each one with the bot. `tests/input_playtest.gd` drives the campaign screens with real mouse and keyboard input.
+The stories outside the missions are also in `Missions.gd`. `PROLOGUE` and `EPILOGUE` are lists of pages, each with a `time`, a `place`, `who` (a `PEOPLE` id, or empty) and `text`. `CITY_VOICES` gives each city on the map its speaker and line, and `CITY_VOICE_LIMIT` caps them per mission.
+
+`tests/run_tests.gd` checks every mission for consistency (numbering, speakers, sourced notes, allowed content, reachable goals), checks the prologue, epilogue, city calls and home notes, and plays each mission with the bot. `tests/input_playtest.gd` drives the campaign screens with real mouse and keyboard input.

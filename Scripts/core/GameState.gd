@@ -2314,7 +2314,7 @@ func _damage_structure(s: Dictionary, dmg: int, events: Array) -> void:
 	s["hp"] -= dmg
 	stats["damage_taken"] += dmg
 	if (s["kind"] == "city" or s["kind"] == "capital") and story != null:
-		story.on_city_hit(s.get("name", ""))
+		story.on_city_hit(s.get("name", ""), s["hp"] <= 0)
 	_track_wave_damage(dmg)
 	events.append({"type": "damage", "tgt": "structure", "id": s["id"], "dmg": dmg, "hp": maxi(s["hp"], 0), "pos": s["pos"], "shielded": shielded})
 	if s["hp"] <= 0:

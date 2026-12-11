@@ -15,9 +15,9 @@ Sizes are at the recommended scale. Any scale from 2 to 8 pixels per world unit 
 | [Ground decals](#ground-decals) | 2 | varies | 3 | `decals/` |
 | [Effects](#effects) | 4 | varies | 2 | `fx/` |
 | [UI icons](#ui-icons) | 54 | 128 × 128 | 2 | `icons/` |
-| [Portraits](#portraits) | 32 | 256 × 256 | 2 | `portraits/` |
+| [Portraits](#portraits) | 37 | 256 × 256 | 2 | `portraits/` |
 | [Menus](#menus) | 2 | varies | 1 | `ui/` |
-| [Mission art](#mission-art) | 6 | 1280 × 720 | 3 | `missions/` |
+| [Mission art](#mission-art) | 8 | 1280 × 720 | 3 | `missions/` |
 
 **Style prefix** (the start of every prompt for map art and portraits):
 
@@ -2638,6 +2638,76 @@ Game art for a strategy game about defending an island at night. Stylized realis
 
 </details>
 
+### Hsu Pei-chen, Night clerk, convenience store, Keelung · `portraits/clerk`
+
+File `portraits/clerk.png`, **256 × 256 px**. Priority 2, aspect 1:1.
+
+Hsu Pei-chen (Night clerk, convenience store, Keelung, Civil society). Convenience-store night clerk in her late twenties: a plain store polo with no logo under a cardigan, hair in a low ponytail, tired eyes, bright shelf lights behind. Rim light in the faction colour #FFD166.
+
+<details><summary>Prompt</summary>
+
+```text
+Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Hsu Pei-chen (Night clerk, convenience store, Keelung, Civil society). Convenience-store night clerk in her late twenties: a plain store polo with no logo under a cardigan, hair in a low ponytail, tired eyes, bright shelf lights behind. Rim light in the faction colour #FFD166. An invented person: not the likeness of any real individual.
+```
+
+</details>
+
+### Agus Setiawan, Deckhand on a Keelung night boat, from Indonesia · `portraits/deckhand`
+
+File `portraits/deckhand.png`, **256 × 256 px**. Priority 2, aspect 1:1.
+
+Agus Setiawan (Deckhand on a Keelung night boat, from Indonesia, Civil society). Indonesian fishing-boat deckhand in his thirties: a faded rain jacket and a knit cap, rope-worn hands, green deck-lamp light on the water behind. Rim light in the faction colour #FFD166.
+
+<details><summary>Prompt</summary>
+
+```text
+Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Agus Setiawan (Deckhand on a Keelung night boat, from Indonesia, Civil society). Indonesian fishing-boat deckhand in his thirties: a faded rain jacket and a knit cap, rope-worn hands, green deck-lamp light on the water behind. Rim light in the faction colour #FFD166. An invented person: not the likeness of any real individual.
+```
+
+</details>
+
+### Zheng Yanling, Breakfast shop owner, Tainan; born in Fujian · `portraits/shopkeeper`
+
+File `portraits/shopkeeper.png`, **256 × 256 px**. Priority 2, aspect 1:1.
+
+Zheng Yanling (Breakfast shop owner, Tainan; born in Fujian, Civil society). Breakfast-shop owner in her early forties: an apron over a sweater, sleeves pushed up, flour on her forearms, steam from a griddle behind. Calm and guarded. Rim light in the faction colour #FFD166.
+
+<details><summary>Prompt</summary>
+
+```text
+Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Zheng Yanling (Breakfast shop owner, Tainan; born in Fujian, Civil society). Breakfast-shop owner in her early forties: an apron over a sweater, sleeves pushed up, flour on her forearms, steam from a griddle behind. Calm and guarded. Rim light in the faction colour #FFD166. An invented person: not the likeness of any real individual.
+```
+
+</details>
+
+### Siti Rahmawati, Live-in caregiver, Yilan; from Indonesia · `portraits/caregiver`
+
+File `portraits/caregiver.png`, **256 × 256 px**. Priority 2, aspect 1:1.
+
+Siti Rahmawati (Live-in caregiver, Yilan; from Indonesia, Civil society). Indonesian live-in caregiver in her thirties: a headscarf and a cardigan, house keys on a lanyard, a small oxygen battery pack in one hand, warm stairwell light. Rim light in the faction colour #FFD166.
+
+<details><summary>Prompt</summary>
+
+```text
+Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Siti Rahmawati (Live-in caregiver, Yilan; from Indonesia, Civil society). Indonesian live-in caregiver in her thirties: a headscarf and a cardigan, house keys on a lanyard, a small oxygen battery pack in one hand, warm stairwell light. Rim light in the faction colour #FFD166. An invented person: not the likeness of any real individual.
+```
+
+</details>
+
+### Ho Hsin-yi, High school student, Taoyuan · `portraits/student`
+
+File `portraits/student.png`, **256 × 256 px**. Priority 2, aspect 1:1.
+
+Ho Hsin-yi (High school student, Taoyuan, Civil society). High-school student of sixteen in a plain track jacket with no crest, sitting on a hallway floor at night, her face lit by the phone in her hand. Rim light in the faction colour #FFD166.
+
+<details><summary>Prompt</summary>
+
+```text
+Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Ho Hsin-yi (High school student, Taoyuan, Civil society). High-school student of sixteen in a plain track jacket with no crest, sitting on a hallway floor at night, her face lit by the phone in her hand. Rim light in the faction colour #FFD166. An invented person: not the likeness of any real individual.
+```
+
+</details>
+
 ### Maj. Dana Whitfield, US liaison officer · `portraits/liaison`
 
 File `portraits/liaison.png`, **256 × 256 px**. Priority 2, aspect 1:1.
@@ -2727,7 +2797,7 @@ watermark, signature, flag, background scene, blurry, distorted letters, misspel
 Canvas **1280 × 720 px**.
 
 - **View:** Illustration at the stated aspect ratio; the game crops to fit.
-- **In the game:** The top of the mission briefing (cropped to a wide banner) and a thumbnail in the campaign list.
+- **In the game:** The top of the mission briefing (cropped to a wide banner) and a thumbnail in the campaign list; the prologue and epilogue pictures head their pages.
 - **Negative prompt:** `text, letters, numbers, logo, watermark, signature, flag, national insignia, roundel, brand name, border, frame, cropped, blurry, low contrast, washed out, oversaturated, photographic noise, lens flare, real landmarks, identifiable real buildings`
 
 ### Mission 1: Live Fire · `missions/live_fire`
@@ -2810,6 +2880,34 @@ Night over the whole island from very high up: the lights of the coastal cities,
 
 ```text
 Mission key art for a strategy game, painterly digital illustration, cinematic lighting, 16:9. Night over the whole island from very high up: the lights of the coastal cities, scattered fires, interceptor trails and ships in the strait, the first light of dawn far to the east. Resolve, not despair. Keep the main action in the middle horizontal third (the briefing banner shows a strip across the middle). No identifiable real buildings.
+```
+
+</details>
+
+### Prologue: Before Dawn · `missions/prologue`
+
+File `missions/prologue.png`, **1280 × 720 px**. Priority 3, aspect 16:9.
+
+Before dawn in a Taiwanese harbor town, seen from across an empty street: a lit convenience store on the corner, scooters parked outside, wet asphalt, and far out at sea the dark shapes of night fishing boats with their lamps switched off. Ordinary, quiet, about to change. A generic street with no real landmark and no brand names or logos.
+
+<details><summary>Prompt</summary>
+
+```text
+Mission key art for a strategy game, painterly digital illustration, cinematic lighting, 16:9. Before dawn in a Taiwanese harbor town, seen from across an empty street: a lit convenience store on the corner, scooters parked outside, wet asphalt, and far out at sea the dark shapes of night fishing boats with their lamps switched off. Ordinary, quiet, about to change. A generic street with no real landmark and no brand names or logos. Keep the main action in the middle horizontal third (the briefing banner shows a strip across the middle). No identifiable real buildings.
+```
+
+</details>
+
+### Epilogue: Forty Days · `missions/epilogue`
+
+File `missions/epilogue.png`, **1280 × 720 px**. Priority 3, aspect 16:9.
+
+The small hours forty days later: night fishing boats strung out along a coast under rows of green lamps, the lights of a town behind them, a lone scooter on the harbor road, tape still crossed on a shop window. Calm and a little worn. A generic place with no real landmark.
+
+<details><summary>Prompt</summary>
+
+```text
+Mission key art for a strategy game, painterly digital illustration, cinematic lighting, 16:9. The small hours forty days later: night fishing boats strung out along a coast under rows of green lamps, the lights of a town behind them, a lone scooter on the harbor road, tape still crossed on a shop window. Calm and a little worn. A generic place with no real landmark. Keep the main action in the middle horizontal third (the briefing banner shows a strip across the middle). No identifiable real buildings.
 ```
 
 </details>
