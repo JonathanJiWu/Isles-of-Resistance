@@ -275,6 +275,9 @@ func on_wave_launched(st: GameState, rep: Dictionary) -> void:
 		no_new_types -= 1
 	var a := act_for_wave(st.wave, st.waves_total)
 	rep["act"] = a
+	# The alert's kicker: the act in Skirmish. A campaign mission names itself instead, since the
+	# acts belong to the Lantern Strait and would put the wrong war over Taiwan.
+	rep["kicker"] = ("Mission %d · %s" % [int(st.mission.get("num", 0)), st.mission.get("title", "")]).to_upper() if mission_mode else String(Lore.ACTS[a]["title"])
 	var lines: Array = Missions.WAVE_LINES if mission_mode else Lore.WAVE_LINES[a]
 	rep["briefing"] = lines[rng.randi_range(0, lines.size() - 1)]
 	rep["speaker"] = Missions.WAVE_SPEAKER if mission_mode else "Capt. Ardent"

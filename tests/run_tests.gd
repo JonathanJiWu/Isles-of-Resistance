@@ -1324,6 +1324,8 @@ func test_story_campaign() -> void:
 	m_st.story.on_wave_launched(m_st, mr)
 	check(skr.get("speaker", "") == "Capt. Ardent" and mr.get("speaker", "") == Missions.WAVE_SPEAKER and Missions.WAVE_LINES.has(mr.get("briefing", "")),
 		"each mode's raid alert has its own speaker (%s / %s)" % [skr.get("speaker", ""), mr.get("speaker", "")])
+	check(skr.get("kicker", "") == Lore.ACTS[int(skr["act"])]["title"] and mr.get("kicker", "") == "MISSION 1 · LIVE FIRE",
+		"the raid alert's kicker is the act in Skirmish and the mission in the campaign (%s / %s)" % [skr.get("kicker", ""), mr.get("kicker", "")])
 	var seen_tools := {}
 	for i in Missions.ORDER.size():
 		var id: String = Missions.ORDER[i]

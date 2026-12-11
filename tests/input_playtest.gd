@@ -771,6 +771,7 @@ func _campaign_flow() -> void:
 	await wait(0.3)
 	check(st.structure_at(spot).get("kind", "") == "flak", "clicking a hex builds 35 mm AA Guns")
 	check(game.hud._intel_label.text.contains("Shoot down 3 drones"), "the intel panel lists the mission goals")
+	check(not game.hud._intel_label.text.contains("satellite uplink") and not game.hud._intel_label.text.contains("Coastwatchers"), "and suggests no Skirmish research the campaign does not have")
 	await key(KEY_ESCAPE)
 	await key(KEY_SPACE)
 	await until(func(): return st.turn == 2 and not game._animating, 40.0)

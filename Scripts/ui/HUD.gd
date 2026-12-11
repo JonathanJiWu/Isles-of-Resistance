@@ -714,7 +714,7 @@ func _refresh_intel() -> void:
 		if not fc["types"].is_empty():
 			lines.append("[color=#9fb0c2]Expect %s.[/color]" % ", ".join(fc["types"]))
 		elif conf == 0:
-			lines.append("[color=#9fb0c2]Composition unknown. Radar, recon, the satellite uplink or allied intel would sharpen this.[/color]")
+			lines.append("[color=#9fb0c2]Composition unknown. %s would sharpen this.[/color]" % _intel_sources())
 	elif not r.is_empty():
 		var sector: String = r["sector"] if r["sector"] != "" else "unknown vector"
 		lines.append("[color=#c8d3de]Wave %d: %d aircraft, %s.[/color]" % [r["wave"], r["count"], sector])
@@ -1192,17 +1192,31 @@ func toast(text: String) -> void:
 	_toast_tween.tween_property(_toast, "modulate:a", 0.0, 0.4)
 
 
+func _in_mission() -> bool:
+	return st != null and st.story != null and st.story.mission_mode
+
+
+## What would sharpen the intel picture, naming only tools this game offers: the campaign has no
+## research, and recon flights only in the missions that hand them out.
+func _intel_sources() -> String:
+	if not _in_mission():
+		return "Radar, recon, the satellite uplink or allied intel"
+	return "Radar coverage and recon flights" if st.mission.get("ops", []).has("recon") else "Wider radar coverage"
+
+
 func wave_alert(r: Dictionary, auto_hide: float = 4.0) -> void:
 	for c in _wave_box.get_children():
 		c.queue_free()
-	if r.has("act"):
-		var at := UITheme.label(Lore.ACTS[int(r["act"])]["title"], 12, Defs.GOLD, UITheme.font_semibold)
+	# Reports from older saves have only the act.
+	var kicker := String(r.get("kicker", Lore.ACTS[int(r["act"])]["title"] if r.has("act") else ""))
+	if kicker != "":
+		var at := UITheme.label(kicker, 12, Defs.GOLD, UITheme.font_semibold)
 		at.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_wave_box.add_child(at)
 	var t := UITheme.label("WAVE %d / %d INBOUND" % [r["wave"], r["total"]], 30, Defs.ENEMY_COLOR, UITheme.font_bold)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_wave_box.add_child(t)
-	var sector: String = ("Approach vector: %s" % r["sector"]) if r["sector"] != "" else "Approach vector unknown. Extend radar coverage or research Coastwatchers."
+	var sector: String = ("Approach vector: %s" % r["sector"]) if r["sector"] != "" else ("Approach vector unknown. Extend radar coverage." if _in_mission() else "Approach vector unknown. Extend radar coverage or research Coastwatchers.")
 	var s := UITheme.label("%d aircraft  ·  %s" % [r["count"], sector], 15, UITheme.TEXT, UITheme.font_semibold)
 	s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	s.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
