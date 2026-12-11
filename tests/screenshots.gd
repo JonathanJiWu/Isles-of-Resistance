@@ -166,6 +166,9 @@ func _init() -> void:
 		game.hud._comms.visible = false
 		bot.play_turn(st)
 		game.sync_view()
+		# End Turn ignores a press for a moment after each turn, against double presses; a
+		# script that never double-presses would otherwise lose most of its turns to it.
+		game._end_lock_ms = 0
 		await game.end_turn()
 		await process_frame
 	await _wait(2.0)

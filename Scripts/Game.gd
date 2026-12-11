@@ -150,6 +150,12 @@ func _build_scene() -> void:
 	ui = CanvasLayer.new()
 	ui.layer = 10
 	ui.process_mode = Node.PROCESS_MODE_ALWAYS
+	# The window's theme (Settings sets it on the root) does not reach Controls under a
+	# CanvasLayer, which left the HUD and every dialog here in Godot's default font and plain
+	# buttons. Hand the shared theme to each one as it arrives.
+	ui.child_entered_tree.connect(func(n: Node):
+		if n is Control and (n as Control).theme == null:
+			(n as Control).theme = UITheme.theme)
 	add_child(ui)
 	hud = HUD.new()
 	ui.add_child(hud)
