@@ -1,8 +1,8 @@
 extends SceneTree
 ## Plug-in art in the real game (rendered, e.g. under Xvfb). Writes a few flat-coloured test
-## images, points the game at them and checks that the menu, the map, a structure, the sea, a
-## mission briefing, a portrait and a build icon show them; then takes the art away again, as F6
-## would, and checks the procedural drawing comes back.
+## images, points the game at them and checks that the menu, the map, a structure, the sea, the
+## prologue, a mission briefing, a portrait and a build icon show them; then takes the art away
+## again, as F6 would, and checks the procedural drawing comes back.
 ##   godot --path . --resolution 1600x900 -s tests/art_test.gd -- --sandbox [<screenshot folder>]
 
 const MAGENTA := Color(1, 0, 1)
@@ -29,7 +29,7 @@ func _init() -> void:
 	Art.extra_dirs = [dir]
 	Art.standard_dirs = false
 	Art.rescan()
-	_check(Art.file_count() == 9, "the 9 test images are found (got %d)" % Art.file_count())
+	_check(Art.file_count() == 10, "the 10 test images are found (got %d)" % Art.file_count())
 	_check(Art.folders()[0] == dir, "the test folder is searched first")
 
 	# The title screen: background and logo.
@@ -82,14 +82,22 @@ func _init() -> void:
 	Art.extra_dirs = [dir]
 	Art.rescan()
 
-	# A campaign briefing: the mission picture and the speaker's portrait.
+	# Mission 1, first time: the prologue with its picture, then the briefing with the mission
+	# picture and the speaker's portrait.
+	Session.reset_campaign()
 	var m := Missions.config("live_fire")
 	Session.pending = {"mode": "new", "seed": int(m["seed"]), "difficulty": m["difficulty"], "mission": m}
 	change_scene_to_file("res://Scenes/Game.tscn")
 	await _wait(2.2)
 	game = current_scene
 	# (By script path: naming the class would compile it before the Audio autoload exists.)
-	_check(game._modal != null and String(game._modal.get_script().resource_path).ends_with("BriefingPanel.gd"), "the mission opens with its briefing")
+	_check(game._modal != null and String(game._modal.get_script().resource_path).ends_with("StoryPanel.gd"), "Mission 1 opens with the prologue the first time")
+	if game._modal != null:
+		_check(_find_texture(game._modal, Art.tex("missions/prologue")), "the prologue shows its picture")
+		await _shot("art_prologue")
+		game._modal.close()
+		await _wait(0.8)
+	_check(game._modal != null and String(game._modal.get_script().resource_path).ends_with("BriefingPanel.gd"), "closing it opens the briefing")
 	if game._modal != null:
 		_check(_find_texture(game._modal, Art.tex("missions/live_fire")), "the briefing shows the mission picture")
 		_check(_find_portrait(game._modal), "the briefing shows the speaker's portrait")
@@ -100,6 +108,7 @@ func _init() -> void:
 	Art.rescan()
 	_remove(dir)
 	Session.delete_save()
+	Session.reset_campaign()
 	print("Art test: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)
 
@@ -119,6 +128,7 @@ func _make_art(dir: String) -> void:
 	_img(dir, "ui/menu_background", Vector2i(960, 540), Rect2i(0, 0, 960, 540), Color(0.35, 0.1, 0.12))
 	_img(dir, "ui/logo", Vector2i(600, 180), Rect2i(20, 20, 560, 140), Color.WHITE)
 	_img(dir, "missions/live_fire", Vector2i(640, 360), Rect2i(0, 0, 640, 360), Color(0.2, 0.3, 0.6))
+	_img(dir, "missions/prologue", Vector2i(640, 360), Rect2i(0, 0, 640, 360), Color(0.6, 0.45, 0.2))
 	_img(dir, "portraits/duty", Vector2i(128, 128), Rect2i(0, 0, 128, 128), Color(0.9, 0.6, 0.4))
 	_img(dir, "icons/structures/flak", Vector2i(128, 128), Rect2i(16, 16, 96, 96), Color(1, 0.5, 0))
 	_img(dir, "aircraft/drone", Vector2i(192, 192), Rect2i(40, 80, 112, 32), Color(1, 0.5, 0))
