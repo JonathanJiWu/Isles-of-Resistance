@@ -20,7 +20,7 @@ On macOS or Linux, [run it from source](#installation--setup) with Godot.
 
 ## Overview
 "Isles of Resistance" is a single-player turn-based air-defense game on a hex map. You place defenses, fly squadrons and make hard calls while an adaptive AI attacks; battles play out as real-time animations. It has two modes:
-- **Campaign: Defend Taiwan.** Six short missions tell the story of the first two weeks of a war that starts tomorrow. They use real places and weapon types, and every character is invented. Each mission adds a few new tools, so it is the best place to start.
+- **Campaign: Defend Taiwan.** Six short missions tell the story of the first two weeks of a war that starts tomorrow, with a prologue and an epilogue about the civilians living through it. They use real places and weapon types, and every character is invented. Each mission adds a few new tools, so it is the best place to start.
 - **Skirmish.** The full sandbox in a fictional archipelago, with research, cyber operations, carriers, four difficulty levels and a Hall of Fame.
 
 ## Campaign: Defend Taiwan
@@ -156,6 +156,7 @@ Every wave is larger than the last, and new weapons arrive with the escalation l
 | Center on Capital | <kbd>H</kbd> |
 | Toggle grid | <kbd>G</kbd> |
 | End turn / skip animations / continue a radio call | <kbd>Space</kbd> or <kbd>Enter</kbd> |
+| Prologue and epilogue: next page / back | <kbd>→</kbd>, <kbd>Space</kbd> or <kbd>Enter</kbd> / <kbd>←</kbd> |
 | Menu | <kbd>Esc</kbd> |
 
 ## Technology Stack
@@ -262,20 +263,26 @@ $ godot --path . -s tools/art_kit.gd -- --compare=<folder>         # procedural 
 ```
 Scenes/             Main.tscn (title screen) and Game.tscn
 Scripts/
-  core/             Defs (game data), Hex math, Pathfinder, MapGen, GameState (rules), EnemyAI,
-                    Lore (narrative content), Campaign (the story engine: acts, directives, standings,
-                    broadcasts, endings),
+  core/             Defs (game data), Hex math, Pathfinder, MapGen and EnvGen (islands, towns, roads
+                    and scenery), GameState (rules), EnemyAI, Lore (narrative content), Situations,
+                    Campaign (the story engine: acts, directives, standings, broadcasts, endings),
                     Missions + MissionRules (the Defend Taiwan campaign), TaiwanMap, RealNames
-  view/             MapView, FogView, entity nodes, Effects (particles/projectiles), CameraRig, Icons (vector art),
+  view/             MapView, FogView, entity nodes, Installations (the structures' drawings), Effects
+                    (particles/projectiles), weather, shipping and battle-scar layers, CameraRig,
+                    CanvasBatcher (batched static drawing), Icons (vector art),
                     Art + ArtSlots (plug-in image files that replace the vector art, slot by slot)
   ui/               HUD, research tree, directives, cyber ops, intel archive, campaign, briefing and
-                    debrief panels, modals, MainMenu, theme
+                    debrief panels, the prologue and epilogue pages, Field Training, settings, pause
+                    and game-over panels, modals, MainMenu, theme
   autoload/         Settings, Audio (sound effects & music playback), MusicSynth (procedural composer),
-                    Session (saves, high scores, campaign progress), Transition
+                    Session (saves, high scores, campaign progress, stories read), Transition
   Game.gd           scene controller: input modes and battle playback
 Shaders/            animated ocean
-docs/CAMPAIGN.md    the Defend Taiwan campaign: design, learning curve, sources, boundaries
+docs/CAMPAIGN.md    the Defend Taiwan campaign: design, learning curve, the people at home, sources,
+                    boundaries
 docs/WORLD.md       Skirmish world bible: setting, factions, characters, tone rules
+docs/RESEARCH.md    the open-source research behind both modes; docs/research/ has the notes
+docs/ROSTER_AUDIT.md the game's forces checked against that research, and what changed because of it
 docs/ART_GUIDE.md   art requirements and workflow; docs/art/ has every slot's spec and prompts
 Assets/art/         shipped plug-in art (empty until art is approved)
 tools/art_kit.gd    art kit: templates, references, checker, comparison sheets, slot docs
