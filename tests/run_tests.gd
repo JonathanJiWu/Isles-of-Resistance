@@ -24,6 +24,7 @@ func _init() -> void:
 	test_canvas_batcher()
 	test_art_framework()
 	test_taiwan_map()
+	test_label_layout()
 	test_story_campaign()
 	test_civilian_story()
 	test_full_campaigns()
@@ -1424,6 +1425,51 @@ func test_civilian_story() -> void:
 	co.brownout_turns = 3
 	check(MissionRules.home_note(co).get("key", "") == "hit" and MissionRules.home_note(co)["speaker"] == "caregiver", "Cut Off with rolling blackouts: the battery run")
 	print("    %d checks" % (checks - c0))
+
+
+func test_label_layout() -> void:
+	print("Map name tags")
+	# Keelung and the cable landing beside it share a row: the city keeps its name in place and the
+	# cable landing's drops below it.
+	var drops := StructureNode.layout_labels([
+		{"id": 1, "pos": Hex.to_pixel(TaiwanMap.CABLE), "text": TaiwanMap.CABLE_NAME, "size": StructureNode.label_size("cable")},
+		{"id": 2, "pos": Hex.to_pixel(Vector2i(18, 8)), "text": "Keelung", "size": StructureNode.label_size("city")}])
+	check(is_zero_approx(drops[2]) and drops[1] > 0.0, "a city keeps its name in place and the cable landing beside it drops below (%s)" % str(drops))
+	var far := StructureNode.layout_labels([
+		{"id": 1, "pos": Vector2.ZERO, "text": "Alpha", "size": 12},
+		{"id": 2, "pos": Vector2(400, 0), "text": "Beta", "size": 12}])
+	check(is_zero_approx(far[1]) and is_zero_approx(far[2]), "names far apart stay where they are")
+	var taiwan := GameState.create(901, "regular", {"map": "taiwan"})
+	check(_tag_overlaps(taiwan, false) > 0, "without the layout, names overlap on the Taiwan map (so this test can see the problem)")
+	var maps := [taiwan]
+	for sd in [11, 4242, 777, 31337, 2024, 99, 5150]:
+		maps.append(GameState.create(sd, "veteran"))
+	var worst := 0
+	for st in maps:
+		worst = maxi(worst, _tag_overlaps(st, true))
+	check(worst == 0, "no two structure names overlap on the Taiwan map or on %d generated maps" % (maps.size() - 1))
+
+
+## How many pairs of structure names overlap on a map, laid out as the game does (or all on their
+## usual line, without the layout).
+func _tag_overlaps(st: GameState, use_layout: bool) -> int:
+	var font: Font = UITheme.font_semibold if UITheme.font_semibold != null else load("res://Assets/fonts/ChakraPetch-SemiBold.ttf")
+	var tags: Array = []
+	for s in st.structures.values():
+		var fs := StructureNode.label_size(s["kind"])
+		if fs > 0 and String(s.get("name", "")) != "":
+			tags.append({"id": s["id"], "pos": MapView.top_center(st.tiles, s["pos"]), "text": s["name"], "size": fs})
+	var drops := StructureNode.layout_labels(tags) if use_layout else {}
+	var rects: Array = []
+	for t in tags:
+		var w := StructureNode.label_width(font, String(t["text"]), int(t["size"]))
+		rects.append(StructureNode.label_rect(t["pos"], w, int(t["size"]), float(drops.get(t["id"], 0.0))))
+	var n := 0
+	for i in rects.size():
+		for j in range(i + 1, rects.size()):
+			if rects[i].intersects(rects[j]):
+				n += 1
+	return n
 
 
 func test_story_campaign() -> void:

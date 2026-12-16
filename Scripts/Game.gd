@@ -216,6 +216,22 @@ func _top(h: Vector2i) -> Vector2:
 	return MapView.top_center(state.tiles, h)
 
 
+## Keeps neighbouring structures' names from overlapping (see StructureNode.layout_labels).
+func _layout_labels() -> void:
+	var tags: Array = []
+	for sid in s_nodes:
+		var n: StructureNode = s_nodes[sid]
+		var fs := StructureNode.label_size(n.kind)
+		if fs > 0 and n.label != "":
+			tags.append({"id": sid, "pos": n.position, "text": n.label, "size": fs})
+	var drops := StructureNode.layout_labels(tags)
+	for sid in drops:
+		var n: StructureNode = s_nodes[sid]
+		if not is_equal_approx(n.label_dy, drops[sid]):
+			n.label_dy = drops[sid]
+			n.queue_redraw()
+
+
 func _struct_pos(h: Vector2i) -> Vector2:
 	return _top(h)
 
@@ -254,6 +270,7 @@ func sync_view() -> void:
 		n.targeted = targeted.has(s["id"]) and Settings.show_intents
 		n.order_ready = _structure_ready(s)
 		n.queue_redraw()
+	_layout_labels()
 	for id in u_nodes.keys():
 		if not state.units.has(id):
 			u_nodes[id].queue_free()

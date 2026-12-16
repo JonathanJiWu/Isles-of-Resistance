@@ -7,6 +7,7 @@ extends Node2D
 var id := -1
 var kind := ""
 var label := ""
+var label_dy := 0.0       # how far the name drops below its usual line to clear a neighbour's (see layout_labels)
 var hp := 1
 var max_hp := 1
 var targeted := false
@@ -21,6 +22,63 @@ var _art := {}            # plug-in art for this structure (see Art.structure); 
 var _glow: DrawLayer      # additive lights overlay, when the art has one
 
 const ART_SCALE := 1.22
+const LABEL_Y := 39.0          # where a structure's name sits: its baseline, below the structure
+
+
+## The font size of a structure's name, or 0 for structures that show none.
+static func label_size(p_kind: String) -> int:
+	match p_kind:
+		"capital":
+			return 13
+		"city":
+			return 12
+		"power", "cable":
+			return 11
+	return 0
+
+
+## Places neighbouring structures' names so they never overlap. Takes [{id, pos, text, size}] and
+## returns {id: how far that name drops below its usual line}. The capital keeps its place first,
+## then cities, then the power station and cable landing; a name that would overlap one already
+## placed drops a line at a time.
+static func layout_labels(tags: Array) -> Dictionary:
+	var font: Font = UITheme.font_semibold
+	if font == null:
+		font = load("res://Assets/fonts/ChakraPetch-SemiBold.ttf")
+	var order := tags.duplicate()
+	order.sort_custom(func(a, b): return int(a["size"]) > int(b["size"]) if int(a["size"]) != int(b["size"]) else int(a["id"]) < int(b["id"]))
+	var placed: Array = []
+	var out := {}
+	for t in order:
+		var fs: int = t["size"]
+		var w := label_width(font, String(t["text"]), fs)
+		var dy := 0.0
+		var r := label_rect(t["pos"], w, fs, dy)
+		for i in 6:
+			if not _overlaps(r, placed):
+				break
+			dy += fs + 2.0
+			r = label_rect(t["pos"], w, fs, dy)
+		placed.append(r)
+		out[t["id"]] = dy
+	return out
+
+
+## How wide a name is on the map, including its outline.
+static func label_width(font: Font, text: String, fs: int) -> float:
+	return font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 8.0
+
+
+## The box a name covers: centred under the structure, its baseline LABEL_Y (plus dy) below it.
+static func label_rect(pos: Vector2, width: float, fs: int, dy: float) -> Rect2:
+	return Rect2(pos + Vector2(-width * 0.5, LABEL_Y + dy - fs), Vector2(width, fs + 4.0))
+
+
+static func _overlaps(r: Rect2, others: Array) -> bool:
+	for o in others:
+		if r.intersects(o):
+			return true
+	return false
 
 
 func setup(s: Dictionary) -> void:
@@ -159,9 +217,9 @@ func _draw() -> void:
 		EntityNodes.hp_bar(self, Vector2(0, bar_y), 30.0 if kind != "capital" else 38.0, float(hp) / max_hp)
 	if kind == "capital" or kind == "city":
 		var col := Defs.GOLD if kind == "capital" else Color(0.92, 0.95, 0.98)
-		EntityNodes.outlined_text(self, Vector2(0, 39), label, 13 if kind == "capital" else 12, col)
+		EntityNodes.outlined_text(self, Vector2(0, LABEL_Y + label_dy), label, label_size(kind), col)
 	elif kind == "power" or kind == "cable":
-		EntityNodes.outlined_text(self, Vector2(0, 39), label, 11, Color(0.75, 0.85, 0.95, 0.9))
+		EntityNodes.outlined_text(self, Vector2(0, LABEL_Y + label_dy), label, label_size(kind), Color(0.75, 0.85, 0.95, 0.9))
 	if order_ready:
 		var top := -Installations.top_extent(kind, foundry) * ART_SCALE - 6.0
 		if not _art.is_empty() and _art["top"] > 0.0:
