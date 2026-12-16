@@ -1,4 +1,4 @@
-*Version 1.3 adds the civilian side of the campaign: six people who live through the war you are fighting, from its first hour to forty days on.*
+*Version 1.3.1 keeps the names on the map readable. Version 1.3 added the civilian side of the campaign: six people who live through the war you are fighting, from its first hour to forty days on.*
 
 **Isles of Resistance** is a turn-based air defense game on a hex map. Defend an island against an adaptive AI air and missile campaign: place guns, radars and missile batteries, fly squadrons, ration interceptors and make hard calls. Play the **Campaign** in the Taiwan Strait, or the open **Skirmish** sandbox in a fictional archipelago.
 
@@ -17,6 +17,12 @@
 - **Saves, campaign progress, Hall of Fame and settings** are kept in `%APPDATA%\Isles of Resistance` and survive updates. To update, run the newer installer over the old one.
 
 **Requirements:** 64-bit Windows 10 or 11, and a graphics card with OpenGL 3.3 or Direct3D 11. The game falls back to Direct3D 11 automatically when OpenGL isn't available, as on many ARM laptops. About 150 MB of free disk space.
+
+## What's new in 1.3.1
+
+- **Names on the map stay readable.** Names of neighboring places no longer run into each other: on the campaign map, Keelung and the North-east Cable Landing used to read "KeNorth-east Cable Landing". A shop sign that would cover a name is left out, and names are drawn above the buildings, so Taipei and Taoyuan show in full. The same goes for Skirmish maps and the title screen.
+
+Saves, campaign progress, the Hall of Fame and settings from 1.3 and 1.2 carry over.
 
 ## What's new in 1.3
 
