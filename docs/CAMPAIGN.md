@@ -65,7 +65,7 @@ Two earlier characters call in too: Ko Jia-wen, an engineer, when Hsinchu is hit
 - **Calls from the cities.** The first time a city is hit in a mission, someone who lives there comes on the radio. There are at most two a mission, so they stay rare. A city destroyed by its first hit gets the duty officer's report instead. Skirmish has none.
 - **On the island.** Every debrief ends its story with a note from that mission's civilian. Each note has three versions: one if the mission spared them (each mission picks the goal that decides it: no city hit, no city lost, no blackout, or few sites lost), one for a win that cost them something, and one for a loss.
 - **Calls and news during missions.** Three radio calls in Missions 2 to 4, and news lines about schools, water limits, prescriptions, trains, hotlines for migrant workers, and families on both sides of the strait.
-- **Epilogue: Forty Days.** Day 41, the same people at the same hours. It opens from Mission 6's debrief once you win it, and from the mission list after that.
+- **Epilogue: Forty Days.** The same people forty days on, in seven pages that open at 03:51 and close at 04:40 like the prologue. It opens from Mission 6's debrief once you win it, and from the mission list after that.
 
 It is written plainly and kept small: no speeches, no flags, and the other side is not faceless. Yanling's family is in Fujian, and her brother's ferry was requisitioned "for the exercise". People are invented, places are real cities, and no landmark, brand or real person is named. `tests/run_tests.gd` checks this against a list of brand and landmark names.
 
