@@ -1448,6 +1448,52 @@ func test_label_layout() -> void:
 	for st in maps:
 		worst = maxi(worst, _tag_overlaps(st, true))
 	check(worst == 0, "no two structure names overlap on the Taiwan map or on %d generated maps" % (maps.size() - 1))
+	# Shop signs: one of Taoyuan's sat on Taipei's name. A sign that would cover a name is left out.
+	var nodes := _structure_nodes(taiwan)
+	check(_covered_names(nodes, false) > 0, "without the layout, a shop sign covers a name on the Taiwan map (so this test can see it)")
+	StructureNode.layout_names(nodes)
+	check(_covered_names(nodes, true) == 0, "with it, no shop sign covers another structure's name on the Taiwan map")
+	var hidden := 0
+	for n in nodes:
+		hidden += n.hidden_signs.size()
+	check(hidden > 0 and hidden <= 3, "only the few signs in the way are left out (%d)" % hidden)
+	for n in nodes:
+		n.free()
+
+
+func _structure_nodes(st: GameState) -> Array:
+	var out: Array = []
+	for s in st.structures.values():
+		var n := StructureNode.new()
+		n.setup(s)
+		n.position = MapView.top_center(st.tiles, s["pos"])
+		out.append(n)
+	return out
+
+
+## How many times another structure's shop sign lands on a structure's name: as laid out, or with
+## every name on its usual line and every sign shown.
+func _covered_names(nodes: Array, laid_out: bool) -> int:
+	var font: Font = UITheme.font_semibold if UITheme.font_semibold != null else load("res://Assets/fonts/ChakraPetch-SemiBold.ttf")
+	var count := 0
+	for i in nodes.size():
+		var a: StructureNode = nodes[i]
+		var fs := StructureNode.label_size(a.kind)
+		if fs == 0 or a.label == "":
+			continue
+		var name_box := StructureNode.label_rect(a.position, StructureNode.label_width(font, a.label, fs), fs, a.label_dy if laid_out else 0.0)
+		for j in nodes.size():
+			var b: StructureNode = nodes[j]
+			if j == i:
+				continue
+			for k in b._signs.size():
+				if laid_out and b.hidden_signs.has(k):
+					continue
+				var r := StructureNode.sign_rect(String(b._signs[k][0]), b._signs[k][1])
+				r.position += b.position
+				if r.intersects(name_box):
+					count += 1
+	return count
 
 
 ## How many pairs of structure names overlap on a map, laid out as the game does (or all on their

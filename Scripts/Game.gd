@@ -216,20 +216,9 @@ func _top(h: Vector2i) -> Vector2:
 	return MapView.top_center(state.tiles, h)
 
 
-## Keeps neighbouring structures' names from overlapping (see StructureNode.layout_labels).
+## Keeps structures' names readable: no name overlaps another, and no shop sign covers one.
 func _layout_labels() -> void:
-	var tags: Array = []
-	for sid in s_nodes:
-		var n: StructureNode = s_nodes[sid]
-		var fs := StructureNode.label_size(n.kind)
-		if fs > 0 and n.label != "":
-			tags.append({"id": sid, "pos": n.position, "text": n.label, "size": fs})
-	var drops := StructureNode.layout_labels(tags)
-	for sid in drops:
-		var n: StructureNode = s_nodes[sid]
-		if not is_equal_approx(n.label_dy, drops[sid]):
-			n.label_dy = drops[sid]
-			n.queue_redraw()
+	StructureNode.layout_names(s_nodes.values())
 
 
 func _struct_pos(h: Vector2i) -> Vector2:

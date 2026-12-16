@@ -7,7 +7,8 @@ extends Node2D
 var id := -1
 var kind := ""
 var label := ""
-var label_dy := 0.0       # how far the name drops below its usual line to clear a neighbour's (see layout_labels)
+var label_dy := 0.0       # how far the name drops below its usual line to clear a neighbour's (see layout_names)
+var hidden_signs: Array = []   # shop signs left out because they would cover a neighbour's name
 var hp := 1
 var max_hp := 1
 var targeted := false
@@ -72,6 +73,50 @@ static func label_width(font: Font, text: String, fs: int) -> float:
 ## The box a name covers: centred under the structure, its baseline LABEL_Y (plus dy) below it.
 static func label_rect(pos: Vector2, width: float, fs: int, dy: float) -> Rect2:
 	return Rect2(pos + Vector2(-width * 0.5, LABEL_Y + dy - fs), Vector2(width, fs + 4.0))
+
+
+## Lays out the names of these structure nodes (see layout_labels), then leaves out any shop sign
+## that would cover another structure's name: names are information, signs are decoration.
+static func layout_names(nodes: Array) -> void:
+	var font: Font = UITheme.font_semibold
+	if font == null:
+		font = load("res://Assets/fonts/ChakraPetch-SemiBold.ttf")
+	var tags: Array = []
+	for i in nodes.size():
+		var n: StructureNode = nodes[i]
+		if label_size(n.kind) > 0 and n.label != "":
+			tags.append({"id": i, "pos": n.position, "text": n.label, "size": label_size(n.kind)})
+	var drops := layout_labels(tags)
+	var names := {}
+	for t in tags:
+		var n: StructureNode = nodes[t["id"]]
+		var dy: float = drops[t["id"]]
+		if not is_equal_approx(n.label_dy, dy):
+			n.label_dy = dy
+			n.queue_redraw()
+		names[t["id"]] = label_rect(t["pos"], label_width(font, t["text"], t["size"]), t["size"], dy)
+	for i in nodes.size():
+		var n: StructureNode = nodes[i]
+		var hide: Array = []
+		for k in n._signs.size():
+			var r := sign_rect(String(n._signs[k][0]), n._signs[k][1])
+			r.position += n.position
+			for j in names:
+				if j != i and r.intersects(names[j]):
+					hide.append(k)
+					break
+		if hide != n.hidden_signs:
+			n.hidden_signs = hide
+			n.queue_redraw()
+
+
+## The box a shop sign covers, glow included, around its offset from the structure.
+static func sign_rect(text: String, offset: Vector2) -> Rect2:
+	var font: Font = UITheme.font_bold
+	if font == null:
+		font = load("res://Assets/fonts/ChakraPetch-Bold.ttf")
+	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
+	return Rect2(offset - Vector2(w * 0.5 + 4.0, 8.0), Vector2(w + 8.0, 11.0)).grow(2.0)
 
 
 static func _overlaps(r: Rect2, others: Array) -> bool:
@@ -210,8 +255,9 @@ func _draw() -> void:
 			Installations.smoke(self, Vector2(-3, -4), _t, float(int(info.get("seed", 0)) % 97) * 0.13, 1.0 if _stage == 1 else 1.6, _stage >= 2)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	if _art.is_empty() or _art["signs"]:
-		for sg in _signs:
-			_draw_sign(sg[0], sg[1], sg[2])
+		for k in _signs.size():
+			if not hidden_signs.has(k):
+				_draw_sign(_signs[k][0], _signs[k][1], _signs[k][2])
 	var bar_y := 26.0
 	if hp < max_hp or kind == "capital":
 		EntityNodes.hp_bar(self, Vector2(0, bar_y), 30.0 if kind != "capital" else 38.0, float(hp) / max_hp)

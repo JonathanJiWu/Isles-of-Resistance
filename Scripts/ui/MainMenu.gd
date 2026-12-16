@@ -91,7 +91,6 @@ func _build_background() -> void:
 			sites.append([k[0], gen[k[1]], k[2]])
 	var occ := {}
 	var nodes: Array = []
-	var tags: Array = []
 	for site in sites:
 		var sn := StructureNode.new()
 		var hp: int = Defs.STRUCTURES[site[0]]["hp"]
@@ -99,12 +98,8 @@ func _build_background() -> void:
 		sn.position = MapView.top_center(gen["tiles"], site[1])
 		deco.add_child(sn)
 		occ[site[1]] = true
-		if StructureNode.label_size(site[0]) > 0 and String(site[2]) != "":
-			tags.append({"id": nodes.size(), "pos": sn.position, "text": site[2], "size": StructureNode.label_size(site[0])})
 		nodes.append(sn)
-	var drops := StructureNode.layout_labels(tags)
-	for i in drops:
-		nodes[i].label_dy = drops[i]
+	StructureNode.layout_names(nodes)
 	_bg_map.set_occupied(occ)
 	_air = Node2D.new()
 	_bg_world.add_child(_air)
