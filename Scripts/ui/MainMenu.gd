@@ -98,8 +98,13 @@ func _build_background() -> void:
 		sn.position = MapView.top_center(gen["tiles"], site[1])
 		deco.add_child(sn)
 		occ[site[1]] = true
+		sn.show_name = false
 		nodes.append(sn)
 	StructureNode.layout_names(nodes)
+	# Names on one layer above all the buildings, so the one below a town can't cover its name.
+	var names := DrawLayer.new()
+	names.draw_fn = func(l): StructureNode.draw_names(l, nodes)
+	_bg_world.add_child(names)
 	_bg_map.set_occupied(occ)
 	_air = Node2D.new()
 	_bg_world.add_child(_air)

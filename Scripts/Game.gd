@@ -22,6 +22,7 @@ var weather_fx: WeatherLayer
 var decals: DecalLayer
 var overlay_low: DrawLayer
 var entities: Node2D
+var names_layer: DrawLayer    # structures' names, above every building
 var fog: FogView
 var ghosts: Node2D
 var air: Node2D
@@ -132,6 +133,11 @@ func _build_scene() -> void:
 	entities = Node2D.new()
 	entities.y_sort_enabled = true
 	world.add_child(entities)
+	# Structures' names go on their own layer above every building: the buildings are drawn
+	# top to bottom, so otherwise the one below a city would cover the city's name.
+	names_layer = DrawLayer.new()
+	names_layer.draw_fn = func(l): StructureNode.draw_names(l, s_nodes.values())
+	world.add_child(names_layer)
 	fog = FogView.new()
 	world.add_child(fog)
 	ghosts = Node2D.new()
@@ -219,6 +225,7 @@ func _top(h: Vector2i) -> Vector2:
 ## Keeps structures' names readable: no name overlaps another, and no shop sign covers one.
 func _layout_labels() -> void:
 	StructureNode.layout_names(s_nodes.values())
+	names_layer.queue_redraw()
 
 
 func _struct_pos(h: Vector2i) -> Vector2:
@@ -252,6 +259,7 @@ func sync_view() -> void:
 		if n == null:
 			n = StructureNode.new()
 			n.setup(s)
+			n.show_name = false
 			entities.add_child(n)
 			s_nodes[s["id"]] = n
 		n.position = _struct_pos(s["pos"])

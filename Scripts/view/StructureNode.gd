@@ -9,6 +9,7 @@ var kind := ""
 var label := ""
 var label_dy := 0.0       # how far the name drops below its usual line to clear a neighbour's (see layout_names)
 var hidden_signs: Array = []   # shop signs left out because they would cover a neighbour's name
+var show_name := true     # false when a names layer above all the buildings draws it (see draw_names)
 var hp := 1
 var max_hp := 1
 var targeted := false
@@ -73,6 +74,23 @@ static func label_width(font: Font, text: String, fs: int) -> float:
 ## The box a name covers: centred under the structure, its baseline LABEL_Y (plus dy) below it.
 static func label_rect(pos: Vector2, width: float, fs: int, dy: float) -> Rect2:
 	return Rect2(pos + Vector2(-width * 0.5, LABEL_Y + dy - fs), Vector2(width, fs + 4.0))
+
+
+## The colour of a structure's name.
+func name_color() -> Color:
+	if kind == "capital":
+		return Defs.GOLD
+	if kind == "city":
+		return Color(0.92, 0.95, 0.98)
+	return Color(0.75, 0.85, 0.95, 0.9)
+
+
+## Draws these structures' names onto one layer that sits above every building, so a neighbour's
+## artwork can never cover a name. Each node's own name is turned off (show_name) when this is used.
+static func draw_names(ci: CanvasItem, nodes: Array) -> void:
+	for n in nodes:
+		if is_instance_valid(n) and n.visible and label_size(n.kind) > 0 and n.label != "":
+			EntityNodes.outlined_text(ci, n.position + Vector2(0, LABEL_Y + n.label_dy), n.label, label_size(n.kind), n.name_color())
 
 
 ## Lays out the names of these structure nodes (see layout_labels), then leaves out any shop sign
@@ -261,11 +279,8 @@ func _draw() -> void:
 	var bar_y := 26.0
 	if hp < max_hp or kind == "capital":
 		EntityNodes.hp_bar(self, Vector2(0, bar_y), 30.0 if kind != "capital" else 38.0, float(hp) / max_hp)
-	if kind == "capital" or kind == "city":
-		var col := Defs.GOLD if kind == "capital" else Color(0.92, 0.95, 0.98)
-		EntityNodes.outlined_text(self, Vector2(0, LABEL_Y + label_dy), label, label_size(kind), col)
-	elif kind == "power" or kind == "cable":
-		EntityNodes.outlined_text(self, Vector2(0, LABEL_Y + label_dy), label, label_size(kind), Color(0.75, 0.85, 0.95, 0.9))
+	if show_name and label_size(kind) > 0 and label != "":
+		EntityNodes.outlined_text(self, Vector2(0, LABEL_Y + label_dy), label, label_size(kind), name_color())
 	if order_ready:
 		var top := -Installations.top_extent(kind, foundry) * ART_SCALE - 6.0
 		if not _art.is_empty() and _art["top"] > 0.0:
