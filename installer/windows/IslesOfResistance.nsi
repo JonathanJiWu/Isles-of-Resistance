@@ -16,6 +16,9 @@ Unicode true
 ManifestDPIAware true
 SetCompressor /SOLID lzma
 RequestExecutionLevel user
+; A file that can't be replaced (the game is still running) offers Retry or Cancel, never
+; Ignore: skipping it would leave a mix of old and new game files.
+AllowSkipFiles off
 
 !ifndef ARCH | VERSION | SRCDIR | OUTFILE
   !error "Define ARCH (x64 or arm64), VERSION, SRCDIR and OUTFILE."
@@ -29,7 +32,8 @@ RequestExecutionLevel user
 !define RELEASES "https://github.com/JonathanJiWu/Isles-of-Resistance/releases/latest"
 !define UNINSTKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\IslesOfResistance"
 !define REGKEY "Software\IslesOfResistance"
-; Godot keeps saves and settings here (application/config/custom_user_dir_name).
+; Godot keeps saves, settings, logs and the player's own art here
+; (application/config/custom_user_dir_name).
 !define USERDATA "$APPDATA\Isles of Resistance"
 
 !if "${ARCH}" == "arm64"
@@ -171,6 +175,6 @@ Section "un.${APPNAME}" UnSecGame
   DeleteRegKey HKCU "${REGKEY}"
 SectionEnd
 
-Section /o "un.Saved campaign, Hall of Fame and settings" UnSecData
+Section /o "un.Saved games, settings and your own art" UnSecData
   RMDir /r "${USERDATA}"
 SectionEnd

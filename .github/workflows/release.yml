@@ -2,12 +2,15 @@ name: Release
 
 # Builds the Windows installers and publishes them as a GitHub release:
 # - Automatically, when main gets a version (application/config/version in
-#   project.godot) that has no tag yet: the commit is tagged v<version> and
-#   released. Pushes that don't change the version release nothing.
+#   project.godot) that has no tag yet: the commit is built, tested and released
+#   as v<version>. Pushes that don't change the version release nothing.
 # - When a tag like v1.0.1 (matching that version) is pushed.
 # - By hand (Actions > Release > Run workflow) on a branch with a tag name:
 #   the tag is created at that branch's commit if it doesn't exist yet.
-# Re-running for an existing release replaces its files.
+#   Tick "Dry run" to build and test everything without publishing anything.
+# The tag is created when the release is published, so a failed build leaves
+# nothing behind and the next push to main tries again. Re-running for an
+# existing release replaces its files.
 on:
   push:
     branches: [main]
@@ -15,65 +18,99 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Release tag (for example v1.0.0). Created at the selected commit if it does not exist.
-        required: true
+        description: Release tag (for example v1.0.0). Created at the selected commit if it does not exist. Not needed for a dry run.
+        required: false
+        default: ""
+      dry_run:
+        description: Dry run (build and test everything, publish nothing)
+        type: boolean
+        default: false
 
+# Read-only by default; only the publish job can write.
 permissions:
-  contents: write
+  contents: read
 
+# One release run at a time, so two runs can never publish the same version.
 concurrency:
-  group: release-${{ inputs.tag || github.ref_name }}
+  group: release
   cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  GODOT_VERSION: 4.4.1
+  # From SHA512-SUMS.txt in Godot's 4.4.1-stable release. Change them with the version.
+  GODOT_SHA512: ef4e76880a514257175544952c61191106fdef3095b909bafed9fcbeb230c3e5533920a0f3012882dd4bbde83028a67549825794e2d2c3cf76eba7918b71370e
+  TEMPLATES_SHA512: 8f461c7d6e91a0fbabfc95b1e4ca70ff1732c6f2920956a16b086ec2a85b5f7e238baf4dbce60dcc5630fae3bcb9a1fa2ae2027b92cb495c02d082705715e441
 
 jobs:
   # Which tag to build, and whether there is anything to release at all.
   plan:
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     outputs:
       tag: ${{ steps.plan.outputs.tag }}
       release: ${{ steps.plan.outputs.release }}
+      publish: ${{ steps.plan.outputs.publish }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Decide what to release
         id: plan
         env:
           INPUT_TAG: ${{ inputs.tag }}
+          DRY_RUN: ${{ inputs.dry_run }}
         run: |
+          VERSION="$(sed -n 's/^config\/version="\(.*\)"$/\1/p' project.godot)"
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::application/config/version in project.godot must look like 1.2.3 (found '$VERSION')"
+            exit 1
+          fi
+          PUBLISH=true
           if [ "$GITHUB_EVENT_NAME" = "push" ] && [ "$GITHUB_REF_TYPE" = "branch" ]; then
-            VERSION="$(sed -n 's/^config\/version="\(.*\)"$/\1/p' project.godot)"
             TAG="v$VERSION"
-            if [ -z "$VERSION" ]; then
-              echo "::error::No application/config/version in project.godot"
-              exit 1
-            elif git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null; then
+            if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null; then
               echo "$TAG is already released. To publish a new one, change application/config/version in project.godot."
               RELEASE=false
+              PUBLISH=false
             else
-              # Claim the tag now, so a push to main during the build can't release this version again.
-              # (Tags pushed with the workflow's own token don't start another run.)
-              git tag "$TAG" "$GITHUB_SHA"
-              git push origin "refs/tags/$TAG"
               echo "Releasing $TAG from $GITHUB_SHA."
               RELEASE=true
             fi
+          elif [ "$DRY_RUN" = "true" ]; then
+            TAG="v$VERSION"
+            RELEASE=true
+            PUBLISH=false
+            echo "Dry run of $TAG from $GITHUB_SHA: everything is built and tested, nothing is published."
           else
             TAG="${INPUT_TAG:-$GITHUB_REF_NAME}"
             RELEASE=true
           fi
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::A release tag looks like v1.2.3 (got '$TAG')"
+            exit 1
+          fi
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "release=$RELEASE" >> "$GITHUB_OUTPUT"
+          echo "publish=$PUBLISH" >> "$GITHUB_OUTPUT"
 
   windows:
     needs: plan
     if: needs.plan.outputs.release == 'true'
     runs-on: ubuntu-24.04
+    timeout-minutes: 90
     env:
-      GODOT_VERSION: 4.4.1
       TAG: ${{ needs.plan.outputs.tag }}
+      PUBLISH: ${{ needs.plan.outputs.publish }}
     steps:
       # The pushed tag, or the branch or tag chosen for a manual run.
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Check the tag against the project version and commit
         run: |
@@ -85,12 +122,11 @@ jobs:
           fi
           COMMIT="$(git rev-parse HEAD)"
           EXISTING="$(git ls-remote --tags origin "refs/tags/$TAG" "refs/tags/$TAG^{}" | awk '{print $1}' | tail -1)"
-          if [ -n "$EXISTING" ] && [ "$EXISTING" != "$COMMIT" ]; then
+          if [ "$PUBLISH" = "true" ] && [ -n "$EXISTING" ] && [ "$EXISTING" != "$COMMIT" ]; then
             echo "::error::Tag $TAG already points at $EXISTING, not the commit being built ($COMMIT)"
             exit 1
           fi
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
-          echo "COMMIT=$COMMIT" >> "$GITHUB_ENV"
 
       - uses: actions/setup-node@v4
         with:
@@ -101,18 +137,21 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/godot
-          key: godot-${{ env.GODOT_VERSION }}-windows-templates-v1
+          # Only checked downloads are cached (v2: since the checksums are checked).
+          key: godot-${{ env.GODOT_VERSION }}-windows-templates-v2
 
-      - name: Download Godot and its Windows export templates
+      - name: Download Godot and its Windows export templates, and check them
         if: steps.godot-cache.outputs.cache-hit != 'true'
         run: |
           mkdir -p ~/godot/templates && cd ~/godot
           base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
-          wget -q "$base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
-          unzip -q "Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          zip="Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          tpz="Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          wget -q "$base/$zip" "$base/$tpz"
+          printf '%s  %s\n%s  %s\n' "$GODOT_SHA512" "$zip" "$TEMPLATES_SHA512" "$tpz" | sha512sum -c -
+          unzip -q "$zip"
           mv "Godot_v${GODOT_VERSION}-stable_linux.x86_64" godot
-          wget -q "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
-          unzip -q -j "Godot_v${GODOT_VERSION}-stable_export_templates.tpz" \
+          unzip -q -j "$tpz" \
             'templates/version.txt' 'templates/windows_*_x86_64*.exe' 'templates/windows_*_arm64*.exe' -d templates
           rm -f ./*.zip ./*.tpz
 
@@ -123,13 +162,17 @@ jobs:
           sudo apt-get update -q
           sudo apt-get install -y -q nsis xvfb libgl1-mesa-dri
 
-      # A release can now start from any push to main, so it runs the full test suite itself
+      # A release can start from any push to main, so it runs the whole test suite itself
       # rather than counting on the separate Tests workflow.
       - name: Run the test suite
         run: |
-          timeout 300 "$HOME/godot/godot" --headless --path . --import
-          timeout 300 "$HOME/godot/godot" --headless --path . -s tests/check_scripts.gd
-          timeout 900 "$HOME/godot/godot" --headless --path . -s tests/run_tests.gd -- --sandbox
+          G="$HOME/godot/godot"
+          timeout 300 "$G" --headless --path . --import
+          tests/run_checked.sh timeout 300 "$G" --headless --path . -s tests/check_scripts.gd
+          tests/run_checked.sh timeout 900 "$G" --headless --path . -s tests/run_tests.gd -- --sandbox
+          tests/run_checked.sh timeout 300 "$G" --headless --path . -s tools/art_kit.gd -- --check=res://Assets/art
+          tests/run_checked.sh timeout 600 xvfb-run -a -s "-screen 0 1600x900x24" \
+            "$G" --path . --resolution 1600x900 --rendering-driver opengl3 -s tests/art_test.gd -- --sandbox
 
       - name: Build installers and zips (x64 and ARM64)
         run: GODOT="$HOME/godot/godot" installer/build_windows.sh "$VERSION"
@@ -138,22 +181,18 @@ jobs:
         # The game data (.pck) is identical for both architectures, so the
         # Linux engine can run it to prove the export itself is playable.
         run: >
-          timeout 900 xvfb-run -a -s "-screen 0 1600x900x24"
+          tests/run_checked.sh timeout 900 xvfb-run -a -s "-screen 0 1600x900x24"
           "$HOME/godot/godot" --main-pack build/windows-x64/IslesOfResistance.pck
           --resolution 1600x900 --rendering-driver opengl3
           -s "$PWD/tests/input_playtest.gd" -- --sandbox
 
-      - name: Publish the GitHub release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          sed "s/{VERSION}/$VERSION/g" installer/release_notes.md > "$RUNNER_TEMP/notes.md"
-          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --clobber
-          else
-            gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --target "$COMMIT" \
-              --title "Isles of Resistance $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
-          fi
+      - name: Keep the installers for the next jobs
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-dist
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Keep the build log
         if: always()
@@ -162,3 +201,70 @@ jobs:
           name: export-logs
           path: build/*.log
           if-no-files-found: ignore
+
+  # Install, start, quit and uninstall each build on real Windows before anything is published.
+  windows-smoke:
+    needs: windows
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            runner: windows-latest
+          - arch: ARM64
+            runner: windows-11-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-dist
+          path: dist
+
+      - name: Check the downloads against SHA256SUMS.txt
+        working-directory: dist
+        run: sha256sum -c SHA256SUMS.txt
+
+      - name: Install, start, quit and uninstall
+        shell: pwsh
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: tests/windows_smoke.ps1 -Setup "dist/IslesOfResistance-Setup-$env:ARCH.exe" -Zip "dist/IslesOfResistance-Windows-$env:ARCH.zip"
+
+  publish:
+    needs: [plan, windows, windows-smoke]
+    if: needs.plan.outputs.release == 'true' && needs.plan.outputs.publish == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ needs.plan.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-dist
+          path: dist
+
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="${TAG#v}"
+          COMMIT="$(git rev-parse HEAD)"
+          sed "s/{VERSION}/$VERSION/g" installer/release_notes.md > "$RUNNER_TEMP/notes.md"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            # Creates the tag at the tested commit.
+            gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --target "$COMMIT" \
+              --title "Isles of Resistance $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
+          fi

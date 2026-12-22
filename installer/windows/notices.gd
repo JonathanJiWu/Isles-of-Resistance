@@ -1,6 +1,7 @@
 extends SceneTree
 ## Writes THIRD-PARTY-NOTICES.txt for a release: the Godot Engine license,
 ## every third-party component compiled into the engine, and the font license.
+## Run it with the Godot version whose export templates make the release.
 ##   godot --headless -s installer/windows/notices.gd -- <out.txt> <OFL.txt>
 
 func _init() -> void:
@@ -29,6 +30,12 @@ func _init() -> void:
 			for line in part["copyright"]:
 				out.store_line("  Copyright: " + line)
 			out.store_line("  License: " + part["license"])
+	# Godot's Windows export templates link Mesa's shader compiler (for the Direct3D 12
+	# renderer), which the engine's own list leaves out. Its license is the Expat text below.
+	out.store_line("")
+	out.store_line("Mesa 3D Graphics Library (shader compiler, in the Windows builds)")
+	out.store_line("  Copyright: Intel Corporation, Valve Corporation, Collabora Ltd., Microsoft Corporation and other Mesa contributors")
+	out.store_line("  License: Expat")
 	var licenses := Engine.get_license_info()
 	var names := licenses.keys()
 	names.sort()

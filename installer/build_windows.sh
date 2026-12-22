@@ -9,7 +9,7 @@
 # usage: GODOT=/path/to/godot installer/build_windows.sh [version]
 #
 # Needs: Godot 4.4.1 with its export templates installed, makensis (NSIS 3),
-# Node.js 18+, zip and python3. Runs on Linux, macOS, or Windows with Git Bash.
+# Node.js 20+, zip and python3. Runs on Linux, macOS, or Windows with Git Bash.
 # The version defaults to application/config/version in project.godot.
 set -euo pipefail
 
@@ -18,6 +18,7 @@ WIN="$ROOT/installer/windows"
 BUILD="$ROOT/build"
 DIST="$ROOT/dist"
 GODOT="${GODOT:-godot}"
+GODOT_VERSION="${GODOT_VERSION:-4.4.1}"
 VERSION="${1:-$(sed -n 's/^config\/version="\(.*\)"$/\1/p' "$ROOT/project.godot")}"
 VERSION="${VERSION#v}"
 
@@ -28,21 +29,28 @@ die() { printf '\033[1;31merror:\033[0m %s\n' "$*" >&2; exit 1; }
 for tool in "$GODOT" makensis node npm zip python3; do
 	command -v "$tool" >/dev/null || die "'$tool' not found"
 done
+GODOT_FOUND="$("$GODOT" --version)"
+[[ "$GODOT_FOUND" == "$GODOT_VERSION".stable* ]] || die "needs Godot $GODOT_VERSION (found $GODOT_FOUND)"
+node -e 'process.exit(Number(process.versions.node.split(".")[0]) >= 20 ? 0 : 1)' || die "needs Node.js 20 or newer (found $(node --version))"
 
-say "Isles of Resistance $VERSION for Windows (Godot $("$GODOT" --version))"
+say "Isles of Resistance $VERSION for Windows (Godot $GODOT_FOUND)"
 rm -rf "$BUILD" "$DIST"
 mkdir -p "$BUILD" "$DIST"
 
 say "Installing the resource stamper"
-(cd "$WIN" && npm ci --no-audit --no-fund --loglevel=error)
+(cd "$WIN" && npm ci --ignore-scripts --no-audit --no-fund --loglevel=error)
 
 say "Importing project"
-"$GODOT" --headless --path "$ROOT" --import >/dev/null 2>&1 || true
+if ! "$GODOT" --headless --path "$ROOT" --import >"$BUILD/import.log" 2>&1; then
+	tail -40 "$BUILD/import.log"; die "importing the project failed"
+fi
 
 say "Writing license notices"
 "$GODOT" --headless --path "$ROOT" -s "$WIN/notices.gd" -- \
-	"$BUILD/THIRD-PARTY-NOTICES.txt" "$ROOT/Assets/fonts/OFL.txt" >/dev/null 2>&1
-grep -q "Godot Engine" "$BUILD/THIRD-PARTY-NOTICES.txt" || die "notices were not generated"
+	"$BUILD/THIRD-PARTY-NOTICES.txt" "$ROOT/Assets/fonts/OFL.txt" >"$BUILD/notices.log" 2>&1 || true
+for part in "Godot Engine" "Third-party components of the Godot Engine" "Mesa 3D Graphics Library" "SIL Open Font License"; do
+	grep -q "$part" "$BUILD/THIRD-PARTY-NOTICES.txt" 2>/dev/null || { cat "$BUILD/notices.log"; die "the license notices have no \"$part\" section"; }
+done
 
 build_arch() {
 	local arch="$1" archname="$2" preset="$3"
