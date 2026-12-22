@@ -11,6 +11,8 @@ What changed in each release of Isles of Resistance. The [release pages](https:/
 - Images in your own art folder are size-checked before they're decoded, and `art.json` values of the wrong type are ignored.
 - Quitting while the music is still being composed on first launch now closes at once (it could take over ten seconds), and the music files are checked when loaded.
 - Debrief links open only `https://` pages.
+- A save interrupted twice in a row (two crashes) keeps the newer copy as its backup instead of losing it.
+- Quitting no longer leaves audio objects behind (a warning in the engine's log).
 
 ### Fixed
 - Mission 6 could become unwinnable, or never end, when an earlier raid had destroyed a city its landing groups sail for. Landings now head for another surviving city, and the goal counts the groups that actually sailed.
@@ -23,12 +25,15 @@ What changed in each release of Isles of Resistance. The [release pages](https:/
 - Relocated sites slide into place, sinking landing groups fade out, a destroyed site's name disappears with it, and a music track can no longer go missing for a session.
 
 ### Added
+- The title screen and every menu and dialog work from the keyboard: <kbd>Tab</kbd> or the arrow keys to move, <kbd>Enter</kbd> to press, <kbd>Esc</kbd> to close, with a clear focus ring. A dialog that opens by itself waits for <kbd>Tab</kbd> or an arrow key, so pressing <kbd>Space</kbd> to skip a raid never chooses anything in it.
 - **Reduce flashing** setting: no explosion flashes or lightning, and hits tint gently instead of flashing.
 - <kbd>F11</kbd> or <kbd>Alt</kbd> + <kbd>Enter</kbd> toggle fullscreen anywhere.
 - Messages stay on screen long enough to read, unaffordable structures are dimmed, and missed bonus goals are marked.
 
 ### Build and release
-- Every release is installed, started and uninstalled on Windows x64 and ARM64 before it's published, and the Godot engine and export templates are checked against their published checksums.
+- Every release is installed, played with the scripted mouse-and-keyboard playtest, and uninstalled on Windows x64 and ARM64 before it's published, and the Godot engine and export templates are checked against their published checksums.
+- Code signing is ready to switch on: the build signs the game and installers with whatever signing command is configured (see the developer guide).
+- GitHub Actions are pinned to exact commits, with monthly Dependabot updates.
 - The license notices now include Mesa, which Godot's Windows builds contain.
 - The uninstaller's option to delete saved data now says it deletes your own art too.
 

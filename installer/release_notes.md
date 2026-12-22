@@ -1,4 +1,4 @@
-*Version 1.3.1 keeps the names on the map readable. Version 1.3 added the civilian side of the campaign: six people who live through the war you are fighting, from its first hour to forty days on.*
+*Version 1.4 makes saves and shared files safe, the game steadier, and every menu usable from the keyboard.*
 
 **Isles of Resistance** is a turn-based air defense game on a hex map. Defend an island against an adaptive AI air and missile campaign: place guns, radars and missile batteries, fly squadrons, ration interceptors and make hard calls. Play the **Campaign** in the Taiwan Strait, or the open **Skirmish** sandbox in a fictional archipelago.
 
@@ -18,24 +18,17 @@
 
 **Requirements:** 64-bit Windows 10 or 11, and a graphics card with OpenGL 3.3 or Direct3D 11. The game falls back to Direct3D 11 automatically when OpenGL isn't available, as on many ARM laptops. About 150 MB of free disk space.
 
-## What's new in 1.3.1
+## What's new in 1.4
 
-- **Names on the map stay readable.** Names of neighboring places no longer run into each other: on the campaign map, Keelung and the North-east Cable Landing used to read "KeNorth-east Cable Landing". A shop sign that would cover a name is left out, and names are drawn above the buildings, so Taipei and Taoyuan show in full. The same goes for Skirmish maps and the title screen.
+- **Safe to share saves and art.** Saves, settings, campaign progress and the Hall of Fame are now stored as plain data that is checked before the game uses it. In 1.3.1, a doctored save or settings file passed around online could run code or load files on your PC; both ways that could happen are closed. Pictures in your art folder are size-checked before they are opened.
+- **Saves that survive a crash.** Every save is written to a temporary file, checked, and only then swapped in, with the previous version kept as a backup. A damaged save now says so on the title screen instead of quietly disappearing.
+- **Play from the keyboard.** The title screen and every menu and dialog work with <kbd>Tab</kbd> or the arrow keys, <kbd>Enter</kbd> and <kbd>Esc</kbd>, with a clear focus ring. <kbd>F11</kbd> or <kbd>Alt</kbd> + <kbd>Enter</kbd> switches fullscreen. <kbd>Space</kbd> closes a hint or raid alert before it ends your turn.
+- **Reduce flashing.** A new setting leaves out explosion flashes and lightning, and hits tint gently instead of flashing bright.
+- **Fixed:** Mission 6 could become unwinnable, or never end, when an earlier raid had destroyed a city its landing groups were sailing for. A quick double tap of <kbd>Space</kbd> could skip a turn on slower PCs. Eight Intel Archive entries could never be opened. Quitting during the very first launch froze for about 13 seconds. Demolish could be armed and confirmed by one double-click, and volume changed with the mouse wheel wasn't saved.
+- **Smaller things:** messages stay on screen long enough to read, structures you can't afford are dimmed, missed bonus goals are marked, text contrast is higher, and the window can't be shrunk until panels overlap.
+- **Tested on Windows.** Every release is now installed, played with a scripted mouse-and-keyboard run, and uninstalled on both Intel/AMD and ARM Windows before it is published.
 
-Saves, campaign progress, the Hall of Fame and settings from 1.3 and 1.2 carry over.
-
-## What's new in 1.3
-
-- **Prologue: Before Dawn.** Seven short pages before Mission 1 follow six people through the war's first hour, from 03:51 to 04:40: a deckhand on a Keelung night boat, a convenience store clerk asked to stay open, an overnight radio host, a breakfast shop owner whose mother calls from Fujian to say it is only an exercise, a live-in caregiver getting the woman in her care down the stairs, and a student whose brother leaves for his reserve unit. It ends in the operations center, where Mission 1 begins.
-- **Calls from the cities.** The first time a city is hit in a mission, someone who lives there comes on the radio. There are at most two a mission, so they stay rare.
-- **On the island.** Every debrief includes a note from that mission's civilian, and it depends on how the mission went for them: spared, a win that still cost them something, or a loss.
-- **Epilogue: Forty Days.** Win the last mission to see the same people forty days on.
-- **Radio and news.** New radio calls in Missions 2 to 4, and news lines about schools, water limits, prescriptions, trains, hotlines for migrant workers, and families on both sides of the strait.
-- **Invented people, real cities.** Like everyone in the campaign, these six are invented. The cities they live in are the real ones on your map, and no landmark, brand or real person is named. How they were written is in [the people at home](https://github.com/JonathanJiWu/Isles-of-Resistance/blob/v{VERSION}/docs/CAMPAIGN.md#the-people-at-home).
-- **Your own art.** The prologue and the epilogue each have a picture you can replace, like every other image in the game. The [art guide](https://github.com/JonathanJiWu/Isles-of-Resistance/blob/v{VERSION}/docs/ART_GUIDE.md) has the briefs.
-- **Fixed:** the battle screen's panels, buttons and text use the game's own font and style instead of the engine's plain defaults. Campaign raid alerts name the mission instead of a Skirmish chapter. When a raid's approach is unknown, the campaign's intel panel no longer suggests research that only exists in Skirmish.
-
-Saves from 1.2 continue in 1.3: campaign progress, a mission or Skirmish game in progress, the Hall of Fame and settings all carry over. Already past Mission 1? **Prologue** on the mission list opens it, and once you have won the last mission, so does **Epilogue**. Coming from 1.1? The [1.2 release](https://github.com/JonathanJiWu/Isles-of-Resistance/releases/tag/v1.2.0) added the campaign itself.
+Saves, campaign progress, the Hall of Fame and settings from 1.3 carry over; they are converted on first launch and the old files are left in place. If you go back to 1.3.1 later, progress made in 1.4 won't show there. Coming from 1.2? The [1.3 release](https://github.com/JonathanJiWu/Isles-of-Resistance/releases/tag/v1.3.0) added the prologue, the calls from the cities and the epilogue.
 
 ## What's in the game
 

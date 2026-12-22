@@ -136,6 +136,7 @@ There is no ready-made download yet, but you can play from the source: install t
 | See what your defenses cover | <kbd>V</kbd> |
 | End your turn, or skip the raid | <kbd>Space</kbd> or <kbd>Enter</kbd> |
 | Help, or the mission briefing | <kbd>F1</kbd> |
+| Use menus without a mouse | <kbd>Tab</kbd> or the arrow keys, then <kbd>Enter</kbd> |
 | Menu | <kbd>Esc</kbd> |
 
 Every control is listed in the [game guide](docs/GAME_GUIDE.md#controls).
