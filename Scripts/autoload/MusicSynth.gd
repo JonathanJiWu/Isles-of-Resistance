@@ -15,6 +15,9 @@ const CHORDS := {
 	"Gm": [62, 67, 70], "A": [61, 64, 69],
 }
 const ROOTS := {"Dm": 38, "Bb": 34, "F": 41, "C": 36, "Gm": 43, "A": 33}
+## Tempo (bpm) and length (bars) of each cue. A cue's length in samples follows from these, so a
+## cached copy can be checked against it (see loop_samples and Audio._load_cached).
+const TEMPO := {"theme": [84.0, 16], "planning": [70.0, 8], "battle": [132.0, 16]}
 
 var dry := PackedFloat32Array()
 var wet := PackedFloat32Array()
@@ -24,6 +27,8 @@ var saw := PackedFloat32Array()
 var soft := PackedFloat32Array()
 var bpm := 120.0
 var loop_len := 0
+var _stop := false
+var _stop_lock := Mutex.new()
 
 
 func _init(seed_value: int = 7) -> void:
@@ -34,6 +39,27 @@ func _init(seed_value: int = 7) -> void:
 		h_saw.append(1.0 / k)
 	saw = _table(h_saw)
 	soft = _table([1.0, 0.35, 0.12, 0.05])
+
+
+## Asks a render running on another thread to give up at its next check (between bars and
+## between the long mixdown passes); render() then returns an empty result.
+func request_stop() -> void:
+	_stop_lock.lock()
+	_stop = true
+	_stop_lock.unlock()
+
+
+func stopped() -> bool:
+	_stop_lock.lock()
+	var s := _stop
+	_stop_lock.unlock()
+	return s
+
+
+## How many samples a cue's seamless loop has (the same sum begin() does).
+static func loop_samples(track: String) -> int:
+	var t: Array = TEMPO[track]
+	return int(int(t[1]) * 4 * (60.0 / float(t[0])) * SR)
 
 
 func _table(harmonics: Array) -> PackedFloat32Array:
@@ -313,6 +339,8 @@ func _reverb(x: PackedFloat32Array) -> PackedFloat32Array:
 	var out := PackedFloat32Array()
 	out.resize(n)
 	for d in [557, 593, 641, 677]:
+		if stopped():
+			return out
 		var buf := PackedFloat32Array()
 		buf.resize(d)
 		var idx := 0
@@ -326,6 +354,8 @@ func _reverb(x: PackedFloat32Array) -> PackedFloat32Array:
 			if idx == d:
 				idx = 0
 	for d in [223, 79]:
+		if stopped():
+			return out
 		var buf := PackedFloat32Array()
 		buf.resize(d)
 		var idx := 0
@@ -345,6 +375,8 @@ func _reverb(x: PackedFloat32Array) -> PackedFloat32Array:
 ## Mixes dry + reverb, folds the tail into the loop start (seamless loop), limits and normalises.
 func finish(level: float = 0.85) -> PackedFloat32Array:
 	var rev := _reverb(wet)
+	if stopped():
+		return PackedFloat32Array()
 	var total := dry.size()
 	var out := PackedFloat32Array()
 	out.resize(total)
@@ -379,21 +411,24 @@ static func to_pcm16(samples: PackedFloat32Array) -> PackedByteArray:
 # --------------------------------------------------------------------------------------------
 
 func render(track: String) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
 	match track:
 		"theme":
-			return _theme()
+			out = _theme()
 		"planning":
-			return _planning()
+			out = _planning()
 		"battle":
-			return _battle()
-	return PackedFloat32Array()
+			out = _battle()
+	return PackedFloat32Array() if stopped() else out
 
 
 func _theme() -> PackedFloat32Array:
-	begin(84.0, 16)
+	begin(TEMPO["theme"][0], TEMPO["theme"][1])
 	var prog := ["Dm", "Bb", "F", "C", "Dm", "Bb", "Gm", "A", "Bb", "F", "C", "Dm", "Bb", "F", "Gm", "A"]
 	var arp := [0, 1, 2, 3, 2, 1, 3, 2]
 	for b in prog.size():
+		if stopped():
+			return PackedFloat32Array()
 		var ch: Array = CHORDS[prog[b]]
 		var root: int = ROOTS[prog[b]]
 		var t0 := at(b * 4.0)
@@ -429,10 +464,12 @@ func _theme() -> PackedFloat32Array:
 
 
 func _planning() -> PackedFloat32Array:
-	begin(70.0, 8)
+	begin(TEMPO["planning"][0], TEMPO["planning"][1])
 	var prog := ["Dm", "Bb", "F", "C", "Gm", "Bb", "Dm", "A"]
 	var pattern := [[0.0, 0], [1.5, 2], [2.0, 1], [3.0, 3]]
 	for b in prog.size():
+		if stopped():
+			return PackedFloat32Array()
 		var ch: Array = CHORDS[prog[b]]
 		var root: int = ROOTS[prog[b]]
 		var t0 := at(b * 4.0)
@@ -451,10 +488,12 @@ func _planning() -> PackedFloat32Array:
 
 
 func _battle() -> PackedFloat32Array:
-	begin(132.0, 16)
+	begin(TEMPO["battle"][0], TEMPO["battle"][1])
 	var prog := ["Dm", "Dm", "Bb", "C", "Dm", "Dm", "Gm", "A", "Bb", "C", "Dm", "Dm", "Gm", "Bb", "A", "A"]
 	var bass_pat := [0, 0, 12, 0, 7, 0, 12, 7]
 	for b in prog.size():
+		if stopped():
+			return PackedFloat32Array()
 		var ch: Array = CHORDS[prog[b]]
 		var root: int = ROOTS[prog[b]]
 		var t0 := at(b * 4.0)

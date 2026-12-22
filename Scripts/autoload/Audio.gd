@@ -18,6 +18,7 @@ var _music_tweens := {}
 var _wanted := ""
 var _current := ""
 var _tasks: Array = []
+var _synths := {}         # cue -> MusicSynth still rendering, so quitting can stop it
 var _mutex := Mutex.new()
 var _rendered := {}
 
@@ -37,6 +38,7 @@ func _ready() -> void:
 		add_child(mp)
 		_music_players[t] = mp
 	_build_sounds()
+	_remove_stale_caches()
 	var missing: Array = []
 	for t in TRACKS:
 		var cached := _load_cached(t)
@@ -46,7 +48,9 @@ func _ready() -> void:
 			_install(t, cached)
 	# Render missing cues in parallel; each finishes independently.
 	for t in missing:
-		_tasks.append(WorkerThreadPool.add_task(_render_track.bind(t)))
+		var synth := MusicSynth.new(TRACKS.find(t) * 101 + 7)
+		_synths[t] = synth
+		_tasks.append(WorkerThreadPool.add_task(_render_track.bind(t, synth)))
 
 
 func _process(_delta: float) -> void:
@@ -58,17 +62,22 @@ func _process(_delta: float) -> void:
 	_mutex.unlock()
 	for t in done:
 		_install(t, done[t])
-		_save_cached(t, done[t])
+		_synths.erase(t)
 	for id in _tasks.duplicate():
 		if WorkerThreadPool.is_task_completed(id):
 			WorkerThreadPool.wait_for_task_completion(id)
 			_tasks.erase(id)
 
 
+## Quitting while music is still rendering (the first launch) stops the renders instead of
+## waiting for them: a cue that already finished has been saved by its worker.
 func _exit_tree() -> void:
+	for s in _synths.values():
+		s.request_stop()
 	for id in _tasks:
 		WorkerThreadPool.wait_for_task_completion(id)
 	_tasks.clear()
+	_synths.clear()
 
 
 func play(sound_name: String, volume_db: float = 0.0, pitch_var: float = 0.06) -> void:
@@ -152,9 +161,13 @@ func _install(track: String, pcm: PackedByteArray) -> void:
 		_apply_music(2.5)
 
 
-func _render_track(track: String) -> void:
-	var synth := MusicSynth.new(TRACKS.find(track) * 101 + 7)
-	var pcm := MusicSynth.to_pcm16(synth.render(track))
+func _render_track(track: String, synth: MusicSynth) -> void:
+	var samples := synth.render(track)
+	if synth.stopped():
+		return
+	var pcm := MusicSynth.to_pcm16(samples)
+	# Saved here on the worker, so a finished cue is kept even if the game quits right after.
+	_save_cached(track, pcm)
 	_mutex.lock()
 	_rendered[track] = pcm
 	_mutex.unlock()
@@ -165,22 +178,46 @@ func _cache_path(track: String) -> String:
 
 
 func _load_cached(track: String) -> PackedByteArray:
-	var path := _cache_path(track)
-	if not FileAccess.file_exists(path):
-		return PackedByteArray()
-	var f := FileAccess.open(path, FileAccess.READ)
-	if f == null:
-		return PackedByteArray()
-	var data := f.get_buffer(f.get_length())
-	f.close()
-	return data if data.size() > 1000 else PackedByteArray()
+	return read_cue(_cache_path(track), MusicSynth.loop_samples(track) * 2)
 
 
 func _save_cached(track: String, pcm: PackedByteArray) -> void:
-	var f := FileAccess.open(_cache_path(track), FileAccess.WRITE)
-	if f != null:
-		f.store_buffer(pcm)
-		f.close()
+	write_cue(_cache_path(track), pcm)
+
+
+## A cached cue, or an empty array when there is none or it is not exactly the expected length
+## (a damaged or foreign file): the cue is then rendered again.
+static func read_cue(path: String, expected: int) -> PackedByteArray:
+	if not FileAccess.file_exists(path):
+		return PackedByteArray()
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null or f.get_length() != expected:
+		return PackedByteArray()
+	var data := f.get_buffer(expected)
+	f.close()
+	return data if data.size() == expected else PackedByteArray()
+
+
+## Writes a cue to a temporary file and renames it into place, so a crash mid-write never leaves
+## a damaged cache behind. Safe to call from a worker thread.
+static func write_cue(path: String, pcm: PackedByteArray) -> bool:
+	var f := FileAccess.open(path + ".tmp", FileAccess.WRITE)
+	if f == null:
+		return false
+	f.store_buffer(pcm)
+	f.close()
+	var dir := DirAccess.open(path.get_base_dir())
+	return dir != null and dir.rename(path.get_file() + ".tmp", path.get_file()) == OK
+
+
+## Removes caches from older music versions and temporary files a crash may have left.
+func _remove_stale_caches() -> void:
+	var dir := DirAccess.open("user://")
+	if dir == null:
+		return
+	for f in dir.get_files():
+		if f.begins_with("music_v") and (f.ends_with(".tmp") or (f.ends_with(".pcm") and not f.begins_with("music_v%d_" % MUSIC_VERSION))):
+			dir.remove(f)
 
 
 # --------------------------------------------------------------------------------------------

@@ -25,6 +25,7 @@ func _init() -> void:
 	test_art_framework()
 	test_taiwan_map()
 	test_label_layout()
+	test_music_cache()
 	test_story_campaign()
 	test_civilian_story()
 	test_full_campaigns()
@@ -1425,6 +1426,44 @@ func test_civilian_story() -> void:
 	co.brownout_turns = 3
 	check(MissionRules.home_note(co).get("key", "") == "hit" and MissionRules.home_note(co)["speaker"] == "caregiver", "Cut Off with rolling blackouts: the battery run")
 	print("    %d checks" % (checks - c0))
+
+
+func test_music_cache() -> void:
+	print("Music cache")
+	var audio_script = load("res://Scripts/autoload/Audio.gd")
+	# A cue's length follows from its tempo, the same sum begin() does, so a cache can be checked.
+	for t in audio_script.TRACKS:
+		var s := MusicSynth.new(1)
+		s.begin(MusicSynth.TEMPO[t][0], MusicSynth.TEMPO[t][1])
+		check(s.loop_len == MusicSynth.loop_samples(t), "%s: the cache length the game expects matches the synthesizer (%d samples)" % [t, s.loop_len])
+	# Quitting on the first launch stops a render instead of waiting for it.
+	var synth := MusicSynth.new(7)
+	var result := [null]
+	var task := WorkerThreadPool.add_task(func(): result[0] = synth.render("theme"))
+	OS.delay_msec(200)
+	var t0 := Time.get_ticks_msec()
+	synth.request_stop()
+	WorkerThreadPool.wait_for_task_completion(task)
+	var waited := Time.get_ticks_msec() - t0
+	check(waited < 3000 and result[0] is PackedFloat32Array and (result[0] as PackedFloat32Array).is_empty(), "a render asked to stop gives up and returns nothing (%d ms)" % waited)
+	# The cache file: written whole or not at all, and rejected unless it is exactly the right length.
+	var dir := "user://_test_music"
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir))
+	var path := dir + "/cue.pcm"
+	var pcm := PackedByteArray()
+	pcm.resize(4000)
+	pcm.fill(7)
+	check(audio_script.write_cue(path, pcm), "a cue is written")
+	check(not FileAccess.file_exists(path + ".tmp"), "no temporary file is left behind")
+	check(audio_script.read_cue(path, 4000) == pcm, "it reads back intact")
+	check(audio_script.read_cue(path, 6000).is_empty(), "a cue of the wrong length is rejected, so it is rendered again")
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	f.store_buffer(pcm.slice(0, 1500))
+	f.close()
+	check(audio_script.read_cue(path, 4000).is_empty(), "a truncated cue is rejected")
+	check(audio_script.read_cue(dir + "/missing.pcm", 4000).is_empty(), "a missing cue reads as none")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(dir))
 
 
 func test_label_layout() -> void:
