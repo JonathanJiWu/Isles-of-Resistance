@@ -2436,6 +2436,23 @@ func to_dict() -> Dictionary:
 	}
 
 
+## The mission a save belongs to, rebuilt from the game's own data by its id. The saved copy's
+## text and links are never used: a save file can be edited, and that text is shown as rich text
+## and its links are opened. (This also gives older saves the current mission content.)
+static func mission_from_save(saved) -> Dictionary:
+	if typeof(saved) != TYPE_DICTIONARY:
+		return {}
+	var m := {}
+	var mid = saved.get("id", "")
+	if typeof(mid) == TYPE_STRING and mid != "":
+		m = Missions.config(mid)
+	elif saved.get("map", "") == "taiwan":
+		m = {"map": "taiwan"}
+	if m.get("map", "") == "taiwan":
+		m["foundry"] = TaiwanMap.FOUNDRY
+	return m
+
+
 static func from_dict(d: Dictionary) -> GameState:
 	if d.get("version", 0) != SAVE_VERSION:
 		return null
@@ -2444,7 +2461,7 @@ static func from_dict(d: Dictionary) -> GameState:
 	st.difficulty = d["difficulty"]
 	st.width = d["width"]
 	st.threat_west = d.get("threat_west", false)
-	st.mission = d.get("mission", {})
+	st.mission = mission_from_save(d.get("mission", {}))
 	Defs.real = not st.mission.is_empty()
 	st.height = d["height"]
 	st.tiles = d["tiles"]

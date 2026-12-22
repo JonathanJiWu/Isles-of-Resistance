@@ -2,9 +2,13 @@ extends Node
 ## Cross-scene session data: how the next game should start, save games and high scores.
 
 ## Tests pass "-- --sandbox" so they never touch the player's real save or Hall of Fame.
-var SAVE_PATH := "user://sandbox_savegame.dat" if OS.get_cmdline_user_args().has("--sandbox") else "user://savegame.dat"
-var SCORES_PATH := "user://sandbox_highscores.cfg" if OS.get_cmdline_user_args().has("--sandbox") else "user://highscores.cfg"
-var CAMPAIGN_PATH := "user://sandbox_campaign.cfg" if OS.get_cmdline_user_args().has("--sandbox") else "user://campaign.cfg"
+var _prefix := "user://sandbox_" if OS.get_cmdline_user_args().has("--sandbox") else "user://"
+var SAVE_PATH := _prefix + "savegame.dat"
+var SCORES_PATH := _prefix + "highscores.json"
+var CAMPAIGN_PATH := _prefix + "campaign.json"
+## The same data as ConfigFiles, from version 1.3 and older: migrated once, never written again.
+var LEGACY_SCORES := _prefix + "highscores.cfg"
+var LEGACY_CAMPAIGN := _prefix + "campaign.cfg"
 const MAX_SCORES := 8
 
 var pending := {"mode": "new", "seed": 0, "difficulty": "veteran"}
@@ -36,32 +40,39 @@ func to_menu() -> void:
 	Transition.go("res://Scenes/Main.tscn")
 
 
+## True when there is a saved game, readable or not (see save_unreadable).
 func has_save() -> bool:
-	return FileAccess.file_exists(SAVE_PATH)
+	return SafeFile.any_exists(SAVE_PATH)
 
 
+## True when a saved game exists but none of its copies can be read.
+func save_unreadable() -> bool:
+	return has_save() and load_game() == null
+
+
+## Saves the game; false if it could not be written (the previous save is then kept).
 func save_game(st: GameState) -> bool:
 	if st == null or st.result != "":
 		return false
-	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
-	if f == null:
-		return false
-	f.store_var(st.to_dict())
-	f.close()
-	return true
+	return SafeFile.write_bytes(SAVE_PATH, SaveData.encode(st.to_dict()))
 
 
+## The saved game, from the newest copy that reads back sound; null if none does.
 func load_game() -> GameState:
-	if not has_save():
+	for path in SafeFile.candidates(SAVE_PATH):
+		var st := _read_save(path)
+		if st != null:
+			return st
+	return null
+
+
+## One save file, decoded without objects, checked (SaveData.problem) and with its text cleaned
+## of markup (SaveData.clean) before GameState is built from it.
+func _read_save(path: String) -> GameState:
+	var d = SaveData.decode(SafeFile.read_bytes(path, SafeFile.MAX_SAVE))
+	if d == null or SaveData.problem(d) != "":
 		return null
-	var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
-	if f == null:
-		return null
-	var d = f.get_var(false)
-	f.close()
-	if typeof(d) != TYPE_DICTIONARY:
-		return null
-	return GameState.from_dict(d)
+	return GameState.from_dict(SaveData.clean(d))
 
 
 func save_summary() -> Dictionary:
@@ -76,15 +87,41 @@ func save_summary() -> Dictionary:
 
 
 func delete_save() -> void:
-	if has_save():
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
+	SafeFile.remove(SAVE_PATH)
 
 
+## The Hall of Fame, best first. Entries that don't look like scores are dropped.
 func highscores() -> Array:
-	var cfg := ConfigFile.new()
-	if cfg.load(SCORES_PATH) != OK:
+	var raw = _read_json(SCORES_PATH)
+	if raw == null:
+		var cfg := SafeFile.read_legacy_cfg(LEGACY_SCORES)
+		raw = {"scores": cfg.get_value("scores", "list", [])} if cfg != null else {}
+	var list: Array = []
+	var scores = raw.get("scores", []) if typeof(raw) == TYPE_DICTIONARY else []
+	if typeof(scores) != TYPE_ARRAY:
 		return []
-	return cfg.get_value("scores", "list", [])
+	for e in scores:
+		var clean := _clean_score(e)
+		if not clean.is_empty():
+			list.append(clean)
+	list.sort_custom(func(a, b): return a["score"] > b["score"])
+	return list.slice(0, MAX_SCORES)
+
+
+static func _clean_score(e) -> Dictionary:
+	if typeof(e) != TYPE_DICTIONARY:
+		return {}
+	for k in ["score", "turn", "seed"]:
+		if not (typeof(e.get(k)) in [TYPE_INT, TYPE_FLOAT]):
+			return {}
+	if not ["victory", "defeat"].has(e.get("result")) or not Defs.DIFFICULTY.has(e.get("difficulty")):
+		return {}
+	var waves := String(e.get("waves", ""))
+	var date := String(e.get("date", ""))
+	if not RegEx.create_from_string("^[0-9]{1,3}/[0-9]{1,3}$").search(waves) or not RegEx.create_from_string("^[0-9-]{0,10}$").search(date):
+		return {}
+	return {"score": int(e["score"]), "result": e["result"], "difficulty": e["difficulty"], "turn": int(e["turn"]),
+		"waves": waves, "date": date, "seed": int(e["seed"])}
 
 
 ## Records a finished campaign. Returns its rank (0-based) or -1 if it did not place.
@@ -103,29 +140,67 @@ func add_score(st: GameState) -> int:
 		list.resize(MAX_SCORES)
 	if rank >= MAX_SCORES:
 		rank = -1
-	var cfg := ConfigFile.new()
-	cfg.set_value("scores", "list", list)
-	cfg.save(SCORES_PATH)
+	SafeFile.write_json(SCORES_PATH, {"scores": list})
 	return rank
+
+
+## JSON from the newest sound copy of a file. A file that exists but can't be read is put aside
+## (SafeFile.set_aside) so the next write starts fresh without destroying it.
+func _read_json(path: String) -> Variant:
+	for p in SafeFile.candidates(path):
+		var v = SafeFile.read_json(p)
+		if typeof(v) == TYPE_DICTIONARY:
+			return v
+	SafeFile.set_aside(path)
+	return null
 
 
 # --------------------------------------------------------------------------------------------
 # Story campaign progress
 # --------------------------------------------------------------------------------------------
 
-## {mission id: {"done": bool, "stars": int, "score": int, "attempts": int}}
+## {mission id: {"done": bool, "stars": int, "score": int, "attempts": int, "bonus": [int]}}
 func campaign_progress() -> Dictionary:
-	var cfg := ConfigFile.new()
-	if cfg.load(CAMPAIGN_PATH) != OK:
-		return {}
-	var d = cfg.get_value("campaign", "missions", {})
-	return d if typeof(d) == TYPE_DICTIONARY else {}
+	return _campaign_data()["missions"]
 
 
-## Records a finished mission, keeping the best stars and score.
-func record_mission(id: String, won: bool, stars: int, score: int, bonus: Array = []) -> void:
-	var cfg := _campaign_cfg()
-	var all := campaign_progress()
+## The campaign file, checked: {"missions": {...}, "story_seen": [...]}. A 1.3 campaign.cfg is
+## read once (safely) when there is no campaign.json yet.
+func _campaign_data() -> Dictionary:
+	var raw = _read_json(CAMPAIGN_PATH)
+	if raw == null:
+		var cfg := SafeFile.read_legacy_cfg(LEGACY_CAMPAIGN)
+		raw = {"missions": cfg.get_value("campaign", "missions", {}), "story_seen": cfg.get_value("story", "seen", [])} if cfg != null else {}
+	var out := {"missions": {}, "story_seen": []}
+	var missions = raw.get("missions", {})
+	if typeof(missions) == TYPE_DICTIONARY:
+		for id in missions:
+			var r = missions[id]
+			if not Missions.ORDER.has(id) or typeof(r) != TYPE_DICTIONARY:
+				continue
+			var bonus: Array = []
+			for b in (r.get("bonus", []) if typeof(r.get("bonus", [])) == TYPE_ARRAY else []):
+				if typeof(b) in [TYPE_INT, TYPE_FLOAT] and int(b) >= 0 and int(b) < 8 and not bonus.has(int(b)):
+					bonus.append(int(b))
+			bonus.sort()
+			out["missions"][id] = {"done": r.get("done", false) == true, "stars": clampi(_int(r.get("stars")), 0, 3),
+				"score": maxi(_int(r.get("score")), 0), "attempts": maxi(_int(r.get("attempts")), 0), "bonus": bonus}
+	var seen = raw.get("story_seen", [])
+	if typeof(seen) == TYPE_ARRAY:
+		for k in seen:
+			if k in ["prologue", "epilogue"] and not out["story_seen"].has(k):
+				out["story_seen"].append(k)
+	return out
+
+
+static func _int(v) -> int:
+	return int(v) if typeof(v) in [TYPE_INT, TYPE_FLOAT] else 0
+
+
+## Records a finished mission, keeping the best stars and score. False if it could not be saved.
+func record_mission(id: String, won: bool, stars: int, score: int, bonus: Array = []) -> bool:
+	var data := _campaign_data()
+	var all: Dictionary = data["missions"]
 	var rec: Dictionary = all.get(id, {"done": false, "stars": 0, "score": 0, "attempts": 0})
 	rec["attempts"] = int(rec.get("attempts", 0)) + 1
 	if won:
@@ -142,34 +217,20 @@ func record_mission(id: String, won: bool, stars: int, score: int, bonus: Array 
 		# A star stays earned: bonus goals met in different winning runs all count.
 		rec["stars"] = maxi(int(rec["stars"]), 1 + met.size())
 	all[id] = rec
-	cfg.set_value("campaign", "missions", all)
-	cfg.save(CAMPAIGN_PATH)
-
-
-## The campaign file as it is on disk (missions and story pages read), or an empty one.
-func _campaign_cfg() -> ConfigFile:
-	var cfg := ConfigFile.new()
-	if cfg.load(CAMPAIGN_PATH) != OK:
-		cfg = ConfigFile.new()
-	return cfg
+	return SafeFile.write_json(CAMPAIGN_PATH, data)
 
 
 ## Whether the player has been shown a story page set ("prologue", "epilogue").
 func story_seen(key: String) -> bool:
-	var seen = _campaign_cfg().get_value("story", "seen", [])
-	return typeof(seen) == TYPE_ARRAY and seen.has(key)
+	return _campaign_data()["story_seen"].has(key)
 
 
 func mark_story_seen(key: String) -> void:
-	if story_seen(key):
+	var data := _campaign_data()
+	if data["story_seen"].has(key):
 		return
-	var cfg := _campaign_cfg()
-	var seen = cfg.get_value("story", "seen", [])
-	if typeof(seen) != TYPE_ARRAY:
-		seen = []
-	seen.append(key)
-	cfg.set_value("story", "seen", seen)
-	cfg.save(CAMPAIGN_PATH)
+	data["story_seen"].append(key)
+	SafeFile.write_json(CAMPAIGN_PATH, data)
 
 
 ## True once the last mission has been won.
@@ -187,6 +248,8 @@ func mission_unlocked(id: String) -> bool:
 	return bool(campaign_progress().get(Missions.ORDER[i - 1], {}).get("done", false))
 
 
+## Forgets all campaign progress, including a 1.3 campaign.cfg that would otherwise be migrated.
 func reset_campaign() -> void:
-	if FileAccess.file_exists(CAMPAIGN_PATH):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(CAMPAIGN_PATH))
+	SafeFile.remove(CAMPAIGN_PATH)
+	if FileAccess.file_exists(LEGACY_CAMPAIGN):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(LEGACY_CAMPAIGN))

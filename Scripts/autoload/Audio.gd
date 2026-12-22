@@ -69,6 +69,11 @@ func _process(_delta: float) -> void:
 			_tasks.erase(id)
 
 
+## True once every music cue is ready (on the first launch they render in the background).
+func all_music_ready() -> bool:
+	return _tasks.is_empty()
+
+
 ## Quitting while music is still rendering (the first launch) stops the renders instead of
 ## waiting for them: a cue that already finished has been saved by its worker.
 func _exit_tree() -> void:

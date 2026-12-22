@@ -37,7 +37,11 @@ func _init(st: GameState) -> void:
 	body.add_theme_font_size_override("normal_font_size", 14)
 	body.add_theme_font_size_override("bold_font_size", 14)
 	body.add_theme_font_size_override("italics_font_size", 14)
-	body.meta_clicked.connect(func(meta): OS.shell_open(str(meta)))
+	# Only web links open, and they come from the game's own mission data (GameState.mission_from_save).
+	body.meta_clicked.connect(func(meta):
+		var url := str(meta)
+		if url.begins_with("https://"):
+			OS.shell_open(url))
 	var parts: Array = []
 	parts.append("[font_size=15]%s[/font_size]" % m.get("debrief_win" if win else "debrief_loss", ""))
 	if not win:

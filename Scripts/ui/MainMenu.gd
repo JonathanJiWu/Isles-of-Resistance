@@ -263,6 +263,13 @@ func _build_ui() -> void:
 			var l := UITheme.label(what, 12, UITheme.TEXT_DIM)
 			_menu_box.add_child(cb)
 			_menu_box.add_child(l)
+		else:
+			# A save exists but no copy of it reads back sound: say so rather than hide it.
+			var cb := _menu_button("Continue", func(): pass)
+			cb.disabled = true
+			cb.tooltip_text = "This saved game is damaged or was made by an incompatible version."
+			_menu_box.add_child(cb)
+			_menu_box.add_child(UITheme.label("The saved game can't be read. Starting a new game replaces it.", 12, Defs.WARN))
 	var camp := _menu_button("Campaign", func(): _open(CampaignPanel.new()))
 	camp.tooltip_text = "Defend Taiwan: six short missions, from the first drone incursions to the crossing. Each one adds a few new tools, so it is the best place to start."
 	_menu_box.add_child(camp)

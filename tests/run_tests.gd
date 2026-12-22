@@ -26,6 +26,7 @@ func _init() -> void:
 	test_taiwan_map()
 	test_label_layout()
 	test_music_cache()
+	test_safe_saves()
 	test_story_campaign()
 	test_civilian_story()
 	test_full_campaigns()
@@ -1426,6 +1427,89 @@ func test_civilian_story() -> void:
 	co.brownout_turns = 3
 	check(MissionRules.home_note(co).get("key", "") == "hit" and MissionRules.home_note(co)["speaker"] == "caregiver", "Cut Off with rolling blackouts: the battery run")
 	print("    %d checks" % (checks - c0))
+
+
+func test_safe_saves() -> void:
+	print("Saves, settings and untrusted files")
+	var dir := "user://_test_files"
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir))
+	var p := dir + "/f.json"
+	# Writes go through a temporary file and keep the previous version.
+	check(SafeFile.write_json(p, {"v": 1}) and SafeFile.write_json(p, {"v": 2}), "two saves in a row succeed")
+	check(int(SafeFile.read_json(p)["v"]) == 2 and int(SafeFile.read_json(p + ".bak")["v"]) == 1, "the new file is in place and the previous one is kept")
+	check(not FileAccess.file_exists(p + ".tmp"), "no temporary file is left behind")
+	# A file damaged mid-write: readers fall back to the last good copy.
+	var f := FileAccess.open(p, FileAccess.WRITE)
+	f.store_string("{\"v\": 3")
+	f.close()
+	var found = null
+	for c in SafeFile.candidates(p):
+		var v = SafeFile.read_json(c)
+		if typeof(v) == TYPE_DICTIONARY:
+			found = v
+			break
+	check(found != null and int(found["v"]) == 1, "a truncated file falls back to the previous copy")
+	check(SafeFile.read_bytes(p + ".bak", 3).is_empty(), "a file over the size limit is not read")
+	SafeFile.set_aside(p)
+	check(not FileAccess.file_exists(p) and FileAccess.file_exists(p + ".unreadable"), "an unreadable file is put aside, not overwritten")
+	# Settings, progress and scores used to be ConfigFiles, whose syntax can build objects and run code.
+	var lp := dir + "/legacy.cfg"
+	f = FileAccess.open(lp, FileAccess.WRITE)
+	f.store_string("[audio]\n\nmaster=Object(RefCounted,\"script\":null)\n")
+	f.close()
+	check(SafeFile.read_legacy_cfg(lp) == null, "an old settings file that constructs objects is refused unparsed")
+	f = FileAccess.open(lp, FileAccess.WRITE)
+	f.store_string("[audio]\n\nmaster=0.4\n")
+	f.close()
+	var cfg := SafeFile.read_legacy_cfg(lp)
+	check(cfg != null and is_equal_approx(float(cfg.get_value("audio", "master")), 0.4), "a plain old settings file still migrates")
+	for fn in DirAccess.get_files_at(ProjectSettings.globalize_path(dir)):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(dir + "/" + fn))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(dir))
+	# A save's text is shown as rich text: only plain formatting survives.
+	check(SaveData.clean_markup("Report [img]user://x.tres[/img] ends") == "Report user://x.tres ends", "an [img] tag in save text is removed")
+	check(SaveData.clean_markup("[url=C:/Windows/System32/calc.exe]source[/url]") == "source", "a link in save text is removed")
+	check(SaveData.clean_markup("[font=user://f.tres]x[dropcap font=user://g.tres]y[/dropcap]") == "xy", "font tags in save text are removed")
+	check(SaveData.clean_markup("[b]Hold[/b] the [color=#ff8a8a]line[/color] [i]now[/i]") == "[b]Hold[/b] the [color=#ff8a8a]line[/color] [i]now[/i]", "plain formatting is kept")
+	check(not SaveData.clean_markup("[[b]img]user://x[/img]").contains("[img"), "a tag can't be smuggled through a nested bracket")
+	check(SaveData.clean_markup("[color=user://x]y[/color]") == "y[/color]", "a formatting tag with a strange value is removed")
+	var deep: Dictionary = SaveData.clean({"a": ["[img]p[/img]", {"b": "[url=x]y[/url]"}], "n": 3})
+	check(deep["a"][0] == "p" and deep["a"][1]["b"] == "y" and deep["n"] == 3, "every string in a save is cleaned")
+	# Save structure and framing.
+	var sk := GameState.create(4242, "veteran")
+	var ms := GameState.create(1606, "regular", Missions.config("hold"))
+	var b1 := TestBot.new(3)
+	for t in 5:
+		b1.play_turn(sk)
+		sk.end_turn()
+		b1.play_turn(ms)
+		ms.end_turn()
+	check(SaveData.problem(sk.to_dict()) == "" and SaveData.problem(ms.to_dict()) == "", "real saves pass the checks (%s)" % [SaveData.problem(sk.to_dict()) + SaveData.problem(ms.to_dict())])
+	var bad := {
+		"missing tiles": func(d): d.erase("tiles"),
+		"a turn that is text": func(d): d["turn"] = "9",
+		"an unknown difficulty": func(d): d["difficulty"] = "godmode",
+		"an unknown mission": func(d): d["mission"] = {"id": "nope"},
+		"a structure of no known kind": func(d): d["structures"].values()[0]["kind"] = "nuke",
+		"a huge map": func(d): d["width"] = 100000,
+		"another version": func(d): d["version"] = 99,
+	}
+	for what in bad:
+		var d: Dictionary = sk.to_dict().duplicate(true)
+		bad[what].call(d)
+		check(SaveData.problem(d) != "", "a save with %s is rejected" % what)
+	var bytes := SaveData.encode(sk.to_dict())
+	check(SaveData.decode(bytes) is Dictionary, "a save file decodes")
+	var lie := bytes.duplicate()
+	lie.encode_u32(0, 0xFFFFFFF0)
+	check(SaveData.decode(lie) == null and SaveData.decode(bytes.slice(0, 6)) == null, "a save whose declared length is wrong is rejected before anything is allocated")
+	# A save's mission (text, links) comes from the game's data, never from the file.
+	var md: Dictionary = ms.to_dict().duplicate(true)
+	md["mission"]["title"] = "Injected"
+	md["mission"]["debrief_win"] = "[img]user://x.tres[/img]"
+	var back := GameState.from_dict(md)
+	check(back.mission["title"] == Missions.MISSIONS["hold"]["title"] and back.mission["debrief_win"] == Missions.MISSIONS["hold"]["debrief_win"], "a save's mission text is rebuilt from the game, not read from the file")
+	check(GameState.from_dict(ms.to_dict()).mission == ms.mission and GameState.from_dict(sk.to_dict()).mission.is_empty(), "the rebuilt mission is the one the game started with")
 
 
 func test_music_cache() -> void:

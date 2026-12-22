@@ -59,10 +59,16 @@ var tutorial: TutorialCoach
 
 
 func _ready() -> void:
-	_build_scene()
 	var p: Dictionary = Session.pending
 	if p.get("mode", "new") == "load":
 		state = Session.load_game()
+		if state == null:
+			# Never start a different game over a save that couldn't be read: the menu explains it.
+			set_process(false)
+			set_process_unhandled_input(false)
+			get_tree().change_scene_to_file.call_deferred("res://Scenes/Main.tscn")
+			return
+	_build_scene()
 	if state == null:
 		var sd: int = p.get("seed", 0)
 		if sd == 0:
@@ -99,7 +105,7 @@ func _ready() -> void:
 		cam.center_on(Hex.to_pixel(state.mission_cell(focus)), true)
 	hud.show_selection(Hex.INVALID)
 	hud.banner("TURN %d" % state.turn, UITheme.ACCENT, 1.2)
-	Session.save_game(state)
+	_save_now()
 	Audio.music("planning")
 	if not state.mission.is_empty():
 		hud.banner(("%s · %s" % [state.mission.get("date", ""), state.mission.get("title", "")]).to_upper(), Color(1.0, 0.55, 0.8), 2.2)
@@ -212,6 +218,13 @@ func _notification(what: int) -> void:
 func _autosave() -> void:
 	if state != null and state.phase == "player" and state.result == "":
 		Session.save_game(state)
+
+
+## The autosave at the start of each turn and after a decision. If the disk refuses it, the player
+## is told; the previous save is kept (SafeFile).
+func _save_now() -> void:
+	if not Session.save_game(state) and state.result == "":
+		hud.toast("Couldn't save the game. Check that the disk has space; your previous save is kept.")
 
 
 # --------------------------------------------------------------------------------------------
@@ -944,7 +957,7 @@ func end_turn() -> void:
 	Audio.play("turn")
 	var summary := _raid_summary(events)
 	hud.banner("TURN %d" % state.turn, UITheme.ACCENT, 1.0 if summary == "" else 2.6, summary)
-	Session.save_game(state)
+	_save_now()
 	sync_view()
 	_directive_deferred = false
 	_present_story()
@@ -1842,7 +1855,7 @@ func open_directive() -> void:
 	p.chosen.connect(func(idx):
 		if state.choose_directive(idx):
 			decided[0] = true
-			Session.save_game(state)
+			_save_now()
 			sync_view()
 			hud.show_selection(selected))
 	p.closed.connect(func():
@@ -1909,6 +1922,8 @@ func open_pause() -> void:
 			hud.toast("Cannot save right now")
 		elif Session.save_game(state):
 			hud.toast("Game saved")
+		else:
+			hud.toast("Couldn't save the game. Check that the disk has space; your previous save is kept.")
 		p.close())
 	p.quit_to_menu.connect(func():
 		_autosave()
@@ -1928,7 +1943,8 @@ func _record_result() -> void:
 	Session.delete_save()
 	if not state.mission.is_empty():
 		var won := state.result == "victory"
-		Session.record_mission(String(state.mission.get("id", "")), won, MissionRules.stars(state) if won else 0, state.score, MissionRules.bonus_met(state))
+		if not Session.record_mission(String(state.mission.get("id", "")), won, MissionRules.stars(state) if won else 0, state.score, MissionRules.bonus_met(state)):
+			hud.toast("Couldn't save your campaign progress. Check that the disk has space.")
 		return
 	state.set_meta("rank", Session.add_score(state))
 

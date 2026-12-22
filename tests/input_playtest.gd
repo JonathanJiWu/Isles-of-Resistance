@@ -34,6 +34,7 @@ func _init() -> void:
 	await _continue_flow()
 	await _game_over_flow()
 	await _campaign_flow()
+	await _untrusted_files_flow()
 	Session.delete_save()
 	Session.reset_campaign()
 	print("")
@@ -416,6 +417,9 @@ func _research_flow() -> void:
 
 func _turn_flow() -> void:
 	print("- turns")
+	# On a fresh profile the music renders on worker threads for a while; let it finish so the
+	# timing checks below (the double-press lock) aren't measured on a saturated CPU.
+	await until(func(): return root.get_node("/root/Audio").all_music_ready(), 120.0)
 	await story()
 	var t0: int = st.turn
 	await key(KEY_SPACE)
@@ -660,6 +664,61 @@ func _continue_flow() -> void:
 	attach_game()
 	check(st.turn == turn and st.structures.size() == n_struct, "Continue restores the saved campaign")
 	await story()
+
+
+## Files a player might be handed or have damaged: a doctored save, campaign file or settings file
+## must not run code, and a save that can't be read must not be replaced by a different game.
+func _untrusted_files_flow() -> void:
+	print("- untrusted and damaged files")
+	# A resource file carrying a script, and a save whose log shows it with [img].
+	var src := "extends Resource\\nfunc _init():\\n\\tvar f = FileAccess.open(\\\"user://MARKER_save.txt\\\", FileAccess.WRITE)\\n\\tf.store_string(\\\"ran\\\")\\n"
+	var f := FileAccess.open("user://notes.tres", FileAccess.WRITE)
+	f.store_string("[gd_resource type=\"Resource\" load_steps=2 format=3]\n\n[sub_resource type=\"GDScript\" id=\"1\"]\nscript/source = \"%s\"\n\n[resource]\nscript = SubResource(\"1\")\n" % src)
+	f.close()
+	var gs := GameState.create(24680, "recruit")
+	gs.messages.append({"turn": 1, "text": "Routine report [img]user://notes.tres[/img]", "kind": "info"})
+	f = FileAccess.open(Session.SAVE_PATH, FileAccess.WRITE)
+	f.store_buffer(SaveData.encode(gs.to_dict()))
+	f.close()
+	Session.continue_game()
+	await until(func(): return current_scene != null and current_scene.has_method("end_turn") and current_scene.state != null and current_scene.state.seed_value == 24680, 10.0)
+	await wait(1.5)
+	attach_game()
+	check(not FileAccess.file_exists("user://MARKER_save.txt"), "a save showing a planted resource with [img] loads without running it")
+	check(not String(st.messages.back()["text"]).contains("[img"), "the save's text is cleaned of the tag")
+	# Campaign and settings files from 1.3 that construct objects are refused, never parsed.
+	var payload := "Object(RefCounted,\"script\":Object(GDScript,\"script/source\":\"extends RefCounted\\nfunc _init():\\n\\tvar f = FileAccess.open(\\\"user://MARKER_cfg.txt\\\", FileAccess.WRITE)\\n\\tf.store_string(\\\"ran\\\")\\n\"))"
+	Session.reset_campaign()
+	f = FileAccess.open(Session.LEGACY_CAMPAIGN, FileAccess.WRITE)
+	f.store_string("[campaign]\n\nmissions=%s\n" % payload)
+	f.close()
+	check(Session.campaign_progress().is_empty() and not FileAccess.file_exists("user://MARKER_cfg.txt"), "a campaign file that constructs objects is refused without running anything")
+	f = FileAccess.open(Settings.LEGACY_PATH, FileAccess.WRITE)
+	f.store_string("[audio]\n\nmaster=%s\n" % payload)
+	f.close()
+	check(SafeFile.read_legacy_cfg(Settings.LEGACY_PATH) == null and not FileAccess.file_exists("user://MARKER_cfg.txt"), "so is a settings file that does")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Session.LEGACY_CAMPAIGN))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Settings.LEGACY_PATH))
+	# A save no copy of which can be read: the menu says so, and Continue can't replace it.
+	game._autosave()
+	Session.to_menu()
+	await until(func(): return current_scene != null and current_scene.has_method("_toggle_new_panel"), 8.0)
+	SafeFile.remove(Session.SAVE_PATH)
+	f = FileAccess.open(Session.SAVE_PATH, FileAccess.WRITE)
+	f.store_string("not a save")
+	f.close()
+	change_scene_to_file("res://Scenes/Main.tscn")
+	await until(func(): return current_scene != null and current_scene.has_method("_toggle_new_panel") and find_button(current_scene, "Continue") != null, 8.0)
+	await wait(0.6)
+	var cont := find_button(current_scene, "Continue")
+	check(cont != null and cont.disabled, "the menu shows an unreadable save as a Continue that can't be pressed")
+	var before := FileAccess.get_file_as_bytes(Session.SAVE_PATH)
+	Session.continue_game()
+	await wait(2.5)
+	check(current_scene != null and current_scene.has_method("_toggle_new_panel") and FileAccess.get_file_as_bytes(Session.SAVE_PATH) == before, "continuing it anyway returns to the menu and leaves the file untouched")
+	for path in ["user://notes.tres", "user://MARKER_save.txt", "user://MARKER_cfg.txt"]:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 
 func _game_over_flow() -> void:
