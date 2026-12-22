@@ -70,5 +70,10 @@ foreach ($f in $gameFiles) {
 if (Test-Path $uninstallKey) { throw 'the Settings > Apps entry is still there after the uninstall' }
 if (-not (Test-Path (Join-Path $env:APPDATA 'Isles of Resistance'))) { throw 'the uninstall removed saved data it was not asked to remove' }
 
-Remove-Item -Recurse -Force $work
+# Tidy up. Windows can keep the uninstaller's own file locked for a moment after it exits, and the
+# runner is thrown away anyway, so this is best effort and never fails the test.
+for ($i = 0; $i -lt 10 -and (Test-Path $work); $i++) {
+	Remove-Item -Recurse -Force $work -ErrorAction SilentlyContinue
+	if (Test-Path $work) { Start-Sleep -Milliseconds 500 }
+}
 Step 'Windows smoke test passed'
