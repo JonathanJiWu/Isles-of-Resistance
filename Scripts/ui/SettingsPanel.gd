@@ -2,6 +2,8 @@ class_name SettingsPanel
 extends Modal
 ## Audio, animation and display settings.
 
+var _checks := {}
+
 
 func _init() -> void:
 	super(Vector2(520, 0))
@@ -26,6 +28,7 @@ func _init() -> void:
 	grid.add_child(speed)
 	_toggle(grid, "Skip battle animations", "skip_animations")
 	_toggle(grid, "Follow the action", "follow_action")
+	_toggle(grid, "Reduce flashing", "reduce_flashing")
 	grid.add_child(UITheme.label("Screen shake", 15))
 	var shake := OptionButton.new()
 	shake.focus_mode = Control.FOCUS_NONE
@@ -56,6 +59,13 @@ func _init() -> void:
 	done.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	done.pressed.connect(func(): Audio.play("click"); close())
 	content.add_child(done)
+	Settings.changed.connect(_sync_checks)
+
+
+## F11 or Alt+Enter can switch fullscreen while this screen is open.
+func _sync_checks() -> void:
+	for key in _checks:
+		_checks[key].set_pressed_no_signal(Settings.get(key))
 
 
 func _slider(grid: GridContainer, text: String, key: String) -> void:
@@ -67,12 +77,12 @@ func _slider(grid: GridContainer, text: String, key: String) -> void:
 	s.value = Settings.get(key)
 	s.custom_minimum_size = Vector2(220, 24)
 	s.focus_mode = Control.FOCUS_NONE
+	# Saved on every change: the mouse wheel changes a slider without any drag.
 	s.value_changed.connect(func(v):
 		Settings.set(key, v)
-		Settings.apply())
-	s.drag_ended.connect(func(_c):
-		Settings.save_settings()
-		Audio.play("click"))
+		Settings.apply()
+		Settings.save_settings())
+	s.drag_ended.connect(func(_c): Audio.play("click"))
 	grid.add_child(s)
 
 
@@ -85,3 +95,4 @@ func _toggle(grid: GridContainer, text: String, key: String) -> void:
 		Audio.play("click")
 		Settings.set_and_save(key, v))
 	grid.add_child(c)
+	_checks[key] = c

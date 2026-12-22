@@ -232,7 +232,7 @@ func set_hp(p_hp: int, p_max: int) -> void:
 
 
 func flash() -> void:
-	modulate = Color(2.2, 0.8, 0.7)
+	modulate = Effects.hit_tint(Color(2.2, 0.8, 0.7))
 	create_tween().tween_property(self, "modulate", Color.WHITE, 0.35)
 
 

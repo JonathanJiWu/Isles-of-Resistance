@@ -2,8 +2,6 @@ class_name CodexPanel
 extends Modal
 ## The Intel Archive: dossiers, documents and contradictory accounts unlocked during the war.
 
-const CATEGORIES := ["Factions", "People", "Terms", "Documents"]
-
 var _detail: RichTextLabel
 var _entries: Array = []
 
@@ -32,7 +30,7 @@ func _init(entries: Array, total: int) -> void:
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(list)
 	var first := {}
-	for cat in CATEGORIES:
+	for cat in Lore.codex_categories(entries):
 		var any := false
 		for e in entries:
 			if e["cat"] != cat:

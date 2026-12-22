@@ -53,9 +53,10 @@ Every wave is larger than the last, and new weapons arrive with the escalation l
 | Next ready unit | <kbd>Tab</kbd> |
 | Center on Capital | <kbd>H</kbd> |
 | Toggle grid | <kbd>G</kbd> |
-| End turn / skip animations / continue a radio call | <kbd>Space</kbd> or <kbd>Enter</kbd> |
+| End turn / skip animations / continue a radio call | <kbd>Space</kbd> or <kbd>Enter</kbd> (if a hint or raid alert is showing, the first press closes it) |
 | Prologue and epilogue: next page / back / skip | <kbd>→</kbd>, <kbd>Space</kbd> or <kbd>Enter</kbd> / <kbd>←</kbd> / <kbd>Esc</kbd> |
 | Reload your own art (see the [art guide](ART_GUIDE.md)) | <kbd>F6</kbd> |
+| Fullscreen | <kbd>F11</kbd> or <kbd>Alt</kbd> + <kbd>Enter</kbd> |
 | Menu | <kbd>Esc</kbd> |
 
 ## Campaign: Defend Taiwan
@@ -126,9 +127,9 @@ The setting draws on contemporary themes (contested sovereignty, maritime chokep
 - **Installations you can read at a glance.** Radar dishes turn, SAM launchers sit in revetments, the airbase has a runway, hangars and a tower, harbors have cranes and ships, the power station vents steam, and damage shows as scorched, broken structures.
 - **A living archipelago.** Roads and bridges, villages and rice paddies, lighthouses, wind farms, fish farms, a temple; shipping lanes whose traffic thins out as the blockade tightens; weather (rain, storms, fog banks, haze) and craters and scorch marks that build up where the war has been.
 - **Field Training.** A one-minute interactive tutorial at the start of your first skirmish covers the situation, the camera, building, coverage and the objective. It can be skipped, and replayed from the main menu or Settings.
-- **Real-time battle animations.** Flak bursts, SAM trails, laser beams, dogfights, falling bombs, explosions and screen shake play out during the enemy phase. Skip them at any time with <kbd>Space</kbd>, speed them up, or turn them off in Settings. The camera follows the action when it happens off-screen, a banner sums up each raid (aircraft downed, hits taken, sites lost), and screen shake can be set to Off, Gentle or Full.
+- **Real-time battle animations.** Flak bursts, SAM trails, laser beams, dogfights, falling bombs, explosions and screen shake play out during the enemy phase. Skip them at any time with <kbd>Space</kbd>, speed them up, or turn them off in Settings. The camera follows the action when it happens off-screen, a banner sums up each raid (aircraft downed, hits taken, sites lost), and screen shake can be set to Off, Gentle or Full. **Reduce flashing** in Settings leaves out the explosion flashes and lightning, and hits tint gently instead of flashing bright.
 - **Neon night look.** Night-graded terrain, glowing coastlines, flickering city signage, searchlights over Lumen and Silica Point, and blinking navigation lights.
 - **Grounded in research.** Forces, escalation and pressures are modeled on open-source analysis of the Taiwan Strait at the level of roles and capabilities: by name in the campaign, fictionalized in Skirmish. See [docs/RESEARCH.md](RESEARCH.md) and the force audit in [docs/ROSTER_AUDIT.md](ROSTER_AUDIT.md).
-- **Polish.** Animated title screen, four skirmish difficulty levels with an even ramp, autosave and Continue, a Hall of Fame, tutorial hints, an in-game How to Play guide, and settings for audio, animation speed, camera follow, screen shake and display.
+- **Polish.** Animated title screen, four skirmish difficulty levels with an even ramp, autosave and Continue, a Hall of Fame, tutorial hints, an in-game How to Play guide, and settings for audio, animation speed, camera follow, screen shake, flashing and display.
 - **Music and sound.** Three procedurally composed music cues (title theme, a calm planning track and a driving battle track that crossfades in during the enemy phase) plus synthesized sound effects. The music is rendered on background threads on first launch and cached.
 - **No external assets.** All art is procedural vector drawing and every sound is synthesized in code. The only bundled asset is the [Chakra Petch](https://fonts.google.com/specimen/Chakra+Petch) font (SIL OFL).

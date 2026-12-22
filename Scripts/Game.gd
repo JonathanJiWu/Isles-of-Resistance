@@ -405,14 +405,25 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _on_key(k: InputEventKey) -> void:
+	# Hotkeys are plain keys. Alt/Ctrl/Meta combinations and F11 are left alone: Alt+Enter and F11
+	# toggle fullscreen (Settings), and must never end the turn.
+	if k.alt_pressed or k.ctrl_pressed or k.meta_pressed or k.keycode == KEY_F11:
+		return
 	match k.keycode:
 		KEY_SPACE, KEY_ENTER, KEY_KP_ENTER:
+			# Something on screen is waiting to be dismissed? Then this press dismisses it, so a
+			# player closing the raid alert or a hint doesn't throw away a turn they haven't played.
 			if _animating:
 				skip()
 			elif _is_over():
 				_show_game_over()
 			elif hud.comms_visible():
 				hud.dismiss_comms()
+			elif hud.wave_alert_visible():
+				hud.hide_wave_alert()
+			elif hud.hint_visible():
+				Audio.play("click")
+				hud.dismiss_hint()
 			else:
 				end_turn()
 		KEY_ESCAPE:

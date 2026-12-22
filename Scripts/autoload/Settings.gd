@@ -21,9 +21,14 @@ var tutorial_hints := true
 var tutorial_done := false       # the one-minute field training has been completed or skipped
 var screen_shake := 1.0          # 0 off, 0.5 gentle, 1 full
 var follow_action := true        # the camera glides to attacks off screen during the enemy phase
+var reduce_flashing := false     # no explosion flashes or lightning; hits tint gently instead of flashing
 
 
 func _ready() -> void:
+	# Alt+Enter and F11 toggle fullscreen everywhere, the pause menu included.
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	# Smaller than this, the map and the side panels crowd each other. Above it the picture scales.
+	get_window().min_size = Vector2i(1024, 576)
 	UITheme.init()
 	get_tree().root.theme = UITheme.theme
 	_ensure_buses()
@@ -54,6 +59,7 @@ func apply() -> void:
 		var want := DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED
 		if DisplayServer.window_get_mode() != want and not (want == DisplayServer.WINDOW_MODE_WINDOWED and DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_MAXIMIZED):
 			DisplayServer.window_set_mode(want)
+	Effects.reduce_flashing = reduce_flashing
 	changed.emit()
 
 
@@ -71,7 +77,7 @@ func _returning_player() -> bool:
 ## Volumes are 0-1; the rest are switches, except the animation speed and screen shake, which
 ## take only the values the Settings screen offers.
 const VOLUMES := ["master_volume", "music_volume", "sfx_volume"]
-const SWITCHES := ["skip_animations", "fullscreen", "edge_pan", "show_grid", "show_intents", "tutorial_hints", "tutorial_done", "follow_action"]
+const SWITCHES := ["skip_animations", "fullscreen", "edge_pan", "show_grid", "show_intents", "tutorial_hints", "tutorial_done", "follow_action", "reduce_flashing"]
 const SHAKES := [0.0, 0.5, 1.0]
 
 
@@ -123,6 +129,13 @@ func _read_saved() -> Variant:
 		if cfg.has_section_key(keys[k][0], keys[k][1]):
 			d[k] = cfg.get_value(keys[k][0], keys[k][1])
 	return d
+
+
+func _unhandled_key_input(e: InputEvent) -> void:
+	var k := e as InputEventKey
+	if k != null and k.pressed and not k.echo and (k.keycode == KEY_F11 or (k.alt_pressed and k.keycode in [KEY_ENTER, KEY_KP_ENTER])):
+		set_and_save("fullscreen", not fullscreen)
+		get_viewport().set_input_as_handled()
 
 
 func set_and_save(key: String, value) -> void:

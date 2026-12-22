@@ -63,7 +63,8 @@ func fly_to(target: Vector2, dur: float) -> void:
 
 
 func flash() -> void:
-	modulate = Color(2.5, 2.0, 1.5, modulate.a)
+	var t := Effects.hit_tint(Color(2.5, 2.0, 1.5))
+	modulate = Color(t.r, t.g, t.b, modulate.a)
 	create_tween().tween_property(self, "modulate", Color(1, 1, 1, modulate.a), 0.25)
 
 

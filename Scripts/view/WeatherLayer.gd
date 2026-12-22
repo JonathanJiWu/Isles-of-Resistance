@@ -20,7 +20,7 @@ func _process(delta: float) -> void:
 	if weather == "storm":
 		_next_flash -= delta
 		if _next_flash <= 0.0:
-			_flash = 1.0
+			_flash = 0.0 if Effects.reduce_flashing else 1.0
 			_next_flash = randf_range(3.5, 9.0)
 	_flash = maxf(0.0, _flash - delta * 3.0)
 	queue_redraw()

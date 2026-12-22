@@ -50,12 +50,25 @@ func _anim(key: String, p: Vector2, size: float) -> bool:
 	return true
 
 
+## Reduce flashing: no explosion flashes or lightning, and hits tint gently instead of flashing.
+## Settings sets it. It lives here so the map can be drawn without the Settings autoload (the
+## headless tests and the art kit draw it).
+static var reduce_flashing := false
+
+
+## The colour a hit briefly tints a structure, unit or ship: a bright flash, or with Reduce
+## flashing on, a gentle tint that never gets brighter than the picture itself.
+static func hit_tint(bright: Color) -> Color:
+	return Color(1.15, 0.92, 0.88) if reduce_flashing else bright
+
+
 func explosion(p: Vector2, size: float = 1.0) -> void:
 	if not _anim("fx/explosion", p, size):
 		_rings.append({"p": p, "r0": 4.0 * size, "r1": 34.0 * size, "life": 0.45, "max": 0.45, "col": Color(1.0, 0.85, 0.5, 0.8)})
-		# Light flash that briefly lights up the surroundings.
-		_part(p, Vector2.ZERO, 0.24, 52.0 * size, Color(1.0, 0.78, 0.45, 0.32), 60.0, 0.0, 4)
-		_part(p, Vector2.ZERO, 0.18, 22.0 * size, Color(1.0, 0.95, 0.75, 0.95), 30.0, 0.0)
+		# Light flash that briefly lights up the surroundings (left out with Reduce flashing).
+		if not reduce_flashing:
+			_part(p, Vector2.ZERO, 0.24, 52.0 * size, Color(1.0, 0.78, 0.45, 0.32), 60.0, 0.0, 4)
+			_part(p, Vector2.ZERO, 0.18, 22.0 * size, Color(1.0, 0.95, 0.75, 0.95), 30.0, 0.0)
 		for i in int(3 * size):
 			var a := _rng.randf() * TAU
 			_part(p + Vector2.RIGHT.rotated(a) * 6.0 * size, Vector2.RIGHT.rotated(a) * 30.0, _rng.randf_range(0.35, 0.55), _rng.randf_range(7, 11) * size, Color(1.0, _rng.randf_range(0.35, 0.55), 0.1, 0.85), 10.0, 2.0)

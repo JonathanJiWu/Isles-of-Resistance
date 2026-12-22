@@ -111,7 +111,7 @@ func _build_top_bar() -> void:
 	tb.add_theme_constant_override("separation", -5)
 	tb.alignment = BoxContainer.ALIGNMENT_CENTER
 	tb.add_child(UITheme.label("ISLES OF RESISTANCE", 18, UITheme.ACCENT, UITheme.font_bold))
-	_subtitle = UITheme.label("%s · SCORE 0" % Defs.DIFFICULTY[st.difficulty]["name"].to_upper(), 10, UITheme.TEXT_DIM, UITheme.font_semibold)
+	_subtitle = UITheme.label("%s · SCORE 0" % Defs.DIFFICULTY[st.difficulty]["name"].to_upper(), 11, UITheme.TEXT_DIM, UITheme.font_semibold)
 	tb.add_child(_subtitle)
 	row.add_child(tb)
 	var sp := Control.new()
@@ -408,12 +408,11 @@ func _build_overlays() -> void:
 	_hint_label.add_theme_font_size_override("bold_font_size", 14)
 	_hint_label.add_theme_font_size_override("italics_font_size", 14)
 	hb.add_child(_hint_label)
-	var close := UITheme.button("Got it", 0, 30)
+	var close := UITheme.button("Got it  [Space]", 0, 30)
 	close.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	close.pressed.connect(func():
 		Audio.play("click")
-		hide_hint()
-		hint_closed.emit())
+		dismiss_hint())
 	hb.add_child(close)
 	add_child(_hint)
 
@@ -595,7 +594,8 @@ func refresh() -> void:
 		var icon: IconRect = b.get_meta("icon")
 		var cost_l: Label = b.get_meta("cost")
 		b.disabled = locked != "" or _busy or st.result != ""
-		icon.dimmed = locked != ""
+		# Dimmed when locked or unaffordable, so the cost's red isn't the only sign.
+		icon.dimmed = locked != "" or st.supplies < cost
 		icon.queue_redraw()
 		if locked != "":
 			cost_l.text = "locked"
@@ -737,8 +737,9 @@ func _refresh_intel() -> void:
 		for g in st.mission.get("bonus", []):
 			var bs := MissionRules.goal_status(st, g)
 			var bprog := MissionRules.goal_progress(st, g)
-			lines.append("%s [color=%s]%s[/color]%s" % ["[color=#ffd166]★[/color]" if bs == "done" else "[color=#6b7a89]☆[/color]",
-				"#6b7a89" if bs == "failed" else "#b8c4d0", g.get("text", ""), (" [color=#9fb0c2](%s)[/color]" % bprog) if bprog != "" else ""])
+			# A met goal shows ★, a missed one ✗ and an open one ☆, so the state doesn't hang on a grey.
+			var mark := "[color=#ffd166]★[/color]" if bs == "done" else ("[color=#ff8a8a]✗[/color]" if bs == "failed" else "[color=#95a3b3]☆[/color]")
+			lines.append("%s [color=%s]%s[/color]%s" % [mark, "#95a3b3" if bs == "failed" else "#b8c4d0", g.get("text", ""), (" [color=#9fb0c2](%s)[/color]" % bprog) if bprog != "" else ""])
 	for o in st.story.active_objectives(st):
 		var left: int = int(o["deadline"]) - st.turn
 		var due := ""
@@ -814,7 +815,7 @@ func _render_log(upto: int) -> void:
 	for i in range(start, clampi(upto, 0, st.messages.size())):
 		var m: Dictionary = st.messages[i]
 		var col := UITheme.kind_color(m["kind"]).to_html(false)
-		lines.append("[color=#5d7085]T%d[/color]  [color=#%s]%s[/color]" % [m["turn"], col, m["text"]])
+		lines.append("[color=#95a3b3]T%d[/color]  [color=#%s]%s[/color]" % [m["turn"], col, m["text"]])
 	_log.text = "\n".join(lines)
 
 
@@ -907,7 +908,7 @@ func show_selection(h: Vector2i) -> void:
 		return
 	if h == Hex.INVALID or not st.tiles.has(h):
 		_info_title("No selection", "Click a hex for details")
-		_info_text("[color=#9fb0c2]Choose a structure in the [b]CONSTRUCT[/b] panel and click a hex to build it. Select your units and facilities to give orders.\n\n[b]Controls[/b]\nLeft click: select / build / order\nShift+click: keep building\nRight click or Esc: cancel\nWASD / arrows / right-drag: pan\nMouse wheel or Q/E: zoom\n%s\nV: coverage, Tab: next unit\n%sH: find %s, F1: %s\nSpace: end turn / skip[/color]" % ["1-0: quick build, R: research" if st.mission.is_empty() else "1-%s: quick build" % ("0" if st.build_list().size() >= 10 else str(st.build_list().size())), "I: Intel Archive, O: Cyber Ops\n" if st.mission.is_empty() else "", st.capital().get("name", "the capital"), "how to play" if st.mission.is_empty() else "briefing"])
+		_info_text("[color=#9fb0c2]Choose a structure in the [b]CONSTRUCT[/b] panel and click a hex to build it. Select your units and facilities to give orders.\n\n[b]Controls[/b]\nLeft click: select / build / order\nShift+click: keep building\nRight click or Esc: cancel\nWASD / arrows / right-drag: pan\nMouse wheel or Q/E: zoom\n%s\nV: coverage, G: grid, Tab: next unit\n%sH: find %s, F1: %s\nSpace: end turn / skip\nF11: fullscreen[/color]" % ["1-0: quick build, R: research" if st.mission.is_empty() else "1-%s: quick build" % ("0" if st.build_list().size() >= 10 else str(st.build_list().size())), "I: Intel Archive, O: Cyber Ops\n" if st.mission.is_empty() else "", st.capital().get("name", "the capital"), "how to play" if st.mission.is_empty() else "briefing"])
 		return
 	if not st.explored.has(h) and st.landing_at(h).is_empty():
 		_info_title("Uncharted waters", "Unexplored")
@@ -1051,11 +1052,15 @@ func _info_demolish(s: Dictionary) -> void:
 	var sid: int = s["id"]
 	b.pressed.connect(func():
 		if b.get_meta("armed", false):
+			# A double-click arms and confirms in one go: ignore a confirm that comes too soon.
+			if Time.get_ticks_msec() - int(b.get_meta("armed_at", 0)) < 400:
+				return
 			Audio.play("click")
 			action_pressed.emit("demolish", sid)
 			return
 		Audio.play("click")
 		b.set_meta("armed", true)
+		b.set_meta("armed_at", Time.get_ticks_msec())
 		b.text = "Click again to demolish"
 		b.add_theme_color_override("font_color", Defs.BAD)
 		b.add_theme_color_override("font_hover_color", Defs.BAD)
@@ -1188,7 +1193,8 @@ func toast(text: String) -> void:
 		_toast_tween.kill()
 	_toast_tween = create_tween()
 	_toast.modulate.a = 1.0
-	_toast_tween.tween_interval(1.6)
+	# Long enough to read: about 20 characters a second, never under 2 s or over 5 s.
+	_toast_tween.tween_interval(clampf(1.0 + text.length() * 0.05, 2.0, 5.0))
 	_toast_tween.tween_property(_toast, "modulate:a", 0.0, 0.4)
 
 
@@ -1241,7 +1247,7 @@ func wave_alert(r: Dictionary, auto_hide: float = 4.0) -> void:
 	d.text = "[center]%s[color=#8cb8ff][i]HQ Intelligence: %s[/i][/color][/center]" % [brief, r["doctrine"]]
 	d.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_wave_box.add_child(d)
-	var hint := UITheme.label("click to dismiss", 11, UITheme.TEXT_DIM)
+	var hint := UITheme.label("click or Space to dismiss", 12, UITheme.TEXT_DIM)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_wave_box.add_child(hint)
 	_wave_panel.visible = true
@@ -1257,6 +1263,10 @@ func wave_alert(r: Dictionary, auto_hide: float = 4.0) -> void:
 	_wave_tween.chain().tween_interval(auto_hide)
 	_wave_tween.chain().tween_property(_wave_panel, "modulate:a", 0.0, 0.5)
 	_wave_tween.chain().tween_callback(func(): _wave_panel.visible = false)
+
+
+func wave_alert_visible() -> bool:
+	return _wave_panel.visible
 
 
 func hide_wave_alert() -> void:
@@ -1278,6 +1288,12 @@ func hide_hint() -> void:
 
 func hint_visible() -> bool:
 	return _hint.visible
+
+
+## What the hint's "Got it" does, also from the keyboard: close it and let queued story continue.
+func dismiss_hint() -> void:
+	hide_hint()
+	hint_closed.emit()
 
 
 func set_tooltip(bb: String) -> void:

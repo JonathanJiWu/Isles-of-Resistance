@@ -27,6 +27,7 @@ func _init() -> void:
 	test_label_layout()
 	test_music_cache()
 	test_safe_saves()
+	test_intel_archive()
 	test_story_campaign()
 	test_civilian_story()
 	test_full_campaigns()
@@ -1427,6 +1428,16 @@ func test_civilian_story() -> void:
 	co.brownout_turns = 3
 	check(MissionRules.home_note(co).get("key", "") == "hit" and MissionRules.home_note(co)["speaker"] == "caregiver", "Cut Off with rolling blackouts: the battery run")
 	print("    %d checks" % (checks - c0))
+
+
+func test_intel_archive() -> void:
+	print("Intel archive")
+	var cats: Array = Lore.codex_categories(Lore.CODEX)
+	var listed := 0
+	for e in Lore.CODEX:
+		if cats.has(e["cat"]):
+			listed += 1
+	check(listed == Lore.CODEX.size(), "every archive file is under a listed category (%d of %d)" % [listed, Lore.CODEX.size()])
 
 
 func test_safe_saves() -> void:

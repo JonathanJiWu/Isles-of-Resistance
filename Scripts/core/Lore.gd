@@ -628,6 +628,20 @@ const CODAS := {
 }
 
 
+## The order the Intel Archive lists its categories in. A category not named here follows them,
+## so no entry can be left out of the list (Briefings and Perspectives once were).
+const CODEX_ORDER := ["Briefings", "Factions", "People", "Terms", "Documents", "Perspectives"]
+
+
+## Every category the entries use, in CODEX_ORDER first.
+static func codex_categories(entries: Array) -> Array:
+	var out: Array = CODEX_ORDER.filter(func(c): return entries.any(func(e): return e["cat"] == c))
+	for e in entries:
+		if not out.has(e["cat"]):
+			out.append(e["cat"])
+	return out
+
+
 static func person(id: String) -> Dictionary:
 	if Missions.PEOPLE.has(id):
 		return Missions.PEOPLE[id]

@@ -28,7 +28,7 @@ func move_to(target: Vector2, dur: float) -> void:
 
 
 func flash() -> void:
-	modulate = Color(2.2, 1.6, 1.2)
+	modulate = Effects.hit_tint(Color(2.2, 1.6, 1.2))
 	create_tween().tween_property(self, "modulate", Color.WHITE, 0.3)
 
 
