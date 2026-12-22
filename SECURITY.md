@@ -2,7 +2,7 @@
 
 ## Reporting a problem
 
-If you find a security problem in Isles of Resistance (in the game, its installer or its build and release pipeline), please don't post the details publicly. Open an [issue](https://github.com/JonathanJiWu/Isles-of-Resistance/issues) that only says you have a security report, and a private way to send it will be arranged. Include the version (shown on the title screen), your Windows version and processor type, and the steps to reproduce.
+If you find a security problem in Isles of Resistance (in the game, its installer or its build and release pipeline), please don't post the details publicly. If the repository's **Security** tab has a **Report a vulnerability** button, use it: only the maintainer sees the report. Otherwise open an [issue](https://github.com/JonathanJiWu/Isles-of-Resistance/issues) that only says you have a security report, and a private way to send it will be arranged. Include the version (shown on the title screen), your Windows version and processor type, and the steps to reproduce.
 
 Only the newest release gets fixes. A fix ships as a new release; the download links in the README always point to the newest one.
 
