@@ -299,6 +299,24 @@ func _menu_flow() -> void:
 	change_scene_to_file("res://Scenes/Main.tscn")
 	await wait(1.0)
 	var menu := current_scene
+	# The menu from the keyboard: an arrow key focuses the first choice and Enter opens it. A dialog
+	# opens with nothing focused, and Tab then focuses its main action.
+	check(root.gui_get_focus_owner() == null, "the menu starts with nothing focused")
+	await key(KEY_DOWN)
+	check(root.gui_get_focus_owner() == menu._first_button and menu._first_button.text == "Continue", "an arrow key focuses Continue, the first choice")
+	await key(KEY_DOWN)
+	check(root.gui_get_focus_owner() == find_button(menu, "Campaign"), "Down moves to Campaign")
+	await key(KEY_ENTER)
+	await wait(0.4)
+	var cp = menu._modal
+	check(is_a(cp, "CampaignPanel") and root.gui_get_focus_owner() == null, "Enter opens the campaign, with nothing in it focused yet")
+	await key(KEY_TAB)
+	var fo = root.gui_get_focus_owner()
+	check(fo is Button and cp.is_ancestor_of(fo) and fo.text == "Play", "Tab focuses the next mission's Play button")
+	await key(KEY_ESCAPE)
+	await wait(0.4)
+	check(not is_instance_valid(cp) or cp.is_queued_for_deletion(), "Esc closes the campaign")
+	check(root.gui_get_focus_owner() == null, "and leaves nothing focused behind it")
 	check(find_button(menu, "Campaign") != null and find_button(menu, "New Campaign") == null, "the menu offers Campaign and Skirmish")
 	var nb := find_button(menu, "Skirmish")
 	check(nb != null, "Skirmish button exists")
@@ -413,6 +431,20 @@ func _research_flow() -> void:
 	await key(KEY_R)
 	await wait(0.3)
 	check(game._modal == null, "R closes the research tree")
+	# Space and Enter on their own never press anything in a dialog: only after Tab or an arrow key.
+	await key(KEY_R)
+	await wait(0.4)
+	var rp_panel = game._modal
+	var rp_before := st.rp
+	await key(KEY_SPACE)
+	await key(KEY_ENTER)
+	check(game._modal == rp_panel and root.gui_get_focus_owner() == null and st.rp == rp_before, "Space and Enter do nothing in a dialog until Tab is pressed")
+	await key(KEY_TAB)
+	var fo = root.gui_get_focus_owner()
+	check(fo != null and rp_panel.is_ancestor_of(fo), "Tab focuses the research tree")
+	await key(KEY_R)
+	await wait(0.3)
+	check(game._modal == null and root.gui_get_focus_owner() == null, "R still closes it, and nothing stays focused")
 
 
 func _turn_flow() -> void:
@@ -643,6 +675,14 @@ func _pause_flow() -> void:
 	await click(center_of(find_button(game._modal, "Resume")))
 	await wait(0.3)
 	check(game._modal == null and not paused, "Resume closes the menu and unpauses")
+	# The pause menu from the keyboard, leaving nothing focused that Space could press afterwards.
+	await open_pause_menu()
+	await key(KEY_DOWN)
+	var fo = root.gui_get_focus_owner()
+	check(fo is Button and fo.text == "Resume", "Down focuses Resume in the pause menu")
+	await key(KEY_ENTER)
+	await wait(0.3)
+	check(game._modal == null and not paused and root.gui_get_focus_owner() == null, "Enter resumes, leaving nothing focused")
 
 
 func _continue_flow() -> void:

@@ -78,16 +78,19 @@ func _init(st: GameState) -> void:
 	var again := UITheme.button("Retry", 120, 40)
 	again.pressed.connect(func(): Audio.play("click"); retry.emit())
 	foot.add_child(again)
+	default_focus = again if not win else camp
 	var nxt := Missions.next_after(String(m.get("id", "")))
 	if win and nxt != "":
 		var go := UITheme.button("Next: %s  ▸" % Missions.MISSIONS[nxt]["title"], 230, 40)
 		go.pressed.connect(func(): Audio.play("click"); next_mission.emit())
 		foot.add_child(go)
+		default_focus = go
 	elif win:
 		var ep := UITheme.button("Epilogue  ▸", 170, 40)
 		ep.tooltip_text = "%s: the people from the prologue, forty days on." % Missions.EPILOGUE["title"]
 		ep.pressed.connect(func(): Audio.play("click"); open_epilogue())
 		foot.add_child(ep)
+		default_focus = ep
 	content.add_child(foot)
 
 

@@ -31,6 +31,8 @@ var _tween: Tween
 ## the story is read again from the mission list or a debrief.
 func _init(p_story: Dictionary, end_label: String = "Close") -> void:
 	super(Vector2(860, 0))
+	# The pages have their own keys: Right, Space or Enter forward, Left back, Esc to skip.
+	keyboard_nav = false
 	story = p_story
 	pages = story.get("pages", [])
 	_end_label = end_label

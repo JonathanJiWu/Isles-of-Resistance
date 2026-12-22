@@ -10,6 +10,7 @@ signal keep_viewing
 func _init(st: GameState, rank: int) -> void:
 	super(Vector2(820, 0))
 	dismiss_on_backdrop = false
+	close_on_escape = false
 	var win := st.result == "victory"
 	var ending: Dictionary = st.story.ending(st)
 	panel.add_theme_stylebox_override("panel", UITheme.box(Color(0.04, 0.08, 0.12, 0.98), UITheme.ACCENT if win else Defs.ENEMY_COLOR, 2, 8, Vector4(30, 20, 30, 22)))
@@ -101,6 +102,3 @@ func _init(st: GameState, rank: int) -> void:
 	row.add_child(menu)
 	content.add_child(row)
 
-
-func _unhandled_key_input(_event: InputEvent) -> void:
-	pass

@@ -107,6 +107,9 @@ func _card(id: String, progress: Dictionary) -> Control:
 		Audio.play("click")
 		Modal.replace_save_then(self, func(): Session.start_mission(id)))
 	right.add_child(b)
+	# From the keyboard, the next mission to play comes first.
+	if unlocked and not rec.get("done", false) and default_focus == null:
+		default_focus = b
 	hb.add_child(right)
 	return card
 

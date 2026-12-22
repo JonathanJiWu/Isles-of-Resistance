@@ -90,5 +90,6 @@ func _init(st: GameState, reopened := false) -> void:
 			begin.emit()
 		close())
 	foot.add_child(go)
+	default_focus = go
 	content.add_child(foot)
 

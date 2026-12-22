@@ -47,6 +47,7 @@ func _init(entries: Array, total: int) -> void:
 			list.add_child(b)
 			if first.is_empty():
 				first = e
+				default_focus = b
 	var dp := PanelContainer.new()
 	dp.add_theme_stylebox_override("panel", UITheme.box(Color(0.03, 0.06, 0.1, 0.95), Color(Defs.INTEL, 0.35), 1, 6, Vector4(20, 16, 20, 16)))
 	dp.custom_minimum_size = Vector2(660, 560)

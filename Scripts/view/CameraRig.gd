@@ -147,9 +147,11 @@ func _process(delta: float) -> void:
 		offset = Vector2.ZERO
 
 
+## The arrow keys and WASD belong to a text field with the focus, or to a menu or dialog being
+## used from the keyboard (KeyNav).
 func _focus_blocked() -> bool:
 	var f := get_viewport().gui_get_focus_owner()
-	return f is LineEdit or f is TextEdit
+	return f is LineEdit or f is TextEdit or KeyNav.handles(f)
 
 
 func _clamp() -> void:

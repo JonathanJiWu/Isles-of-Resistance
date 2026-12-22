@@ -60,7 +60,7 @@ Airbases train [b]Interceptor[/b] squadrons. Move them (within 6 hexes of an Air
 Enemy carriers hide in the eastern deep. Spot one, then hit it with an [b]Air Strike[/b] from an Airbase (range 10) or a [b]Cruise Missile[/b] from a Missile Battery (range 12). Every carrier sunk shrinks future waves; sinking them all wins the war. The same weapons, and Harbor-launched [b]drone boats[/b], hit landing groups. Coastal radars track landing groups within 7 hexes of any of your sites.
 
 [b][color=#4fd1c5]CONTROLS[/color][/b]
-Left click: select / build / order  ·  Shift+click: keep building  ·  Right click or Esc: cancel  ·  WASD, arrows or right-drag: pan  ·  Mouse wheel or Q/E: zoom  ·  1-0 and -: quick build  ·  R: research  ·  V: coverage overlay  ·  G: hex grid  ·  Tab: next ready unit  ·  H: center on Capital  ·  I: Intel Archive  ·  O: Cyber Ops  ·  Space or Enter: end turn / skip animations / continue a radio call / close a hint  ·  F11 or Alt+Enter: fullscreen"""
+Left click: select / build / order  ·  Shift+click: keep building  ·  Right click or Esc: cancel  ·  WASD, arrows or right-drag: pan  ·  Mouse wheel or Q/E: zoom  ·  1-0 and -: quick build  ·  R: research  ·  V: coverage overlay  ·  G: hex grid  ·  Tab: next ready unit  ·  H: center on Capital  ·  I: Intel Archive  ·  O: Cyber Ops  ·  Space or Enter: end turn / skip animations / continue a radio call / close a hint  ·  F11 or Alt+Enter: fullscreen  ·  In menus and dialogs: Tab or arrows to move, Enter to press, Esc to close"""
 
 
 func _init() -> void:

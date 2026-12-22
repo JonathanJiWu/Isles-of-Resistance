@@ -29,7 +29,10 @@ static func init() -> void:
 	var btn_hover := box(Color(0.11, 0.21, 0.29, 0.98), ACCENT, 1, 5, Vector4(12, 6, 12, 6))
 	var btn_pressed := box(Color(0.12, 0.33, 0.36, 1.0), ACCENT, 2, 5, Vector4(12, 6, 12, 6))
 	var btn_disabled := box(Color(0.06, 0.09, 0.13, 0.85), Color(0.2, 0.26, 0.32, 0.5), 1, 5, Vector4(12, 6, 12, 6))
-	var focus := box(Color(0, 0, 0, 0), Color(ACCENT, 0.6), 1, 5)
+	# Keyboard focus (KeyNav): a 2 px gold ring just outside the control, distinct from the teal hover.
+	var focus := box(Color(0, 0, 0, 0), Color(1.0, 0.82, 0.4), 2, 7, Vector4.ZERO)
+	focus.draw_center = false
+	focus.set_expand_margin_all(3)
 	for cls in ["Button", "OptionButton", "MenuButton"]:
 		theme.set_stylebox("normal", cls, btn_normal)
 		theme.set_stylebox("hover", cls, btn_hover)
@@ -68,6 +71,8 @@ static func init() -> void:
 	theme.set_stylebox("slider", "HSlider", slider)
 	theme.set_stylebox("grabber_area", "HSlider", box(Color(ACCENT, 0.7), Color(0, 0, 0, 0), 0, 3, Vector4(0, 3, 0, 3)))
 	theme.set_stylebox("grabber_area_highlight", "HSlider", box(ACCENT, Color(0, 0, 0, 0), 0, 3, Vector4(0, 3, 0, 3)))
+	theme.set_stylebox("focus", "HSlider", focus)
+	theme.set_stylebox("focus", "RichTextLabel", focus)
 	theme.set_icon("grabber", "HSlider", _circle_icon(9, Color.WHITE))
 	theme.set_icon("grabber_highlight", "HSlider", _circle_icon(9, ACCENT.lightened(0.4)))
 
@@ -80,7 +85,7 @@ static func init() -> void:
 		theme.set_stylebox("hover", cls, StyleBoxEmpty.new())
 		theme.set_stylebox("pressed", cls, StyleBoxEmpty.new())
 		theme.set_stylebox("hover_pressed", cls, StyleBoxEmpty.new())
-		theme.set_stylebox("focus", cls, StyleBoxEmpty.new())
+		theme.set_stylebox("focus", cls, focus)
 
 	theme.set_stylebox("panel", "PopupMenu", box(PANEL_LIGHT, ACCENT, 1, 4, Vector4(6, 6, 6, 6)))
 	theme.set_stylebox("hover", "PopupMenu", box(Color(0.14, 0.3, 0.34), Color(0, 0, 0, 0), 0, 3))
@@ -88,7 +93,7 @@ static func init() -> void:
 	theme.set_color("font_hover_color", "PopupMenu", Color.WHITE)
 
 	theme.set_stylebox("normal", "LineEdit", box(Color(0.03, 0.06, 0.1, 0.95), BORDER, 1, 4, Vector4(10, 6, 10, 6)))
-	theme.set_stylebox("focus", "LineEdit", box(Color(0, 0, 0, 0), ACCENT, 1, 4))
+	theme.set_stylebox("focus", "LineEdit", focus)
 	theme.set_color("font_color", "LineEdit", TEXT)
 	theme.set_color("caret_color", "LineEdit", ACCENT)
 

@@ -81,6 +81,7 @@ func _make_card(id: String) -> PanelContainer:
 
 func refresh() -> void:
 	_rp_label.text = "%d RP  (+%d/turn)" % [st.rp, st.rp_income()]
+	default_focus = null
 	for id in _cards:
 		var c: Dictionary = _cards[id]
 		var status := st.tech_status(id)
@@ -97,6 +98,8 @@ func refresh() -> void:
 				p.add_theme_stylebox_override("panel", UITheme.box(Color(0.07, 0.11, 0.17, 0.97), UITheme.ACCENT if ok else UITheme.BORDER, 1, 7, Vector4(12, 8, 10, 8)))
 				b.text = "Research"
 				b.disabled = not ok
+				if ok and default_focus == null:
+					default_focus = b
 				b.tooltip_text = "" if ok else "Not enough research points"
 				c["name"].add_theme_color_override("font_color", UITheme.TEXT)
 			"locked":

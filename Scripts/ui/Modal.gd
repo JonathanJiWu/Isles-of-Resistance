@@ -7,6 +7,13 @@ signal closed
 var panel: PanelContainer
 var content: VBoxContainer
 var dismiss_on_backdrop := true
+## Whether Esc closes the dialog.
+var close_on_escape := true
+## Whether Tab and the arrow keys move a keyboard focus through the dialog (KeyNav). A dialog with
+## its own keys for them (the story pages) turns it off.
+var keyboard_nav := true
+## What Tab or an arrow key focuses first: the dialog's main action. The first control if unset.
+var default_focus: Control = null
 var _backdrop: ColorRect
 var _closing := false
 
@@ -41,10 +48,20 @@ func open_anim() -> void:
 	tw.tween_property(panel, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
+## A dialog opens with nothing focused, even if a control behind it had the focus: Tab or an arrow
+## key then focuses this dialog, not what is behind it (KeyNav).
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_READY:
+		var f := get_viewport().gui_get_focus_owner()
+		if f != null and not is_ancestor_of(f):
+			f.release_focus()
+
+
 func close() -> void:
 	if _closing:
 		return
 	_closing = true
+	KeyNav.release_within(self)
 	closed.emit()
 	var tw := create_tween()
 	tw.tween_property(self, "modulate:a", 0.0, 0.14)
@@ -113,5 +130,9 @@ func _on_backdrop_input(event: InputEvent) -> void:
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event.is_pressed() and not event.is_echo() and event is InputEventKey and (event as InputEventKey).keycode == KEY_ESCAPE:
-		get_viewport().set_input_as_handled()
-		close()
+		if close_on_escape:
+			get_viewport().set_input_as_handled()
+			close()
+	elif keyboard_nav and not _closing and get_viewport().gui_get_focus_owner() == null and KeyNav.starts(event):
+		if KeyNav.begin(panel, default_focus):
+			get_viewport().set_input_as_handled()

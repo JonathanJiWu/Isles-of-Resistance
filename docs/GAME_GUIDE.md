@@ -57,6 +57,7 @@ Every wave is larger than the last, and new weapons arrive with the escalation l
 | Prologue and epilogue: next page / back / skip | <kbd>→</kbd>, <kbd>Space</kbd> or <kbd>Enter</kbd> / <kbd>←</kbd> / <kbd>Esc</kbd> |
 | Reload your own art (see the [art guide](ART_GUIDE.md)) | <kbd>F6</kbd> |
 | Fullscreen | <kbd>F11</kbd> or <kbd>Alt</kbd> + <kbd>Enter</kbd> |
+| Use the title screen and dialogs from the keyboard | <kbd>Tab</kbd> or an arrow key to start, then <kbd>Tab</kbd> / arrows to move, <kbd>Enter</kbd> or <kbd>Space</kbd> to press, <kbd>Esc</kbd> to close. A dialog that opens by itself waits for <kbd>Tab</kbd> or an arrow key, so pressing <kbd>Space</kbd> to skip a raid never chooses anything in it. |
 | Menu | <kbd>Esc</kbd> |
 
 ## Campaign: Defend Taiwan

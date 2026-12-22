@@ -14,6 +14,8 @@ var _diff_buttons := {}
 var _diff_desc: Label
 var _new_panel: PanelContainer
 var _menu_box: VBoxContainer
+var _first_button: Button          # what Tab or an arrow key focuses first: Continue, else Campaign
+var _skirmish_button: Button
 var _ticker: Label
 var _ticker_clip: Control
 
@@ -118,11 +120,14 @@ func _build_background() -> void:
 	_add_shade(1.0)
 
 
-## F6 reloads plug-in art from disk and rebuilds the title screen (see docs/ART_GUIDE.md).
+## F6 reloads plug-in art from disk and rebuilds the title screen (see docs/ART_GUIDE.md). Tab or
+## an arrow key starts keyboard use of the menu (KeyNav).
 func _unhandled_key_input(e: InputEvent) -> void:
 	if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_F6:
 		Art.rescan()
 		get_tree().reload_current_scene()
+	elif get_viewport().gui_get_focus_owner() == null and KeyNav.starts(e) and KeyNav.begin(self, _first_button):
+		get_viewport().set_input_as_handled()
 
 
 ## Vignette and tint over the backdrop, darker on the left where the menu sits.
@@ -257,6 +262,7 @@ func _build_ui() -> void:
 		var info := Session.save_summary()
 		if not info.is_empty():
 			var cb := _menu_button("Continue", func(): Session.continue_game())
+			_first_button = cb
 			var what := "Skirmish · %s · Turn %d · Wave %d/%d" % [info["difficulty"], info["turn"], info["wave"], info["waves_total"]]
 			if int(info.get("mission", 0)) > 0:
 				what = "Campaign · Mission %d: %s · Turn %d" % [info["mission"], info["mission_title"], info["turn"]]
@@ -273,7 +279,10 @@ func _build_ui() -> void:
 	var camp := _menu_button("Campaign", func(): _open(CampaignPanel.new()))
 	camp.tooltip_text = "Defend Taiwan: six short missions, from the first drone incursions to the crossing. Each one adds a few new tools, so it is the best place to start."
 	_menu_box.add_child(camp)
+	if _first_button == null:
+		_first_button = camp
 	var sk := _menu_button("Skirmish", _toggle_new_panel)
+	_skirmish_button = sk
 	sk.tooltip_text = "The full sandbox in the fictional Lantern Strait: a random archipelago, every system unlocked, your choice of difficulty."
 	_menu_box.add_child(sk)
 	var training := _menu_button("Field Training", func():
@@ -375,6 +384,10 @@ func _toggle_new_panel() -> void:
 	if _new_panel.visible:
 		_new_panel.modulate.a = 0.0
 		create_tween().tween_property(_new_panel, "modulate:a", 1.0, 0.2)
+	# From the keyboard, focus follows the setup panel in and back out.
+	var f := get_viewport().gui_get_focus_owner()
+	if f != null and is_ancestor_of(f):
+		KeyNav.begin(self, _diff_buttons.get(_diff) if _new_panel.visible else _skirmish_button)
 
 
 func _start() -> void:
