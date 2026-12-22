@@ -71,7 +71,7 @@ Every mission starts with a briefing and ends with up to three stars.
 
 ### The people at home
 
-The war also happens to people who never see your map. A short prologue follows six of them through its first hour: a deckhand on a night boat, a store clerk on the night shift, a radio host, a breakfast shop owner whose mother lives across the strait, a caregiver, and a high school student. When a city is hit, someone who lives there calls in. Every debrief ends with a note from one of them, and winning the last mission shows where they are forty days later.
+The war also happens to people who never see your map. A short prologue follows six of them through its first hour: a deckhand on a night boat, a store clerk on the night shift, a radio host, a breakfast shop owner whose mother lives across the strait, a caregiver, and a high school student. The first time a city is hit, someone who lives there calls in. Every debrief includes a note from one of them, and winning the last mission shows where they are forty days later.
 
 <table>
 <tr>
@@ -80,7 +80,7 @@ The war also happens to people who never see your map. A short prologue follows 
 </tr>
 <tr>
 <td align="center"><sub>The prologue: 04:11 in Tainan</sub></td>
-<td align="center"><sub>Every debrief ends with a note from home</sub></td>
+<td align="center"><sub>Every debrief has a note from home</sub></td>
 </tr>
 </table>
 

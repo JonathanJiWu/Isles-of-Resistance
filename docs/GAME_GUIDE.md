@@ -19,7 +19,7 @@ New to the game? Start with the **Campaign**: it introduces the steps below one 
 5. **Fly interceptors.** Airbases train squadrons. Move them next to an enemy and attack, or leave them idle to patrol. Idle squadrons engage anything that comes within 2 hexes.
 6. **Strike back.** Fly a Recon Flight over the eastern sea, then hit spotted carriers, and later landing groups, from an Airbase (range 10) or a Missile Battery (range 12).
 7. **Keep the island running.** Watch the interceptor stock and the escalation chip at the top, and the forecast, objectives, gas and comms in the intel panel. Move SAM sites and launchers the enemy has spotted (a moved site sits out the next raid; a missile battery fires once a turn, so fire first, then move), protect the power station and cable landing, and rebuild them if they fall.
-8. **Decide.** Answer directives and situations when they arrive. Check the ticker, the intercepts and the Intel Archive (<kbd>I</kbd>), and use Cyber Ops (<kbd>O</kbd>) when research allows.
+8. **Decide.** Answer directives and situations when they arrive. Check the ticker, the intercepts and the Intel Archive (<kbd>I</kbd>), and use Cyber Ops (<kbd>O</kbd>) when you have the research points.
 9. Press <kbd>Space</kbd> or <kbd>Enter</kbd> to end your turn.
 
 **Win** by surviving every wave (and seeing off any landing fleet at sea) or by sinking every carrier. **Lose** if your Capital falls.
@@ -29,12 +29,12 @@ Skirmish has four levels. Campaign missions have fixed, hand-tuned difficulty.
 
 | Level | Waves | Carriers | Starting supplies | Notes |
 |---|---|---|---|---|
-| Recruit | 8 | 2 | 150 | Light raids. Recommended for your first skirmish. |
+| Recruit | 8 | 2 | 150 | Light raids. Recommended for your first skirmish. Score x0.75. |
 | Regular | 10 | 2 | 130 | A fair fight once you know your flak from your SAMs. |
-| Veteran | 10 | 2 | 100 | Heavier waves that punish one-dimensional defenses. |
+| Veteran | 10 | 2 | 100 | Heavier waves that punish one-dimensional defenses. Score x1.25. |
 | Commander | 12 | 3 | 100 | The enemy commits everything, and two landing fleets sail at Assault. Score x1.5. |
 
-Every wave is larger than the last, and new weapons arrive with the escalation ladder (decoys and loitering munitions at Quarantine, jammers and cruise missiles at Blockade, ballistic salvos at Strikes, landing groups at Assault), phased in over several waves rather than all at once. Escalation climbs faster on harder levels, and the interceptor stockpile starts smaller. The levels were tuned with simulated games so each one is a similar step up from the previous one ([DEVELOPING.md](DEVELOPING.md#tests) shows how to print the numbers).
+Every wave is larger than the last, and new weapons arrive with the escalation ladder (decoys and loitering munitions at Quarantine, jammers and cruise missiles at Blockade, ballistic salvos at Strikes, landing groups at Assault), Decoys and loitering munitions build up over the first three waves and stealth fighters from the fifth; each later rung's weapons arrive in force. Escalation climbs more slowly on Recruit, and the interceptor stockpile starts smaller on each harder level. The levels were tuned with simulated games so each one is a similar step up from the previous one ([DEVELOPING.md](DEVELOPING.md#tests) shows how to print the numbers).
 
 ## Controls
 | Action | Input |
@@ -42,8 +42,8 @@ Every wave is larger than the last, and new weapons arrive with the escalation l
 | Select / build / order | Left click |
 | Keep building | <kbd>Shift</kbd> + click |
 | Cancel | Right click or <kbd>Esc</kbd> |
-| Pan | <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, arrow keys, right/middle drag |
-| Zoom | Mouse wheel, <kbd>Q</kbd>/<kbd>E</kbd> |
+| Pan | <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, arrow keys, right/middle drag, two-finger drag on a touchpad, or the screen edges (turn on in Settings) |
+| Zoom | Mouse wheel, <kbd>Q</kbd>/<kbd>E</kbd>, pinch on a touchpad |
 | Quick build | <kbd>1</kbd>–<kbd>0</kbd>, <kbd>-</kbd> |
 | Research tree (Skirmish) | <kbd>R</kbd> |
 | Intel Archive (Skirmish) | <kbd>I</kbd> |
@@ -54,7 +54,8 @@ Every wave is larger than the last, and new weapons arrive with the escalation l
 | Center on Capital | <kbd>H</kbd> |
 | Toggle grid | <kbd>G</kbd> |
 | End turn / skip animations / continue a radio call | <kbd>Space</kbd> or <kbd>Enter</kbd> |
-| Prologue and epilogue: next page / back | <kbd>→</kbd>, <kbd>Space</kbd> or <kbd>Enter</kbd> / <kbd>←</kbd> |
+| Prologue and epilogue: next page / back / skip | <kbd>→</kbd>, <kbd>Space</kbd> or <kbd>Enter</kbd> / <kbd>←</kbd> / <kbd>Esc</kbd> |
+| Reload your own art (see the [art guide](ART_GUIDE.md)) | <kbd>F6</kbd> |
 | Menu | <kbd>Esc</kbd> |
 
 ## Campaign: Defend Taiwan
@@ -69,9 +70,9 @@ The campaign is fought on a hand-built map of Taiwan, with the strait and the Fu
 | 5 | The Crossing | Recon flights, Harpoon batteries, air strikes and strike boats against amphibious groups |
 | 6 | Hold the Island | Everything at once, plus lasers, corvettes and allied convoys |
 
-The war also happens to people who never see the map. A prologue follows six of them, all invented, through the hour before the first mission: a deckhand off Keelung, a night clerk, a radio host, a breakfast-shop owner in Tainan whose mother lives in Fujian, a caregiver and the eighty-eight-year-old she looks after, and a high school student. When a city is hit, someone who lives there calls in. Every debrief ends with a note from home, and winning the last mission opens an epilogue forty days on.
+The war also happens to people who never see the map. A prologue follows six of them, all invented, through the hour before the first mission: a deckhand off Keelung, a night clerk, a radio host, a breakfast-shop owner in Tainan whose mother lives in Fujian, a caregiver and the eighty-eight-year-old she looks after, and a high school student. The first time a city is hit, someone who lives there calls in (at most twice a mission). Every debrief includes a note from home, and winning the last mission opens an epilogue forty days on.
 
-Each mission opens with a briefing (the situation, the new tools, the objectives), teaches with hints and radio calls as it goes, and ends with a debrief that awards up to three stars: one for the win and one for each bonus goal, which the intel panel tracks during play. A star stays earned once a winning run has met its goal, and each mission card lists which goals are left. The debrief closes with short notes on the real world, each labeled **Fact**, **Assessment** or **Contested** and sourced. The campaign is fiction grounded in open-source analysis, not a forecast. It stays at the level of roles and capabilities, names no real leaders and targets no real bases. Design, sources and boundaries are in **[docs/CAMPAIGN.md](CAMPAIGN.md)**.
+Each mission opens with a briefing (the situation, the new tools, the objectives), teaches with hints and radio calls as it goes, and ends with a debrief that awards up to three stars: one for the win and one for each bonus goal, which the intel panel tracks during play. A star stays earned once a winning run has met its goal, and pointing at a mission card's stars shows which goals are left. The debrief closes with short notes on the real world, each labeled **Fact**, **Assessment** or **Contested** and sourced. The campaign is fiction grounded in open-source analysis, not a forecast. It stays at the level of roles and capabilities, names no real leaders and targets no real bases. Design, sources and boundaries are in **[docs/CAMPAIGN.md](CAMPAIGN.md)**.
 
 ## Skirmish
 The Celestine Commonwealth is climbing an escalation ladder, from gray-zone pressure through quarantine, blockade and missile strikes to an amphibious assault. Its raids mix reconnaissance drones, decoy swarms, loitering munitions, fighters, jammers, early-warning planes, missile bombers, cruise and ballistic missiles and stealth fighters. Build air defenses, protect the gas and the cables, ration your interceptors, run reconnaissance, research new weapons, and decide when to strike back at the carriers and landing fleets. Keep your Capital standing until every wave is repelled, or sink the whole fleet to end the war early. Between waves, the war's politics, and its emergencies, come to your desk.

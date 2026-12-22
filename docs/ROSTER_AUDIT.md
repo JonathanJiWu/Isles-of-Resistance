@@ -2,7 +2,7 @@
 
 This audit compares every military element of *Isles of Resistance* (enemy aircraft and munitions, naval forces, the player's installations, units and research) against the findings in [RESEARCH.md](RESEARCH.md) and its three briefs. It then lists every change made because of it. The numbers in brackets, such as (R6), refer to the numbered findings in RESEARCH.md, "What the research says, in brief".
 
-The game stays fiction. Factions, places and hardware are invented composites, no real system is named in game text, and the research works at the level of roles, capabilities and constraints, never tactics.
+The game stays fiction. Factions, places and hardware are invented composites, no real system is named in Skirmish (the campaign uses real weapon types and cities, and no real person), and the research works at the level of roles, capabilities and constraints, never tactics.
 
 ## Principles
 
@@ -24,7 +24,7 @@ Verdicts: **Kept** means plausible as is. **Reworked** means right idea, wrong p
 | *(none)* | Decoys and converted old jets are used in mass to saturate and drain air defenses. Decoys were about 40% of one side's drone launches in late 2025, and about 200 converted J-6 drones are estimated near the strait (R9, Verification) | Added | **Paper Lantern** decoy (cost 1, high altitude, threat 5). It looks like a bomber to your fire control, so your SAMs spend interceptors on it. Phased in from Quarantine. |
 | *(none)* | Cheap one-way attack drones and anti-radiation loitering munitions hunt radars and air defenses (R9, air brief) | Added | **Kitefang Loitering Munition** (cost 2, low altitude). It homes on emitters: radars, SAMs, EW stations. Phased in from Quarantine. |
 | **Shrike Strike Fighter** | Multirole fighters sweep and escort | Kept | Description refined (escort and sweep). |
-| *(none)* | Enablers multiply everything. EW aircraft jam radars and data links (R8) | Added | **Static EW Jet**. Your defenses within 2 hexes of it lose their radar bonus and 20% accuracy. From Blockade. |
+| *(none)* | Enablers multiply everything. EW aircraft jam radars and data links (R8) | Added | **Static EW Jet**. Your shots at aircraft within 2 hexes of it lose the radar bonus and 20% accuracy (interceptors 10%). From Blockade. |
 | *(none)* | Airborne early warning extends the attacker's picture. There are few such planes and they are priority targets (R8) | Added | **Skylark AEW&C**. It orbits, reveals sites (vision 6) and adds 10% to every enemy attack while it flies. Spotting one creates a time-limited **objective** to shoot it down. |
 | **Monsoon Heavy Bomber**: overflies the target with gravity bombs | Bombers are "missile trucks" that launch from beyond air-defense range (R7) | Reworked | **Monsoon Missile Bomber**. It never overflies your guns: it launches two Needle cruise missiles from 4 hexes out, then turns home. Killing it early matters more than shooting its missiles. |
 | **Needle Sea-Skimmer**: anti-ship profile used against land, 40 damage, from wave 4 | Land-attack cruise missiles from bombers, ships and ground launchers are numerous and fast (air brief) | Reworked | **Needle Cruise Missile**: damage 40→28 because it is now more numerous. Gated by escalation (Blockade) rather than wave number, and also launched by bombers mid-raid. |
@@ -41,8 +41,8 @@ Verdicts: **Kept** means plausible as is. **Reworked** means right idea, wrong p
 |---|---|---|---|
 | **Flak Battery** | Guns are the cheap answer to drones and decoys (R9, R10) | Kept | Now the economical counter to Paper Lanterns and Kitefangs. |
 | **Radar Station** | Radars are priority targets, and emitting reveals your position (air brief) | Kept | Now hunted by Kitefangs and Inkwash fighters, and targeted by salvos once known. |
-| **Longbow SAM Site**: unlimited missiles | Interceptors are scarce and expensive, cost far more than what they shoot down, and take years to replace. US stocks were drained in the 2026 Iran war, though how much is *contested* (R9) | Reworked | **National interceptor stockpile**. Every Longbow shot spends one. Stock starts at 30/24/20/18 by difficulty (cap 60) and grows +2 a turn (+1 while the Foundry stands). Emergency orders cost 15 supplies for 3, once a turn. Out of stock means silent Longbows. The site is now **mobile**. |
-| **Lumen Laser**: range 2, 18/18 damage, 95% accuracy, cost 110 | Directed energy is cheap per shot but short-ranged, weaker against large targets, and degraded by rain, fog and cloud (Iron Beam entered service with exactly that caveat). It needs power (R10) | Reworked (was too strong) | Range 2→1, shots 3→4, damage 18/18→18/9 (low/high), accuracy 95→90%, cost 110→90. −15 to −40% accuracy in haze, rain, fog and storm. **Dark during blackouts.** |
+| **Longbow SAM Site**: unlimited missiles | Interceptors are scarce and expensive, cost far more than what they shoot down, and take years to replace. US stocks were drained in the 2026 Iran war, though how much is *contested* (R9) | Reworked | **National interceptor stockpile**. Every Longbow shot spends one. Stock starts at 30/24/20/18 by difficulty (cap 60) and grows +1 a turn (+2 while the Foundry stands). Emergency orders cost 15 supplies for 3, once a turn. Out of stock means silent Longbows. The site is now **mobile**. |
+| **Lumen Laser**: range 2, 18/18 damage, 95% accuracy, cost 110 | Directed energy is cheap per shot but short-ranged, weaker against large targets, and degraded by rain, fog and cloud (Iron Beam entered service with exactly that caveat). It needs power (R10) | Reworked (was too strong) | Range 2→1, shots 3→4, damage 18/18→18/9 (low/high), accuracy 95→90%, cost 110→90 (later 70). −15 to −40% accuracy in haze, rain, fog and storm. **Dark during blackouts.** |
 | **Missile Battery**: static, anti-carrier only | Mobile shore-based anti-ship missiles were decisive against landing fleets in wargames (R11) | Reworked | **Mobile** (relocate). Strikes **landing groups** as well as carriers. |
 | **Airbase / Kestrel Interceptors** | Airfields are where air power dies. Shelters, dispersal and runway repair decide recovery (R6) | Kept | Salvos put runways first. A cratered runway grounds its squadron until repaired, and storms ground aircraft on both sides. |
 | **Lantern-class Corvette** | Converted coast-guard hulls with air defense | Kept | Unchanged. |
@@ -91,7 +91,7 @@ All values are in `Scripts/core/Defs.gd` unless stated otherwise.
 | Item | Before | After |
 |---|---|---|
 | Longbow SAM | unlimited shots | 1 interceptor per shot · national stockpile · **mobile** |
-| Lumen Laser | range 2 · 3 shots · 18/18 · 95% · cost 110 | range 1 · 4 shots · 18/9 · 90% · cost 90 · weather penalties · needs power |
+| Lumen Laser | range 2 · 3 shots · 18/18 · 95% · cost 110 | range 1 · 4 shots · 18/9 · 90% · cost 70 · weather penalties · needs power |
 | Missile Battery | static · carriers only | **mobile** · carriers and landing groups |
 | Cicada EW Station | — | **new** structure · cost 45 · aura 2 · mobile |
 | Swiftlet Drone Boats | — | **new** unit · cost 25 · hp 12 · move 4 · strike 34 |
@@ -109,7 +109,7 @@ All values are in `Scripts/core/Defs.gd` unless stated otherwise.
 | Escalation per wave | — | 4 / 6 / 6 / 6 pressure |
 | Landing groups | — | 1 / 1 / 1 / 2 |
 | Salvo size | — | 2 / 2 / 3 / 3 |
-| Wave budget base / growth | 9 / 5, 16.5 / 9.1, 20 / 11, 21.5 / 11.5 | 9 / 5, 16.5 / 9.1, **19.8 / 10**, **19.5 / 9.4** (retuned for the new pressures) |
+| Wave budget base / growth | 9 / 5, 16.5 / 9.1, 20 / 11, 21.5 / 11.5 | 9 / 5, 16.5 / 10.1, **19.8 / 10.7**, **19.5 / 10.2** (retuned for the new pressures, then in December 2026) |
 | Commander starting supplies | 95 | 100 |
 
 ## Doctrines
@@ -143,7 +143,7 @@ The sides are deliberately unlike each other.
 
 ## Balance after the changes
 
-Bots play 24 seeds per row (`godot --headless -s tests/run_tests.gd -- --balance`). Target: an even difficulty ladder close to the previous release (about 100 / 88 / 62 / 27% for the full bot).
+Bots play 24 seeds per row by default (`godot --headless -s tests/run_tests.gd -- --balance`; add `--seeds=N` for more). Target: an even difficulty ladder close to the previous release (about 100 / 88 / 62 / 27% for the full bot).
 
 | Difficulty | Full bot: wins | Half-hearted bot: wins | Avg. turns (full bot) | Previous release (full bot) |
 |---|---|---|---|---|
@@ -166,4 +166,4 @@ The bot is a heuristic stand-in. It does not use situations well (it picks optio
 
 - Ratios come from open sources, which are themselves estimates, and several are contested (interceptor stocks, amphibious lift). The game uses them for direction and proportion only.
 - The ladder is a design device distilled from analysts' *alternative pathways*. It is not a prediction of how a real crisis would unfold.
-- No real-world system, unit, place or person is named in the game.
+- No real-world system, unit, place or person is named in Skirmish. The campaign names real weapon types and cities, never a real person.

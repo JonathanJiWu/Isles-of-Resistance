@@ -53,7 +53,7 @@ These are the findings that shaped the game. Labels and sources are in the brief
 | Research phase (strategy brief) | Game escalation level | What changes in play |
 |---|---|---|
 | P1 Long Squeeze; P7 Cold Peace | **0 Gray Zone** | Light probing raids, coast guard and militia fleets; the enemy avoids civilian targets |
-| P2 Punitive exercise; P3 Customs cordon | **1 Quarantine** (campaign start) | Raids on military sites; coast guard "inspections" and cable cuts as dilemmas |
+| P2 Punitive exercise; P3 Customs cordon | **1 Quarantine** (Skirmish start) | Raids on military sites; coast guard "inspections" and cable cuts as dilemmas |
 | P5 Iron Ring | **2 Blockade** | Shipping thins out; the energy reserve starts draining; infrastructure becomes a target |
 | P6 Firestorm | **3 Strikes** | Ballistic missile salvos against bases, radars and air defenses; runway damage grounds squadrons |
 | P6 Landing | **4 Assault** | Landing groups cross the strait on a clock; attack helicopters fly from them |
@@ -65,4 +65,4 @@ The full audit of the game's forces against this research, and every change made
 ## Limits
 - Open sources lag events, many inventories are estimates, and several key numbers are contested (J-20 counts, interceptor stocks, ferry lift). The game uses them for proportions and relationships, not exact values.
 - The research is about plausibility, not prediction. Wargame results depend on their assumptions, and the briefs say so.
-- Real systems are named only in the research. The game's forces are fictional composites.
+- In Skirmish, real systems are named only in the research and the forces are fictional composites. The campaign uses real weapon types by name.
