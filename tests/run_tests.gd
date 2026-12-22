@@ -1543,6 +1543,15 @@ func test_safe_saves() -> void:
 	check(SafeFile.read_bytes(p + ".bak", 3).is_empty(), "a file over the size limit is not read")
 	SafeFile.set_aside(p)
 	check(not FileAccess.file_exists(p) and FileAccess.file_exists(p + ".unreadable"), "an unreadable file is put aside, not overwritten")
+	# A crash between the two renames leaves the newest copy only in .tmp. The next save keeps it as
+	# the backup instead of overwriting it.
+	SafeFile.remove(p)
+	for pair in [[p + ".tmp", "{\"v\": 5}"], [p + ".bak", "{\"v\": 4}"]]:
+		f = FileAccess.open(pair[0], FileAccess.WRITE)
+		f.store_string(pair[1])
+		f.close()
+	check(SafeFile.write_json(p, {"v": 6}) and int(SafeFile.read_json(p)["v"]) == 6 and int(SafeFile.read_json(p + ".bak")["v"]) == 5,
+		"a save interrupted mid-swap becomes the backup of the next one")
 	# Settings, progress and scores used to be ConfigFiles, whose syntax can build objects and run code.
 	var lp := dir + "/legacy.cfg"
 	f = FileAccess.open(lp, FileAccess.WRITE)

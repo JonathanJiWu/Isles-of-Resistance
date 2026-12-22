@@ -18,6 +18,14 @@ static var _object_words := RegEx.create_from_string("\\b(Object|Resource|SubRes
 
 static func write_bytes(path: String, data: PackedByteArray) -> bool:
 	var tmp := path + ".tmp"
+	var dir := DirAccess.open(path.get_base_dir())
+	if dir == null:
+		return false
+	var file := path.get_file()
+	# A crash between the two renames below leaves the newest copy in .tmp and none in the file.
+	# Put it in place first, so writing the new .tmp can't destroy it if this write fails too.
+	if not dir.file_exists(file) and dir.file_exists(file + ".tmp"):
+		dir.rename(file + ".tmp", file)
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
 		return false
@@ -27,10 +35,6 @@ static func write_bytes(path: String, data: PackedByteArray) -> bool:
 	if err != OK or read_bytes(tmp, data.size()) != data:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp))
 		return false
-	var dir := DirAccess.open(path.get_base_dir())
-	if dir == null:
-		return false
-	var file := path.get_file()
 	if dir.file_exists(file):
 		if dir.file_exists(file + ".bak"):
 			dir.remove(file + ".bak")

@@ -86,6 +86,16 @@ func _exit_tree() -> void:
 		WorkerThreadPool.wait_for_task_completion(id)
 	_tasks.clear()
 	_synths.clear()
+	# Stop everything, let go of the sounds, and give the mixer a moment to drop its playbacks, so
+	# the audio server isn't left holding one when the engine shuts down (Godot reports that as
+	# leaked objects; measured: 5 quits in 6 without the pause, none with it).
+	for p in _players + _music_players.values():
+		if is_instance_valid(p):
+			p.stop()
+			p.stream = null
+	sounds.clear()
+	_rendered.clear()
+	OS.delay_msec(60)
 
 
 func play(sound_name: String, volume_db: float = 0.0, pitch_var: float = 0.06) -> void:
