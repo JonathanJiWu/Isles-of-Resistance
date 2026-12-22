@@ -149,10 +149,13 @@ Every picture in the game is drawn by the game itself, and any of them can be sw
 - **[Game guide](docs/GAME_GUIDE.md):** every rule, control and difficulty level, in detail.
 - **[The campaign](docs/CAMPAIGN.md):** how it was made, its sources, and the limits it keeps.
 - **[The research](docs/RESEARCH.md)** behind both modes.
+- **[Troubleshooting](docs/TROUBLESHOOTING.md):** if the game won't install or start, or a save won't load.
+- **[Privacy](docs/PRIVACY.md):** the game is offline and collects nothing; this lists what it keeps on your PC.
+- **[What's new](CHANGELOG.md)** in each version.
 - **[For developers](docs/DEVELOPING.md):** running from source, tests, building and releasing.
 
 ## License
 
 Free and open source under the [MIT License](LICENSE). The Chakra Petch font is under the [SIL Open Font License](Assets/fonts/OFL.txt). Everything else, including the art, music and sound, is made by the game's own code.
 
-Questions or bugs? [Open an issue](https://github.com/JonathanJiWu/Isles-of-Resistance/issues).
+Questions or bugs? [Open an issue](https://github.com/JonathanJiWu/Isles-of-Resistance/issues). Found a security problem? See [SECURITY.md](SECURITY.md).

@@ -1,0 +1,61 @@
+# Changelog
+
+What changed in each release of Isles of Resistance. The [release pages](https://github.com/JonathanJiWu/Isles-of-Resistance/releases) have the downloads and the full notes.
+
+## Unreleased
+
+### Safety and reliability
+- Saves, settings, campaign progress and the Hall of Fame are now stored as plain data that can't construct objects or run code, and every value is checked before use. A doctored save or settings file passed around online could previously run code or load files through the game. Progress from 1.3.1 and earlier carries over.
+- Files are written crash-safely (written, read back, then swapped in, with a backup kept), so closing the game or losing power mid-save no longer risks losing a save.
+- A damaged save no longer opens a broken game: the title screen says it can't be read, and a new game replaces it.
+- Images in your own art folder are size-checked before they're decoded, and `art.json` values of the wrong type are ignored.
+- Quitting while the music is still being composed on first launch now closes at once (it could take over ten seconds), and the music files are checked when loaded.
+- Debrief links open only `https://` pages.
+
+### Fixed
+- Mission 6 could become unwinnable, or never end, when an earlier raid had destroyed a city its landing groups sail for. Landings now head for another surviving city, and the goal counts the groups that actually sailed.
+- A double press of Space at the start of a turn could skip the next turn on slower PCs.
+- Pressing Space to close a raid alert or hint ended the turn; it now closes what's on screen first.
+- Alt + Enter and other key combinations no longer trigger hotkeys.
+- Some Intel Archive entries (briefings and perspectives) could never be opened.
+- A double-click on Demolish armed and confirmed it in one go.
+- Volume changes made with the mouse wheel weren't saved.
+- Relocated sites slide into place, sinking landing groups fade out, a destroyed site's name disappears with it, and a music track can no longer go missing for a session.
+
+### Added
+- **Reduce flashing** setting: no explosion flashes or lightning, and hits tint gently instead of flashing.
+- <kbd>F11</kbd> or <kbd>Alt</kbd> + <kbd>Enter</kbd> toggle fullscreen anywhere.
+- Messages stay on screen long enough to read, unaffordable structures are dimmed, and missed bonus goals are marked.
+
+### Build and release
+- Every release is installed, started and uninstalled on Windows x64 and ARM64 before it's published, and the Godot engine and export templates are checked against their published checksums.
+- The license notices now include Mesa, which Godot's Windows builds contain.
+- The uninstaller's option to delete saved data now says it deletes your own art too.
+
+## 1.3.1 (2026-12-16)
+- Names on the map stay readable: neighbouring names no longer run into each other, and a shop sign that would cover a name is left out.
+
+## 1.3.0 (2026-12-16)
+- **Prologue: Before Dawn.** Six invented people live through the war's first hour, before Mission 1.
+- **Calls from the cities.** The first time a city is hit in a mission, someone who lives there comes on the radio (at most twice a mission).
+- **Notes from home** in every debrief, depending on how the mission went, and an **Epilogue: Forty Days** after the last mission.
+- New radio calls and news lines about life on the island.
+- The prologue and epilogue pictures can be replaced with your own art.
+- Fixed: the battle screen uses the game's own font and style throughout; campaign raid alerts name the mission.
+
+## 1.2.0 (2026-12-09)
+- **Campaign: Defend Taiwan.** Six short missions on a hand-built map of Taiwan that teach the game one system at a time, with briefings, hints, radio calls and debriefs with up to three stars.
+- Real places and weapon types, invented people; each debrief ends with sourced notes labeled Fact, Assessment or Contested.
+- The 1.1 sandbox becomes **Skirmish**.
+- **Your own art:** any picture in the game can be replaced by an image file (<kbd>F6</kbd> reloads them).
+- Smoother play: Space skips a raid or ends the turn, turn banners sum up each raid, the camera follows the action, and screen shake can be turned down.
+
+## 1.1.0 (2026-11-20)
+- **A war that escalates** through five rungs, from gray zone to assault, each changing what the enemy sends.
+- Pressure off the battlefield: an interceptor stockpile, a gas reserve, undersea cables and situations with trade-offs.
+- New tools (shoot-and-scoot launchers, EW stations, drone boats and more) and new enemy aircraft.
+- A living archipelago, **Field Training**, and much faster map drawing.
+- Saves from 1.0 can't be continued; the Hall of Fame and settings carry over.
+
+## 1.0.0 (2026-11-17)
+- First release: a turn-based air defense campaign on a generated hex archipelago against an adaptive AI, with four acts, political directives, research, cyber ops, procedural music, four difficulty levels, autosave and a Hall of Fame. Windows x64 and ARM64 installers and zips.

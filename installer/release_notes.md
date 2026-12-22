@@ -28,7 +28,7 @@ Saves, campaign progress, the Hall of Fame and settings from 1.3 and 1.2 carry o
 
 - **Prologue: Before Dawn.** Seven short pages before Mission 1 follow six people through the war's first hour, from 03:51 to 04:40: a deckhand on a Keelung night boat, a convenience store clerk asked to stay open, an overnight radio host, a breakfast shop owner whose mother calls from Fujian to say it is only an exercise, a live-in caregiver getting the woman in her care down the stairs, and a student whose brother leaves for his reserve unit. It ends in the operations center, where Mission 1 begins.
 - **Calls from the cities.** The first time a city is hit in a mission, someone who lives there comes on the radio. There are at most two a mission, so they stay rare.
-- **On the island.** Every debrief ends with a note from that mission's civilian, and it depends on how the mission went for them: spared, a win that still cost them something, or a loss.
+- **On the island.** Every debrief includes a note from that mission's civilian, and it depends on how the mission went for them: spared, a win that still cost them something, or a loss.
 - **Epilogue: Forty Days.** Win the last mission to see the same people forty days on.
 - **Radio and news.** New radio calls in Missions 2 to 4, and news lines about schools, water limits, prescriptions, trains, hotlines for migrant workers, and families on both sides of the strait.
 - **Invented people, real cities.** Like everyone in the campaign, these six are invented. The cities they live in are the real ones on your map, and no landmark, brand or real person is named. How they were written is in [the people at home](https://github.com/JonathanJiWu/Isles-of-Resistance/blob/v{VERSION}/docs/CAMPAIGN.md#the-people-at-home).

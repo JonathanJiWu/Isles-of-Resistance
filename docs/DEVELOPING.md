@@ -14,9 +14,9 @@ How to run the game from source, test it, build the Windows installers, publish 
 - **Engine:** [Godot 4.4](https://godotengine.org/) (GL Compatibility renderer, so it runs on modest GPUs and can export to the web)
 - **Language:** GDScript
 - **Game logic:** a deterministic, engine-independent simulation (`Scripts/core`) that emits event streams for the view layer to animate
-- **Persistence:** local saves, settings and high scores in Godot's `user://` directory
+- **Persistence:** local saves, settings, campaign progress and high scores in Godot's `user://` directory, as plain data (JSON and a values-only binary save), checked on load and written crash-safely (`Scripts/core/SafeFile.gd`, `SaveData.gd`). [SECURITY.md](../SECURITY.md) explains why
 - **Testing:** a headless GDScript test suite with simulated full games and bot-played missions, plus a rendered mouse-and-keyboard playtest that also drives the campaign screens (`tests/`)
-- **CI/CD:** GitHub Actions runs the test suite on every push (`.github/workflows/tests.yml`). A new version on `main` (or a pushed version tag) runs the tests again, builds the Windows x64 and ARM64 installers, runs the exported game data (.pck) through the mouse-and-keyboard playtest on Linux, and publishes a GitHub release (`.github/workflows/release.yml`)
+- **CI/CD:** GitHub Actions runs the test suite on every push (`.github/workflows/tests.yml`). A new version on `main` (or a pushed version tag) runs the tests again, builds the Windows x64 and ARM64 installers, runs the exported game data (.pck) through the mouse-and-keyboard playtest on Linux, installs and starts each build on Windows x64 and ARM64, and publishes a GitHub release (`.github/workflows/release.yml`). Both workflows check the Godot downloads against Godot's published SHA-512 checksums
 - **Packaging:** Godot export presets for Windows x64 and ARM64 (`export_presets.cfg`), NSIS installers, and a build script that runs on Linux, macOS or Windows (`installer/`)
 - **Art:** everything is drawn in code, and any picture can be replaced by an image file, slot by slot (see [Art](#art))
 
@@ -56,6 +56,11 @@ $ godot --path . -s tests/screenshots.gd -- --sandbox <output_dir>     # capture
 ```
 `--sandbox` keeps these runs away from your real save, settings, campaign progress and Hall of Fame.
 
+A test that calls a script which doesn't compile prints `SCRIPT ERROR` and carries on, so a run can end with "0 failures" while whole sections were skipped. CI therefore runs every Godot command through `tests/run_checked.sh`, which also fails on any script error. Do the same locally:
+```sh
+$ tests/run_checked.sh godot --headless --path . -s tests/run_tests.gd
+```
+
 ## Building and releasing
 ### Windows installers
 `export_presets.cfg` defines two presets, **Windows x64** and **Windows ARM64**. `installer/build_windows.sh` builds everything a release needs into `dist/`:
@@ -70,11 +75,13 @@ $ godot --path . -s tests/screenshots.gd -- --sandbox <output_dir>     # capture
 ```sh
 $ GODOT=/path/to/godot installer/build_windows.sh          # version from project.godot
 ```
-It needs Godot 4.4.1 with its export templates (**Editor → Manage Export Templates**), [NSIS 3](https://nsis.sourceforge.io/) (`makensis`; `apt install nsis` or `brew install makensis`), Node.js 18+, `zip` and Python 3. The script:
+It needs Godot 4.4.1 with its export templates (**Editor → Manage Export Templates**), [NSIS 3](https://nsis.sourceforge.io/) (`makensis`; `apt install nsis` or `brew install makensis`), Node.js 20+, `zip` and Python 3. The script:
 - exports both architectures (game executable plus `.pck`);
 - stamps the game icon and version information into each executable with [resedit](https://github.com/jet2jet/resedit-js), which is pure JavaScript, so Wine and rcedit aren't needed;
-- writes `THIRD-PARTY-NOTICES.txt` (Godot's license and components, and the font license);
+- writes `THIRD-PARTY-NOTICES.txt` (Godot's license and components, Mesa, which Godot's Windows templates contain, and the font license) and stops if a section is missing;
 - builds the installers and zips.
+
+It stops early if the Godot or Node.js version is wrong or the project doesn't import. To change Godot versions, update `GODOT_VERSION` in the script and both workflows, and the SHA-512 checksums in the workflows (from `SHA512-SUMS.txt` on Godot's release page).
 
 The installer's artwork (`installer/windows/icon.ico`, `welcome.bmp`, `header.bmp`) is generated from `icon.svg` by `installer/windows/make_assets.py`.
 
@@ -86,7 +93,23 @@ You can also push a matching tag yourself:
 $ git tag v1.0.1
 $ git push origin v1.0.1
 ```
-Or open **Actions → Release → Run workflow**, pick the branch and enter the tag name; the tag is created at that commit. Each way, the **Release** workflow runs the test suite, builds both architectures, runs the exported game data (.pck) through the mouse-and-keyboard playtest on Linux (the Windows .exe itself isn't started), and publishes the GitHub release with every file attached. If a build fails after the tag was made, use **Re-run failed jobs** on that run, or run the workflow by hand with the same tag. File names stay the same from release to release, so the download links in the [README](../README.md) always point to the newest version.
+Or open **Actions → Release → Run workflow**, pick the branch and enter the tag name; the tag is created at that commit. Each way, the **Release** workflow:
+1. runs the test suite and the art checks;
+2. builds both architectures and runs the exported game data (.pck) through the mouse-and-keyboard playtest on Linux;
+3. on Windows x64 and Windows ARM64 runners, installs each build silently, starts the game and lets it quit, does the same from the zip, then uninstalls (`tests/windows_smoke.ps1`);
+4. only then publishes the GitHub release with every file attached, creating the tag at the tested commit.
+
+A run that fails creates no tag, so fix the problem and push again (or use **Re-run failed jobs**). Release runs queue one at a time. File names stay the same from release to release, so the download links in the [README](../README.md) always point to the newest version.
+
+**Dry run.** To try the whole pipeline without publishing, open **Actions → Release → Run workflow**, pick a branch, tick **Dry run** and leave the tag empty. It builds and tests everything, keeps the installers as a run artifact (`windows-dist`, 14 days) and publishes nothing.
+
+**Before you publish:** rewrite `installer/release_notes.md` and add the release to [CHANGELOG.md](../CHANGELOG.md); do a dry run if the build or installer changed; play the new build for a few minutes on Windows.
+
+### If a release goes wrong
+- **Don't reuse a version number.** Players and the download links rely on each version being one build. Fix forward: change the version (1.4.0 to 1.4.1), fix, and publish.
+- **To take a bad release out of circulation quickly,** edit it on GitHub and tick **Set as a pre-release** (or delete it). The README's download links follow GitHub's *latest* release, so they go back to the previous good version at once. Leave its tag in place, so the version number stays used.
+- **Going back a version** keeps the player's files intact, but progress made in the newer version may not show up in the older one (1.3.1 and earlier read the old `.cfg` files, which newer versions leave untouched). Say so in the release notes if players are likely to go back.
+- **A security fix** follows the same path; describe the impact in the release notes without step-by-step exploit details.
 
 ### Other platforms
 Add presets for macOS, Linux or Web under **Project → Export**. For example:
@@ -115,7 +138,8 @@ Scripts/
   core/             Defs (game data), Hex math, Pathfinder, MapGen and EnvGen (islands, towns, roads
                     and scenery), GameState (rules), EnemyAI, Lore (narrative content), Situations,
                     Campaign (the story engine: acts, directives, standings, broadcasts, endings),
-                    Missions + MissionRules (the Defend Taiwan campaign), TaiwanMap, RealNames
+                    Missions + MissionRules (the Defend Taiwan campaign), TaiwanMap, RealNames,
+                    SafeFile (crash-safe, size-capped file I/O), SaveData (save format and checks)
   view/             MapView, FogView, entity nodes, Installations (the structures' drawings), Effects
                     (particles/projectiles), weather, shipping and battle-scar layers, CameraRig,
                     CanvasBatcher (batched static drawing), Icons (vector art),
@@ -136,10 +160,15 @@ docs/ART_GUIDE.md   art requirements and workflow; docs/art/ has every slot's sp
 Assets/art/         shipped plug-in art (empty until art is approved)
 tools/art_kit.gd    art kit: templates, references, checker, comparison sheets, slot docs
 Assets/fonts/       Chakra Petch (SIL Open Font License)
-tests/              headless tests, test bot, rendered playtest and art test, screenshot automation
+tests/              headless tests, test bot, rendered playtest and art test, screenshot automation,
+                    run_checked.sh (fails a run on script errors), windows_smoke.ps1 (Windows install test)
 installer/          Windows packaging: build script, NSIS installer, icon/version stamping, release notes
 export_presets.cfg  Windows x64 and ARM64 export presets
-backend/            legacy C++ server skeleton (unused by the game)
+backend/            legacy C++ server skeleton (unused by the game, left out of exports)
+SECURITY.md         reporting security problems; what the game trusts and why
+CHANGELOG.md        what changed in each release
+docs/PRIVACY.md     what the game stores (everything stays on the player's PC)
+docs/TROUBLESHOOTING.md  help for players: installing, starting, saves, art, bug reports
 ```
 
 ## Contributing
@@ -149,4 +178,4 @@ backend/            legacy C++ server skeleton (unused by the game)
 4. Push to the branch (`git push origin feature-branch`).
 5. Open a Pull Request.
 
-Please run the test suite before opening a pull request.
+Please run the test suite before opening a pull request. Security problems go through [SECURITY.md](../SECURITY.md), not public issues.
