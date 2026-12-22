@@ -2,7 +2,6 @@ class_name Defs
 extends RefCounted
 ## Static game data: terrain, structures, units, enemy aircraft, technologies, difficulty.
 
-const VERSION := "1.3.1"
 const MAP_W := 24
 const MAP_H := 16
 const WAVE_INTERVAL := 3
@@ -297,7 +296,7 @@ const DIFFICULTY := {
 	"recruit": {
 		"name": "Recruit", "supplies": 150, "base": 9.0, "growth": 5.0, "waves": 8, "carriers": 2, "carrier_hp": 120,
 		"cities": 4, "interceptors": 30, "esc_rate": 4, "landings": 1, "landing_hp": 100, "salvo": 2, "score_mult": 0.75,
-		"desc": "8 waves of light raids and generous supplies. Recommended for your first campaign.",
+		"desc": "8 waves of light raids and generous supplies. Recommended for your first skirmish.",
 	},
 	"regular": {
 		"name": "Regular", "supplies": 130, "base": 16.5, "growth": 10.1, "waves": 10, "carriers": 2, "carrier_hp": 140,

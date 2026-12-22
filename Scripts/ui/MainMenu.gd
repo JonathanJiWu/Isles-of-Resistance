@@ -279,7 +279,7 @@ func _build_ui() -> void:
 	_build_new_panel(row)
 	_build_scores()
 	_build_ticker()
-	var ver := UITheme.label("v%s  ·  Godot %s" % [Defs.VERSION, Engine.get_version_info()["string"]], 12, Color(UITheme.TEXT_DIM, 0.7))
+	var ver := UITheme.label("v%s  ·  Godot %s" % [ProjectSettings.get_setting("application/config/version", ""), Engine.get_version_info()["string"]], 12, Color(UITheme.TEXT_DIM, 0.7))
 	ver.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	ver.offset_left = 16
 	ver.offset_top = -28
@@ -352,7 +352,7 @@ func _build_new_panel(row: HBoxContainer) -> void:
 	go.add_theme_stylebox_override("hover", UITheme.box(Color(0.14, 0.46, 0.47, 1.0), Color.WHITE, 2, 7))
 	go.pressed.connect(_start)
 	vb.add_child(go)
-	# First campaign: start on Recruit. Returning commanders default to Regular.
+	# First skirmish: start on Recruit. Returning commanders default to Regular.
 	_set_diff("recruit" if Session.highscores().is_empty() else "regular")
 
 

@@ -1904,7 +1904,7 @@ func open_pause() -> void:
 	p.closed.connect(func(): get_tree().paused = false)
 	p.save_requested.connect(func():
 		if _is_over():
-			hud.toast("The campaign is over")
+			hud.toast("Nothing to save: the war is over" if state.mission.is_empty() else "Nothing to save: the mission is over")
 		elif state.phase != "player":
 			hud.toast("Cannot save right now")
 		elif Session.save_game(state):

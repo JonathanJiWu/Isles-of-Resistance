@@ -672,7 +672,7 @@ func _refresh_end_button() -> void:
 			_end_btn.text = "COMPLETE  ·  DEBRIEF" if st.result == "victory" else "FAILED  ·  DEBRIEF"
 		_end_btn.add_theme_stylebox_override("normal", UITheme.box(Color(0.1, 0.36, 0.38, 0.97), UITheme.ACCENT, 2, 7))
 		_end_btn.add_theme_stylebox_override("hover", UITheme.box(Color(0.14, 0.46, 0.47, 1.0), Color.WHITE, 2, 7))
-		_end_sub.text = "The campaign is over  ·  SPACE to view the summary" if st.mission.is_empty() else "The mission is over  ·  SPACE to view the debrief"
+		_end_sub.text = "The war is over  ·  SPACE to view the summary" if st.mission.is_empty() else "The mission is over  ·  SPACE to view the debrief"
 	else:
 		_end_btn.text = "END TURN  ▸"
 		_end_btn.add_theme_stylebox_override("normal", UITheme.box(Color(0.1, 0.36, 0.38, 0.97), UITheme.ACCENT, 2, 7))
