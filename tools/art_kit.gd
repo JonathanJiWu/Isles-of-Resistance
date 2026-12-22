@@ -455,9 +455,8 @@ static func slots_csv() -> String:
 # --check
 # --------------------------------------------------------------------------------------------
 
-## Options art.json understands, with the JSON type each takes.
-const OPTIONS := {"fps": TYPE_FLOAT, "frames": TYPE_FLOAT, "duration": TYPE_FLOAT, "mirror": TYPE_BOOL, "tint": TYPE_BOOL,
-	"grade": TYPE_STRING, "decor": TYPE_BOOL, "signs": TYPE_BOOL, "smoke": TYPE_BOOL, "pulse": TYPE_FLOAT, "mix": TYPE_FLOAT}
+## Options art.json understands, with the JSON type each takes (the game's own list).
+const OPTIONS := Art.OPTIONS
 ## Categories whose images must be cut out (transparent around the subject).
 const CUTOUT := ["structures", "aircraft", "ships", "decals", "fx", "icons"]
 ## Working files that look like art but the game cannot load.
@@ -593,6 +592,10 @@ static func check_file(path: String, rel: String, meta := {}) -> Array:
 		out.append(["error", p["error"]])
 		return out
 	var s := ArtSlots.spec(p["slot"])
+	var why := Art.too_big(path)
+	if why != "":
+		out.append(["error", "the game won't load it: " + why])
+		return out
 	var img := Image.load_from_file(path)
 	if img == null or img.is_empty():
 		out.append(["error", "cannot read the image"])

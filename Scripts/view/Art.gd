@@ -21,6 +21,16 @@ const META_FILE := "art.json"
 ## single draw call.
 const TILE := Vector2i(256, 288)
 const TILE_PAD := 8
+## Limits for images from outside the game, read from each file's header before it is decoded,
+## so a broken or hostile file can't make the game run out of memory. An 8K screen picture fits.
+const MAX_SIDE := 8192
+const MAX_PIXELS := 1 << 25            # 32 megapixels
+const MAX_FILE := 64 << 20             # 64 MiB
+## Options art.json understands, with the JSON type each takes. Numbers are kept within a range;
+## an option of the wrong type is ignored (the art kit's --check reports it).
+const OPTIONS := {"fps": TYPE_FLOAT, "frames": TYPE_FLOAT, "duration": TYPE_FLOAT, "mirror": TYPE_BOOL, "tint": TYPE_BOOL,
+	"grade": TYPE_STRING, "decor": TYPE_BOOL, "signs": TYPE_BOOL, "smoke": TYPE_BOOL, "pulse": TYPE_FLOAT, "mix": TYPE_FLOAT}
+const RANGES := {"fps": [0.1, 120.0], "frames": [1.0, 256.0], "duration": [0.05, 10.0], "pulse": [0.1, 20.0], "mix": [0.0, 1.0]}
 
 static var enabled := true
 static var extra_dirs: Array = []
@@ -98,16 +108,96 @@ static func _ensure() -> void:
 		var p := String(_roots[i]["dir"]).path_join(META_FILE)
 		if not FileAccess.file_exists(p):
 			continue
-		var j = JSON.parse_string(FileAccess.get_file_as_string(p))
+		var j = SafeFile.read_json(p)
 		if not (j is Dictionary):
-			push_warning("Art: %s is not a JSON object" % p)
+			push_warning("Art: %s is not a JSON object of at most 1 MB" % p)
 			continue
 		for k in j:
 			if j[k] is Dictionary:
 				var key := String(k).to_lower()
 				var cur: Dictionary = _meta.get(key, {})
-				cur.merge(j[k], true)
+				cur.merge(clean_options(j[k]), true)
 				_meta[key] = cur
+
+
+## The options of one art.json entry the game can use: known names with the right type, numbers
+## kept within their range. Everything else is left out.
+static func clean_options(entry: Dictionary) -> Dictionary:
+	var out := {}
+	for opt in entry:
+		var v = entry[opt]
+		if not OPTIONS.has(opt) or typeof(v) != OPTIONS[opt]:
+			continue
+		if RANGES.has(opt):
+			if is_nan(v) or is_inf(v):
+				continue
+			v = clampf(v, RANGES[opt][0], RANGES[opt][1])
+		out[opt] = v
+	return out
+
+
+## Why the game won't load an image file from outside the game ("" if it will): too large on
+## disk, a header it can't read, or more pixels than MAX_SIDE and MAX_PIXELS allow.
+static func too_big(p: String) -> String:
+	var f := FileAccess.open(p, FileAccess.READ)
+	if f == null:
+		return "it can't be opened"
+	if f.get_length() > MAX_FILE:
+		return "the file is over %d MB" % (MAX_FILE >> 20)
+	var s := image_size(f)
+	if s.x <= 0 or s.y <= 0:
+		return "it isn't a PNG, WebP or JPEG image the game can read"
+	if s.x > MAX_SIDE or s.y > MAX_SIDE or s.x * s.y > MAX_PIXELS:
+		return "%d × %d is larger than the game takes (up to %d px a side and %d megapixels)" % [s.x, s.y, MAX_SIDE, MAX_PIXELS >> 20]
+	return ""
+
+
+## The width and height a PNG, WebP or JPEG file says it has, read from its header without
+## decoding it; (0, 0) if the header isn't one of those.
+static func image_size(f: FileAccess) -> Vector2i:
+	f.seek(0)
+	var h := f.get_buffer(32)
+	if h.size() >= 24 and h.slice(0, 8) == PackedByteArray([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]) and h.slice(12, 16).get_string_from_ascii() == "IHDR":
+		return Vector2i(_be(h, 16, 4), _be(h, 20, 4))
+	if h.size() >= 32 and h.slice(0, 4).get_string_from_ascii() == "RIFF" and h.slice(8, 12).get_string_from_ascii() == "WEBP":
+		match h.slice(12, 16).get_string_from_ascii():
+			"VP8 ":  # lossy: 14-bit sizes after the frame tag and start code
+				return Vector2i(h.decode_u16(26) & 0x3FFF, h.decode_u16(28) & 0x3FFF)
+			"VP8L":  # lossless: 14 bits each, minus one, after the signature byte
+				var bits := h.decode_u32(21)
+				return Vector2i((bits & 0x3FFF) + 1, ((bits >> 14) & 0x3FFF) + 1)
+			"VP8X":  # extended: the canvas size, 24 bits each, minus one
+				return Vector2i((h.decode_u32(24) & 0xFFFFFF) + 1, (h.decode_u32(27) & 0xFFFFFF) + 1)
+		return Vector2i.ZERO
+	if h.size() >= 4 and h[0] == 0xFF and h[1] == 0xD8:
+		# JPEG: step through the segments to the frame header, which holds the size.
+		var pos := 2
+		var n := f.get_length()
+		while pos + 9 <= n:
+			f.seek(pos)
+			var seg := f.get_buffer(9)
+			if seg[0] != 0xFF:
+				return Vector2i.ZERO
+			var marker := seg[1]
+			if marker == 0xFF:  # fill byte
+				pos += 1
+			elif marker == 0x01 or (marker >= 0xD0 and marker <= 0xD8):  # markers without a length
+				pos += 2
+			elif marker >= 0xC0 and marker <= 0xCF and not marker in [0xC4, 0xC8, 0xCC]:
+				return Vector2i(_be(seg, 7, 2), _be(seg, 5, 2))
+			else:
+				var length := _be(seg, 2, 2)
+				if length < 2:
+					return Vector2i.ZERO
+				pos += 2 + length
+	return Vector2i.ZERO
+
+
+static func _be(b: PackedByteArray, at: int, count: int) -> int:
+	var v := 0
+	for i in count:
+		v = (v << 8) | b[at + i]
+	return v
 
 
 static func _scan(root: String, rel: String, files: Dictionary) -> void:
@@ -173,6 +263,10 @@ static func _load(p: String) -> Texture2D:
 		var r = ResourceLoader.load(p)
 		if r is Texture2D:
 			return r
+	var why := too_big(p)
+	if why != "":
+		push_warning("Art: skipped %s: %s" % [p, why])
+		return null
 	var img := Image.load_from_file(p)
 	if img == null or img.is_empty():
 		push_warning("Art: could not load " + p)

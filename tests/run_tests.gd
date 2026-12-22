@@ -23,6 +23,7 @@ func _init() -> void:
 	test_tension_systems()
 	test_canvas_batcher()
 	test_art_framework()
+	test_art_limits()
 	test_taiwan_map()
 	test_label_layout()
 	test_music_cache()
@@ -1226,6 +1227,63 @@ static func _rm_tree(dir: String) -> void:
 	for f in DirAccess.get_files_at(dir):
 		DirAccess.remove_absolute(dir.path_join(f))
 	DirAccess.remove_absolute(dir)
+
+
+func test_art_limits() -> void:
+	section("plug-in art: size limits and art.json values")
+	var dir := OS.get_user_data_dir().path_join("art_unit_limits_%d" % OS.get_process_id())
+	_rm_tree(dir)
+	DirAccess.make_dir_recursive_absolute(dir.path_join("structures"))
+	var rgba := Image.create(300, 200, false, Image.FORMAT_RGBA8)
+	rgba.fill(Color(1, 0, 0, 0.5))
+	var rgb := Image.create(300, 200, false, Image.FORMAT_RGB8)
+	rgb.fill(Color.RED)
+	rgba.save_png(dir.path_join("a.png"))
+	rgba.save_webp(dir.path_join("lossless.webp"))
+	rgba.save_webp(dir.path_join("lossy_alpha.webp"), true, 0.8)
+	rgb.save_webp(dir.path_join("lossy.webp"), true, 0.8)
+	rgb.save_jpg(dir.path_join("a.jpg"))
+	# A JPEG with 120 KB of metadata before its frame header.
+	var jpg := FileAccess.get_file_as_bytes(dir.path_join("a.jpg"))
+	var meta := PackedByteArray([0xFF, 0xE1, 0xEA, 0x62])  # APP1, 60002 bytes long
+	meta.resize(4 + 60000)
+	var big := jpg.slice(0, 2) + meta + meta + jpg.slice(2)
+	var f := FileAccess.open(dir.path_join("metadata.jpg"), FileAccess.WRITE)
+	f.store_buffer(big)
+	f.close()
+	var sizes := {}
+	for n in ["a.png", "lossless.webp", "lossy_alpha.webp", "lossy.webp", "a.jpg", "metadata.jpg"]:
+		sizes[n] = Art.image_size(FileAccess.open(dir.path_join(n), FileAccess.READ))
+	check(sizes.values().all(func(s): return s == Vector2i(300, 200)), "sizes are read from PNG, WebP and JPEG headers without decoding %s" % [sizes])
+	var img := Image.load_from_file(dir.path_join("metadata.jpg"))
+	check(img != null and img.get_size() == Vector2i(300, 200) and Art.too_big(dir.path_join("metadata.jpg")) == "", "a JPEG with a lot of metadata still loads")
+
+	# A PNG that claims 20000 x 20000 pixels (1.6 GB decoded) is refused from its header alone.
+	var bomb := PackedByteArray([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 13]) + "IHDR".to_ascii_buffer()
+	bomb += PackedByteArray([0, 0, 0x4E, 0x20, 0, 0, 0x4E, 0x20, 8, 6, 0, 0, 0, 0, 0, 0, 0])
+	f = FileAccess.open(dir.path_join("structures/harbor.png"), FileAccess.WRITE)
+	f.store_buffer(bomb)
+	f.close()
+	check(Art.too_big(dir.path_join("structures/harbor.png")).contains("20000"), "an image larger than the limits is refused (%s)" % Art.too_big(dir.path_join("structures/harbor.png")))
+	f = FileAccess.open(dir.path_join("not_an_image.png"), FileAccess.WRITE)
+	f.store_string("<html>not a picture</html>")
+	f.close()
+	check(Art.too_big(dir.path_join("not_an_image.png")) != "", "so is a file that isn't a picture")
+	Art.extra_dirs = [dir]
+	Art.standard_dirs = false
+	Art.rescan()
+	check(Art.path_of("structures/harbor") != "" and Art.tex("structures/harbor") == null and Art.structure("harbor", {"facing": 0}).is_empty(),
+		"the game skips it and keeps its own drawing")
+	Art.extra_dirs = []
+	Art.standard_dirs = true
+	Art.rescan()
+
+	var opts := Art.clean_options({"fps": "fast", "frames": 1e9, "mix": 3.0, "pulse": -1.0, "duration": 0.5, "mirror": "no",
+		"tint": false, "grade": 7, "decor": true, "bogus": 1.0, "smoke": {"a": 1}})
+	check(opts == {"frames": 256.0, "mix": 1.0, "pulse": 0.1, "duration": 0.5, "tint": false, "decor": true},
+		"art.json options of the wrong type are left out and numbers kept in range %s" % [opts])
+	_rm_tree(dir)
+
 
 func test_taiwan_map() -> void:
 	section("taiwan map and a western threat")

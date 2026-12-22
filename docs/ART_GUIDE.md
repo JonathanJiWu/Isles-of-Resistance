@@ -259,7 +259,7 @@ real/<category>/<slot>...          campaign version (optional)
 
 The parts come in this order: `structures/harbor_f3_damaged.png`, `structures/city_port_f1_lights.png`, `terrain/plains_3.png`, `real/aircraft/bomber.png`. Use lower-case names (the game matches them case-insensitively, but other tools may not). `SLOTS.md` lists the extra files each slot takes, and the checker rejects any other suffix.
 
-**Formats:** PNG (preferred; 8-bit RGBA, sRGB, straight alpha), WebP, or JPEG for opaque images only (terrain tiles, the ocean, the title background, mission art, portraits). Keep working files (`.psd`, `.kra`, `.xcf`, `.tif`…) out of the art folder; the checker warns about them. Files above 8 MB get a warning.
+**Formats:** PNG (preferred; 8-bit RGBA, sRGB, straight alpha), WebP, or JPEG for opaque images only (terrain tiles, the ocean, the title background, mission art, portraits). Keep working files (`.psd`, `.kra`, `.xcf`, `.tif`…) out of the art folder; the checker warns about them. Files above 8 MB get a warning. The game skips (and the checker reports as an error) any image over 8192 px on a side, over 32 megapixels or over 64 MB, so a broken file can't make it run out of memory. An `art.json` file can be up to 1 MB; an option with the wrong type of value is ignored, and numbers are kept to a sensible range (for example `fps` 0.1–120, `frames` 1–256, `mix` 0–1).
 
 ## Options in art.json
 
