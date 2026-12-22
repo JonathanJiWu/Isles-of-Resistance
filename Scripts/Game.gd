@@ -649,10 +649,12 @@ func _on_left_click(h: Vector2i) -> void:
 				Audio.play("jet", -8.0)
 				var n: StructureNode = s_nodes.get(sid)
 				if n != null:
-					effects.dust(n.position)
+					var was := n.position
+					effects.dust(was)
 					n.setup(state.structures[sid])
 					var tw := n.create_tween()
-					tw.tween_property(n, "position", _struct_pos(h), 0.45).set_trans(Tween.TRANS_SINE)
+					# From the old spot: sync_view below puts the node at its new one straight away.
+					tw.tween_property(n, "position", _struct_pos(h), 0.45).from(was).set_trans(Tween.TRANS_SINE)
 				effects.dust(_struct_pos(h))
 				_set_mode(Mode.IDLE)
 				_select(h)
@@ -961,6 +963,11 @@ func end_turn() -> void:
 	sync_view()
 	_directive_deferred = false
 	_present_story()
+	# Start the double-press lock again once the new turn is on screen: on a slow machine the frame
+	# that sets it up can take most of the 700 ms, and a quick double tap would skip a turn.
+	await get_tree().process_frame
+	if is_inside_tree() and state.result == "":
+		_lock_end_turn()
 
 
 ## Whether an enemy phase has anything worth battle music: shots, attacks or visible aircraft.
@@ -1553,6 +1560,7 @@ func _apply_follow(follow: Array, _sp: float) -> void:
 						_loss_banner(f)
 						if s != null:
 							s_nodes.erase(f["id"])
+							names_layer.queue_redraw()
 							var tw := s.create_tween()
 							tw.tween_property(s, "modulate:a", 0.0, 0.5)
 							tw.tween_callback(s.queue_free)

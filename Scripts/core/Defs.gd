@@ -4,7 +4,6 @@ extends RefCounted
 
 const MAP_W := 24
 const MAP_H := 16
-const WAVE_INTERVAL := 3
 const FIRST_WAVE_TURN := 2
 const CARRIER_ZONE := 6          # carriers patrol the easternmost N columns
 const RECON_COST := 15
@@ -30,15 +29,12 @@ const LANDING_SPEED := 2
 const BOAT_RANGE := 1
 
 const PLAYER_COLOR := Color(0.31, 0.82, 0.77)
-const PLAYER_DARK := Color(0.11, 0.44, 0.47)
 const ENEMY_COLOR := Color(1.0, 0.35, 0.37)
-const ENEMY_DARK := Color(0.55, 0.11, 0.17)
 const GOLD := Color(1.0, 0.82, 0.4)
 const GOOD := Color(0.49, 0.89, 0.53)
 const BAD := Color(1.0, 0.42, 0.42)
 const WARN := Color(1.0, 0.75, 0.3)
 const INTEL := Color(0.55, 0.75, 1.0)
-const MUTED := Color(0.62, 0.69, 0.78)
 
 const TERRAIN := {
 	"deep": {
@@ -367,12 +363,6 @@ static func tech_name(id: String) -> String:
 	if real and RealNames.TECHS.has(id):
 		return RealNames.TECHS[id]["name"]
 	return TECHS[id]["name"] if TECHS.has(id) else id.capitalize()
-
-
-static func tech_desc(id: String) -> String:
-	if real and RealNames.TECHS.has(id):
-		return RealNames.TECHS[id]["desc"]
-	return TECHS[id].get("desc", "") if TECHS.has(id) else ""
 
 
 ## A word or phrase that differs between the fictional world and the campaign.

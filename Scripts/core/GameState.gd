@@ -318,10 +318,6 @@ func _add_enemy(kind: String, pos: Vector2i, sector: String) -> Dictionary:
 # Queries
 # --------------------------------------------------------------------------------------------
 
-func in_bounds(h: Vector2i) -> bool:
-	return tiles.has(h)
-
-
 func terrain(h: Vector2i) -> String:
 	return tiles.get(h, "deep")
 
@@ -1685,7 +1681,8 @@ func spawn_landings() -> void:
 			for c in cities:
 				if c["name"] == n:
 					named.append(c)
-		cities = named
+		# The named targets first; if one has already fallen, the other surviving cities.
+		cities = named + cities.filter(func(c): return not named.has(c))
 	var n: int = diff()["landings"]
 	var made := 0
 	for city in cities:

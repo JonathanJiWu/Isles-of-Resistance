@@ -303,10 +303,6 @@ static func draw_live(ci, info: Dictionary, t: float) -> void:
 		smoke(ci, Vector2(-3, -4), t, ph, 1.0 if stage == 1 else 1.6, stage >= 2)
 
 
-static func needs_live(_kind: String) -> bool:
-	return true
-
-
 # --------------------------------------------------------------------------------------------
 # Damage, smoke, fire, ruins
 # --------------------------------------------------------------------------------------------

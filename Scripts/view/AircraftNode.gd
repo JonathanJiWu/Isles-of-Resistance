@@ -45,10 +45,6 @@ func set_shown(v: bool, fade: float = 0.25) -> void:
 		_fade_tween.tween_callback(func(): visible = false)
 
 
-func is_shown() -> bool:
-	return _shown
-
-
 func force_shown(v: bool) -> void:
 	if _fade_tween:
 		_fade_tween.kill()

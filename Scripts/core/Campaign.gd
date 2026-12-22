@@ -151,10 +151,11 @@ func _situation_data(sid: String) -> Dictionary:
 func launch_landings(st: GameState) -> void:
 	var before: Array = st.landings.keys()
 	st.spawn_landings()
+	# Launched even if no group could sail (no city left with a beach): the goal then resolves.
+	landings_launched = true
 	for lg in st.landings.values():
 		if before.has(lg["id"]):
 			continue
-		landings_launched = true
 		_add_objective(st, "stop_landing", {"target": lg["id"], "name": lg["name"], "city": lg["target_name"]})
 
 
@@ -632,11 +633,6 @@ func _add_objective(st: GameState, tid: String, ctx: Dictionary) -> void:
 func objective_title(st: GameState, o: Dictionary) -> String:
 	var tmpl: Dictionary = Situations.OBJECTIVES[o["kind"]]
 	return String(tmpl["title"]).format(_objective_ctx(st, o))
-
-
-func objective_detail(st: GameState, o: Dictionary) -> String:
-	var tmpl: Dictionary = Situations.OBJECTIVES[o["kind"]]
-	return String(tmpl["detail"]).format(_objective_ctx(st, o))
 
 
 func _objective_ctx(st: GameState, o: Dictionary) -> Dictionary:

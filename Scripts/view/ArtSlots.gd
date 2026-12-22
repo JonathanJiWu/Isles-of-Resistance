@@ -68,7 +68,6 @@ const DAMAGE := {
 const FACING := ["flak", "sam", "harbor", "missile", "power", "cable", "city_port"]
 
 ## Hex directions for facing variants (_f0 ... _f5): where the nearest water lies.
-const FACING_NAMES := ["east", "north-east", "north-west", "west", "south-west", "south-east"]
 
 # --------------------------------------------------------------------------------------------
 # Slots. "name" is filled from the game's own tables where one exists. "brief" describes the

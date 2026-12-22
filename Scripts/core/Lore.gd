@@ -639,7 +639,3 @@ static func faction(fid: String) -> Dictionary:
 	if FACTIONS.has(fid):
 		return FACTIONS[fid]
 	return Missions.FACTIONS.get(fid, FACTIONS["tessera"])
-
-
-static func faction_color(fid: String) -> Color:
-	return FACTIONS.get(fid, FACTIONS["tessera"])["color"]

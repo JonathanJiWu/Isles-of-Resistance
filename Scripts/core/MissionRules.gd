@@ -7,6 +7,9 @@ extends RefCounted
 ## Applies the mission's starting conditions to a freshly set-up game.
 static func setup(st: GameState) -> void:
 	var m: Dictionary = st.mission
+	# Granted for what they unlock (structures, units, abilities). Research bonuses that apply at the
+	# moment of research, such as Hardened Shelters' +25% capital and city HP, are deliberately not
+	# applied: the missions are balanced without them, and the campaign never shows research text.
 	for t in m.get("techs", []):
 		st.techs[t] = true
 	for s in m.get("start", []):
@@ -71,12 +74,15 @@ static func goal_status(st: GameState, g: Dictionary) -> String:
 		"protect":
 			return "done" if not _protected(st, g).is_empty() else "failed"
 		"sink_landings":
+			if st.story.flags.has("beachhead"):
+				return "failed"
 			var sunk: int = st.story.sunk_landings.size() + st.story.withdrawn_landings.size()
 			var need := int(g.get("count", 1))
+			if st.story.landings_launched:
+				# Only the groups that sailed can be sunk: if a target city fell first, fewer sail.
+				need = mini(need, sunk + st.landings.size())
 			if sunk >= need:
 				return "done"
-			if st.story.flags.has("beachhead") or sunk + st.landings.size() < need and st.story.landings_launched:
-				return "failed"
 		"objective":
 			var any := false
 			for o in st.objectives:

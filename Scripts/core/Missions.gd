@@ -588,10 +588,6 @@ const MISSIONS := {
 }
 
 
-static func get_mission(id: String) -> Dictionary:
-	return MISSIONS.get(id, {})
-
-
 ## The settings a GameState runs a mission with (a copy of the mission's data plus its id).
 static func config(id: String) -> Dictionary:
 	var m: Dictionary = MISSIONS.get(id, {}).duplicate(true)
@@ -599,10 +595,6 @@ static func config(id: String) -> Dictionary:
 		return {}
 	m["id"] = id
 	return m
-
-
-static func index_of(id: String) -> int:
-	return ORDER.find(id)
 
 
 static func next_after(id: String) -> String:

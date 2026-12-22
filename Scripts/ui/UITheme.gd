@@ -2,7 +2,6 @@ class_name UITheme
 extends RefCounted
 ## Builds the shared UI theme (fonts, panels, buttons, sliders...) in code.
 
-const BG := Color(0.03, 0.06, 0.1)
 const PANEL := Color(0.05, 0.09, 0.14, 0.93)
 const PANEL_LIGHT := Color(0.08, 0.14, 0.21, 0.97)
 const BORDER := Color(0.27, 0.6, 0.64, 0.5)

@@ -83,7 +83,8 @@ static func draw_ship(ci: CanvasItem, c: Vector2, rot: float, role: String, t :=
 
 func _draw() -> void:
 	var a := 0.4 if ghost else 1.0
-	modulate.a = a if not ghost else 0.55
+	# self_modulate, so the sink() fade and flash() tweens on modulate aren't overridden each frame.
+	self_modulate.a = a if not ghost else 0.55
 	var rot := heading
 	var ax := Vector2.RIGHT.rotated(rot)
 	var nv := ax.orthogonal()

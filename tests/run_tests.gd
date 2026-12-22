@@ -1703,6 +1703,32 @@ func test_story_campaign() -> void:
 				var targets: Array = st.landings.values().map(func(lg): return lg["target_name"])
 				check(targets.all(func(t): return m["landing_targets"].has(t)), "%s: they head for %s" % [id, ", ".join(m["landing_targets"])])
 	check(Defs.structure_name("sam") == "Patriot Battery" and Defs.unit_name("interceptor") == "F-16V Fighters" and Defs.enemy_name("bomber") == "H-6K Bomber", "real-world names in the campaign")
+	# Mission 6's landing groups sail on turn 5 for Taoyuan and Chiayi. A raid can destroy one of them first.
+	var goal := {"type": "sink_landings", "count": 2}
+	var m6 := GameState.create(1606, "regular", Missions.config("hold"))
+	for s in m6.structures.values().duplicate():
+		if s["kind"] == "city" and s["name"] == "Taoyuan":
+			m6._destroy_structure(s, [])
+	m6.story.launch_landings(m6)
+	var m6_targets: Array = m6.landings.values().map(func(lg): return lg["target_name"])
+	check(m6.landings.size() == 2 and not m6_targets.has("Taoyuan") and m6_targets.has("Chiayi"), "Mission 6: with Taoyuan already lost, two groups still sail (for %s)" % ", ".join(m6_targets))
+	check(MissionRules.goal_status(m6, goal) == "", "and the goal stays open until they are dealt with")
+	var m6b := GameState.create(1606, "regular", Missions.config("hold"))
+	m6b.story.launch_landings(m6b)
+	var ids: Array = m6b.landings.keys()
+	m6b.landings.erase(ids[1])
+	check(MissionRules.goal_status(m6b, goal) == "", "if only one group could sail, the goal isn't failed on the spot")
+	m6b.story.sunk_landings[ids[0]] = true
+	m6b.landings.erase(ids[0])
+	check(MissionRules.goal_status(m6b, goal) == "done", "sinking the one that sailed completes it")
+	var m6c := GameState.create(1606, "regular", Missions.config("hold"))
+	for s in m6c.structures.values().duplicate():
+		if s["kind"] == "city":
+			m6c._destroy_structure(s, [])
+	m6c.story.launch_landings(m6c)
+	check(m6c.landings.is_empty() and MissionRules.goal_status(m6c, goal) == "done", "if no group can sail at all, the goal resolves instead of keeping the mission open forever")
+	m6b.story.flags["beachhead"] = true
+	check(MissionRules.goal_status(m6b, goal) == "failed", "a group that lands still fails it")
 	for sid in Missions.SITUATIONS:
 		check(Missions.PEOPLE.has(Missions.SITUATIONS[sid]["speaker"]), "campaign situation %s has a speaker" % sid)
 	# Mission flow: the situation scheduled for turn 2 of Quarantine comes up and resolves.

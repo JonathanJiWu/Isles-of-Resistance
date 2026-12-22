@@ -111,11 +111,3 @@ static func line(a: Vector2i, b: Vector2i) -> Array[Vector2i]:
 		var rf := lerpf(a.y + 1e-6, b.y + 1e-6, t)
 		out.append(round_axial(qf, rf))
 	return out
-
-
-static func direction_index(from: Vector2i, to: Vector2i) -> int:
-	var d := to - from
-	for i in 6:
-		if DIRS[i] == d:
-			return i
-	return -1

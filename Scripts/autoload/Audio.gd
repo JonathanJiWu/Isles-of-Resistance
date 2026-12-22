@@ -56,6 +56,10 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if _tasks.is_empty():
 		return
+	# Finished tasks first: a task only finishes after handing over its cue, so every cue of a task
+	# counted here is collected below (checked the other way round, a cue handed over in between
+	# would never be installed once its task was dropped).
+	var finished: Array = _tasks.filter(func(id): return WorkerThreadPool.is_task_completed(id))
 	_mutex.lock()
 	var done := _rendered.duplicate()
 	_rendered.clear()
@@ -63,10 +67,9 @@ func _process(_delta: float) -> void:
 	for t in done:
 		_install(t, done[t])
 		_synths.erase(t)
-	for id in _tasks.duplicate():
-		if WorkerThreadPool.is_task_completed(id):
-			WorkerThreadPool.wait_for_task_completion(id)
-			_tasks.erase(id)
+	for id in finished:
+		WorkerThreadPool.wait_for_task_completion(id)
+		_tasks.erase(id)
 
 
 ## True once every music cue is ready (on the first launch they render in the background).
@@ -109,10 +112,6 @@ func play(sound_name: String, volume_db: float = 0.0, pitch_var: float = 0.06) -
 func music(track: String, fade: float = 1.6) -> void:
 	_wanted = track
 	_apply_music(fade)
-
-
-func current_music() -> String:
-	return _current
 
 
 func music_ready(track: String) -> bool:
