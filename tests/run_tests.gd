@@ -1552,6 +1552,14 @@ func test_safe_saves() -> void:
 		f.close()
 	check(SafeFile.write_json(p, {"v": 6}) and int(SafeFile.read_json(p)["v"]) == 6 and int(SafeFile.read_json(p + ".bak")["v"]) == 5,
 		"a save interrupted mid-swap becomes the backup of the next one")
+	# A half-written leftover is not kept: the good backup stays.
+	SafeFile.remove(p)
+	for pair in [[p + ".tmp", "{\"v\": 5"], [p + ".bak", "{\"v\": 4}"]]:
+		f = FileAccess.open(pair[0], FileAccess.WRITE)
+		f.store_string(pair[1])
+		f.close()
+	check(SafeFile.write_json(p, {"v": 6}) and int(SafeFile.read_json(p)["v"]) == 6 and int(SafeFile.read_json(p + ".bak")["v"]) == 4,
+		"a half-written leftover never pushes out the good backup")
 	# Settings, progress and scores used to be ConfigFiles, whose syntax can build objects and run code.
 	var lp := dir + "/legacy.cfg"
 	f = FileAccess.open(lp, FileAccess.WRITE)

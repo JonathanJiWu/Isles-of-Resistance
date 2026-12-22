@@ -1,5 +1,7 @@
 # Keeps the pinned GitHub Actions and the installer's one npm package up to date: at most one
-# grouped pull request a month for each, tested by the Tests workflow like any other change.
+# grouped pull request a month for each. The Tests workflow checks the actions it uses; the
+# packaging package and the release-only actions are only exercised by the Release workflow, so
+# run a release dry run on such a pull request's branch before merging it (DEVELOPING.md).
 version: 2
 updates:
   - package-ecosystem: github-actions

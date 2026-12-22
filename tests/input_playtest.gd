@@ -129,6 +129,39 @@ func key(code: Key, hold: float = 0.0, ctrl: bool = false, unicode: int = 0) -> 
 	await frames(2)
 
 
+## Presses and releases several keys in the same instant (one input batch).
+func keys_together(codes: Array) -> void:
+	for code in codes:
+		var ev := InputEventKey.new()
+		ev.keycode = code
+		ev.physical_keycode = code
+		ev.pressed = true
+		Input.parse_input_event(ev)
+	await frames(2)
+	for code in codes:
+		var up := InputEventKey.new()
+		up.keycode = code
+		up.physical_keycode = code
+		Input.parse_input_event(up)
+	await frames(2)
+
+
+## A key's auto-repeat event, as when it is held down.
+func key_repeat(code: Key) -> void:
+	var ev := InputEventKey.new()
+	ev.keycode = code
+	ev.physical_keycode = code
+	ev.pressed = true
+	ev.echo = true
+	Input.parse_input_event(ev)
+	await frames(2)
+	var up := ev.duplicate()
+	up.pressed = false
+	up.echo = false
+	Input.parse_input_event(up)
+	await frames(2)
+
+
 func type_text(text: String) -> void:
 	for ch in text:
 		var code := OS.find_keycode_from_string(ch.to_upper())
@@ -445,6 +478,28 @@ func _research_flow() -> void:
 	await key(KEY_R)
 	await wait(0.3)
 	check(game._modal == null and root.gui_get_focus_owner() == null, "R still closes it, and nothing stays focused")
+	# An arrow key held to pan the map, or pressed just as a dialog appears, doesn't reach the dialog.
+	await keys_together([KEY_R, KEY_DOWN])
+	check(modal_is("ResearchPanel") and root.gui_get_focus_owner() == null, "an arrow pressed as a dialog opens doesn't focus it")
+	await wait(0.4)
+	await key_repeat(KEY_RIGHT)
+	check(root.gui_get_focus_owner() == null, "nor does the repeat of an arrow key held down")
+	await key(KEY_R)
+	await wait(0.3)
+	# Long texts scroll from the keyboard.
+	await key(KEY_F1)
+	await wait(0.5)
+	check(modal_is("HowToPlayPanel"), "F1 opens How to Play")
+	if modal_is("HowToPlayPanel"):
+		await key(KEY_TAB)
+		var text_box = root.gui_get_focus_owner()
+		var sc = text_box.get_parent() if text_box is RichTextLabel else null
+		for i in 4:
+			await key(KEY_DOWN)
+		check(text_box is RichTextLabel and sc is ScrollContainer and sc.scroll_vertical > 0, "Tab focuses the manual and Down scrolls it")
+		await key(KEY_ESCAPE)
+		await wait(0.3)
+	check(game._modal == null and root.gui_get_focus_owner() == null, "Esc closes it")
 
 
 func _turn_flow() -> void:
@@ -960,6 +1015,9 @@ func _campaign_flow() -> void:
 	await wait(0.4)
 	var again = story_panel(menu._modal)
 	check(again != null and again.page == 0 and find_button(again, "Close") != null and find_button(again, "Skip") == null, "Prologue opens it again, with Close instead of Skip")
+	await key(KEY_DOWN)
+	await key(KEY_TAB)
+	check(root.gui_get_focus_owner() == null and again.page == 0, "Down and Tab on the pages don't reach the mission list behind them")
 	await key(KEY_ESCAPE)
 	await wait(0.4)
 	check(story_panel(menu._modal) == null and is_a(menu._modal, "CampaignPanel"), "Esc closes it and leaves the mission list open")

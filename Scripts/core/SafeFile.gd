@@ -16,15 +16,20 @@ const MAX_SAVE := 4 << 20      # 4 MiB: a late-game save is about 75 KB
 static var _object_words := RegEx.create_from_string("\\b(Object|Resource|SubResource|ExtResource)\\b")
 
 
-static func write_bytes(path: String, data: PackedByteArray) -> bool:
+## `sound` says whether some bytes are a complete, readable copy of this kind of file. With it, a
+## complete copy that a crash left in .tmp is kept (see below); without it, the leftover is simply
+## overwritten.
+static func write_bytes(path: String, data: PackedByteArray, sound: Callable = Callable()) -> bool:
 	var tmp := path + ".tmp"
 	var dir := DirAccess.open(path.get_base_dir())
 	if dir == null:
 		return false
 	var file := path.get_file()
 	# A crash between the two renames below leaves the newest copy in .tmp and none in the file.
-	# Put it in place first, so writing the new .tmp can't destroy it if this write fails too.
-	if not dir.file_exists(file) and dir.file_exists(file + ".tmp"):
+	# Put it in place first, so writing the new .tmp can't destroy it if this write fails too. Only a
+	# copy that reads back sound: a half-written one must not push the good backup out.
+	if sound.is_valid() and not dir.file_exists(file) and dir.file_exists(file + ".tmp") \
+			and sound.call(read_bytes(tmp, MAX_SAVE)):
 		dir.rename(file + ".tmp", file)
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
@@ -48,7 +53,8 @@ static func write_text(path: String, text: String) -> bool:
 
 
 static func write_json(path: String, data) -> bool:
-	return write_text(path, JSON.stringify(data, "\t"))
+	return write_bytes(path, JSON.stringify(data, "\t").to_utf8_buffer(), func(b: PackedByteArray) -> bool:
+		return not b.is_empty() and JSON.new().parse(b.get_string_from_utf8()) == OK)
 
 
 ## The file's bytes; empty when it is missing, unreadable or larger than max_size.

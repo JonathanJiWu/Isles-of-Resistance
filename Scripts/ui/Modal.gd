@@ -16,6 +16,7 @@ var keyboard_nav := true
 var default_focus: Control = null
 var _backdrop: ColorRect
 var _closing := false
+var _opened_at := 0
 
 
 func _init(min_size: Vector2 = Vector2(520, 0)) -> void:
@@ -52,6 +53,7 @@ func open_anim() -> void:
 ## key then focuses this dialog, not what is behind it (KeyNav).
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_READY:
+		_opened_at = Time.get_ticks_msec()
 		var f := get_viewport().gui_get_focus_owner()
 		if f != null and not is_ancestor_of(f):
 			f.release_focus()
@@ -133,6 +135,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		if close_on_escape:
 			get_viewport().set_input_as_handled()
 			close()
-	elif keyboard_nav and not _closing and get_viewport().gui_get_focus_owner() == null and KeyNav.starts(event):
-		if KeyNav.begin(panel, default_focus):
-			get_viewport().set_input_as_handled()
+	elif not _closing and get_viewport().gui_get_focus_owner() == null and KeyNav.starts(event):
+		# Tab and the arrows stop here either way, so they can't reach a dialog or menu behind this one.
+		get_viewport().set_input_as_handled()
+		if keyboard_nav and Time.get_ticks_msec() - _opened_at >= KeyNav.GRACE_MS:
+			KeyNav.begin(panel, default_focus)

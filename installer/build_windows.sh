@@ -14,7 +14,8 @@
 #
 # Code signing: set SIGN_CMD to a command that signs, in place, the Windows
 # executable whose path it gets as its last argument (osslsigncode, jsign, or
-# your signing service's tool; see docs/DEVELOPING.md). Each game executable is
+# your signing service's tool; see docs/DEVELOPING.md). It runs through bash,
+# so quoting works as in a shell: SIGN_CMD='"/opt/my tools/sign.sh" --flag'. Each game executable is
 # signed after its icon and version are stamped and before it is packed, and
 # each installer after it is built. Without SIGN_CMD nothing is signed.
 set -euo pipefail
@@ -34,9 +35,9 @@ sign() {
 	[[ -n "${SIGN_CMD:-}" ]] || return 0
 	local before
 	before="$(python3 -c 'import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())' "$1")"
-	# SIGN_CMD is a command line written by whoever runs the build, so it is split into words.
-	# shellcheck disable=SC2086
-	$SIGN_CMD "$1" || die "signing $(basename "$1") failed"
+	# SIGN_CMD is a command line written by whoever runs the build; the file is passed as an
+	# argument, never pasted into the command.
+	bash -c "$SIGN_CMD \"\$1\"" sign "$1" || die "signing $(basename "$1") failed"
 	[[ "$(python3 -c 'import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())' "$1")" != "$before" ]] \
 		|| die "SIGN_CMD left $(basename "$1") unchanged; it must sign the file in place"
 	echo "signed $(basename "$1")"

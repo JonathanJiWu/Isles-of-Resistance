@@ -126,7 +126,8 @@ func _unhandled_key_input(e: InputEvent) -> void:
 	if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_F6:
 		Art.rescan()
 		get_tree().reload_current_scene()
-	elif get_viewport().gui_get_focus_owner() == null and KeyNav.starts(e) and KeyNav.begin(self, _first_button):
+	elif get_viewport().gui_get_focus_owner() == null and KeyNav.starts(e) and not is_instance_valid(_modal) \
+			and KeyNav.begin(self, _first_button):
 		get_viewport().set_input_as_handled()
 
 
@@ -355,6 +356,9 @@ func _build_new_panel(row: HBoxContainer) -> void:
 	_seed_edit.text = str(randi() % 1000000 + 1)
 	_seed_edit.custom_minimum_size = Vector2(220, 40)
 	_seed_edit.max_length = 9
+	# Clicking still focuses it; Tab reaches it only while the menu itself is used from the keyboard
+	# (KeyNav), never from inside a dialog on top.
+	_seed_edit.focus_mode = Control.FOCUS_CLICK
 	sr.add_child(_seed_edit)
 	var dice := UITheme.button("Randomize", 0, 40)
 	dice.pressed.connect(func():
@@ -392,9 +396,10 @@ func _toggle_new_panel() -> void:
 
 func _start() -> void:
 	Audio.play("build")
-	var sd := int(_seed_edit.text) if _seed_edit.text.is_valid_int() else 0
+	var text := _seed_edit.text.strip_edges()
+	var sd := int(text) if text.is_valid_int() else 0
 	if sd <= 0:
-		sd = hash(_seed_edit.text) % 1000000 + 1
+		sd = hash(text) % 1000000 + 1
 	Modal.replace_save_then(self, func(): Session.start_new(absi(sd), _diff))
 
 

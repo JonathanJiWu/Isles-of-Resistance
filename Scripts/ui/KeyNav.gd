@@ -6,16 +6,22 @@ extends RefCounted
 ## a button that happened to be clicked last. So a menu or dialog turns keyboard focus on only when
 ## the player presses Tab or an arrow key in it. Enter or Space then presses the focused control,
 ## and Esc still closes a dialog. Space or Enter on their own never focus anything, so pressing
-## Space to skip a raid can't choose something in a dialog that opens meanwhile.
+## Space to skip a raid can't choose something in a dialog that opens meanwhile. Nor can an arrow
+## key held to pan the map (its repeats don't count) or pressed just as the dialog appeared.
+
+## How long a dialog ignores Tab and the arrow keys after it opens: a key pressed that soon was
+## meant for the map, not for a dialog the player hasn't seen yet.
+const GRACE_MS := 300
 
 ## Controls made reachable by keyboard, with the focus mode each had before, so the next menu or
 ## dialog can hand them back (and Tab can't wander behind a dialog).
 static var _enabled := {}
 
 
-## Whether `event` starts keyboard use: Tab, Shift+Tab or an arrow key, pressed.
+## Whether `event` starts keyboard use: Tab, Shift+Tab or an arrow key, freshly pressed (not the
+## repeats of a key held down).
 static func starts(event: InputEvent) -> bool:
-	if not (event is InputEventKey) or not event.is_pressed():
+	if not (event is InputEventKey) or not event.is_pressed() or event.is_echo():
 		return false
 	for action in ["ui_focus_next", "ui_focus_prev", "ui_up", "ui_down", "ui_left", "ui_right"]:
 		if event.is_action_pressed(action, true):
@@ -65,7 +71,7 @@ static func release_within(root: Control) -> void:
 
 ## The controls a player can use, in reading order: buttons (check boxes and drop-downs too, and
 ## disabled ones, which may become available while the dialog is open), sliders, text fields, and
-## text boxes long enough to scroll.
+## texts long enough to scroll.
 static func _collect(n: Node, out: Array) -> void:
 	for c in n.get_children():
 		if not (c is Control) or not (c as Control).visible:
@@ -74,8 +80,49 @@ static func _collect(n: Node, out: Array) -> void:
 		if ctl is ScrollContainer:
 			(ctl as ScrollContainer).follow_focus = true
 		var usable := ctl is BaseButton or ctl is Slider or ctl is LineEdit
-		if ctl is RichTextLabel and (ctl as RichTextLabel).scroll_active and (ctl as RichTextLabel).get_v_scroll_bar().visible:
-			usable = true
+		if ctl is RichTextLabel:
+			var rtl := ctl as RichTextLabel
+			if rtl.scroll_active and rtl.get_v_scroll_bar().visible:
+				usable = true   # scrolls itself with the arrow keys
+			elif _scroller(rtl) != null:
+				usable = true
+				if not rtl.has_meta("keynav_scroll"):
+					rtl.set_meta("keynav_scroll", true)
+					rtl.gui_input.connect(_scroll_key.bind(rtl))
 		if usable and ctl.mouse_filter != Control.MOUSE_FILTER_IGNORE:
 			out.append(ctl)
 		_collect(ctl, out)
+
+
+## The scroll area a text sits in, if the text is taller than the area; null otherwise.
+static func _scroller(c: Control) -> ScrollContainer:
+	var p := c.get_parent()
+	while p != null and not (p is ScrollContainer):
+		if p is Modal:
+			return null
+		p = p.get_parent()
+	var sc := p as ScrollContainer
+	return sc if sc != null and sc.get_v_scroll_bar().visible else null
+
+
+## Up, Down, Page Up and Page Down scroll a focused text in its scroll area. At either end the key
+## is left alone, so the focus can move on.
+static func _scroll_key(event: InputEvent, text: RichTextLabel) -> void:
+	var sc := _scroller(text)
+	if sc == null or not event.is_pressed():
+		return
+	var step := 0.0
+	if event.is_action("ui_down"):
+		step = 48.0
+	elif event.is_action("ui_up"):
+		step = -48.0
+	elif event.is_action("ui_page_down"):
+		step = sc.size.y * 0.9
+	elif event.is_action("ui_page_up"):
+		step = -sc.size.y * 0.9
+	if step == 0.0:
+		return
+	var before := sc.scroll_vertical
+	sc.scroll_vertical = int(before + step)
+	if sc.scroll_vertical != before:
+		text.accept_event()

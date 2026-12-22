@@ -113,6 +113,8 @@ A run that fails creates no tag, so fix the problem and push again (or use **Re-
 
 **Before you publish:** rewrite `installer/release_notes.md` and add the release to [CHANGELOG.md](../CHANGELOG.md); do a dry run if the build or installer changed; play the new build for a few minutes on Windows.
 
+**Dependabot** opens a grouped pull request each month for the pinned GitHub Actions and for the installer's npm package (`.github/dependabot.yml`). The Tests workflow covers the actions it uses; for an update to the packaging package or to actions only the release uses (`setup-node`, `cache`, `download-artifact`), run a release dry run on the pull request's branch before merging.
+
 ### If a release goes wrong
 - **Don't reuse a version number.** Players and the download links rely on each version being one build. Fix forward: change the version (1.4.0 to 1.4.1), fix, and publish.
 - **To take a bad release out of circulation quickly,** edit it on GitHub and tick **Set as a pre-release** (or delete it). The README's download links follow GitHub's *latest* release, so they go back to the previous good version at once. Leave its tag in place, so the version number stays used.

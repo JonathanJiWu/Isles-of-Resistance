@@ -54,7 +54,8 @@ func save_unreadable() -> bool:
 func save_game(st: GameState) -> bool:
 	if st == null or st.result != "":
 		return false
-	return SafeFile.write_bytes(SAVE_PATH, SaveData.encode(st.to_dict()))
+	return SafeFile.write_bytes(SAVE_PATH, SaveData.encode(st.to_dict()), func(b: PackedByteArray) -> bool:
+		return SaveData.decode(b) != null)
 
 
 ## The saved game, from the newest copy that reads back sound; null if none does.
