@@ -30,9 +30,11 @@ on:
 permissions:
   contents: read
 
-# One release run at a time, so two runs can never publish the same version.
+# Release runs for one branch or tag queue one at a time. (A newer run replaces one still waiting,
+# which is fine: it has the same version or a later one.) The publish job also checks the tag, so
+# runs from different branches can't publish over each other.
 concurrency:
-  group: release
+  group: release-${{ github.ref }}
   cancel-in-progress: false
 
 defaults:
@@ -260,6 +262,13 @@ jobs:
         run: |
           VERSION="${TAG#v}"
           COMMIT="$(git rev-parse HEAD)"
+          # Checked again here, not only before the build: another run may have published this
+          # version from a different commit meanwhile, and its files must not be replaced.
+          EXISTING="$(git ls-remote --tags origin "refs/tags/$TAG" "refs/tags/$TAG^{}" | awk '{print $1}' | tail -1)"
+          if [ -n "$EXISTING" ] && [ "$EXISTING" != "$COMMIT" ]; then
+            echo "::error::$TAG already points at $EXISTING, not the commit built here ($COMMIT). Nothing was published."
+            exit 1
+          fi
           sed "s/{VERSION}/$VERSION/g" installer/release_notes.md > "$RUNNER_TEMP/notes.md"
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --clobber

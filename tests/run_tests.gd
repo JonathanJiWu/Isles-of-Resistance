@@ -1231,6 +1231,7 @@ static func _rm_tree(dir: String) -> void:
 
 func test_art_limits() -> void:
 	section("plug-in art: size limits and art.json values")
+	var t0 := 0
 	var dir := OS.get_user_data_dir().path_join("art_unit_limits_%d" % OS.get_process_id())
 	_rm_tree(dir)
 	DirAccess.make_dir_recursive_absolute(dir.path_join("structures"))
@@ -1269,6 +1270,27 @@ func test_art_limits() -> void:
 	f.store_string("<html>not a picture</html>")
 	f.close()
 	check(Art.too_big(dir.path_join("not_an_image.png")) != "", "so is a file that isn't a picture")
+	# Godot picks the decoder by extension, and its JPEG decoder skips what the header check
+	# mustn't misread: each of these would decode at 9000 px wide.
+	var wide := Image.create(9000, 64, false, Image.FORMAT_RGB8)
+	wide.fill(Color.GRAY)
+	var wj := wide.save_jpg_to_buffer(0.5)
+	var hid := PackedByteArray([0xFF, 0xD8, 0xFF, 0x00, wj.size() >> 8, wj.size() & 0xFF]) + wj.slice(2)
+	hid += PackedByteArray([0xFF, 0xC0, 0x00, 0x11, 0x08, 0x00, 0x40, 0x00, 0x40, 0x03, 0x01, 0x22, 0x00, 0x02, 0x11, 0x01, 0x03, 0x11, 0x01])
+	var poly := FileAccess.get_file_as_bytes(dir.path_join("a.png")).slice(0, 33) + wj  # a 300 x 200 PNG header, then the JPEG
+	var flood := PackedByteArray([0xFF, 0xD8])
+	var fills := PackedByteArray()
+	fills.resize(4 << 20)
+	fills.fill(0xFF)
+	flood += fills
+	for pair in [["hidden.jpg", hid], ["png_header.jpg", poly], ["fill_bytes.jpg", flood]]:
+		f = FileAccess.open(dir.path_join(pair[0]), FileAccess.WRITE)
+		f.store_buffer(pair[1])
+		f.close()
+	check(Art.too_big(dir.path_join("hidden.jpg")) != "", "a JPEG hiding its real frame header behind a stuffed byte is refused")
+	check(Art.too_big(dir.path_join("png_header.jpg")) != "", "a .jpg that starts like a small PNG is refused (%s)" % Art.too_big(dir.path_join("png_header.jpg")))
+	t0 = Time.get_ticks_msec()
+	check(Art.too_big(dir.path_join("fill_bytes.jpg")) != "" and Time.get_ticks_msec() - t0 < 1000, "4 MB of fill bytes are refused quickly (%d ms)" % (Time.get_ticks_msec() - t0))
 	Art.extra_dirs = [dir]
 	Art.standard_dirs = false
 	Art.rescan()
@@ -1544,6 +1566,12 @@ func test_safe_saves() -> void:
 	check(SaveData.clean_markup("[color=user://x]y[/color]") == "y[/color]", "a formatting tag with a strange value is removed")
 	var deep: Dictionary = SaveData.clean({"a": ["[img]p[/img]", {"b": "[url=x]y[/url]"}], "n": 3})
 	check(deep["a"][0] == "p" and deep["a"][1]["b"] == "y" and deep["n"] == 3, "every string in a save is cleaned")
+	var keyed: Dictionary = SaveData.clean({"composition": {"[img]user://evil.tres[/img]fighter": 3}})
+	check(keyed["composition"].keys() == ["user://evil.tresfighter"], "markup in a dictionary key is removed too (%s)" % [keyed["composition"].keys()])
+	var t0 := Time.get_ticks_msec()
+	var brackets := SaveData.clean_markup("[".repeat(SaveData.MAX_TEXT))
+	var ms_taken := Time.get_ticks_msec() - t0
+	check(brackets == "[lb]".repeat(SaveData.MAX_TEXT) and ms_taken < 1000, "the longest text a save may hold cleans quickly, whatever it holds (%d ms)" % ms_taken)
 	# Save structure and framing.
 	var sk := GameState.create(4242, "veteran")
 	var ms := GameState.create(1606, "regular", Missions.config("hold"))
@@ -1562,6 +1590,19 @@ func test_safe_saves() -> void:
 		"a structure of no known kind": func(d): d["structures"].values()[0]["kind"] = "nuke",
 		"a huge map": func(d): d["width"] = 100000,
 		"another version": func(d): d["version"] = 99,
+		# Text that isn't a String would reach rich-text labels without being cleaned.
+		"a StringName as a name": func(d): d["structures"].values()[0]["name"] = StringName("[img]user://evil.tres[/img]"),
+		"a NodePath": func(d): d["stats"]["x"] = NodePath("[img]user://evil.tres[/img]"),
+		"a string array": func(d): d["stats"]["x"] = PackedStringArray(["[img]user://evil.tres[/img]"]),
+		"a StringName key": func(d): d["last_wave_report"][StringName("[img]user://evil.tres[/img]")] = 1,
+		"a colour": func(d): d["stats"]["x"] = Color.RED,
+		"text 9000 characters long": func(d): d["messages"][0]["text"] = "[".repeat(9000),
+		"200000 values": func(d): d["stats"]["x"] = range(200000),
+		"lists nested 14 deep": func(d):
+			var n = 1
+			for i in 14:
+				n = [n]
+			d["stats"]["x"] = n,
 	}
 	for what in bad:
 		var d: Dictionary = sk.to_dict().duplicate(true)

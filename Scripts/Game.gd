@@ -974,11 +974,17 @@ func end_turn() -> void:
 	sync_view()
 	_directive_deferred = false
 	_present_story()
-	# Start the double-press lock again once the new turn is on screen: on a slow machine the frame
-	# that sets it up can take most of the 700 ms, and a quick double tap would skip a turn.
+	# Hold the double-press lock until the new turn is on screen, then run its 700 ms from there.
+	# On a slow machine the frame that sets the turn up can take longer than that, and key presses
+	# made during it are handled before this code resumes, so a quick double tap would skip a turn.
+	_end_lock_ms = 1 << 62
 	await get_tree().process_frame
-	if is_inside_tree() and state.result == "":
+	if not is_inside_tree():
+		return
+	if state.result == "":
 		_lock_end_turn()
+	else:
+		_end_lock_ms = 0
 
 
 ## Whether an enemy phase has anything worth battle music: shots, attacks or visible aircraft.

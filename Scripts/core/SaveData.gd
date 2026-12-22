@@ -33,6 +33,16 @@ const OPTIONAL := {
 const PHASES := ["player", "enemy", "over"]
 const RESULTS := ["", "victory", "defeat"]
 const MAX_ENTRIES := 5000      # tiles, structures, enemies, messages... (a map is 24 x 16 = 384 hexes)
+## What a save is made of: the value types GameState.to_dict writes and the key types its
+## dictionaries use (measured over hundreds of saves from every mode). Anything else makes the save
+## unreadable. StringName or NodePath text, say, would show in labels like any text, but it isn't a
+## String, so clean() would let its markup through.
+const VALUE_TYPES := [TYPE_NIL, TYPE_BOOL, TYPE_INT, TYPE_FLOAT, TYPE_STRING, TYPE_VECTOR2, TYPE_VECTOR2I, TYPE_ARRAY, TYPE_DICTIONARY]
+const KEY_TYPES := [TYPE_STRING, TYPE_INT, TYPE_VECTOR2I]
+const MAX_DEPTH := 12          # saves nest 5 deep
+const MAX_TEXT := 8192         # the longest text in a save is about 700 characters
+const MAX_VALUES := 100000     # a late-game save holds a few thousand values
+const TAG_MAX := 64            # the longest tag clean_markup keeps is about 20 characters
 
 static var _tag := RegEx.create_from_string("^\\[(/?)([A-Za-z_]+)([^\\[\\]]*)\\]")
 static var _tag_value := RegEx.create_from_string("^=(#[0-9A-Fa-f]{3,8}|[A-Za-z_]+|[0-9]{1,3})$")
@@ -59,32 +69,36 @@ static func decode(data: PackedByteArray) -> Variant:
 
 
 ## Text with only plain formatting tags left: other tags are dropped, and a "[" that does not open
-## an allowed tag is escaped, so nothing in the result can load a file or carry a link.
+## an allowed tag is escaped, so nothing in the result can load a file or carry a link. It takes
+## time in proportion to the text's length, however many brackets it holds.
 static func clean_markup(s: String) -> String:
 	if not s.contains("["):
 		return s
-	var out := ""
+	var parts := PackedStringArray()
 	var i := 0
 	while i < s.length():
-		var c := s[i]
-		if c != "[":
-			out += c
-			i += 1
-			continue
-		var m := _tag.search(s.substr(i))
+		var j := s.find("[", i)
+		if j < 0:
+			parts.append(s.substr(i))
+			break
+		if j > i:
+			parts.append(s.substr(i, j - i))
+		# Tags are short, so only the next TAG_MAX characters are looked at.
+		var m := _tag.search(s.substr(j, TAG_MAX))
 		if m == null:
-			out += "[lb]"
-			i += 1
+			parts.append("[lb]")
+			i = j + 1
 			continue
 		var name := m.get_string(2).to_lower()
 		var arg := m.get_string(3)
 		if SAFE_TAGS.has(name) and (arg == "" or _tag_value.search(arg) != null):
-			out += m.get_string()
-		i += m.get_end()
-	return out
+			parts.append(m.get_string())
+		i = j + m.get_end()
+	return "".join(parts)
 
 
-## The same value with clean_markup applied to every string in it.
+## The same value with clean_markup applied to every string in it, dictionary keys included.
+## Run it after problem(), which makes sure strings are the only text a save holds.
 static func clean(v):
 	match typeof(v):
 		TYPE_STRING:
@@ -97,15 +111,51 @@ static func clean(v):
 		TYPE_DICTIONARY:
 			var d := {}
 			for k in v:
-				d[k] = clean(v[k])
+				d[clean_markup(k) if typeof(k) == TYPE_STRING else k] = clean(v[k])
 			return d
 	return v
+
+
+## "" when everything in a decoded save has a type a save is made of, it isn't nested too deep,
+## its text isn't too long and it doesn't hold too many values; otherwise what is wrong.
+static func shape_problem(root) -> String:
+	var stack: Array = [[root, 0]]
+	var seen := 0
+	while not stack.is_empty():
+		var item: Array = stack.pop_back()
+		var v = item[0]
+		var depth: int = item[1]
+		seen += 1
+		if depth > MAX_DEPTH:
+			return "nested too deeply"
+		var t := typeof(v)
+		if not VALUE_TYPES.has(t):
+			return "holds a %s" % type_string(t)
+		if t == TYPE_STRING and v.length() > MAX_TEXT:
+			return "holds text that is too long"
+		if t == TYPE_ARRAY or t == TYPE_DICTIONARY:
+			if seen + stack.size() + v.size() > MAX_VALUES:
+				return "holds too many values"
+			if t == TYPE_ARRAY:
+				for x in v:
+					stack.append([x, depth + 1])
+			else:
+				for k in v:
+					if not KEY_TYPES.has(typeof(k)):
+						return "has a %s key" % type_string(typeof(k))
+					if typeof(k) == TYPE_STRING and k.length() > MAX_TEXT:
+						return "holds text that is too long"
+					stack.append([v[k], depth + 1])
+	return ""
 
 
 ## "" when a decoded save looks sound, otherwise what is wrong with it.
 static func problem(d: Dictionary) -> String:
 	if int(d.get("version", 0)) != GameState.SAVE_VERSION:
 		return "made by an incompatible version"
+	var shape := shape_problem(d)
+	if shape != "":
+		return shape
 	for k in REQUIRED:
 		if not d.has(k):
 			return "missing %s" % k

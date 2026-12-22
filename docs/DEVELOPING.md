@@ -99,7 +99,7 @@ Or open **Actions → Release → Run workflow**, pick the branch and enter the 
 3. on Windows x64 and Windows ARM64 runners, installs each build silently, starts the game and lets it quit, does the same from the zip, then uninstalls (`tests/windows_smoke.ps1`);
 4. only then publishes the GitHub release with every file attached, creating the tag at the tested commit.
 
-A run that fails creates no tag, so fix the problem and push again (or use **Re-run failed jobs**). Release runs queue one at a time. File names stay the same from release to release, so the download links in the [README](../README.md) always point to the newest version.
+A run that fails creates no tag, so fix the problem and push again (or use **Re-run failed jobs**). Release runs for the same branch queue one at a time, and the publish step refuses to replace a release whose tag points at a different commit. File names stay the same from release to release, so the download links in the [README](../README.md) always point to the newest version.
 
 **Dry run.** To try the whole pipeline without publishing, open **Actions → Release → Run workflow**, pick a branch, tick **Dry run** and leave the tag empty. It builds and tests everything, keeps the installers as a run artifact (`windows-dist`, 14 days) and publishes nothing.
 

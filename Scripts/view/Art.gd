@@ -26,6 +26,8 @@ const TILE_PAD := 8
 const MAX_SIDE := 8192
 const MAX_PIXELS := 1 << 25            # 32 megapixels
 const MAX_FILE := 64 << 20             # 64 MiB
+const JPEG_HEAD := 4 << 20             # how far into a JPEG its frame header may be
+const PNG_SIGNATURE := [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]
 ## Options art.json understands, with the JSON type each takes. Numbers are kept within a range;
 ## an option of the wrong type is ignored (the art kit's --check reports it).
 const OPTIONS := {"fps": TYPE_FLOAT, "frames": TYPE_FLOAT, "duration": TYPE_FLOAT, "mirror": TYPE_BOOL, "tint": TYPE_BOOL,
@@ -137,13 +139,18 @@ static func clean_options(entry: Dictionary) -> Dictionary:
 
 
 ## Why the game won't load an image file from outside the game ("" if it will): too large on
-## disk, a header it can't read, or more pixels than MAX_SIDE and MAX_PIXELS allow.
+## disk, contents that don't match its name, a header it can't read, or more pixels than
+## MAX_SIDE and MAX_PIXELS allow. Godot picks the decoder by the file's extension, so the header
+## checked must be the one that decoder reads.
 static func too_big(p: String) -> String:
 	var f := FileAccess.open(p, FileAccess.READ)
 	if f == null:
 		return "it can't be opened"
 	if f.get_length() > MAX_FILE:
 		return "the file is over %d MB" % (MAX_FILE >> 20)
+	var ext := p.get_extension().to_lower()
+	if _format(f) != ("jpg" if ext == "jpeg" else ext):
+		return "it isn't really a %s image" % ext.to_upper()
 	var s := image_size(f)
 	if s.x <= 0 or s.y <= 0:
 		return "it isn't a PNG, WebP or JPEG image the game can read"
@@ -152,12 +159,25 @@ static func too_big(p: String) -> String:
 	return ""
 
 
+## "png", "webp" or "jpg" from a file's first bytes; "" for anything else.
+static func _format(f: FileAccess) -> String:
+	f.seek(0)
+	var h := f.get_buffer(12)
+	if h.size() >= 8 and h.slice(0, 8) == PackedByteArray(PNG_SIGNATURE):
+		return "png"
+	if h.size() >= 12 and h.slice(0, 4).get_string_from_ascii() == "RIFF" and h.slice(8, 12).get_string_from_ascii() == "WEBP":
+		return "webp"
+	if h.size() >= 3 and h[0] == 0xFF and h[1] == 0xD8 and h[2] == 0xFF:
+		return "jpg"
+	return ""
+
+
 ## The width and height a PNG, WebP or JPEG file says it has, read from its header without
-## decoding it; (0, 0) if the header isn't one of those.
+## decoding it; (0, 0) if the header isn't one of those or can't be trusted.
 static func image_size(f: FileAccess) -> Vector2i:
 	f.seek(0)
 	var h := f.get_buffer(32)
-	if h.size() >= 24 and h.slice(0, 8) == PackedByteArray([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]) and h.slice(12, 16).get_string_from_ascii() == "IHDR":
+	if h.size() >= 24 and h.slice(0, 8) == PackedByteArray(PNG_SIGNATURE) and h.slice(12, 16).get_string_from_ascii() == "IHDR":
 		return Vector2i(_be(h, 16, 4), _be(h, 20, 4))
 	if h.size() >= 32 and h.slice(0, 4).get_string_from_ascii() == "RIFF" and h.slice(8, 12).get_string_from_ascii() == "WEBP":
 		match h.slice(12, 16).get_string_from_ascii():
@@ -170,23 +190,27 @@ static func image_size(f: FileAccess) -> Vector2i:
 				return Vector2i((h.decode_u32(24) & 0xFFFFFF) + 1, (h.decode_u32(27) & 0xFFFFFF) + 1)
 		return Vector2i.ZERO
 	if h.size() >= 4 and h[0] == 0xFF and h[1] == 0xD8:
-		# JPEG: step through the segments to the frame header, which holds the size.
+		# JPEG: step through the segments to the frame header, which holds the size. Anything Godot's
+		# decoder would read differently makes the file unreadable rather than misread: a stuffed
+		# zero (FF 00, which the decoder skips), a scan, restart or end marker before the frame
+		# header, or a header further in than JPEG_HEAD. The walk is in memory and bounded.
+		f.seek(0)
+		var b := f.get_buffer(mini(f.get_length(), JPEG_HEAD))
 		var pos := 2
-		var n := f.get_length()
-		while pos + 9 <= n:
-			f.seek(pos)
-			var seg := f.get_buffer(9)
-			if seg[0] != 0xFF:
+		var steps := 0
+		while pos + 9 <= b.size() and steps < 4096:
+			steps += 1
+			if b[pos] != 0xFF:
 				return Vector2i.ZERO
-			var marker := seg[1]
+			var marker := b[pos + 1]
 			if marker == 0xFF:  # fill byte
 				pos += 1
-			elif marker == 0x01 or (marker >= 0xD0 and marker <= 0xD8):  # markers without a length
-				pos += 2
+			elif marker == 0x00 or marker == 0x01 or (marker >= 0xD0 and marker <= 0xDA):
+				return Vector2i.ZERO
 			elif marker >= 0xC0 and marker <= 0xCF and not marker in [0xC4, 0xC8, 0xCC]:
-				return Vector2i(_be(seg, 7, 2), _be(seg, 5, 2))
+				return Vector2i(_be(b, pos + 7, 2), _be(b, pos + 5, 2))
 			else:
-				var length := _be(seg, 2, 2)
+				var length := _be(b, pos + 2, 2)
 				if length < 2:
 					return Vector2i.ZERO
 				pos += 2 + length

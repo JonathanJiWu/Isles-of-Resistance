@@ -9,7 +9,7 @@ extends RefCounted
 ## complete .tmp a crash left before its rename, then the .bak (see candidates()).
 
 const MAX_TEXT := 1 << 20      # 1 MiB: settings, campaign progress and scores are a few KB
-const MAX_SAVE := 16 << 20     # 16 MiB: a late-game save is about 75 KB
+const MAX_SAVE := 4 << 20      # 4 MiB: a late-game save is about 75 KB
 
 ## Words that make Godot's ConfigFile syntax build objects or load resources. A file containing
 ## any of them is refused rather than parsed (see read_legacy_cfg).
