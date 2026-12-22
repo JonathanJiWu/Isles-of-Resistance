@@ -1,11 +1,13 @@
 # Smoke test of a Windows build on Windows: installs it silently, starts the installed game and
-# lets it quit by itself, does the same from the no-install zip, then uninstalls and checks that
-# the game files and the Settings > Apps entry are gone. The Release workflow runs it on x64 and
-# ARM64 before anything is published.
-#   pwsh tests/windows_smoke.ps1 -Setup dist/IslesOfResistance-Setup-x64.exe -Zip dist/IslesOfResistance-Windows-x64.zip
+# lets it quit by itself, plays it with the scripted mouse-and-keyboard playtest (rendered, with
+# -Playtest), does the same start from the no-install zip, then uninstalls and checks that the
+# game files and the Settings > Apps entry are gone. The Release workflow runs it on x64 and ARM64
+# before anything is published.
+#   pwsh tests/windows_smoke.ps1 -Setup dist/IslesOfResistance-Setup-x64.exe -Zip dist/IslesOfResistance-Windows-x64.zip [-Playtest tests/input_playtest.gd]
 param(
 	[Parameter(Mandatory = $true)] [string] $Setup,
-	[Parameter(Mandatory = $true)] [string] $Zip
+	[Parameter(Mandatory = $true)] [string] $Zip,
+	[string] $Playtest = ''
 )
 $ErrorActionPreference = 'Stop'
 $work = Join-Path ([IO.Path]::GetTempPath()) "ior-smoke-$PID"
@@ -38,6 +40,14 @@ function Test-Game([string] $exe, [string] $name) {
 	Write-Host ("{0} ran and quit cleanly in {1:n1} s" -f $name, $watch.Elapsed.TotalSeconds)
 }
 
+Step 'Checking signatures'
+# Unsigned is expected until code signing is set up; a signature that doesn't verify is a broken build.
+foreach ($f in @($Setup)) {
+	$sig = Get-AuthenticodeSignature -FilePath $f
+	Write-Host "$f : $($sig.Status) $($sig.SignerCertificate.Subject)"
+	if ($sig.Status -ne 'Valid' -and $sig.Status -ne 'NotSigned') { throw "the signature on $f is $($sig.Status)" }
+}
+
 Step "Installing $Setup silently"
 $p = Start-Process -FilePath $Setup -ArgumentList '/S', "/D=$installDir" -Wait -PassThru
 if ($p.ExitCode -ne 0) { throw "the installer exited with code $($p.ExitCode)" }
@@ -48,9 +58,38 @@ if (-not (Test-Path $uninstallKey)) { throw 'the install added no entry to Setti
 $entry = Get-ItemProperty $uninstallKey
 Write-Host "Installed $($entry.DisplayName) $($entry.DisplayVersion) in $installDir"
 
+$sig = Get-AuthenticodeSignature -FilePath (Join-Path $installDir 'IslesOfResistance.exe')
+Write-Host "installed IslesOfResistance.exe : $($sig.Status)"
+if ($sig.Status -ne 'Valid' -and $sig.Status -ne 'NotSigned') { throw "the installed game's signature is $($sig.Status)" }
+
 Step 'Starting the installed game'
 Test-Game (Join-Path $installDir 'IslesOfResistance.exe') 'installed'
 if (-not (Test-Path (Join-Path $env:APPDATA 'Isles of Resistance'))) { throw 'the game made no folder in %APPDATA%' }
+
+if ($Playtest -ne '') {
+	# The installed game, rendered by Windows (on a runner without a graphics card, through
+	# Direct3D's software renderer), driven by injected mouse and keyboard events.
+	Step 'Playing the installed game with mouse and keyboard'
+	if (Get-Command Set-DisplayResolution -ErrorAction SilentlyContinue) {
+		Set-DisplayResolution -Width 1920 -Height 1080 -Force -ErrorAction SilentlyContinue
+	}
+	$log = Join-Path $work 'playtest.log'
+	$script = (Resolve-Path $Playtest).Path
+	$watch = [Diagnostics.Stopwatch]::StartNew()
+	$p = Start-Process -FilePath (Join-Path $installDir 'IslesOfResistance.exe') -PassThru -NoNewWindow `
+		-ArgumentList '--resolution', '1600x900', '--log-file', "`"$log`"", '-s', "`"$script`"", '--', '--sandbox'
+	$null = $p.Handle  # keeps the exit code readable after WaitForExit
+	if (-not $p.WaitForExit(1800000)) {
+		$p.Kill()
+		throw 'the playtest did not finish within 30 minutes'
+	}
+	$text = if (Test-Path $log) { Get-Content -Raw $log } else { '' }
+	Write-Host $text
+	$summary = ($text -split "`n" | Where-Object { $_ -match 'input checks' } | Select-Object -Last 1)
+	if ($p.ExitCode -ne 0 -or "$summary" -notmatch ' 0 failures') { throw "the playtest failed (exit code $($p.ExitCode)): $summary" }
+	if ($text -match 'SCRIPT ERROR') { throw 'the playtest printed script errors' }
+	Write-Host ("playtest passed in {0:n0} s: {1}" -f $watch.Elapsed.TotalSeconds, $summary.Trim())
+}
 
 Step "Starting the game from $Zip"
 Expand-Archive -Path $Zip -DestinationPath $zipDir

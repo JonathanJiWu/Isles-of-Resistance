@@ -11,6 +11,12 @@
 # Needs: Godot 4.4.1 with its export templates installed, makensis (NSIS 3),
 # Node.js 20+, zip and python3. Runs on Linux, macOS, or Windows with Git Bash.
 # The version defaults to application/config/version in project.godot.
+#
+# Code signing: set SIGN_CMD to a command that signs, in place, the Windows
+# executable whose path it gets as its last argument (osslsigncode, jsign, or
+# your signing service's tool; see docs/DEVELOPING.md). Each game executable is
+# signed after its icon and version are stamped and before it is packed, and
+# each installer after it is built. Without SIGN_CMD nothing is signed.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -24,6 +30,17 @@ VERSION="${VERSION#v}"
 
 say() { printf '\n\033[1;36m== %s\033[0m\n' "$*"; }
 die() { printf '\033[1;31merror:\033[0m %s\n' "$*" >&2; exit 1; }
+sign() {
+	[[ -n "${SIGN_CMD:-}" ]] || return 0
+	local before
+	before="$(python3 -c 'import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())' "$1")"
+	# SIGN_CMD is a command line written by whoever runs the build, so it is split into words.
+	# shellcheck disable=SC2086
+	$SIGN_CMD "$1" || die "signing $(basename "$1") failed"
+	[[ "$(python3 -c 'import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())' "$1")" != "$before" ]] \
+		|| die "SIGN_CMD left $(basename "$1") unchanged; it must sign the file in place"
+	echo "signed $(basename "$1")"
+}
 
 [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "version must look like 1.2.3 (got '$VERSION')"
 for tool in "$GODOT" makensis node npm zip python3; do
@@ -41,8 +58,10 @@ say "Installing the resource stamper"
 (cd "$WIN" && npm ci --ignore-scripts --no-audit --no-fund --loglevel=error)
 
 say "Importing project"
-if ! "$GODOT" --headless --path "$ROOT" --import >"$BUILD/import.log" 2>&1; then
-	tail -40 "$BUILD/import.log"; die "importing the project failed"
+# Godot's first import of a fresh checkout now and then stops partway; a second run finishes it.
+if ! "$GODOT" --headless --path "$ROOT" --import >"$BUILD/import.log" 2>&1 \
+	&& ! "$GODOT" --headless --path "$ROOT" --import >>"$BUILD/import.log" 2>&1; then
+	tail -40 "$BUILD/import.log"; die "importing the project failed twice"
 fi
 
 say "Writing license notices"
@@ -66,6 +85,7 @@ build_arch() {
 	[[ -s "$out/IslesOfResistance.exe" && -s "$out/IslesOfResistance.pck" ]] || die "export of $preset produced no game files"
 
 	node "$WIN/stamp_exe.mjs" "$out/IslesOfResistance.exe" "$WIN/icon.ico" "$VERSION" "$arch"
+	sign "$out/IslesOfResistance.exe"
 	cp "$ROOT/LICENSE" "$out/LICENSE.txt"
 	cp "$BUILD/THIRD-PARTY-NOTICES.txt" "$out/THIRD-PARTY-NOTICES.txt"
 
@@ -74,6 +94,7 @@ build_arch() {
 		-DARCH="$arch" -DVERSION="$VERSION" -DSRCDIR="$out" \
 		-DOUTFILE="$DIST/IslesOfResistance-Setup-$archname.exe" \
 		"$WIN/IslesOfResistance.nsi"
+	sign "$DIST/IslesOfResistance-Setup-$archname.exe"
 
 	say "Packing zip ($archname)"
 	local stage="$BUILD/zip-$arch/Isles of Resistance"

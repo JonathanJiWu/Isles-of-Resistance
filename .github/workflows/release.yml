@@ -177,6 +177,11 @@ jobs:
             "$G" --path . --resolution 1600x900 --rendering-driver opengl3 -s tests/art_test.gd -- --sandbox
 
       - name: Build installers and zips (x64 and ARM64)
+        env:
+          # Code signing: set the repository variable WINDOWS_SIGN_CMD to your signing tool's
+          # command, and add its credentials here from secrets (see docs/DEVELOPING.md).
+          # Unset, nothing is signed.
+          SIGN_CMD: ${{ vars.WINDOWS_SIGN_CMD }}
         run: GODOT="$HOME/godot/godot" installer/build_windows.sh "$VERSION"
 
       - name: Play the exported game with mouse and keyboard
@@ -204,7 +209,8 @@ jobs:
           path: build/*.log
           if-no-files-found: ignore
 
-  # Install, start, quit and uninstall each build on real Windows before anything is published.
+  # Install each build on real Windows, start it, play it with the scripted mouse-and-keyboard
+  # playtest (rendered by Windows), uninstall it: all before anything is published.
   windows-smoke:
     needs: windows
     strategy:
@@ -216,7 +222,7 @@ jobs:
           - arch: ARM64
             runner: windows-11-arm
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -231,11 +237,11 @@ jobs:
         working-directory: dist
         run: sha256sum -c SHA256SUMS.txt
 
-      - name: Install, start, quit and uninstall
+      - name: Install, start, play and uninstall
         shell: pwsh
         env:
           ARCH: ${{ matrix.arch }}
-        run: tests/windows_smoke.ps1 -Setup "dist/IslesOfResistance-Setup-$env:ARCH.exe" -Zip "dist/IslesOfResistance-Windows-$env:ARCH.zip"
+        run: tests/windows_smoke.ps1 -Setup "dist/IslesOfResistance-Setup-$env:ARCH.exe" -Zip "dist/IslesOfResistance-Windows-$env:ARCH.zip" -Playtest tests/input_playtest.gd
 
   publish:
     needs: [plan, windows, windows-smoke]

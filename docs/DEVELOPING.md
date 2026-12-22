@@ -85,6 +85,14 @@ It stops early if the Godot or Node.js version is wrong or the project doesn't i
 
 The installer's artwork (`installer/windows/icon.ico`, `welcome.bmp`, `header.bmp`) is generated from `icon.svg` by `installer/windows/make_assets.py`.
 
+### Code signing
+Releases are unsigned until you set up signing, so Windows SmartScreen warns about them. The build signs whatever `SIGN_CMD` points at: a command that signs, in place, the executable whose path it gets as its last argument. Each game executable is signed after its icon and version are stamped and before it is packed into the installer and zip, and each installer after it is built; the checksums are taken afterwards. (The uninstaller is written by the installer on the player's PC and never downloaded, so SmartScreen doesn't check it.) The Windows smoke test fails a release whose signature doesn't verify.
+
+1. **Get a code-signing certificate.** Since June 2023 a publicly trusted certificate's key must live on a hardware token or in a cloud signing service, so plan for one of: a certificate authority's cloud signing service, Microsoft's Trusted Signing (Artifact Signing), a hardware token, or, for open-source projects, the SignPath Foundation's free signing. An EV or long-established certificate builds SmartScreen reputation fastest.
+2. **Pick a Linux signing tool** that works with it: [osslsigncode](https://github.com/mtrojnar/osslsigncode) (hardware tokens through PKCS#11) or [jsign](https://ebourg.github.io/jsign/) (several cloud key stores), or your provider's own command-line tool.
+3. **Try it locally:** `SIGN_CMD="/path/to/your-sign-script" installer/build_windows.sh`, then check with `osslsigncode verify -in dist/IslesOfResistance-Setup-x64.exe`.
+4. **Turn it on in CI:** add the tool to the release workflow's install step, put its credentials in repository secrets and pass them to the **Build installers and zips** step as environment variables, and set the repository variable `WINDOWS_SIGN_CMD` to the command. A dry run then shows `Valid` signatures in the Windows smoke test's log.
+
 ### Publishing a release
 Set `application/config/version` in `project.godot`, rewrite `installer/release_notes.md` (it becomes the release page; `{VERSION}` is filled in), and get the change onto `main`, by pushing or by merging a pull request. That version is the only one to change: the title screen reads it, and the build stamps it into the executables. The **Release** workflow sees a version with no tag yet, tags that commit (`v1.0.1` for version 1.0.1) and publishes it. Pushes to `main` that leave the version alone publish nothing, so bump the version only when you mean to ship.
 
@@ -96,7 +104,7 @@ $ git push origin v1.0.1
 Or open **Actions → Release → Run workflow**, pick the branch and enter the tag name; the tag is created at that commit. Each way, the **Release** workflow:
 1. runs the test suite and the art checks;
 2. builds both architectures and runs the exported game data (.pck) through the mouse-and-keyboard playtest on Linux;
-3. on Windows x64 and Windows ARM64 runners, installs each build silently, starts the game and lets it quit, does the same from the zip, then uninstalls (`tests/windows_smoke.ps1`);
+3. on Windows x64 and Windows ARM64 runners, checks each installer's signature (unsigned or valid), installs it silently, starts the game and lets it quit, plays it with the mouse-and-keyboard playtest rendered by Windows, starts it from the zip, then uninstalls (`tests/windows_smoke.ps1`);
 4. only then publishes the GitHub release with every file attached, creating the tag at the tested commit.
 
 A run that fails creates no tag, so fix the problem and push again (or use **Re-run failed jobs**). Release runs for the same branch queue one at a time, and the publish step refuses to replace a release whose tag points at a different commit. File names stay the same from release to release, so the download links in the [README](../README.md) always point to the newest version.
