@@ -2,7 +2,7 @@
 
 What changed in each release of Isles of Resistance. The [release pages](https://github.com/JonathanJiWu/Isles-of-Resistance/releases) have the downloads and the full notes.
 
-## Unreleased
+## 1.4.0 (2026-12-23)
 
 ### Safety and reliability
 - Saves, settings, campaign progress and the Hall of Fame are now stored as plain data that can't construct objects or run code, and every value is checked before use. A doctored save or settings file passed around online could previously run code or load files through the game. Progress from 1.3.1 and earlier carries over.
