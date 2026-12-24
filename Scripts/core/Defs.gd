@@ -39,35 +39,35 @@ const INTEL := Palette.TEAL
 
 const TERRAIN := {
 	"deep": {
-		"name": "Deep Ocean", "water": true, "color": Color(0.07, 0.24, 0.39), "elev": 0,
+		"name": "Deep Ocean", "water": true, "color": Palette.SEA_SE, "elev": 0,
 		"desc": "Open sea. Corvettes and drone boats can sail here. The enemy carrier fleet lurks far out in the deep.",
 	},
 	"shallow": {
-		"name": "Shallows", "water": true, "color": Color(0.16, 0.44, 0.59), "elev": 0,
+		"name": "Shallows", "water": true, "color": Palette.SHELF_INNER, "elev": 0,
 		"desc": "Coastal waters. Corvettes and drone boats can sail here.",
 	},
 	"beach": {
-		"name": "Beach", "water": false, "color": Color(0.85, 0.77, 0.54), "side": Color(0.62, 0.53, 0.33), "elev": 0,
+		"name": "Beach", "water": false, "color": Palette.INKS["beach"], "side": Palette.EARTH_EDGE, "elev": 0,
 		"desc": "Sandy coast. Buildable.",
 	},
 	"plains": {
-		"name": "Grassland", "water": false, "color": Color(0.48, 0.64, 0.35), "side": Color(0.31, 0.43, 0.22), "elev": 0,
+		"name": "Grassland", "water": false, "color": Palette.INKS["plains"], "side": Palette.EARTH_EDGE, "elev": 0,
 		"desc": "Open ground. Buildable.",
 	},
 	"forest": {
-		"name": "Forest", "water": false, "color": Color(0.25, 0.48, 0.24), "side": Color(0.16, 0.31, 0.16), "elev": 0,
+		"name": "Forest", "water": false, "color": Palette.INKS["forest"], "side": Palette.EARTH_EDGE, "elev": 0,
 		"desc": "Buildable. Camouflage: enemy aircraft only spot structures here from an adjacent hex.",
 	},
 	"hills": {
-		"name": "Hills", "water": false, "color": Color(0.56, 0.6, 0.36), "side": Color(0.39, 0.42, 0.24), "elev": 4,
+		"name": "Hills", "water": false, "color": Palette.INKS["hills"], "side": Palette.EARTH_EDGE, "elev": 4,
 		"desc": "Buildable. Elevation: weapons gain +1 range and structures +1 vision.",
 	},
 	"mountain": {
-		"name": "Mountains", "water": false, "color": Color(0.55, 0.52, 0.5), "side": Color(0.36, 0.34, 0.32), "elev": 8,
+		"name": "Mountains", "water": false, "color": Palette.INKS["mountain"], "side": Palette.EARTH_EDGE, "elev": 8,
 		"desc": "Only Radar Stations can be built here (+2 vision). Low-altitude aircraft cannot fly over mountains.",
 	},
 	"mainland": {
-		"name": "Mainland China", "water": false, "foreign": true, "color": Color(0.36, 0.36, 0.33), "side": Color(0.22, 0.22, 0.2), "elev": 0,
+		"name": "Mainland China", "water": false, "foreign": true, "color": Palette.INKS["mainland"], "side": Palette.EARTH_EDGE, "elev": 0,
 		"desc": "The Fujian coast of the People's Republic of China, 130 to 180 km across the strait. Not part of the battle: you cannot build, fly or sail here.",
 	},
 }

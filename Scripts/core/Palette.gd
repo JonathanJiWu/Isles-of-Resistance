@@ -1,5 +1,5 @@
 class_name Palette
-## The one source of the game's colours (the "Airshow Optimism" look). Every role colour lives here,
+## The one source of the game's colours (the "Command Table" look). Every role colour lives here,
 ## with the colour maths the interface and the art pipeline share; everything else refers to these
 ## names. See docs/superpowers/specs/2026-12-24-art-direction-design.md.
 
@@ -11,7 +11,6 @@ const SIGNAL_RED := Color("#E8352E")     # the attackers, threats, alerts
 const ALERT_FILL := Color("#C8231F")     # filled alert bands under poster-white text
 const CRIMSON := Color("#9E1B2A")        # enemy shading
 const NIGHT_NAVY := Color("#0B1430")     # panels, screen covers, the night grade
-const ULTRAMARINE := Color("#1C2A9C")    # deep sky, the sea on night missions
 const MEDAL_GOLD := Color("#F5C84C")     # the capital, rewards, scores, mission headings
 const NEON_PINK := Color("#FF66BF")      # electronic warfare, the foundry, city signs
 const AMBER := Color("#FFB340")          # warning and work lights, fires
@@ -38,30 +37,54 @@ const RAMP := [Color("#E23A3A"), Color("#F08A2B"), Color("#F5D44A"), Color("#4FC
 ## The interface's stripe band and the signature on every player object: red, orange, gold, white, cobalt.
 const BAND := [Color("#E8352E"), Color("#F08A2B"), Color("#F5C84C"), Color("#F4EEDC"), Color("#2A5BFF")]
 
-# --- The design language: two flat tones per surface, a navy contour on objects, flat shadows ---
-const OUTLINE := Color("#121B57")
-const SHADOW := Color("#0E1A6A")
-const SHADOW_ALPHA := 0.32
-## Object tones as [lit, shade], lit from the upper left.
-const TONES := {
-	"white": [Color("#FFFFFF"), Color("#C8D3F4")],
-	"cobalt": [Color("#4B7BFF"), Color("#2147DA")],
-	"ivory": [Color("#FFF4DC"), Color("#E8CDA8")],
-	"crimson": [Color("#E0333F"), Color("#A8182C")],
-	"gold": [Color("#FFD95E"), Color("#EFA42A")],
-	"pink": [Color("#FF7EC8"), Color("#E2449F")],
-	"peach": [Color("#FFD5B4"), Color("#F2A886")],
-	"lavender": [Color("#FBDCEE"), Color("#868DE8")],
-	"plains": [Color("#42BF94"), Color("#37B189")],
-	"forest": [Color("#33AE86"), Color("#2BA27D")],
-	"hills": [Color("#4BBC93"), Color("#41AF89")],
-	"sand": [Color("#F6CBAB"), Color("#EDBB9B")],
+# --- The board: a relief model printed in muted inks, lit by one lamp from the north-west ---
+const SEA_NW := Color("#10204C")         # the sea's ink in the north-west...
+const SEA_SE := Color("#0A1636")         # ...and in the south-east, the deep
+const SHELF_OUTER := Color("#0F2152")    # the outer shelf
+const SHELF_INNER := Color("#152F68")    # the inner shelf, the shallows
+const RIM_OUTER := Color("#3A58A2")      # the shelves' lit rims
+const RIM_INNER := Color("#5174C4")
+const SOUNDING := Color("#8EA9F0")       # dotted soundings
+const SWELL := Color("#B6C6F2")          # the engraved swell
+const BONE := Color("#ECE6D6")           # the coastline, names, civil faces
+const EARTH_EDGE := Color("#1E2A23")     # the island's edge
+const SHADOW_INK := Color("#01030A")     # every shadow on the table
+const INKS := {
+	"beach": Color("#958B70"), "plains": Color("#4C6B58"), "forest": Color("#3F5E4C"), "hills": Color("#646F5B"),
+	"mountain": Color("#797B73"), "town": Color("#596161"), "mainland": Color("#5E5A50"),
 }
 
-# --- The sea in sunset light ---
-const SEA_LIT := Color("#3A6CFF")
-const SEA := Color("#2449E8")
-const SEA_DEEP := Color("#1932BE")
+# --- The pieces: a printed face on a laminated tile ---
+const COBALT_TILE := Color("#2450E6")    # the player's tiles: deep enough for a white glyph
+## Each material's face and the ink printed on it. The hostile face is signal red deepened so a white
+## glyph reads at 4.5:1; "back" is the grey side of a destroyed site's counter.
+const MATERIALS := {
+	"military": {"face": COBALT_TILE, "ink": Color.WHITE},
+	"civil": {"face": BONE, "ink": INK},
+	"capital": {"face": MEDAL_GOLD, "ink": INK},
+	"foundry": {"face": Color("#C93A88"), "ink": Color.WHITE},
+	"friendly": {"face": COBALT_TILE, "ink": Color.WHITE},
+	"hostile": {"face": Color("#D93228"), "ink": Color.WHITE},
+	"chit": {"face": AMBER, "ink": INK},
+	"back": {"face": Color("#7C8394"), "ink": Color("#161B28")},
+}
+
+# --- The console: machined metal, keycaps, lamps and printed paper ---
+const METAL_TOP := Color("#1C2544")
+const METAL_FOOT := Color("#10172D")
+const SEAM := Color("#060A17")
+const KEY_TOP := Color("#2E375A")
+const KEY_FOOT := Color("#1D243F")
+const KEY_COBALT_TOP := Color("#3D6BFF")
+const KEY_COBALT_FOOT := Color("#1E44D2")
+const LAMP_RED := Color("#CC281C")       # an annunciator's core, dark enough for poster-white text
+const PAPER_TOP := Color("#ECE5D2")
+const PAPER_FOOT := Color("#DDD4BD")
+
+
+## A tile's edge: its face colour darkened by half.
+static func edge_of(face: Color) -> Color:
+	return face.darkened(0.5)
 
 
 ## WCAG relative luminance of an sRGB colour.

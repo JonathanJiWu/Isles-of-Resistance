@@ -1934,15 +1934,38 @@ func test_story_campaign() -> void:
 func test_palette() -> void:
 	section("palette")
 	check(Palette.COBALT == Color("#2A5BFF") and Palette.POSTER_WHITE == Color("#F4EEDC") and Palette.SIGNAL_RED == Color("#E8352E"), "core colours match the spec")
-	check(Palette.CRIMSON == Color("#9E1B2A") and Palette.NIGHT_NAVY == Color("#0B1430") and Palette.ULTRAMARINE == Color("#1C2A9C"), "shade and ground colours match the spec")
+	check(Palette.CRIMSON == Color("#9E1B2A") and Palette.NIGHT_NAVY == Color("#0B1430"), "shade and ground colours match the spec")
 	check(Palette.MEDAL_GOLD == Color("#F5C84C") and Palette.NEON_PINK == Color("#FF66BF") and Palette.AMBER == Color("#FFB340"), "accents match the spec")
 	check(Palette.TEAL == Color("#4FD1C4") and Palette.STEEL_SILVER == Color("#B9C6DB"), "intel teal and Hesperian silver match the spec")
-	check(Palette.OUTLINE == Color("#121B57") and Palette.SHADOW == Color("#0E1A6A") and is_equal_approx(Palette.SHADOW_ALPHA, 0.32), "the contour and shadow match the spec")
-	check(Palette.TONES["white"] == [Color("#FFFFFF"), Color("#C8D3F4")] and Palette.TONES["ivory"] == [Color("#FFF4DC"), Color("#E8CDA8")] and Palette.TONES.size() == 12, "object tones match the spec")
-	for k in Palette.TONES:
-		check(Palette.luminance(Palette.TONES[k][0]) > Palette.luminance(Palette.TONES[k][1]), "the lit tone of %s is lighter than its shade" % k)
-	check(Palette.SEA_LIT == Color("#3A6CFF") and Palette.SEA == Color("#2449E8") and Palette.SEA_DEEP == Color("#1932BE"), "sea colours match the spec")
 	check(Palette.RAMP == [Color("#E23A3A"), Color("#F08A2B"), Color("#F5D44A"), Color("#4FCB8E"), Color("#38B6E0"), Color("#6A5CE6")], "the ramp has the six spec colours in order")
+	# The table: the board's inks, the pieces' materials and the console's surfaces (spec, Command Table).
+	var P: GDScript = load("res://Scripts/core/Palette.gd")
+	var pc: Dictionary = P.get_script_constant_map()
+	var want := {"SEA_NW": "#10204C", "SEA_SE": "#0A1636", "SHELF_OUTER": "#0F2152", "SHELF_INNER": "#152F68", "RIM_OUTER": "#3A58A2",
+		"RIM_INNER": "#5174C4", "SOUNDING": "#8EA9F0", "SWELL": "#B6C6F2", "BONE": "#ECE6D6", "EARTH_EDGE": "#1E2A23", "SHADOW_INK": "#01030A",
+		"COBALT_TILE": "#2450E6", "METAL_TOP": "#1C2544", "METAL_FOOT": "#10172D", "SEAM": "#060A17", "KEY_TOP": "#2E375A", "KEY_FOOT": "#1D243F",
+		"KEY_COBALT_TOP": "#3D6BFF", "KEY_COBALT_FOOT": "#1E44D2", "LAMP_RED": "#CC281C", "PAPER_TOP": "#ECE5D2", "PAPER_FOOT": "#DDD4BD"}
+	for k in want:
+		check(pc.get(k) == Color(want[k]), "%s is %s" % [k, want[k]])
+	var inks: Dictionary = pc.get("INKS", {})
+	for k in {"beach": "#958B70", "plains": "#4C6B58", "forest": "#3F5E4C", "hills": "#646F5B", "mountain": "#797B73", "town": "#596161", "mainland": "#5E5A50"}.keys():
+		check(inks.get(k) == Color({"beach": "#958B70", "plains": "#4C6B58", "forest": "#3F5E4C", "hills": "#646F5B", "mountain": "#797B73", "town": "#596161", "mainland": "#5E5A50"}[k]), "the %s ink matches the spec" % k)
+	var mats: Dictionary = pc.get("MATERIALS", {})
+	var faces := {"military": "#2450E6", "civil": "#ECE6D6", "capital": "#F5C84C", "foundry": "#C93A88", "friendly": "#2450E6", "hostile": "#D93228", "chit": "#FFB340", "back": "#7C8394"}
+	for k in faces:
+		var m: Dictionary = mats.get(k, {})
+		check(m.get("face") == Color(faces[k]) and m.has("ink"), "the %s face is %s" % [k, faces[k]])
+		if m.has("face") and m.has("ink"):
+			check(Palette.contrast(m["ink"], m["face"]) >= 4.5, "a glyph reads on the %s face (%.2f:1)" % [k, Palette.contrast(m["ink"], m["face"])])
+			check(P.has_method("edge_of") and P.call("edge_of", m["face"]) == (m["face"] as Color).darkened(0.5), "the %s edge is its face darkened by half" % k)
+	check(pc.has("LAMP_RED") and Palette.contrast(Palette.POSTER_WHITE, pc.get("LAMP_RED", Color.WHITE)) >= 4.5, "lamp text reads on the lamp")
+	for t in Defs.TERRAIN:
+		var ink = pc.get("SEA_SE") if t == "deep" else (pc.get("SHELF_INNER") if t == "shallow" else inks.get(t))
+		check(ink != null and Defs.TERRAIN[t]["color"] == ink, "the %s terrain is printed in its ink" % t)
+		if not Defs.TERRAIN[t]["water"]:
+			check(pc.has("EARTH_EDGE") and Defs.TERRAIN[t].get("side") == pc.get("EARTH_EDGE"), "the %s terrain's edge is the island's earth" % t)
+	for name in ["TONES", "OUTLINE", "SHADOW", "SHADOW_ALPHA", "SEA_LIT", "SEA", "SEA_DEEP", "ULTRAMARINE"]:
+		check(not pc.has(name), "the round-2 constant %s is gone" % name)
 	check(Defs.PLAYER_COLOR == Palette.COBALT and Defs.ENEMY_COLOR == Palette.SIGNAL_RED and Defs.GOLD == Palette.MEDAL_GOLD and Defs.INTEL == Palette.TEAL, "Defs refers to the palette")
 	check(absf(Palette.contrast(Color.WHITE, Color.BLACK) - 21.0) < 0.05, "contrast of white on black is 21")
 	check(Palette.contrast(Palette.POSTER_WHITE, Palette.COBALT_FILL) >= 4.5 and Palette.contrast(Palette.POSTER_WHITE, Palette.ALERT_FILL) >= 4.5, "filled buttons and alert bands are readable")
@@ -1956,6 +1979,9 @@ func test_palette() -> void:
 		var a := _cvd(Palette.COBALT, kind)
 		var b := _cvd(Palette.SIGNAL_RED, kind)
 		check(Vector3(a.r - b.r, a.g - b.g, a.b - b.b).length() >= 0.35, "player and attacker stay apart for %s vision" % kind)
+		var fa := _cvd(mats.get("friendly", {}).get("face", Color.BLACK), kind)
+		var fb := _cvd(mats.get("hostile", {}).get("face", Color.BLACK), kind)
+		check(Vector3(fa.r - fb.r, fa.g - fb.g, fa.b - fb.b).length() >= 0.35, "friendly and hostile tiles stay apart for %s vision" % kind)
 
 
 ## Simulated colour vision deficiency (Machado, Oliveira and Fernandes 2009, severity 1.0), applied
