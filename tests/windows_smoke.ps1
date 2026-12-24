@@ -30,7 +30,8 @@ function Test-Game([string] $exe, [string] $name) {
 	$null = $p.Handle  # keeps the exit code readable after WaitForExit
 	if (-not $p.WaitForExit(180000)) {
 		$p.Kill()
-		throw "$name did not quit within 3 minutes"
+		if (Test-Path $log) { Get-Content -Tail 40 $log | Write-Host }
+		throw "$name did not quit within 3 minutes (the end of its log is above)"
 	}
 	$text = if (Test-Path $log) { Get-Content -Raw $log } else { '' }
 	Write-Host $text
@@ -81,7 +82,8 @@ if ($Playtest -ne '') {
 	$null = $p.Handle  # keeps the exit code readable after WaitForExit
 	if (-not $p.WaitForExit(1800000)) {
 		$p.Kill()
-		throw 'the playtest did not finish within 30 minutes'
+		if (Test-Path $log) { Get-Content -Tail 60 $log | Write-Host }
+		throw 'the playtest did not finish within 30 minutes (the end of its log is above)'
 	}
 	$text = if (Test-Path $log) { Get-Content -Raw $log } else { '' }
 	Write-Host $text
