@@ -2,7 +2,7 @@
 
 What changed in each release of Isles of Resistance. The [release pages](https://github.com/JonathanJiWu/Isles-of-Resistance/releases) have the downloads and the full notes.
 
-## Unreleased
+## 1.5.0 (2026-12-24)
 
 ### The look
 - A new look, the Command Table: a serious board war game laid out on a command table. The map is a relief board printed in muted inks, with shelves and soundings in the sea, raised hills and mountains, and map symbols for forests, towns and landmarks. Sites are laminated counters, and units, aircraft and ships are tokens, each printed with one glyph for its kind; the build keys, panels, recognition cards and player aid use the same glyphs. Health shows as pips, a site's state as a small chit, and a destroyed site flips to its grey back.

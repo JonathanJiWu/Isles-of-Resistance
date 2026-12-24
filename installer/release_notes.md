@@ -1,4 +1,4 @@
-*Version 1.4 makes saves and shared files safe, the game steadier, and every menu usable from the keyboard.*
+*Version 1.5 gives the game a new look, the Command Table: a serious board war game laid out on a command table. It also moves to Godot 4.8.*
 
 **Isles of Resistance** is a turn-based air defense game on a hex map. Defend an island against an adaptive AI air and missile campaign: place guns, radars and missile batteries, fly squadrons, ration interceptors and make hard calls. Play the **Campaign** in the Taiwan Strait, or the open **Skirmish** sandbox in a fictional archipelago.
 
@@ -18,17 +18,19 @@
 
 **Requirements:** 64-bit Windows 10 or 11, and a graphics card with OpenGL 3.3 or Direct3D 11. The game falls back to Direct3D 11 automatically when OpenGL isn't available, as on many ARM laptops. About 150 MB of free disk space.
 
-## What's new in 1.4
+## What's new in 1.5
 
-- **Safe to share saves and art.** Saves, settings, campaign progress and the Hall of Fame are now stored as plain data that is checked before the game uses it. In 1.3.1, a doctored save or settings file passed around online could run code or load files on your PC; both ways that could happen are closed. Pictures in your art folder are size-checked before they are opened.
-- **Saves that survive a crash.** Every save is written to a temporary file, checked, and only then swapped in, with the previous version kept as a backup. A damaged save now says so on the title screen instead of quietly disappearing.
-- **Play from the keyboard.** The title screen and every menu and dialog work with <kbd>Tab</kbd> or the arrow keys, <kbd>Enter</kbd> and <kbd>Esc</kbd>, with a clear focus ring. <kbd>F11</kbd> or <kbd>Alt</kbd> + <kbd>Enter</kbd> switches fullscreen. <kbd>Space</kbd> closes a hint or raid alert before it ends your turn.
-- **Reduce flashing.** A new setting leaves out explosion flashes and lightning, and hits tint gently instead of flashing bright.
-- **Fixed:** Mission 6 could become unwinnable, or never end, when an earlier raid had destroyed a city its landing groups were sailing for. A quick double tap of <kbd>Space</kbd> could skip a turn on slower PCs. Eight Intel Archive entries could never be opened. Quitting during the very first launch froze for about 13 seconds. Demolish could be armed and confirmed by one double-click, and volume changed with the mouse wheel wasn't saved.
-- **Smaller things:** messages stay on screen long enough to read, structures you can't afford are dimmed, missed bonus goals are marked, text contrast is higher, and the window can't be shrunk until panels overlap.
-- **Tested on Windows.** Every release is now installed, played with a scripted mouse-and-keyboard run, and uninstalled on both Intel/AMD and ARM Windows before it is published.
+- **A relief board of the strait.** The map is printed in muted inks on a layered board: shelves and soundings in the sea, raised hills and mountains, and map symbols for forests, villages, towns, roads and landmarks. Names are printed on the board and stay readable at night.
+- **Pieces you can read from across the room.** Every site is a laminated counter. Its colour says military (cobalt), civil (bone), the capital (gold) or the foundry (magenta), its glyph says what it does, and its numbers band gives its strength and its reach or yield, the same figures as its panel. Your units are cobalt discs and hostile aircraft and ships red diamonds, their glyphs turned to their heading. Health shows as pips, a site's state as a small amber chit, and a destroyed site flips to its grey back.
+- **One glyph for each kind of thing,** the same on the board, the build keys, the panels, the recognition cards and the player aid.
+- **The fighting as light.** Your shots and trails are drawn in the spectrum of a silicon wafer, the enemy's in red, with a white circled cross where an aircraft came down. Weather is laid over the board as printed acetate, and the fog of war as smoked glass.
+- **A console, documents and a player aid.** The interface is a console of machined metal modules, keycaps, readouts and lamps. Story pages and the Intel Archive are printed on paper, and briefings and decisions carry a letterhead naming the sender. A printed player aid explains the pieces and marks; it shows itself on Recruit and in the first mission, and the **AID** key brings it back.
+- **A new title screen:** a silicon wafer setting over the strait at dusk. The game's icon and the installer use the wafer too.
+- **Readable everywhere.** Every text style is checked for contrast against its panel, warnings included, and the map's names keep theirs at night.
+- **Your own art is now reference pictures:** a photograph of the selected site, a recognition drawing on the card of an inspected aircraft or ship, glyphs for the pieces, portraits, the title picture and mission pictures. The game draws the board and every piece itself, so terrain tiles, the sea texture, ground marks, effect strips and pictures drawn on the map are no longer used, and art made for 1.4 needs remaking. The [art guide](https://github.com/JonathanJiWu/Isles-of-Resistance/blob/v{VERSION}/docs/ART_GUIDE.md) lists every picture.
+- **Godot 4.8.** The game now runs on Godot 4.8, which is still maintained, so engine fixes reach the game again. The downloads are 1 to 4 MB larger.
 
-Saves, campaign progress, the Hall of Fame and settings from 1.3 carry over; they are converted on first launch and the old files are left in place. If you go back to 1.3.1 later, progress made in 1.4 won't show there. Coming from 1.2? The [1.3 release](https://github.com/JonathanJiWu/Isles-of-Resistance/releases/tag/v1.3.0) added the prologue, the calls from the cities and the epilogue.
+Saves, campaign progress, the Hall of Fame and settings from 1.4 carry over unchanged, and those from 1.3 are converted on first launch as before.
 
 ## What's in the game
 
