@@ -28,13 +28,14 @@ const ENERGY_DAYS := 12           # LNG reserve when the blockade starts (CSIS: 
 const LANDING_SPEED := 2
 const BOAT_RANGE := 1
 
-const PLAYER_COLOR := Color(0.31, 0.82, 0.77)
-const ENEMY_COLOR := Color(1.0, 0.35, 0.37)
-const GOLD := Color(1.0, 0.82, 0.4)
-const GOOD := Color(0.49, 0.89, 0.53)
-const BAD := Color(1.0, 0.42, 0.42)
-const WARN := Color(1.0, 0.75, 0.3)
-const INTEL := Color(0.55, 0.75, 1.0)
+# Role colours come from the palette (Scripts/core/Palette.gd); these names stay for the code that uses them.
+const PLAYER_COLOR := Palette.COBALT
+const ENEMY_COLOR := Palette.SIGNAL_RED
+const GOLD := Palette.MEDAL_GOLD
+const GOOD := Palette.GOOD
+const BAD := Palette.SIGNAL_RED
+const WARN := Palette.AMBER
+const INTEL := Palette.TEAL
 
 const TERRAIN := {
 	"deep": {

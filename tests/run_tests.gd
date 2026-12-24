@@ -31,6 +31,7 @@ func _init() -> void:
 	test_intel_archive()
 	test_story_campaign()
 	test_civilian_story()
+	test_palette()
 	test_full_campaigns()
 	if OS.get_cmdline_user_args().has("--balance"):
 		balance_report()
@@ -1925,6 +1926,49 @@ func test_story_campaign() -> void:
 	var sk := GameState.create(5, "regular")
 	check(not Defs.real and Defs.structure_name("sam") == "Longbow SAM Site", "Skirmish keeps the fictional names")
 	print("    %d checks" % (checks - c0))
+
+
+func test_palette() -> void:
+	section("palette")
+	check(Palette.COBALT == Color("#2A5BFF") and Palette.POSTER_WHITE == Color("#F4EEDC") and Palette.SIGNAL_RED == Color("#E8352E"), "core colours match the spec")
+	check(Palette.CRIMSON == Color("#9E1B2A") and Palette.NIGHT_NAVY == Color("#0B1430") and Palette.ULTRAMARINE == Color("#1C2A9C"), "shade and ground colours match the spec")
+	check(Palette.MEDAL_GOLD == Color("#F5C84C") and Palette.NEON_PINK == Color("#FF66BF") and Palette.AMBER == Color("#FFB340"), "accents match the spec")
+	check(Palette.TEAL == Color("#4FD1C4") and Palette.STEEL_SILVER == Color("#B9C6DB"), "intel teal and Hesperian silver match the spec")
+	check(Palette.OUTLINE == Color("#121B57") and Palette.SHADOW == Color("#0E1A6A") and is_equal_approx(Palette.SHADOW_ALPHA, 0.32), "the contour and shadow match the spec")
+	check(Palette.TONES["white"] == [Color("#FFFFFF"), Color("#C8D3F4")] and Palette.TONES["ivory"] == [Color("#FFF4DC"), Color("#E8CDA8")] and Palette.TONES.size() == 12, "object tones match the spec")
+	for k in Palette.TONES:
+		check(Palette.luminance(Palette.TONES[k][0]) > Palette.luminance(Palette.TONES[k][1]), "the lit tone of %s is lighter than its shade" % k)
+	check(Palette.SEA_LIT == Color("#3A6CFF") and Palette.SEA == Color("#2449E8") and Palette.SEA_DEEP == Color("#1932BE"), "sea colours match the spec")
+	check(Palette.RAMP == [Color("#E23A3A"), Color("#F08A2B"), Color("#F5D44A"), Color("#4FCB8E"), Color("#38B6E0"), Color("#6A5CE6")], "the ramp has the six spec colours in order")
+	check(Defs.PLAYER_COLOR == Palette.COBALT and Defs.ENEMY_COLOR == Palette.SIGNAL_RED and Defs.GOLD == Palette.MEDAL_GOLD and Defs.INTEL == Palette.TEAL, "Defs refers to the palette")
+	check(absf(Palette.contrast(Color.WHITE, Color.BLACK) - 21.0) < 0.05, "contrast of white on black is 21")
+	check(Palette.contrast(Palette.POSTER_WHITE, Palette.COBALT_FILL) >= 4.5 and Palette.contrast(Palette.POSTER_WHITE, Palette.ALERT_FILL) >= 4.5, "filled buttons and alert bands are readable")
+	for c in [Palette.COBALT, Palette.SIGNAL_RED, Palette.TEAL, Palette.STEEL_SILVER, Palette.MEDAL_GOLD, Palette.NEON_PINK, Palette.AMBER, Palette.GOOD]:
+		check(Palette.contrast(Palette.on_dark(c), Palette.NIGHT_NAVY) >= 4.5, "on_dark makes %s readable on navy" % c.to_html(false))
+		check(Palette.contrast(Palette.on_paper(c), Palette.PAPER) >= 4.5, "on_paper makes %s readable on paper" % c.to_html(false))
+		check(absf(wrapf(Palette.on_paper(c).h - c.h, -0.5, 0.5)) < 0.03 or c.s < 0.15, "on_paper keeps the hue of %s" % c.to_html(false))
+	check(Palette.ramp_at(0.0) == Palette.RAMP[0] and Palette.ramp_at(1.0) == Palette.RAMP[5] and Palette.ramp_at(2.0) == Palette.RAMP[5], "the ramp's ends")
+	check(Palette.bb(Palette.MEDAL_GOLD, "x") == "[color=#f5c84c]x[/color]", "bb() writes a colour tag")
+	for kind in ["protan", "deutan", "tritan"]:
+		var a := _cvd(Palette.COBALT, kind)
+		var b := _cvd(Palette.SIGNAL_RED, kind)
+		check(Vector3(a.r - b.r, a.g - b.g, a.b - b.b).length() >= 0.35, "player and attacker stay apart for %s vision" % kind)
+
+
+## Simulated colour vision deficiency (Machado, Oliveira and Fernandes 2009, severity 1.0), applied
+## in linear RGB.
+static func _cvd(c: Color, kind: String) -> Color:
+	var m: Array = {
+		"protan": [[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216], [-0.003882, -0.048116, 1.051998]],
+		"deutan": [[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413], [-0.011820, 0.042940, 0.968881]],
+		"tritan": [[1.255528, -0.076749, -0.178779], [-0.078411, 0.930809, 0.147602], [0.004733, 0.691367, 0.303900]],
+	}[kind]
+	var lin := c.srgb_to_linear()
+	var v := [lin.r, lin.g, lin.b]
+	var o := [0.0, 0.0, 0.0]
+	for i in 3:
+		o[i] = clampf(m[i][0] * v[0] + m[i][1] * v[1] + m[i][2] * v[2], 0.0, 1.0)
+	return Color(o[0], o[1], o[2]).linear_to_srgb()
 
 
 func test_full_campaigns() -> void:
