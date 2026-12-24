@@ -1,6 +1,8 @@
 class_name Effects
 extends Node2D
-## Lightweight immediate-mode particle/projectile system for battle animations.
+## The fighting, drawn as projected light on the board: rings, spark lines, tracers and reticles. The
+## player's shots are spectral hairlines (the prismatic ramp around a white core); the enemy's are red.
+## A downed aircraft leaves a white circled cross that stays until the turn ends (clear_marks).
 
 var speed := 1.0
 var _parts: Array = []
@@ -9,6 +11,7 @@ var _beams: Array = []
 var _texts: Array = []
 var _rings: Array = []
 var _anims: Array = []   # plug-in effect strips (fx/explosion ...), played once
+var _marks: Array = []   # positions of aircraft downed this turn
 var _rng := RandomNumberGenerator.new()
 
 
@@ -62,66 +65,62 @@ static func hit_tint(bright: Color) -> Color:
 	return Color(1.15, 0.92, 0.88) if reduce_flashing else bright
 
 
+## A burst of projected light: an expanding ring in `col`, a quick white one inside it (left out with
+## Reduce flashing) and short spark lines.
+func burst(p: Vector2, size: float, col: Color) -> void:
+	_rings.append({"p": p, "r0": 4.0 * size, "r1": 30.0 * size, "life": 0.45, "max": 0.45, "col": Color(col, 0.9)})
+	if not reduce_flashing:
+		_rings.append({"p": p, "r0": 2.0 * size, "r1": 16.0 * size, "life": 0.22, "max": 0.22, "col": Color(1, 1, 1, 0.9)})
+	for i in int(8 * maxf(0.5, size)):
+		var a := _rng.randf() * TAU
+		_part(p, Vector2.RIGHT.rotated(a) * _rng.randf_range(60.0, 150.0) * size, _rng.randf_range(0.25, 0.45), 1.4, col.lerp(Color.WHITE, 0.3), 0.0, 3.5, 1)
+
+
 func explosion(p: Vector2, size: float = 1.0) -> void:
 	if not _anim("fx/explosion", p, size):
-		_rings.append({"p": p, "r0": 4.0 * size, "r1": 34.0 * size, "life": 0.45, "max": 0.45, "col": Color(1.0, 0.85, 0.5, 0.8)})
-		# Light flash that briefly lights up the surroundings (left out with Reduce flashing).
-		if not reduce_flashing:
-			_part(p, Vector2.ZERO, 0.24, 52.0 * size, Color(1.0, 0.78, 0.45, 0.32), 60.0, 0.0, 4)
-			_part(p, Vector2.ZERO, 0.18, 22.0 * size, Color(1.0, 0.95, 0.75, 0.95), 30.0, 0.0)
-		for i in int(3 * size):
-			var a := _rng.randf() * TAU
-			_part(p + Vector2.RIGHT.rotated(a) * 6.0 * size, Vector2.RIGHT.rotated(a) * 30.0, _rng.randf_range(0.35, 0.55), _rng.randf_range(7, 11) * size, Color(1.0, _rng.randf_range(0.35, 0.55), 0.1, 0.85), 10.0, 2.0)
-	for i in int(6 * size):
-		var a := _rng.randf_range(-PI, 0)
-		_part(p, Vector2.RIGHT.rotated(a) * _rng.randf_range(60.0, 170.0) * size, _rng.randf_range(0.55, 0.95), _rng.randf_range(1.6, 3.0), Color(0.12, 0.1, 0.09), 0.0, 0.3, 3)
-	for i in int(14 * size):
-		var a := _rng.randf() * TAU
-		var sp := _rng.randf_range(60.0, 190.0) * size
-		_part(p, Vector2.RIGHT.rotated(a) * sp, _rng.randf_range(0.25, 0.6), _rng.randf_range(1.5, 3.2), Color(1.0, _rng.randf_range(0.45, 0.85), 0.2), -2.0, 3.5, 1)
-	for i in int(7 * size):
-		var a := _rng.randf() * TAU
-		var g := _rng.randf_range(0.18, 0.32)
-		_part(p + Vector2.RIGHT.rotated(a) * _rng.randf_range(0, 10) * size, Vector2.RIGHT.rotated(a) * 25.0 + Vector2(0, -18), _rng.randf_range(0.9, 1.6), _rng.randf_range(6, 11) * size, Color(g, g, g, 0.55), 14.0, 1.2)
-	for i in int(5 * size):
-		var a := _rng.randf_range(-PI, 0)
-		_part(p, Vector2.RIGHT.rotated(a) * _rng.randf_range(50, 120), _rng.randf_range(0.6, 0.9), 2.2, Color(0.15, 0.12, 0.1), 0.0, 0.5, 2)
+		burst(p, size, Palette.AMBER)
 
 
-## Destruction of an installation: double shockwave, big flash and a smoke column that lingers.
+## The destruction of a site: a larger burst with a red ring; its counter turns to its grey back.
 func demolition(p: Vector2, size: float = 1.0) -> void:
 	if not _anim("fx/demolition", p, size):
-		explosion(p, 1.6 * size)
-		_rings.append({"p": p, "r0": 10.0, "r1": 90.0 * size, "life": 0.7, "max": 0.7, "col": Color(1.0, 0.9, 0.7, 0.7)})
-		_rings.append({"p": p, "r0": 6.0, "r1": 60.0 * size, "life": 0.5, "max": 0.5, "col": Color(1.0, 0.6, 0.3, 0.8)})
-	for i in 14:
-		var g := _rng.randf_range(0.12, 0.22)
-		_part(p + Vector2(_rng.randf_range(-12, 12), _rng.randf_range(-6, 6)), Vector2(_rng.randf_range(-6, 10), _rng.randf_range(-26, -14)),
-			_rng.randf_range(3.0, 5.5), _rng.randf_range(6, 10), Color(g, g, g * 1.05, 0.5), 7.0, 0.25)
+		burst(p, 1.6 * size, Palette.AMBER)
+		_rings.append({"p": p, "r0": 10.0, "r1": 70.0 * size, "life": 0.7, "max": 0.7, "col": Color(Palette.SIGNAL_RED, 0.8)})
 
 
+## A flak shell bursting in the air: a small white ring and four sparks.
 func airburst(p: Vector2) -> void:
 	var off := Vector2(_rng.randf_range(-10, 10), _rng.randf_range(-10, 10))
 	if _anim("fx/airburst", p + off, 1.0):
 		return
-	_part(p + off, Vector2.ZERO, 0.12, 9.0, Color(1.0, 0.8, 0.4, 0.9), 20.0, 0.0)
-	_part(p + off, Vector2(0, -6), _rng.randf_range(0.8, 1.3), 7.0, Color(0.12, 0.12, 0.13, 0.7), 9.0, 1.0)
+	_rings.append({"p": p + off, "r0": 1.0, "r1": 9.0, "life": 0.25, "max": 0.25, "col": Color(1, 1, 1, 0.85)})
+	for i in 4:
+		var a := TAU * i / 4.0 + _rng.randf() * 0.6
+		_part(p + off, Vector2.RIGHT.rotated(a) * 60.0, 0.2, 1.2, Color(1, 1, 1, 0.9), 0.0, 3.0, 1)
 
 
 func splash(p: Vector2) -> void:
 	if _anim("fx/splash", p, 1.0):
 		return
-	for i in 8:
+	_rings.append({"p": p, "r0": 3.0, "r1": 16.0, "life": 0.5, "max": 0.5, "col": Color(Palette.BONE, 0.7)})
+	for i in 6:
 		var a := _rng.randf_range(-PI * 0.9, -PI * 0.1)
-		_part(p, Vector2.RIGHT.rotated(a) * _rng.randf_range(30, 80), 0.6, 2.0, Color(0.85, 0.95, 1.0, 0.85), 0.0, 0.5, 2)
-	_rings.append({"p": p, "r0": 3.0, "r1": 16.0, "life": 0.5, "max": 0.5, "col": Color(0.85, 0.95, 1.0, 0.6)})
+		_part(p, Vector2.RIGHT.rotated(a) * _rng.randf_range(30, 70), 0.4, 1.2, Color(Palette.BONE, 0.8), 0.0, 2.5, 1)
 
 
-func dust(p: Vector2) -> void:
-	_rings.append({"p": p, "r0": 8.0, "r1": 30.0, "life": 0.5, "max": 0.5, "col": Color(Defs.PLAYER_COLOR, 0.8)})
-	for i in 10:
-		var a := TAU * i / 10.0
-		_part(p + Vector2.RIGHT.rotated(a) * 8.0, Vector2.RIGHT.rotated(a) * 40.0, 0.7, 5.0, Color(0.75, 0.7, 0.6, 0.5), 8.0, 2.5)
+## Where an aircraft was downed this turn: a white circled cross, until clear_marks().
+func mark_splash(p: Vector2) -> void:
+	_marks.append(p)
+	queue_redraw()
+
+
+func clear_marks() -> void:
+	_marks.clear()
+	queue_redraw()
+
+
+func marks() -> Array:
+	return _marks
 
 
 func sparkle(p: Vector2, col: Color) -> void:
@@ -129,6 +128,16 @@ func sparkle(p: Vector2, col: Color) -> void:
 		var a := TAU * i / 12.0
 		_part(p, Vector2.RIGHT.rotated(a) * 70.0, 0.6, 2.2, col, -2.0, 2.0, 1)
 	_rings.append({"p": p, "r0": 6.0, "r1": 26.0, "life": 0.5, "max": 0.5, "col": col})
+
+
+## A piece set down on the board (built, moved, trained, rebuilt): a brief cobalt ring.
+func placed(p: Vector2) -> void:
+	_rings.append({"p": p, "r0": 8.0, "r1": 30.0, "life": 0.5, "max": 0.5, "col": Color(Palette.COBALT, 0.8)})
+
+
+## A reticle closing on a target: a white ring with four ticks that tightens as it fades.
+func reticle(p: Vector2) -> void:
+	_rings.append({"p": p, "r0": 18.0, "r1": 11.0, "life": 0.55, "max": 0.55, "col": Color(1, 1, 1, 0.95), "ticks": true})
 
 
 func ring(p: Vector2, r0: float, r1: float, dur: float, col: Color) -> void:
@@ -144,12 +153,13 @@ func float_text(p: Vector2, text: String, col: Color, size: int = 16) -> void:
 ## Generic projectile. kind: tracer | missile | bomb | rocket | flak
 ## `dur` is in real seconds (callers already divide by the animation speed), so it is converted to
 ## effect time here, which runs `speed` times faster.
-func projectile(kind: String, a: Vector2, b: Vector2, dur: float, col: Color, on_hit: Callable = Callable(), arc: float = 0.0) -> void:
-	_shots.append({"kind": kind, "a": a, "b": b, "t": 0.0, "dur": maxf(dur * speed, 0.01), "col": col, "on_hit": on_hit, "arc": arc, "trail": 0.0})
+## `spectral`: one of the player's shots, drawn as a white core with ramp fringes.
+func projectile(kind: String, a: Vector2, b: Vector2, dur: float, col: Color, on_hit: Callable = Callable(), arc: float = 0.0, spectral := false) -> void:
+	_shots.append({"kind": kind, "a": a, "b": b, "t": 0.0, "dur": maxf(dur * speed, 0.01), "col": col, "on_hit": on_hit, "arc": arc, "spectral": spectral})
 
 
-func beam(a: Vector2, b: Vector2, col: Color, dur: float = 0.25) -> void:
-	_beams.append({"a": a, "b": b, "col": col, "life": dur, "max": dur})
+func beam(a: Vector2, b: Vector2, col: Color, dur: float = 0.25, spectral := false) -> void:
+	_beams.append({"a": a, "b": b, "col": col, "life": dur, "max": dur, "spectral": spectral})
 
 
 # --------------------------------------------------------------------------------------------
@@ -170,20 +180,12 @@ func _process(delta: float) -> void:
 			continue
 		q["p"] += q["v"] * d
 		q["v"] *= maxf(0.0, 1.0 - q["drag"] * d)
-		if q["kind"] == 2 or q["kind"] == 3:
-			q["v"] += Vector2(0, 160) * d
 		q["size"] = maxf(0.3, q["size"] + q["grow"] * d)
 	var hits: Array = []
 	for i in range(_shots.size() - 1, -1, -1):
 		var s: Dictionary = _shots[i]
 		s["t"] += d
 		var k: float = s["t"] / s["dur"]
-		var pos := _shot_pos(s, minf(k, 1.0))
-		if s["kind"] == "missile" or s["kind"] == "rocket":
-			s["trail"] += d
-			if s["trail"] > 0.025:
-				s["trail"] = 0.0
-				_part(pos, Vector2(_rng.randf_range(-6, 6), _rng.randf_range(-6, 6)), 0.6, 2.5, Color(0.85, 0.85, 0.85, 0.45), 6.0, 1.0)
 		if k >= 1.0:
 			_shots.remove_at(i)
 			hits.append(s["on_hit"])
@@ -216,7 +218,19 @@ func _shot_pos(s: Dictionary, k: float) -> Vector2:
 	return p
 
 
+## A white core with two fringes from the ramp: the player's light.
+func _spectral(a: Vector2, b: Vector2, alpha: float, w := 1.4) -> void:
+	var n := (b - a).normalized().orthogonal() * (w * 0.9)
+	draw_line(a + n, b + n, Color(Palette.RAMP[0], 0.8 * alpha), w * 0.8, true)
+	draw_line(a - n, b - n, Color(Palette.RAMP[4], 0.8 * alpha), w * 0.8, true)
+	draw_line(a, b, Color(1, 1, 1, alpha), w, true)
+
+
 func _draw() -> void:
+	for p in _marks:
+		draw_arc(p, 9.0, 0, TAU, 24, Color(1, 1, 1, 0.9), 1.4, true)
+		draw_line(p + Vector2(-4.5, -4.5), p + Vector2(4.5, 4.5), Color(1, 1, 1, 0.9), 1.6, true)
+		draw_line(p + Vector2(4.5, -4.5), p + Vector2(-4.5, 4.5), Color(1, 1, 1, 0.9), 1.6, true)
 	for a in _anims:
 		var k := 1.0 - float(a["life"]) / float(a["max"])
 		var n := Art.frames(a["key"])
@@ -224,65 +238,69 @@ func _draw() -> void:
 	for r in _rings:
 		var k: float = 1.0 - r["life"] / r["max"]
 		var col: Color = r["col"]
-		draw_arc(r["p"], lerpf(r["r0"], r["r1"], k), 0, TAU, 32, Color(col, col.a * (1.0 - k)), 2.5 * (1.0 - k) + 0.5, true)
+		var rr := lerpf(r["r0"], r["r1"], k)
+		var rc := Color(col, col.a * (1.0 - k))
+		draw_arc(r["p"], rr, 0, TAU, 32, rc, 2.0 * (1.0 - k) + 0.6, true)
+		if r.get("ticks", false):
+			for j in 4:
+				var dv := Vector2.RIGHT.rotated(j * PI * 0.5)
+				draw_line(r["p"] + dv * (rr + 2.0), r["p"] + dv * (rr + 7.0), rc, 1.6, true)
 	for q in _parts:
 		var k: float = q["life"] / q["max"]
 		var col: Color = q["col"]
 		col.a *= clampf(k * 1.5, 0.0, 1.0)
-		match q["kind"]:
-			1:
-				draw_line(q["p"], q["p"] - q["v"] * 0.03, col, q["size"], true)
-			3:
-				var ang: float = q["life"] * 14.0
-				var hs: float = q["size"]
-				var c0: Vector2 = q["p"]
-				draw_colored_polygon(PackedVector2Array([c0 + Vector2(-hs, -hs * 0.6).rotated(ang), c0 + Vector2(hs, -hs * 0.6).rotated(ang),
-					c0 + Vector2(hs, hs * 0.6).rotated(ang), c0 + Vector2(-hs, hs * 0.6).rotated(ang)]), col)
-			4:
-				draw_circle(q["p"], q["size"], Color(col, col.a * 0.5))
-				draw_circle(q["p"], q["size"] * 0.55, col)
-			_:
-				draw_circle(q["p"], q["size"], col)
+		if q["kind"] == 1:
+			draw_line(q["p"], q["p"] - q["v"] * 0.03, col, q["size"], true)
+		else:
+			draw_circle(q["p"], q["size"], col)
 	for s in _shots:
 		var k: float = minf(s["t"] / s["dur"], 1.0)
 		var pos := _shot_pos(s, k)
 		var col: Color = s["col"]
+		var spec: bool = s.get("spectral", false)
 		match s["kind"]:
 			"tracer", "flak":
 				var tail := _shot_pos(s, maxf(k - 0.22, 0.0))
-				draw_line(tail, pos, col, 2.0, true)
-				draw_circle(pos, 1.6, Color(1, 1, 0.85))
+				if spec:
+					_spectral(tail, pos, 0.9, 1.2)
+				elif col.a > 0.0:
+					draw_line(tail, pos, col, 1.6, true)
 			"missile", "rocket":
-				var tail := _shot_pos(s, maxf(k - 0.06, 0.0))
-				draw_line(tail, pos, Color(0.95, 0.95, 0.95), 2.4, true)
-				draw_circle(pos, 2.6, Palette.AMBER)
-				draw_circle(pos, 5.0, Color(1.0, 0.6, 0.2, 0.25))
+				var tail := _shot_pos(s, maxf(k - 0.2, 0.0))
+				if spec:
+					_spectral(tail, pos, 0.95, 1.4)
+					draw_circle(pos, 1.8, Color.WHITE)
+				else:
+					draw_line(tail, pos, Color(Palette.SIGNAL_RED, 0.9), 1.6, true)
+					draw_circle(pos, 1.8, Palette.SIGNAL_RED)
 			"ballistic":
 				var tail := _shot_pos(s, maxf(k - 0.18, 0.0))
-				draw_line(tail, pos, Color(1.0, 0.75, 0.4, 0.35), 5.0, true)
-				draw_line(tail.lerp(pos, 0.5), pos, Color(1.0, 0.95, 0.8, 0.9), 2.0, true)
-				draw_circle(pos, 6.0, Color(1.0, 0.6, 0.25, 0.3))
-				draw_circle(pos, 2.6, Color(1.0, 1.0, 0.9))
+				draw_line(tail, pos, Color(Palette.SIGNAL_RED, 0.4), 4.0, true)
+				draw_line(tail.lerp(pos, 0.5), pos, Color(Palette.AMBER, 0.95), 1.8, true)
+				draw_circle(pos, 2.4, Color(1, 1, 1, 0.95))
 			"boat":
 				var dir2 := (s["b"] - s["a"]).normalized() as Vector2
-				draw_line(pos - dir2 * 14.0, pos, Color(0.85, 0.95, 1.0, 0.7), 2.0, true)
-				draw_circle(pos, 2.2, Color(0.3, 0.35, 0.4))
+				_spectral(pos - dir2 * 14.0, pos, 0.85, 1.2)
+				draw_circle(pos, 1.8, Color.WHITE)
 			"bomb":
 				for j in 3:
 					var kk := clampf(k - j * 0.1, 0.0, 1.0)
 					var bp := _shot_pos(s, kk) + Vector2((j - 1) * 5.0, 0)
-					draw_circle(bp, 2.4 * (1.0 - kk * 0.4), Color(0.1, 0.1, 0.1))
+					draw_circle(bp, 2.0 * (1.0 - kk * 0.4), Palette.SIGNAL_RED)
 			"jet":
 				var dir := (s["b"] - s["a"]).normalized() as Vector2
 				var ang := dir.angle()
 				for j in 3:
-					var off := Vector2(-8.0 * j, (j - 1) * 9.0).rotated(ang)
-					Icons.aircraft(self, "interceptor", pos + off, ang, 0.8, 0.0, false)
+					var off := Vector2(-10.0 * j, (j - 1) * 10.0).rotated(ang)
+					Pieces.token(self, pos + off, Pieces.HEX_W * Pieces.DISC * 0.6, "friendly", "unit", "interceptor", ang)
 	for b in _beams:
 		var k: float = b["life"] / b["max"]
 		var col: Color = b["col"]
-		draw_line(b["a"], b["b"], Color(col, 0.35 * k), 9.0 * k, true)
-		draw_line(b["a"], b["b"], Color(1, 1, 1, 0.9 * k), 2.0, true)
+		if b.get("spectral", false):
+			_spectral(b["a"], b["b"], k, 2.0)
+		else:
+			draw_line(b["a"], b["b"], Color(col, 0.35 * k), 6.0 * k, true)
+			draw_line(b["a"], b["b"], Color(col.lerp(Color.WHITE, 0.6), 0.9 * k), 1.6, true)
 	for tx in _texts:
 		var k: float = tx["life"] / tx["max"]
 		var col: Color = tx["col"]

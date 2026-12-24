@@ -15,7 +15,8 @@ static func hp_bar(ci: CanvasItem, center: Vector2, width: float, ratio: float, 
 	ci.draw_rect(Rect2(r.position, Vector2(width * ratio, 5)), col)
 
 
-static func outlined_text(ci: CanvasItem, pos: Vector2, text: String, size: int, col: Color, font: Font = null) -> void:
+## `ci` is a CanvasItem or a CanvasBatcher (which replays text after its mesh).
+static func outlined_text(ci, pos: Vector2, text: String, size: int, col: Color, font: Font = null) -> void:
 	if font == null:
 		font = UITheme.font_label
 	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x

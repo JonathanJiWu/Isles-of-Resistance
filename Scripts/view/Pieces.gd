@@ -52,28 +52,30 @@ static func pip_color(hp: int, max_hp: int) -> Color:
 	return Palette.AMBER if r >= 0.3 else Palette.SIGNAL_RED
 
 
-## A shape's outline: `span` across, centred on `c`, shrunk by `ins`.
+## A shape's outline: `span` across, centred on `c`, shrunk by `ins`. Pieces under 30 units (the
+## tokens) get fewer points: the difference is under a fifth of a unit.
 static func outline_points(shape: int, c: Vector2, span: float, ins := 0.0) -> PackedVector2Array:
 	var pts := PackedVector2Array()
+	var steps := 3 if span < 30.0 else 4   # points on each rounded corner
 	match shape:
 		Shape.DISC:
 			var r := maxf(0.1, span * 0.5 - ins)
-			var n := clampi(int(span), 16, 48)
+			var n := clampi(int(span * 0.75), 16, 48)
 			for i in n:
 				var a := TAU * i / n
 				pts.append(c + Vector2(cos(a), sin(a)) * r)
 		Shape.DIAMOND:
 			var d := maxf(0.1, span * 0.5 - ins * 1.4142)
 			var corner := [c + Vector2(0, -d), c + Vector2(d, 0), c + Vector2(0, d), c + Vector2(-d, 0)]
-			_round_corners(pts, corner, minf(span * 0.08, d * 0.4))
+			_round_corners(pts, corner, minf(span * 0.08, d * 0.4), steps)
 		_:
 			var h := maxf(0.1, span * 0.5 - ins)
 			var corner := [c + Vector2(-h, -h), c + Vector2(h, -h), c + Vector2(h, h), c + Vector2(-h, h)]
-			_round_corners(pts, corner, clampf(span * 0.13 - ins, 0.3, h * 0.9))
+			_round_corners(pts, corner, clampf(span * 0.13 - ins, 0.3, h * 0.9), steps)
 	return pts
 
 
-static func _round_corners(out: PackedVector2Array, corner: Array, r: float) -> void:
+static func _round_corners(out: PackedVector2Array, corner: Array, r: float, steps := 4) -> void:
 	var n := corner.size()
 	for i in n:
 		var p0: Vector2 = corner[(i - 1 + n) % n]
@@ -81,8 +83,8 @@ static func _round_corners(out: PackedVector2Array, corner: Array, r: float) -> 
 		var p2: Vector2 = corner[(i + 1) % n]
 		var a := p1 + (p0 - p1).normalized() * r
 		var b := p1 + (p2 - p1).normalized() * r
-		for k in 4:
-			var t := k / 3.0
+		for k in steps:
+			var t := k / float(steps - 1)
 			out.append(a.lerp(p1, t).lerp(p1.lerp(b, t), t))
 
 
@@ -93,9 +95,12 @@ static func tile(ci, shape: int, c: Vector2, span: float, face: Color, lift := 0
 	var top := c - Vector2(0, lift)
 	var sx := span * 0.04 + lift * 0.9
 	var sy := th + span * 0.05 + lift * 1.5
-	for i in 3:
-		var t := (i + 1) / 3.0
-		ci.draw_colored_polygon(outline_points(shape, c + Vector2(sx * t, sy * t), span), Color(Palette.SHADOW_INK, 0.14 if lift <= 0.0 else 0.11))
+	# The soft shadow is stacked copies; small pieces take two, each darker, to the same depth.
+	var copies := 2 if span < 30.0 else 3
+	var alpha := 1.0 - pow(1.0 - (0.14 if lift <= 0.0 else 0.11), 3.0 / copies)
+	for i in copies:
+		var t := (i + 1) / float(copies)
+		ci.draw_colored_polygon(outline_points(shape, c + Vector2(sx * t, sy * t), span), Color(Palette.SHADOW_INK, alpha))
 	if lift <= 0.0:
 		ci.draw_colored_polygon(outline_points(shape, c + Vector2(span * 0.01, th + span * 0.012), span), Color(Palette.SHADOW_INK, 0.6))
 	var ed := Palette.edge_of(face)
@@ -182,7 +187,8 @@ static func _foil(ci, r: Rect2) -> void:
 
 
 ## A unit or vehicle token: a cobalt disc (yours), a red diamond (hostile) or a small bone square
-## (civilian), with a white inner frame and its glyph turned to its heading.
+## (civilian), with a white inner frame and its glyph turned to its heading. Tokens are small and
+## many, so their glyphs are printed flat (no relief) and the diamond's frame has plain corners.
 static func token(ci, c: Vector2, span: float, side: String, mode: String, kind: String, heading := 0.0, lift := 0.0) -> void:
 	var top := c - Vector2(0, lift)
 	var rot := heading + PI * 0.5
@@ -190,19 +196,19 @@ static func token(ci, c: Vector2, span: float, side: String, mode: String, kind:
 		"friendly":
 			var m: Dictionary = Palette.MATERIALS["friendly"]
 			tile(ci, Shape.DISC, c, span, m["face"], lift)
-			ci.draw_arc(top, span * 0.5 - span * 0.086, 0.0, TAU, clampi(int(span * 1.4), 20, 64), Color(1, 1, 1, 0.9), maxf(0.8, span / 24.0), true)
-			_print_glyph(ci, mode, kind, top, span * 0.72, m["ink"], rot)
+			ci.draw_arc(top, span * 0.5 - span * 0.086, 0.0, TAU, clampi(int(span * 0.75), 16, 64) + 1, Color(1, 1, 1, 0.9), maxf(0.8, span / 24.0), true)
+			Glyphs.draw(ci, mode, kind, top, span * 0.72, m["ink"], rot)
 		"hostile":
 			var m: Dictionary = Palette.MATERIALS["hostile"]
 			tile(ci, Shape.DIAMOND, c, span, m["face"], lift)
-			var inner := outline_points(Shape.DIAMOND, top, span, span * 0.064)
-			inner.append(inner[0])
+			var d := span * 0.5 - span * 0.064 * 1.4142
+			var inner := PackedVector2Array([top + Vector2(0, -d), top + Vector2(d, 0), top + Vector2(0, d), top + Vector2(-d, 0), top + Vector2(0, -d)])
 			ci.draw_polyline(inner, Color(1, 1, 1, 0.9), maxf(0.8, span / 28.0), true)
-			_print_glyph(ci, mode, kind, top, span * 0.56, m["ink"], rot)
+			Glyphs.draw(ci, mode, kind, top, span * 0.56, m["ink"], rot)
 		_:
 			var m: Dictionary = Palette.MATERIALS["civil"]
 			tile(ci, Shape.SQUARE, c, span, m["face"], lift)
-			_print_glyph(ci, mode, kind, top, span * 0.66, m["ink"], rot)
+			Glyphs.draw(ci, mode, kind, top, span * 0.66, m["ink"], rot)
 
 
 ## A marker chit (amber) for a site's state: "damaged", "setup" or "empty".

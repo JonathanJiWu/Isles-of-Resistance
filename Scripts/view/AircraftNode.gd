@@ -1,6 +1,8 @@
 class_name AircraftNode
 extends Node2D
-## An enemy aircraft with shadow, contrail and smooth movement.
+## An enemy aircraft on the board: a red diamond token (see Pieces) with its glyph turned to its
+## heading, a speed leader and a trail of history dots, all projected in red. The token is drawn
+## once into a child layer and drawn again only when its heading changes.
 
 var id := -1
 var kind := ""
@@ -9,11 +11,21 @@ var hp := 1
 var max_hp := 1
 var high := true
 var hovered := false
-var _t := 0.0
-var _trail: Array = []
+var history: Array = []   # its last positions, oldest first, one per move (see HISTORY)
 var _dying := false
 var _shown := true
 var _fade_tween: Tween
+var _piece: DrawLayer
+var _drawn_heading := INF
+var _drawn_key := []   # what _draw last drew from; it draws again only when this changes
+
+## Small diamonds: drones, decoys, loitering munitions and missiles; everything else is large.
+const SMALL := ["drone", "decoy", "kitefang", "missile"]
+const HISTORY := 5
+## Half the wingspan in world units, where the art kit marks navigation lights on its templates.
+## Kept for the art kit until it is rewritten for the new art pipeline.
+const WINGSPAN := {"bomber": 15.0, "fighter": 9.0, "drone": 8.0, "stealth": 14.0, "gunship": 0.0, "missile": 0.0,
+	"decoy": 8.0, "kitefang": 0.0, "jammer": 9.5, "aew": 13.0}
 
 
 func setup(e: Dictionary) -> void:
@@ -23,7 +35,27 @@ func setup(e: Dictionary) -> void:
 	max_hp = e["max_hp"]
 	high = Defs.ENEMIES[kind]["alt"] == "high"
 	heading = PI
-	_t = randf() * 10.0
+	if _piece == null:
+		_piece = DrawLayer.new()
+		_piece.batched = true
+		_piece.show_behind_parent = true
+		_piece.draw_fn = _draw_piece
+		add_child(_piece)
+
+
+## The token's width: corner to corner of its diamond.
+func span() -> float:
+	return Pieces.HEX_W * (Pieces.DIAMOND_SMALL if SMALL.has(kind) else Pieces.DIAMOND_LARGE)
+
+
+## How far the speed leader reaches beyond the token: longer for faster aircraft.
+static func leader_length(p_kind: String) -> float:
+	return 8.0 + 6.0 * float(Defs.ENEMIES[p_kind]["speed"])
+
+
+## Whether the token, drawn at heading `drawn`, must be drawn again for heading `now`.
+static func needs_redraw(drawn: float, now: float) -> bool:
+	return is_inf(drawn) or absf(wrapf(now - drawn, -PI, PI)) > 0.03
 
 
 static func jitter(p_id: int) -> Vector2:
@@ -54,6 +86,14 @@ func force_shown(v: bool) -> void:
 
 
 func fly_to(target: Vector2, dur: float) -> void:
+	history.append(position)
+	while history.size() > HISTORY:
+		history.pop_front()
+	if not is_inside_tree() or dur <= 0.0:
+		if target.distance_to(position) > 0.5:
+			heading = (target - position).angle()
+		position = target
+		return
 	if target.distance_to(position) > 0.5:
 		var want := (target - position).angle()
 		var tw0 := create_tween()
@@ -85,55 +125,33 @@ func depart() -> void:
 	tw.tween_callback(queue_free)
 
 
-func _process(delta: float) -> void:
-	_t += delta
-	if high and visible:
-		_trail.append(position)
-		if _trail.size() > 18:
-			_trail.pop_front()
-	queue_redraw()
+func _process(_delta: float) -> void:
+	if needs_redraw(_drawn_heading, heading) and _piece != null:
+		_piece.queue_redraw()
+	var key := [position, heading, hovered, hp, max_hp, history.size(), _dying]
+	if key != _drawn_key:
+		_drawn_key = key
+		queue_redraw()
+
+
+func _draw_piece(l) -> void:
+	_drawn_heading = heading
+	Pieces.token(l, Vector2.ZERO, span(), "hostile", "enemy", kind, heading)
 
 
 func _draw() -> void:
-	var s := 1.0
-	var bob := Vector2(0, sin(_t * 2.6 + id) * 1.6)
-	if high and _trail.size() > 2:
-		for i in range(1, _trail.size()):
-			var a: Vector2 = _trail[i - 1] - position
-			var b: Vector2 = _trail[i] - position
-			var k := float(i) / _trail.size()
-			draw_line(a, b, Color(1, 1, 1, 0.12 * k), 3.0 * k, true)
-	var shadow_off := Vector2(10, 16) if high else Vector2(5, 8)
+	var sp := span()
+	var red := Palette.SIGNAL_RED
 	if not _dying:
-		Icons.shadow(self, kind, shadow_off, heading, s)
-	if kind == "stealth":
-		draw_circle(bob, 15.0, Color(Defs.ENEMY_COLOR, 0.08 + 0.05 * sin(_t * 3.0)))
-	Icons.aircraft(self, kind, bob, heading, s, _t, true)
-	_draw_nav_lights(bob)
+		var n := history.size()
+		for i in n:
+			draw_circle(history[i] - position, 2.0, Color(red, 0.2 + 0.5 * float(i + 1) / (n + 1)))
+		var dir := Vector2.RIGHT.rotated(heading)
+		var a := dir * sp * 0.55
+		var b := dir * (sp * 0.55 + leader_length(kind))
+		draw_line(a, b, red, 1.6, true)
+		draw_colored_polygon(PackedVector2Array([b + dir * 5.0, b + dir.orthogonal() * 3.2, b - dir.orthogonal() * 3.2]), red)
 	if hovered:
-		draw_arc(Vector2.ZERO, 17.0, 0, TAU, 24, Color(Defs.ENEMY_COLOR, 0.9), 1.5, true)
+		draw_arc(Vector2.ZERO, sp * 0.62, 0, TAU, 32, Color(Color.WHITE, 0.9), 1.4, true)
 	if hp < max_hp and not _dying:
-		EntityNodes.hp_bar(self, Vector2(0, -18), 24.0, float(hp) / max_hp, Defs.ENEMY_COLOR.lerp(Color.WHITE, 0.2))
-
-
-## Half the wingspan in world units: the blinking navigation lights sit at the wingtips, 4 units
-## behind the centre. Plug-in aircraft art puts its wingtips here (the art kit marks them).
-const WINGSPAN := {"bomber": 15.0, "fighter": 9.0, "drone": 8.0, "stealth": 14.0, "gunship": 0.0, "missile": 0.0,
-	"decoy": 8.0, "kitefang": 0.0, "jammer": 9.5, "aew": 13.0}
-
-
-func _draw_nav_lights(bob: Vector2) -> void:
-	var span: float = WINGSPAN.get(kind, 0.0)
-	if span <= 0.0 or _dying:
-		return
-	var blink := 0.6 + 0.4 * sin(_t * 4.0 + id)
-	var left := bob + Vector2(-4.0, -span).rotated(heading)
-	var right := bob + Vector2(-4.0, span).rotated(heading)
-	if kind != "stealth":
-		draw_circle(left, 3.2, Color(1.0, 0.15, 0.2, 0.18 * blink))
-		draw_circle(left, 1.4, Color(1.0, 0.3, 0.3, blink))
-		draw_circle(right, 3.2, Color(0.2, 1.0, 0.4, 0.18 * blink))
-		draw_circle(right, 1.4, Color(0.4, 1.0, 0.5, blink))
-	if fmod(_t + id * 0.37, 1.3) < 0.07:
-		draw_circle(bob, 5.0, Color(1, 1, 1, 0.35))
-		draw_circle(bob, 2.0, Color(1, 1, 1, 0.9))
+		Pieces.pips(self, Vector2(0, sp * 0.5 + 3.0), hp, max_hp, sp / 46.0)

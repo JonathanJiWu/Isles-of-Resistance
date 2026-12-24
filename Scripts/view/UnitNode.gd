@@ -1,6 +1,7 @@
 class_name UnitNode
 extends Node2D
-## A player interceptor squadron or AA frigate.
+## One of the player's units on the board: a cobalt disc token (see Pieces) with its glyph turned to its
+## heading. While it moves it leaves a spectral trail, six hairlines in the prismatic ramp.
 
 var id := -1
 var kind := ""
@@ -8,8 +9,13 @@ var heading := PI
 var hp := 1
 var max_hp := 1
 var spent := false
-var _t := 0.0
+var trail: Array = []   # recent positions while moving, oldest first (see TRAIL)
 var _move_tween: Tween
+var _last_pos := Vector2.INF
+var _still := 0.0
+var _drawn_key := []   # what _draw last drew from; it draws again only when this changes
+
+const TRAIL := 18
 
 
 func setup(u: Dictionary) -> void:
@@ -18,7 +24,6 @@ func setup(u: Dictionary) -> void:
 	heading = u.get("heading", PI)
 	hp = u["hp"]
 	max_hp = u["max_hp"]
-	_t = randf() * 10.0
 
 
 func update_from(u: Dictionary) -> void:
@@ -26,6 +31,7 @@ func update_from(u: Dictionary) -> void:
 	hp = u["hp"]
 	max_hp = u["max_hp"]
 	spent = u["moved"] and (u["attacked"] or kind == "frigate")
+	self_modulate.a = 0.55 if spent else 1.0
 
 
 func move_to(target: Vector2, dur: float) -> void:
@@ -60,22 +66,44 @@ func die() -> void:
 	tw.chain().tween_callback(queue_free)
 
 
+## The token's width: a disc 0.36 of a hex across.
+func span() -> float:
+	return Pieces.HEX_W * Pieces.DISC
+
+
 func _process(delta: float) -> void:
-	_t += delta
-	queue_redraw()
+	if position.distance_to(_last_pos) > 2.0:
+		if _last_pos != Vector2.INF:
+			trail.append(_last_pos)
+			while trail.size() > TRAIL:
+				trail.pop_front()
+		_last_pos = position
+		_still = 0.0
+	else:
+		_still += delta
+		if _still > 0.12 and not trail.is_empty():
+			trail.pop_front()
+			_still = 0.0
+	var key := [position, heading, hp, max_hp, trail.size()]
+	if key != _drawn_key:
+		_drawn_key = key
+		queue_redraw()
 
 
 func _draw() -> void:
-	var alpha := 0.55 if spent else 1.0
-	if kind == "interceptor":
-		var bob := Vector2(0, sin(_t * 2.2) * 1.5)
-		Icons.shadow(self, kind, Vector2(7, 11), heading, 1.15, alpha)
-		Icons.aircraft(self, kind, bob, heading, 1.15, _t, false, alpha)
-	elif kind == "droneboat":
-		Icons.droneboat(self, Vector2.ZERO, heading, 1.25, alpha, _t)
-	else:
-		var sway := sin(_t * 1.3) * 0.04
-		draw_arc(Vector2(-14, 0).rotated(heading), 6.0, heading + PI * 0.6, heading + PI * 1.4, 8, Color(1, 1, 1, 0.25), 1.5, true)
-		Icons.frigate(self, Vector2.ZERO, heading + sway, 1.0, alpha)
+	if trail.size() > 1:
+		var pts := PackedVector2Array()
+		for p in trail:
+			pts.append(p - position)
+		pts.append(Vector2.ZERO)
+		for i in Palette.RAMP.size():
+			var o := (i - 2.5) * 1.3
+			for j in range(1, pts.size()):
+				var a := pts[j - 1]
+				var b := pts[j]
+				var n := (b - a).normalized().orthogonal()
+				var k := float(j) / pts.size()
+				draw_line(a + n * o, b + n * o, Color(Palette.RAMP[i], 0.85 * k), 1.2, true)
+	Pieces.token(self, Vector2.ZERO, span(), "friendly", "unit", kind, heading)
 	if hp < max_hp:
-		EntityNodes.hp_bar(self, Vector2(0, -18), 26.0, float(hp) / max_hp, Defs.PLAYER_COLOR)
+		Pieces.pips(self, Vector2(0, span() * 0.5 + 3.0), hp, max_hp, span() / 46.0)

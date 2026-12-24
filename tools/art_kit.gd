@@ -1177,14 +1177,9 @@ func _references(s: Dictionary) -> Array:
 				var bg := func(ci: CanvasItem) -> void: ci.draw_rect(Rect2(Vector2.ZERO, Vector2(px)), OCEAN_BG)
 				out.append(["", await _capture(px, bg, [mv])])
 		"decals":
-			var dl := DecalLayer.new()
-			dl.position = a
-			dl.scale = Vector2.ONE * ppu
-			if key == "scorch":
-				dl.add_scorch(Vector2.ZERO, 14.0)
-			else:
-				dl.add_crater(Vector2.ZERO, 4.0)
-			out.append(["", await _capture(px, Callable(), [dl])])
+			# The game no longer draws ground marks (the fighting is projected light), so there is
+			# nothing to show; the decal slots retire with the art pipeline's rewrite.
+			out.append(["", await _capture(px, Callable(), [])])
 		"fx":
 			out.append(["", await _fx_strip(s, px, a, ppu)])
 		"icons":
@@ -1408,14 +1403,8 @@ func _in_game(s: Dictionary, key: String, p: Dictionary) -> Image:
 			mv.position = a - MapView.top_center(mv.tiles, Vector2i.ZERO) * ppu
 			return await _capture(px, bg, [mv], false)
 		"decals":
-			var dl := DecalLayer.new()
-			dl.position = a
-			dl.scale = Vector2.ONE * ppu
-			if s["key"] == "scorch":
-				dl.add_scorch(Vector2.ZERO, 14.0)
-			else:
-				dl.add_crater(Vector2.ZERO, 4.0)
-			return await _capture(px, bg, [dl], false)
+			# Nothing to show: the game no longer draws ground marks (see above).
+			return await _capture(px, bg, [], false)
 		"fx":
 			return await _fx_strip(s, px, a, ppu)
 		"icons":

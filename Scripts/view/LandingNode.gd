@@ -1,6 +1,8 @@
 class_name LandingNode
 extends Node2D
-## An enemy landing group: assault ship, two landing ships and an escort, steaming in formation.
+## An enemy landing group: one large hostile diamond token (the landing glyph) with its target and
+## ETA, or at its last-seen position a printed dashed outline. draw_ship stays for the art kit's
+## references until it is rewritten.
 ## Shows a ghost at its last known position when out of sight.
 
 var id := -1
@@ -81,25 +83,24 @@ static func draw_ship(ci: CanvasItem, c: Vector2, rot: float, role: String, t :=
 	ci.draw_circle(c + ax * length * 0.45, 0.8, Color(1.0, 0.3, 0.3, 0.6 + 0.4 * sin(t * 3.0)))
 
 
+## The token's width: a larger diamond than an aircraft's.
+static func span() -> float:
+	return Pieces.HEX_W * Pieces.DIAMOND_LARGE * 1.2
+
+
 func _draw() -> void:
-	var a := 0.4 if ghost else 1.0
-	# self_modulate, so the sink() fade and flash() tweens on modulate aren't overridden each frame.
-	self_modulate.a = a if not ghost else 0.55
-	var rot := heading
-	var ax := Vector2.RIGHT.rotated(rot)
-	var nv := ax.orthogonal()
-	# Wakes.
-	for off in [Vector2.ZERO, -nv * 13.0, nv * 13.0]:
-		for k in 3:
-			var b: Vector2 = off - ax * (14.0 + k * 7.0)
-			draw_line(b + nv * (2.0 + k * 2.0), b - ax * 6.0 + nv * (3.0 + k * 3.0), Color(0.8, 0.95, 1.0, 0.16 - k * 0.04), 1.0, true)
-			draw_line(b - nv * (2.0 + k * 2.0), b - ax * 6.0 - nv * (3.0 + k * 3.0), Color(0.8, 0.95, 1.0, 0.16 - k * 0.04), 1.0, true)
-	draw_ship(self, Vector2.ZERO, rot, "assault", _t)
-	draw_ship(self, -nv * 13.0 - ax * 6.0, rot, "ship", _t)
-	draw_ship(self, nv * 13.0 - ax * 6.0, rot, "ship", _t)
-	draw_ship(self, ax * 20.0 - nv * 4.0, rot, "escort", _t)
-	draw_arc(Vector2.ZERO, 26.0, 0, TAU, 32, Color(Defs.ENEMY_COLOR, 0.25 + 0.15 * sin(_t * 2.5)), 2.0, true)
-	if not ghost:
-		EntityNodes.hp_bar(self, Vector2(0, -22), 36.0, float(hp) / max_hp, Defs.ENEMY_COLOR.lerp(Color.WHITE, 0.2))
+	draw_into(self)
+
+
+func draw_into(ci) -> void:
+	var sp := span()
 	var txt := "%s · ETA %d" % [label, eta] if not ghost else "%s (last seen)" % label
-	EntityNodes.outlined_text(self, Vector2(0, 32), txt, 11, Color(1.0, 0.6, 0.6, 0.95))
+	if ghost:
+		Pieces.outline(ci, Pieces.Shape.DIAMOND, Vector2.ZERO, sp, Color(Palette.SIGNAL_RED, 0.9))
+		Glyphs.draw(ci, "ship", "landing", Vector2.ZERO, sp * 0.5, Color(Palette.SIGNAL_RED, 0.9), heading + PI * 0.5)
+	else:
+		ci.draw_arc(Vector2.ZERO, sp * 0.68, 0, TAU, 32, Color(Defs.ENEMY_COLOR, 0.25 + 0.15 * sin(_t * 2.5)), 2.0, true)
+		Pieces.token(ci, Vector2.ZERO, sp, "hostile", "ship", "landing", heading)
+		if hp < max_hp:
+			Pieces.pips(ci, Vector2(0, sp * 0.5 + 3.0), hp, max_hp, sp / 46.0)
+	EntityNodes.outlined_text(ci, Vector2(0, sp * 0.5 + 14.0), txt, 11, Color(1.0, 0.6, 0.6, 0.95))

@@ -19,7 +19,6 @@ var world: Node2D
 var map_view: MapView
 var ambient: AmbientLayer
 var weather_fx: WeatherLayer
-var decals: DecalLayer
 var overlay_low: DrawLayer
 var entities: Node2D
 var names_layer: DrawLayer    # structures' names, above every building
@@ -129,8 +128,6 @@ func _build_scene() -> void:
 	add_child(world)
 	map_view = MapView.new()
 	world.add_child(map_view)
-	decals = DecalLayer.new()
-	world.add_child(decals)
 	ambient = AmbientLayer.new()
 	world.add_child(ambient)
 	overlay_low = DrawLayer.new()
@@ -626,7 +623,7 @@ func _on_left_click(h: Vector2i) -> void:
 			var s := state.build(build_kind, h)
 			if not s.is_empty():
 				Audio.play("build")
-				effects.dust(_struct_pos(h))
+				effects.placed(_struct_pos(h))
 				sync_view()
 				s_nodes[s["id"]].appear()
 				_maybe_hint()
@@ -663,12 +660,12 @@ func _on_left_click(h: Vector2i) -> void:
 				var n: StructureNode = s_nodes.get(sid)
 				if n != null:
 					var was := n.position
-					effects.dust(was)
+					effects.placed(was)
 					n.setup(state.structures[sid])
 					var tw := n.create_tween()
 					# From the old spot: sync_view below puts the node at its new one straight away.
 					tw.tween_property(n, "position", _struct_pos(h), 0.45).from(was).set_trans(Tween.TRANS_SINE)
-				effects.dust(_struct_pos(h))
+				effects.placed(_struct_pos(h))
 				_set_mode(Mode.IDLE)
 				_select(h)
 				sync_view()
@@ -828,7 +825,7 @@ func _on_action(action: String, id: int) -> void:
 			hud.toast(state.rebuild_check(selected))
 		else:
 			Audio.play("build")
-			effects.dust(_struct_pos(selected))
+			effects.placed(_struct_pos(selected))
 			map_view.set_ruins(state.ruins)
 			sync_view()
 			hud.show_selection(selected)
@@ -865,7 +862,7 @@ func _on_action(action: String, id: int) -> void:
 			if not u.is_empty():
 				Audio.play("jet" if action == "train" else "build")
 				sync_view()
-				effects.dust(_unit_pos(u["kind"], u["pos"]))
+				effects.placed(_unit_pos(u["kind"], u["pos"]))
 				_maybe_hint()
 		"strike":
 			var targets := state.strike_targets(id)
@@ -948,6 +945,7 @@ func end_turn() -> void:
 		return
 	if tutorial != null:
 		tutorial.notify("end_turn")
+	effects.clear_marks()
 	_set_mode(Mode.BUSY)
 	hud.hide_hint()
 	hud.set_tooltip("")
@@ -1192,7 +1190,7 @@ func play_events(events: Array) -> void:
 				Audio.play("jet")
 				effects.projectile("jet", a, b, 0.8 / sp, Color.WHITE)
 				await _wait(0.8 / sp)
-				effects.ring(b, 10.0, Hex.SIZE * 4.5, 0.8, Color(Defs.GOLD, 0.8))
+				effects.ring(b, 10.0, Hex.SIZE * 4.5, 0.8, Color(Palette.COBALT, 0.8))
 				fog.update_fog(state.explored, state.visible_hexes)
 				sync_view()
 			"shot", "attack", "strike", "damage", "destroyed":
@@ -1359,7 +1357,7 @@ func _launch(ev: Dictionary, follow: Array, delay: float, sp: float, token: int)
 				var bp := bn.position if bn != null else _top(ev["from"])
 				if ev.get("vis", false):
 					Audio.play("rockets", -6.0)
-					effects.ring(bp, 4.0, 22.0, 0.35, Color(Palette.AMBER, 0.8))
+					effects.ring(bp, 4.0, 22.0, 0.35, Color(Palette.SIGNAL_RED, 0.8))
 				on_hit.call()
 				return
 			"ballistic":
@@ -1370,10 +1368,10 @@ func _launch(ev: Dictionary, follow: Array, delay: float, sp: float, token: int)
 				if ev["intercepted"] and ev["by"] != Hex.INVALID:
 					var meet := a.lerp(b, 0.72)
 					effects.projectile("ballistic", a, meet, travel, Color.WHITE, on_hit)
-					effects.projectile("missile", _struct_pos(ev["by"]) + Vector2(0, -6), meet, travel * 0.8, Color.WHITE, Callable(), 60.0)
+					effects.projectile("missile", _struct_pos(ev["by"]) + Vector2(0, -6), meet, travel * 0.8, Color.WHITE, Callable(), 60.0, true)
 				else:
 					if ev["by"] != Hex.INVALID:
-						effects.projectile("missile", _struct_pos(ev["by"]) + Vector2(0, -6), a.lerp(b, 0.68) + Vector2(30, -10), travel * 0.8, Color.WHITE, Callable(), 60.0)
+						effects.projectile("missile", _struct_pos(ev["by"]) + Vector2(0, -6), a.lerp(b, 0.68) + Vector2(30, -10), travel * 0.8, Color.WHITE, Callable(), 60.0, true)
 					effects.projectile("ballistic", a, b, travel, Color.WHITE, on_hit)
 				return
 			"shot":
@@ -1385,18 +1383,19 @@ func _launch(ev: Dictionary, follow: Array, delay: float, sp: float, token: int)
 					"flak":
 						Audio.play("flak", -4.0)
 						for q in 3:
-							effects.projectile("flak", a + Vector2(q * 2 - 2, 0), b + Vector2(randf_range(-5, 5), randf_range(-5, 5)), travel * (0.85 + q * 0.08), Color(1.0, 0.85, 0.4), on_hit if q == 0 else Callable())
+							effects.projectile("flak", a + Vector2(q * 2 - 2, 0), b + Vector2(randf_range(-5, 5), randf_range(-5, 5)), travel * (0.85 + q * 0.08), Color.WHITE, on_hit if q == 0 else Callable(), 0.0, true)
 					"sam":
 						Audio.play("sam", -3.0)
-						effects.projectile("missile", a, b, travel, Color.WHITE, on_hit, 40.0)
+						effects.projectile("missile", a, b, travel, Color.WHITE, on_hit, 40.0, true)
+						effects.reticle(b)
 					"laser":
 						Audio.play("laser", -3.0)
-						effects.beam(a, b, Color(0.4, 1.0, 1.0), 0.3)
+						effects.beam(a, b, Color.WHITE, 0.3, true)
 						effects.projectile("tracer", a, b, travel, Color(0, 0, 0, 0), on_hit)
 					"jam":
 						Audio.play("laser", -12.0)
-						effects.beam(a, b, Color(1.0, 0.4, 0.9), 0.35)
-						effects.sparkle(b, Color(1.0, 0.45, 0.9))
+						effects.beam(a, b, Palette.NEON_PINK, 0.35)
+						effects.sparkle(b, Palette.NEON_PINK)
 						effects.projectile("tracer", a, b, travel, Color(0, 0, 0, 0), on_hit)
 					"cannon":
 						Audio.play("cannon", -5.0)
@@ -1405,11 +1404,11 @@ func _launch(ev: Dictionary, follow: Array, delay: float, sp: float, token: int)
 							var uu: Dictionary = state.units[un.id]
 							un.lunge(b, travel * 1.3, _unit_pos(uu["kind"], uu["pos"]))
 						for q in 4:
-							effects.projectile("tracer", a, b + Vector2(randf_range(-4, 4), randf_range(-4, 4)), travel * (0.8 + q * 0.07), Color(0.6, 1.0, 1.0), on_hit if q == 0 else Callable())
+							effects.projectile("tracer", a, b + Vector2(randf_range(-4, 4), randf_range(-4, 4)), travel * (0.8 + q * 0.07), Color.WHITE, on_hit if q == 0 else Callable(), 0.0, true)
 					"gun":
 						Audio.play("gun", -6.0)
 						for q in 3:
-							effects.projectile("tracer", a, b + Vector2(randf_range(-4, 4), randf_range(-4, 4)), travel * (0.85 + q * 0.07), Color(1.0, 0.5, 0.4), on_hit if q == 0 else Callable())
+							effects.projectile("tracer", a, b + Vector2(randf_range(-4, 4), randf_range(-4, 4)), travel * (0.85 + q * 0.07), Palette.SIGNAL_RED, on_hit if q == 0 else Callable())
 			"attack":
 				var en: AircraftNode = e_nodes.get(ev["id"])
 				a = en.position if en != null else _top(ev["from"])
@@ -1420,11 +1419,11 @@ func _launch(ev: Dictionary, follow: Array, delay: float, sp: float, token: int)
 				match ev["weapon"]:
 					"bombs":
 						Audio.play("whistle", -4.0)
-						effects.projectile("bomb", a, b, travel, Color.BLACK, on_hit)
+						effects.projectile("bomb", a, b, travel, Palette.SIGNAL_RED, on_hit)
 					"rockets":
 						Audio.play("rockets", -4.0)
-						effects.projectile("rocket", a, b, travel, Color.WHITE, on_hit)
-						effects.projectile("rocket", a + Vector2(3, 2), b + Vector2(5, -3), travel * 1.1, Color.WHITE)
+						effects.projectile("rocket", a, b, travel, Palette.SIGNAL_RED, on_hit)
+						effects.projectile("rocket", a + Vector2(3, 2), b + Vector2(5, -3), travel * 1.1, Palette.SIGNAL_RED)
 					"impact":
 						if en != null:
 							e_nodes.erase(ev["id"])
@@ -1435,7 +1434,7 @@ func _launch(ev: Dictionary, follow: Array, delay: float, sp: float, token: int)
 					_:
 						Audio.play("gun", -6.0)
 						for q in 3:
-							effects.projectile("tracer", a, b + Vector2(randf_range(-6, 6), randf_range(-6, 6)), travel * (0.85 + q * 0.07), Color(1.0, 0.5, 0.4), on_hit if q == 0 else Callable())
+							effects.projectile("tracer", a, b + Vector2(randf_range(-6, 6), randf_range(-6, 6)), travel * (0.85 + q * 0.07), Palette.SIGNAL_RED, on_hit if q == 0 else Callable())
 			"strike":
 				a = _top(ev["from"])
 				var cn: Node2D = c_nodes.get(ev["cid"], l_nodes.get(ev["cid"]))
@@ -1444,7 +1443,7 @@ func _launch(ev: Dictionary, follow: Array, delay: float, sp: float, token: int)
 					b += Vector2(randf_range(-24, 24), randf_range(-16, 16))
 				if ev["weapon"] == "air":
 					Audio.play("jet")
-					effects.projectile("jet", a, b, travel, Color.WHITE, on_hit)
+					effects.projectile("jet", a, b, travel, Color.WHITE, on_hit, 0.0, true)
 				elif ev["weapon"] == "boat":
 					var bu: UnitNode = u_nodes.get(ev.get("uid", -1))
 					if bu != null:
@@ -1454,10 +1453,10 @@ func _launch(ev: Dictionary, follow: Array, delay: float, sp: float, token: int)
 					else:
 						a = Hex.to_pixel(ev["from"])
 					Audio.play("rockets", -6.0)
-					effects.projectile("boat", a, b, travel, Color.WHITE, on_hit)
+					effects.projectile("boat", a, b, travel, Color.WHITE, on_hit, 0.0, true)
 				else:
 					Audio.play("sam")
-					effects.projectile("missile", a, b, travel, Color.WHITE, on_hit, 90.0)
+					effects.projectile("missile", a, b, travel, Color.WHITE, on_hit, 90.0, true)
 	if delay <= 0.001:
 		go.call()
 	else:
@@ -1485,13 +1484,10 @@ func _impact(ev: Dictionary, follow: Array, sp: float) -> void:
 				else:
 					var miss_p := p + Vector2(randf_range(-20, 20), randf_range(-14, 14))
 					effects.explosion(miss_p, 0.6)
-					if ev["weapon"] != "guns":
-						decals.add_crater(miss_p, randf_range(3.0, 4.5))
 				Audio.play("explosion", -10.0)
 				effects.float_text(p, "MISS", Color(0.75, 0.8, 0.85), 13)
 			elif ev["weapon"] != "guns":
 				effects.explosion(p, 0.9 if ev["weapon"] != "rockets" else 0.6)
-				decals.add_scorch(p + Vector2(randf_range(-12, 12), randf_range(-8, 10)), randf_range(7.0, 11.0))
 				Audio.play("explosion", -4.0)
 				_shake(5.0 if ev["weapon"] == "bombs" or ev["weapon"] == "impact" else 2.5, p)
 		"strike":
@@ -1512,7 +1508,6 @@ func _impact(ev: Dictionary, follow: Array, sp: float) -> void:
 				Audio.play("explosion", -6.0)
 			else:
 				effects.explosion(p, 1.4)
-				decals.add_crater(p + Vector2(randf_range(-10, 10), randf_range(-6, 8)), 5.5)
 				Audio.play("big_explosion", -3.0)
 				_shake(8.0, p)
 				if ev.get("ghost", false):
@@ -1568,6 +1563,7 @@ func _apply_follow(follow: Array, _sp: float) -> void:
 								n.queue_free()
 							else:
 								effects.explosion(n.position, 0.7)
+								effects.mark_splash(n.position)
 								Audio.play("explosion", -6.0)
 								n.die()
 								if f.get("pts", 0) > 0:
@@ -1576,7 +1572,6 @@ func _apply_follow(follow: Array, _sp: float) -> void:
 						var s: StructureNode = s_nodes.get(f["id"])
 						var p := _struct_pos(f["pos"])
 						effects.demolition(p)
-						decals.add_scorch(p, 24.0)
 						Audio.play("big_explosion")
 						_shake(10.0, p)
 						_loss_banner(f)
@@ -1612,8 +1607,7 @@ func _apply_follow(follow: Array, _sp: float) -> void:
 						if ln2 != null:
 							l_nodes.erase(f["id"])
 							if f.get("quiet", false):
-								effects.dust(ln2.position)
-								effects.dust(ln2.position + Vector2(14, -6))
+								effects.ring(ln2.position, 8.0, 40.0, 0.7, Color(Palette.SIGNAL_RED, 0.85))
 								Audio.play("alarm", -4.0)
 								hud.banner("ENEMY LANDING ASHORE", Defs.ENEMY_COLOR, 1.8)
 								_shake(6.0, ln2.position)
@@ -1664,9 +1658,9 @@ func _draw_low(l: DrawLayer) -> void:
 						cov[h] = cov.get(h, 0) + 1
 		for h in cov:
 			l.hex_fill(h, _top(h), Color(UITheme.ACCENT, minf(0.06 + 0.05 * cov[h], 0.3)))
-		l.region_outline(cov, tiles, Color(UITheme.ACCENT, 0.55), 1.5)
+		l.scope_outline(cov, tiles, Color(UITheme.ACCENT, 0.8), 1.5)
 		if show_coverage:
-			l.region_outline(state.radar_cov, tiles, Color(Palette.COBALT, 0.45), 1.5)
+			l.scope_outline(state.radar_cov, tiles, Color(Palette.COBALT, 0.6), 1.5, false)
 	if mode == Mode.BUILD and hover != Hex.INVALID:
 		var err := state.build_check(build_kind, hover)
 		var col := UITheme.ACCENT if err == "" else Defs.ENEMY_COLOR
@@ -1674,30 +1668,30 @@ func _draw_low(l: DrawLayer) -> void:
 		var def: Dictionary = Defs.STRUCTURES[build_kind]
 		if def.has("range"):
 			var r: int = def["range"] + (1 if state.terrain(hover) == "hills" else 0)
-			l.region_outline(_weapon_range_set(hover, r), tiles, Color(Defs.GOLD, 0.9), 2.0)
+			l.scope_outline(_weapon_range_set(hover, r), tiles, Color(Palette.COBALT, 0.95), 2.0)
 		if build_kind == "radar":
 			var v: int = def["vision"] + (2 if state.has_tech("improved_radar") else 0)
 			var t := state.terrain(hover)
 			v += 1 if t == "hills" else (2 if t == "mountain" else 0)
 			v += 1 if state.has_tech("coastwatchers") else 0
-			l.region_outline(_weapon_range_set(hover, v), tiles, Color(Palette.COBALT, 0.9), 2.0)
+			l.scope_outline(_weapon_range_set(hover, v), tiles, Color(Palette.COBALT, 0.95), 2.0, false)
 	if mode == Mode.UNIT:
 		for h in _reach:
 			l.hex_fill(h, _top(h), Color(UITheme.ACCENT, 0.16))
-		l.region_outline(_reach, tiles, Color(UITheme.ACCENT, 0.8), 2.0)
+		l.scope_outline(_reach, tiles, Color(UITheme.ACCENT, 0.9), 2.0)
 	if mode == Mode.RECON:
 		for p in state.recon_sources():
-			l.region_outline(_weapon_range_set(p, Defs.RECON_RANGE), tiles, Color(Defs.GOLD, 0.35), 1.5)
+			l.scope_outline(_weapon_range_set(p, Defs.RECON_RANGE), tiles, Color(Palette.COBALT, 0.55), 1.5)
 		if hover != Hex.INVALID:
 			var area := _weapon_range_set(hover, Defs.RECON_RADIUS)
 			var ok := state.recon_check(hover) == ""
 			for h in area:
-				l.hex_fill(h, _top(h), Color(Defs.GOLD if ok else Defs.ENEMY_COLOR, 0.14))
-			l.region_outline(area, tiles, Color(Defs.GOLD if ok else Defs.ENEMY_COLOR, 0.9), 2.0)
+				l.hex_fill(h, _top(h), Color(UITheme.ACCENT if ok else Defs.ENEMY_COLOR, 0.14))
+			l.scope_outline(area, tiles, Color(UITheme.ACCENT if ok else Defs.ENEMY_COLOR, 0.95), 2.0)
 	if mode == Mode.RELOCATE:
 		for h in _reloc_sites:
 			l.hex_fill(h, _top(h), Color(UITheme.ACCENT, 0.18))
-		l.region_outline(_reloc_sites, tiles, Color(UITheme.ACCENT, 0.85), 2.0)
+		l.scope_outline(_reloc_sites, tiles, Color(UITheme.ACCENT, 0.9), 2.0)
 		if hover != Hex.INVALID and _reloc_sites.has(hover):
 			l.hex_fill(hover, _top(hover), Color(UITheme.ACCENT, 0.35))
 	# Objective markers.
@@ -1705,19 +1699,23 @@ func _draw_low(l: DrawLayer) -> void:
 		if o["kind"] == "evacuate" and state.structures.has(o["target"]):
 			l.hex_outline(_top(state.structures[o["target"]]["pos"]), Color(Defs.GOLD, 0.85), 3.0, 1.0)
 	if mode == Mode.UNIT and selected_unit >= 0 and state.units.get(selected_unit, {}).get("kind", "") == "droneboat":
+		var boat: UnitNode = u_nodes.get(selected_unit)
 		for tid in _targets:
 			var t := state.naval_by_id(tid)
 			if not t.is_empty():
-				l.draw_arc(Hex.to_pixel(t["pos"]), 28.0, 0, TAU, 32, Color(Defs.ENEMY_COLOR, 0.9), 2.5, true)
+				var tp := Hex.to_pixel(t["pos"])
+				if boat != null:
+					_pairing(l, boat.position, tp, 12.0, 30.0)
+				l.draw_arc(tp, 28.0, 0, TAU, 32, Color(1, 1, 1, 0.9), 2.0, true)
 	if mode == Mode.STRIKE and strike_sid >= 0 and state.structures.has(strike_sid):
 		var s: Dictionary = state.structures[strike_sid]
-		l.region_outline(_weapon_range_set(s["pos"], state.strike_range(s)), tiles, Color(Defs.ENEMY_COLOR, 0.5), 1.5)
+		l.scope_outline(_weapon_range_set(s["pos"], state.strike_range(s)), tiles, Color(Palette.COBALT, 0.7), 1.5)
 	if selected != Hex.INVALID and state.tiles.has(selected):
 		var s2 := state.structure_at(selected)
 		if not s2.is_empty() and Defs.STRUCTURES[s2["kind"]].has("weapon") and mode != Mode.BUILD:
-			l.region_outline(_weapon_range_set(s2["pos"], state.s_range(s2)), tiles, Color(Defs.GOLD, 0.8), 2.0)
+			l.scope_outline(_weapon_range_set(s2["pos"], state.s_range(s2)), tiles, Color(Palette.COBALT, 0.9), 2.0)
 		elif not s2.is_empty() and s2["kind"] == "radar":
-			l.region_outline(_weapon_range_set(s2["pos"], state.s_vision(s2)), tiles, Color(Palette.COBALT, 0.8), 2.0)
+			l.scope_outline(_weapon_range_set(s2["pos"], state.s_vision(s2)), tiles, Color(Palette.COBALT, 0.9), 2.0, false)
 		l.hex_outline(_top(selected), Color(1, 1, 1, 0.95), 2.5)
 	if hover != Hex.INVALID and mode != Mode.BUILD:
 		l.hex_outline(_top(hover), Color(1, 1, 1, 0.45), 1.5)
@@ -1765,20 +1763,35 @@ func _draw_top(l: DrawLayer) -> void:
 			var tip := tp - dir * 4.0
 			l.draw_colored_polygon(PackedVector2Array([tip, tip - dir * 9.0 + dir.orthogonal() * 4.5, tip - dir * 9.0 - dir.orthogonal() * 4.5]), col)
 	if mode == Mode.UNIT:
+		var un: UnitNode = u_nodes.get(selected_unit)
 		for eid in _targets:
 			var n2: AircraftNode = e_nodes.get(eid)
 			if n2 == null:
 				continue
 			var r := 19.0 + sin(t * 6.0) * 2.0
-			l.draw_arc(n2.position, r, 0, TAU, 28, Color(Defs.GOLD, 0.95), 2.5, true)
+			if un != null:
+				_pairing(l, un.position, n2.position, 12.0, r + 2.0)
+			l.draw_arc(n2.position, r, 0, TAU, 28, Color(1, 1, 1, 0.95), 2.0, true)
 			for k in 4:
 				var a := k * PI * 0.5
-				l.draw_line(n2.position + Vector2.RIGHT.rotated(a) * (r + 2), n2.position + Vector2.RIGHT.rotated(a) * (r + 8), Color(Defs.GOLD, 0.95), 2.0)
-	if mode == Mode.STRIKE and strike_sid >= 0:
+				l.draw_line(n2.position + Vector2.RIGHT.rotated(a) * (r + 2), n2.position + Vector2.RIGHT.rotated(a) * (r + 8), Color(1, 1, 1, 0.95), 2.0)
+	if mode == Mode.STRIKE and strike_sid >= 0 and state.structures.has(strike_sid):
+		var from := _struct_pos(state.structures[strike_sid]["pos"])
 		for cid in state.strike_targets(strike_sid):
 			var cn: Node2D = c_nodes.get(cid, l_nodes.get(cid))
 			if cn != null:
-				l.draw_arc(cn.position, 30.0 + sin(t * 6.0) * 3.0, 0, TAU, 32, Color(Defs.GOLD, 0.95), 2.5, true)
+				var r2 := 30.0 + sin(t * 6.0) * 3.0
+				_pairing(l, from, cn.position, 18.0, r2 + 2.0)
+				l.draw_arc(cn.position, r2, 0, TAU, 32, Color(1, 1, 1, 0.95), 2.0, true)
+
+
+## A pairing (who can engage whom): a dashed white line between the two, trimmed clear of both.
+func _pairing(l: DrawLayer, a: Vector2, b: Vector2, trim_a: float, trim_b: float) -> void:
+	var d := b - a
+	if d.length() <= trim_a + trim_b:
+		return
+	var dir := d.normalized()
+	l.draw_dashed_line(a + dir * trim_a, b - dir * trim_b, Color(1, 1, 1, 0.75), 1.4, 6.0)
 
 
 # --------------------------------------------------------------------------------------------
@@ -1905,7 +1918,7 @@ func reload_art() -> void:
 	if _ocean_mat != null:
 		_ocean_mat.set_shader_parameter("detail_mix", 0.0)
 		Art.apply_ocean(_ocean_mat)
-	# The terrain, decals, aircraft, ships, icons and portraits pick the art up as they redraw.
+	# The terrain, aircraft, ships, icons and portraits pick the art up as they redraw.
 	propagate_call("queue_redraw")
 	hud.toast("Art reloaded: %d files from %d folders" % [Art.file_count(), Art.folders().size()])
 

@@ -1,6 +1,7 @@
 class_name CarrierNode
 extends Node2D
-## An enemy carrier, either in plain sight or as a "last seen" ghost.
+## An enemy carrier: a large hostile diamond token in plain sight, or, at its last-seen position, a
+## printed dashed outline with its glyph (a stale contact is never a tile).
 
 var id := -1
 var hp := 1
@@ -40,16 +41,22 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
+## The token's width: a larger diamond than an aircraft's.
+static func span() -> float:
+	return Pieces.HEX_W * Pieces.DIAMOND_LARGE * 1.2
+
+
 func _draw() -> void:
-	var rot := PI + sin(_t * 0.4) * 0.05
-	var alpha := 0.35 if ghost else 1.0
-	if not ghost:
-		for k in 3:
-			var off := Vector2(32 + k * 8, 0).rotated(rot + PI)
-			draw_arc(-off, 6.0 + k * 3.0, rot + PI * 0.6, rot + PI * 1.4, 8, Color(1, 1, 1, 0.22 - k * 0.06), 1.5, true)
-	Icons.carrier(self, Vector2.ZERO, rot, 1.25, alpha)
+	draw_into(self)
+
+
+func draw_into(ci) -> void:
+	var sp := span()
 	if ghost:
-		EntityNodes.outlined_text(self, Vector2(0, 5), "?", 18, Color(Defs.ENEMY_COLOR, 0.9), UITheme.font_bold)
-		EntityNodes.outlined_text(self, Vector2(0, 26), "last seen %d turn%s ago" % [seen_ago, "" if seen_ago == 1 else "s"], 11, Color(1, 0.8, 0.8, 0.8))
-	else:
-		EntityNodes.hp_bar(self, Vector2(0, -22), 44.0, float(hp) / max_hp, Defs.ENEMY_COLOR)
+		Pieces.outline(ci, Pieces.Shape.DIAMOND, Vector2.ZERO, sp, Color(Palette.SIGNAL_RED, 0.9))
+		Glyphs.draw(ci, "ship", "carrier", Vector2.ZERO, sp * 0.5, Color(Palette.SIGNAL_RED, 0.9), PI * 1.5)
+		EntityNodes.outlined_text(ci, Vector2(0, sp * 0.5 + 12.0), "last seen %d turn%s ago" % [seen_ago, "" if seen_ago == 1 else "s"], 11, Color(1, 0.8, 0.8, 0.8))
+		return
+	Pieces.token(ci, Vector2.ZERO, sp, "hostile", "ship", "carrier", PI)
+	if hp < max_hp:
+		Pieces.pips(ci, Vector2(0, sp * 0.5 + 3.0), hp, max_hp, sp / 46.0)

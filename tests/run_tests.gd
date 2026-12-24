@@ -39,6 +39,8 @@ func _init() -> void:
 	test_pieces()
 	test_site_counters()
 	test_saved_board()
+	test_tokens()
+	test_token_cost()
 	test_full_campaigns()
 	if OS.get_cmdline_user_args().has("--balance"):
 		balance_report()
@@ -2208,6 +2210,59 @@ func test_saved_board() -> void:
 	check(damaged == 1, "the damaged site carries its marker (%d)" % damaged)
 	for nd in nodes:
 		nd.free()
+
+
+func test_tokens() -> void:
+	section("tokens")
+	var dr := AircraftNode.new()
+	dr.setup({"id": 1, "kind": "drone", "hp": 10, "max_hp": 10})
+	var bm := AircraftNode.new()
+	bm.setup({"id": 2, "kind": "bomber", "hp": 48, "max_hp": 48})
+	check(absf(dr.span() - Pieces.HEX_W * Pieces.DIAMOND_SMALL) < 0.001 and absf(bm.span() - Pieces.HEX_W * Pieces.DIAMOND_LARGE) < 0.001, "drones are small diamonds, bombers large")
+	var ordered := true
+	for k1 in Defs.ENEMIES:
+		check(AircraftNode.leader_length(k1) > 0.0, "the %s leader has a length" % k1)
+		for k2 in Defs.ENEMIES:
+			if float(Defs.ENEMIES[k1]["speed"]) < float(Defs.ENEMIES[k2]["speed"]) and AircraftNode.leader_length(k1) >= AircraftNode.leader_length(k2):
+				ordered = false
+	check(ordered, "the faster aircraft has the longer speed leader")
+	for i in 6:
+		bm.fly_to(Vector2(30.0 * (i + 1), 0.0), 0.0)
+	check(bm.history.size() == 5, "an aircraft keeps its last five positions (%d)" % bm.history.size())
+	dr.free()
+	bm.free()
+	var fx := Effects.new()
+	fx.mark_splash(Vector2(5, 5))
+	for i in 100:
+		fx._process(0.1)
+	check(fx.marks().size() == 1, "a splash mark stays through the turn")
+	fx.clear_marks()
+	check(fx.marks().is_empty(), "clear_marks() removes it")
+	fx.free()
+	check(not ResourceLoader.exists("res://Scripts/view/DecalLayer.gd"), "the ground decals are gone")
+	var cn := CarrierNode.new()
+	cn.setup({"id": 1, "hp": 10, "max_hp": 10})
+	var edge := Palette.edge_of(Palette.MATERIALS["hostile"]["face"])
+	var seen := CanvasBatcher.new()
+	cn.draw_into(seen)
+	check(seen._cols.has(edge), "a carrier in sight is a hostile tile")
+	cn.ghost = true
+	cn.seen_ago = 2
+	var ghost := CanvasBatcher.new()
+	cn.draw_into(ghost)
+	check(ghost.vertex_count() > 0 and not ghost._cols.has(edge) and not ghost._cols.has(edge.darkened(0.35)), "a carrier at its last-seen position is printed, not a tile")
+	cn.free()
+
+
+## Sixty hostile tokens at once stay cheap to draw. Each aircraft records its token once into its
+## own mesh, so the budget guards the geometry the renderer draws every frame (about 800 vertices
+## a token; a bomber's is about 760).
+func test_token_cost() -> void:
+	section("token cost")
+	var b := CanvasBatcher.new()
+	for i in 60:
+		Pieces.token(b, Vector2(i * 40, 0), Pieces.HEX_W * Pieces.DIAMOND_LARGE, "hostile", "enemy", "bomber", PI)
+	check(b.vertex_count() < 48000, "60 hostile tokens stay within the vertex budget (%d)" % b.vertex_count())
 
 
 ## Every .gd file under `dir`, recursively.
