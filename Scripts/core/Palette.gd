@@ -49,6 +49,7 @@ const SWELL := Color("#B6C6F2")          # the engraved swell
 const BONE := Color("#ECE6D6")           # the coastline, names, civil faces
 const EARTH_EDGE := Color("#1E2A23")     # the island's edge
 const SHADOW_INK := Color("#01030A")     # every shadow on the table
+const ROAD := Color("#D9D0B4")           # roads, printed at 62 %
 const INKS := {
 	"beach": Color("#958B70"), "plains": Color("#4C6B58"), "forest": Color("#3F5E4C"), "hills": Color("#646F5B"),
 	"mountain": Color("#797B73"), "town": Color("#596161"), "mainland": Color("#5E5A50"),

@@ -39,7 +39,8 @@ func _init() -> void:
 	_check(_find_texture(current_scene, Art.tex("ui/logo")), "the menu shows the logo")
 	await _shot("art_menu")
 
-	# A skirmish: the capital's image, the terrain tiles, the sea texture, a build icon.
+	# A skirmish: the capital's counter, the printed board (supplied terrain tiles and sea texture
+	# are no longer drawn), a build icon.
 	Session.pending = {"mode": "new", "seed": 4242, "difficulty": "veteran"}
 	change_scene_to_file("res://Scenes/Game.tscn")
 	await _wait(2.0)
@@ -50,9 +51,8 @@ func _init() -> void:
 		if n.kind == "capital":
 			cap = n
 	_check(cap != null, "the capital's counter is on the board")
-	_check(not Art.terrain_atlas().is_empty(), "the terrain tiles are packed into the atlas")
-	_check(game._ocean_mat != null and game._ocean_mat.get_shader_parameter("detail") == Art.tex("terrain/ocean")
-		and float(game._ocean_mat.get_shader_parameter("detail_mix")) > 0.0, "the sea shader gets the ocean texture")
+	_check(game._ocean_mat != null and game._ocean_mat.get_shader_parameter("ink_nw") == Palette.SEA_NW
+		and game._ocean_mat.get_shader_parameter("ink_se") == Palette.SEA_SE, "the sea shader uses the palette's inks")
 	_check(Art.icon_key("structure", "flak") != "", "the build bar finds the flak icon")
 	if cap == null:
 		quit(1)
@@ -67,17 +67,16 @@ func _init() -> void:
 	_check(_count(game, img, cap.global_position, face, Palette.MEDAL_GOLD, 0.15) >= 3, "the capital is a gold counter")
 	var plains := _plains_near(game, cap)
 	_check(plains.size() >= 2, "there are open plains near the capital to look at (%d)" % plains.size())
-	var yellow := 0
+	var inked := 0
 	for p in plains:
-		if _count(game, img, p, [Vector2(-9, -5), Vector2(9, -5), Vector2(0, 9), Vector2(-9, 6), Vector2(9, 6)], YELLOW) >= 3:
-			yellow += 1
-	_check(yellow * 2 >= plains.size(), "plains hexes show the plains tile (%d of %d)" % [yellow, plains.size()])
+		if _count(game, img, p, [Vector2(-9, -5), Vector2(9, -5), Vector2(0, 9), Vector2(-9, 6), Vector2(9, 6)], MapView.lamp(Palette.INKS["plains"]), 0.08) >= 3:
+			inked += 1
+	_check(inked * 2 >= plains.size(), "plains hexes show the plains ink, not the supplied tile (%d of %d)" % [inked, plains.size()])
 
 	# Take the art away as F6 would: everything falls back to the procedural drawing.
 	Art.extra_dirs = []
 	game.reload_art()
 	await _wait(0.4)
-	_check(Art.terrain_atlas().is_empty(), "without tiles the terrain is procedural again")
 	img = await _shot("art_map_procedural")
 	_check(_count(game, img, cap.global_position, face, Palette.MEDAL_GOLD, 0.15) >= 3, "without art the capital is still a gold counter")
 	Art.extra_dirs = [dir]

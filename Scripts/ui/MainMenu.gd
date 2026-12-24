@@ -62,7 +62,6 @@ func _build_background() -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = load("res://Shaders/ocean.gdshader")
 	mat.set_shader_parameter("size", ocean.size)
-	Art.apply_ocean(mat)
 	ocean.material = mat
 	_bg_world.add_child(ocean)
 	var hubs: Array = [gen["capital"]]
@@ -78,6 +77,7 @@ func _build_background() -> void:
 	_bg_map = MapView.new()
 	_bg_map.show_grid = false
 	_bg_map.setup(gen["tiles"], gen["cells"], env)
+	MapView.sea(mat)
 	_bg_world.add_child(_bg_map)
 	var amb := AmbientLayer.new()
 	_bg_world.add_child(amb)

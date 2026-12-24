@@ -41,6 +41,7 @@ func _init() -> void:
 	test_saved_board()
 	test_tokens()
 	test_token_cost()
+	test_board()
 	test_full_campaigns()
 	if OS.get_cmdline_user_args().has("--balance"):
 		balance_report()
@@ -2263,6 +2264,47 @@ func test_token_cost() -> void:
 	for i in 60:
 		Pieces.token(b, Vector2(i * 40, 0), Pieces.HEX_W * Pieces.DIAMOND_LARGE, "hostile", "enemy", "bomber", PI)
 	check(b.vertex_count() < 48000, "60 hostile tokens stay within the vertex budget (%d)" % b.vertex_count())
+
+
+## The board: the lamp over it, dimmed by the mission's hour, and its printed layers.
+func test_board() -> void:
+	section("board")
+	var consts: Dictionary = load("res://Scripts/view/MapView.gd").get_script_constant_map()
+	check(consts.get("SOUNDINGS", []) == [1.9, 2.6] and consts.get("SHELF_EDGE", 0.0) == 2.0 and consts.get("ISLAND_EDGE", 0.0) == 5.0, "the soundings and the layers' edges are set")
+	check(MapView.dark_for_date("") == 0.0 and MapView.dark_for_date("Day 41") == 0.0, "no time of day, no night")
+	check(MapView.dark_for_date("Day 6 · 02:05") == 0.25 and MapView.dark_for_date("Day 13 · 23:00") == 0.25 and MapView.dark_for_date("Day 4 · 21:15") == 0.25, "full night dims the lamp by a quarter")
+	check(MapView.dark_for_date("Day 0 · 04:40") == 0.0 and MapView.dark_for_date("Day 2 · 06:10") == 0.0, "dawn and morning are lit")
+	check(MapView.dark_for_date("Day 0 · 03:51 to 04:40") > 0.0, "the first time in a range sets the hour")
+	check(MapView.dark_for_date("25:99") == 0.0 and MapView.dark_for_date("Day 1 · 7:3") == 0.0, "an invalid time is no time")
+	check(absf(MapView.dark_for_date("20:15") - 0.125) < 0.005, "dusk dims the lamp by degrees")
+	var old_dark := MapView.dark
+	var old_tint := MapView.tint
+	MapView.tint = Color(1, 1, 1)
+	MapView.dark = 0.0
+	var same := MapView.lamp(Palette.SEA_SE) == Palette.SEA_SE
+	for k in Palette.INKS:
+		same = same and MapView.lamp(Palette.INKS[k]) == Palette.INKS[k]
+	check(same, "by day the lamp prints every ink as it is")
+	MapView.dark = 0.25
+	var darker := true
+	for k in Palette.INKS:
+		darker = darker and Palette.luminance(MapView.lamp(Palette.INKS[k])) < Palette.luminance(Palette.INKS[k])
+	check(darker, "at night every ink prints darker")
+	check(Palette.contrast(Palette.BONE, MapView.lamp(Palette.SEA_SE)) >= 4.5, "bone names keep 4.5:1 on the sea at full night")
+	var st := GameState.create(901, "regular", {"map": "taiwan"})
+	var mv := MapView.new()
+	mv.setup(st.tiles, st.cells, st.env)
+	mv._c = CanvasBatcher.new()
+	mv._paint()
+	var textured := mv._c.texture != null
+	for pt in mv._c._passthrough:
+		textured = textured or not String(pt[1]).begins_with("draw_string")
+	check(not textured, "the board draws no plug-in tiles")
+	check(mv._c.vertex_count() > 2000, "the board is printed (%d vertices)" % mv._c.vertex_count())
+	mv._c = null
+	mv.free()
+	MapView.dark = old_dark
+	MapView.tint = old_tint
 
 
 ## Every .gd file under `dir`, recursively.

@@ -73,7 +73,7 @@ func _ready() -> void:
 		if sd == 0:
 			sd = randi() % 1000000 + 1
 		state = GameState.create(sd, p.get("difficulty", "veteran"), p.get("mission", {}))
-	map_view.setup(state.tiles, state.cells, state.env)
+	map_view.setup(state.tiles, state.cells, state.env, String(state.mission.get("date", "")))
 	ambient.setup(state.env, state.tiles)
 	map_view.show_grid = Settings.show_grid
 	fog.setup(state.tiles, state.cells)
@@ -86,7 +86,7 @@ func _ready() -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = load("res://Shaders/ocean.gdshader")
 	mat.set_shader_parameter("size", ocean.size)
-	Art.apply_ocean(mat)
+	MapView.sea(mat)
 	ocean.material = mat
 	ocean.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	world.add_child(ocean)
@@ -1915,10 +1915,7 @@ func reload_art() -> void:
 	for n in s_nodes.values():
 		if is_instance_valid(n):
 			n.refresh_art()
-	if _ocean_mat != null:
-		_ocean_mat.set_shader_parameter("detail_mix", 0.0)
-		Art.apply_ocean(_ocean_mat)
-	# The terrain, aircraft, ships, icons and portraits pick the art up as they redraw.
+	# The aircraft, ships, icons and portraits pick the art up as they redraw.
 	propagate_call("queue_redraw")
 	hud.toast("Art reloaded: %d files from %d folders" % [Art.file_count(), Art.folders().size()])
 
