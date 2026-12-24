@@ -1,6 +1,6 @@
 # Art direction: the Command Table (design)
 
-Date: 2026-12-24. Status: direction approved by the owner (the v4 mockups); one open question below.
+Date: 2026-12-24. Status: approved by the owner (the v4 mockups, then reference pictures for the map art). One open question remains, and nothing in the groundwork depends on it.
 
 ## Intent
 
@@ -18,6 +18,7 @@ Made by the owner, in order (later decisions replace earlier ones where they con
 4. **Keep the wafer and the identical icons** (after the third mockups): the title's silicon wafer setting like a sun, and one icon system shared by everything.
 5. **Make every item tactile** (after the third mockups): material and depth while staying flat, modular rather than flat; texture and dimension on the board, the ocean and the interface.
 6. **"Go with this direction"** (the fourth mockups, 2026-12-24): this document.
+7. **Reference pictures for the map art** (2026-12-24). Counters and tokens on the map; the illustrations become pictures a player looks at (see Reference pictures). Damage marks, explosion images and the game's own illustrated drawings are retired.
 
 Calls made while writing this spec; the owner can overrule any:
 
@@ -34,13 +35,9 @@ Calls made while writing this spec; the owner can overrule any:
 - **Weather and fog are sheets laid over the board:** fog of war is smoked glass over the unseen hexes; rain, fog, haze and storms are printed acetate overlays.
 - Carried over and still valid: blue means only the player (intel and research are teal, Hesperia and its support steel silver); status red (low health, alerts) and conventional point lights are the only red besides the attacker; map labels use Barlow Condensed SemiBold; cream paper only where no game information is colour-coded, plus the player aid; Tessera's colours are cobalt and gold; enemy colour is signal red.
 
-Open questions for the owner:
+Open question for the owner:
 
-1. **What happens to the illustrated art on the map** (the question that changes the most). Today the game draws illustrated buildings, aircraft, ships, ground marks and explosions on the map, and 48 of the 158 art slots are for them (structures 20, aircraft 11, ships 11, decals 2, effects 4). In this direction the map shows counters and tokens instead. The options:
-   - **Reference pictures (recommended):** counters and tokens on the map; the illustrations become reference material a player looks at: a photograph of the real site in the selected-site panel, and an aircraft or ship recognition card when a token is inspected. Damage marks and explosion images are retired (markers, flipped counters and projected bursts replace them). A missing picture falls back to the piece itself, which the panel already shows, so the game's own illustrated drawings (`Installations.gd` and the aircraft and ship drawings, all in the old night look) are retired. Keeps the art pipeline useful and gives a beginner a picture of what each counter stands for.
-   - **Board only:** counters and tokens replace the illustrations everywhere; the 48 slots and the game's illustrated drawings are retired. The smallest art budget and the least code to keep.
-   - **Two views:** a board view and an illustrated view, switched with a key. Keeps everything, but the game's illustrated drawings must be relit and recoloured to match, and there are two looks to build, test and keep consistent.
-2. **Poster pictures in Skirmish** (carried over). Faction posters and satirical ads as pictures need new slots, a place on screen (for example the Intel Archive and the wave report) and slogans in both modes. Waits for the owner; nothing in the groundwork depends on it.
+- **Poster pictures in Skirmish** (carried over). Faction posters and satirical ads as pictures need new slots, a place on screen (for example the Intel Archive and the wave report) and slogans in both modes. Waits for the owner; nothing in the groundwork depends on it.
 
 ## Goals
 
@@ -249,7 +246,17 @@ The voices are unchanged (owner's decision 1), now as printed matter:
 | The Commonwealth: CCB | Calm, heroic, gentle, in crimson and ivory |
 | Strait Talk, the Null Collective | Photocopied, hand-cut, off-register |
 
-They show today in the ticker, the Intel Archive's documents, the story pages and the campaign's mission art. Picture posters wait for open question 2. In the campaign: civil-defence notices and plain news imagery only.
+They show today in the ticker, the Intel Archive's documents, the story pages and the campaign's mission art. Picture posters wait for the open question. In the campaign: civil-defence notices and plain news imagery only.
+
+### Reference pictures
+
+The illustrations a player can look at, chosen by the owner (decision 7):
+
+- **Site photographs** (the 20 structure slots): a documentary photograph of the site in its landscape, in daylight or at dusk, wordless, shown as a print in the selected-site panel under its header. One image per site; the damage states and the light and animation extras are retired (damage shows on the board as pips, markers and flipped counters).
+- **Recognition cards** (the 11 aircraft and 11 ship slots): a technical drawing of the type, grey on cream like a recognition manual, shown on a printed card when a token is inspected, with the type's name, role and key numbers set by the game.
+- **Missing pictures fall back to the piece:** the panel's tray already shows the counter, and a card without a drawing shows the token's glyph large. The game's own illustrated drawings (`Installations.gd`, and the aircraft and ship drawings in `Icons.gd`, `LandingNode.gd` and `CarrierNode.gd`) are retired.
+- **Retired:** the 2 ground-decal and 4 effect slots; their work is done by markers, flipped counters and projected bursts.
+- In the campaign, the `real/` versions show the real equipment: photographs of the real sites' equipment and recognition cards of the real types, in low-visibility grey.
 
 ### Campaign (Defend Taiwan)
 
@@ -278,24 +285,25 @@ The camera, projection and hex geometry; the rules; the content rules; every plu
 2. **The console.** `UITheme.gd` becomes machined modules, recessed readouts, keycaps, LEDs, lamps and the player-aid card; the HUD, the title menu, `Modal.gd` and the panels move onto its helpers; headings become poster white; a contrast test covers every text style.
 3. **The board.** `MapView.gd` draws the layered board (sea, soundings, shelves, the island's edge and shadow, raised high ground, printed inks, cartographic symbols, grid, hex numbers, relief, grain); the night grade (`night()`) becomes the lamp, dimmed by the mission clock; season tints stay as a secondary tint.
 4. **The sea.** `Shaders/ocean.gdshader` becomes the printed sea (navy ink, engraved swell, still or very slow); `tools/art_kit.gd`'s ocean colour follows.
-5. **Pieces.** A shared tile renderer; `StructureNode.gd` draws counters (glyph, numbers band, pips, marker chits, lift, flip); `UnitNode.gd`, `AircraftNode.gd`, `CarrierNode.gd` and `LandingNode.gd` draw tokens with leaders and history dots; names keep their collision-free layout below the counters.
-6. **Glyphs.** One vector glyph set for every kind, drawn by the game; `Icons.gd`'s build-bar and panel icons switch to it.
-7. **Events as light.** `Effects.gd`, the trails in `AircraftNode.gd` and the battle effects in `Game.gd` become projected line work; `DecalLayer.gd`'s ground marks give way to markers and flipped counters (subject to open question 1).
-8. **Sheets over the board.** `FogView.gd` (smoked glass), `WeatherLayer.gd` (acetate overlays) and `AmbientLayer.gd` (printed lighthouse and lamps, civilian tokens).
-9. **The title screen.** `MainMenu.gd`: the wafer image or its drawn fallback, the restrained logotype, the menu on plates and keys.
-10. **Documents.** Story pages, the Intel Archive, briefings and directives, portraits framed as prints.
-11. **The art pipeline** (shaped by open question 1): the slot catalogue and briefs in `ArtSlots.gd` (icon slots become glyph slots that reach the pieces; terrain tiles, the ocean texture and `ui/logo` retired), the style prefix, templates and checks in `tools/art_kit.gd`, the art test's checks (`tests/art_test.gd`: the plains tile, ocean texture and logo checks give way to checks of the drawn board and title; the flak icon check becomes a glyph check on a piece), and the generated `docs/art/SLOTS.md` and `slots.csv`.
-12. **Docs:** `docs/ART_GUIDE.md` rewritten for this direction; `docs/WORLD.md` (Tessera's colours); `docs/GAME_GUIDE.md` (the look).
-13. **Outside the game:** `icon.svg` (the wafer emblem), the installer artwork (`installer/windows/make_assets.py`), README and docs screenshots once the look is final.
-14. **Tests, updated and never loosened:** piece shape by affiliation, a glyph for every kind, glyph contrast on every face, text contrast on every style, the name-layout tests on the new board, the art test's pixel checks.
+5. **Pieces.** A shared tile renderer; `StructureNode.gd` draws counters (glyph, numbers band, pips, marker chits, lift, flip); `UnitNode.gd`, `AircraftNode.gd`, `CarrierNode.gd` and `LandingNode.gd` draw tokens with leaders and history dots; names keep their collision-free layout below the counters. The illustrated drawings these replace (`Installations.gd`, the vehicle drawings in `Icons.gd`, `LandingNode.gd` and `CarrierNode.gd`, the shop signs) are retired.
+6. **Reference pictures.** The selected-site panel shows the site photograph (or the counter in its tray when there is none); inspecting a token shows its recognition card (or its glyph large).
+7. **Glyphs.** One vector glyph set for every kind, drawn by the game; `Icons.gd`'s build-bar and panel icons switch to it.
+8. **Events as light.** `Effects.gd`, the trails in `AircraftNode.gd` and the battle effects in `Game.gd` become projected line work; `DecalLayer.gd`'s ground marks give way to markers and flipped counters.
+9. **Sheets over the board.** `FogView.gd` (smoked glass), `WeatherLayer.gd` (acetate overlays) and `AmbientLayer.gd` (printed lighthouse and lamps, civilian tokens).
+10. **The title screen.** `MainMenu.gd`: the wafer image or its drawn fallback, the restrained logotype, the menu on plates and keys.
+11. **Documents.** Story pages, the Intel Archive, briefings and directives, portraits framed as prints.
+12. **The art pipeline:** the slot catalogue and briefs in `ArtSlots.gd` (structure slots become site photographs, aircraft and ship slots recognition cards; icon slots become glyph slots that reach the pieces; the decal and effect slots, terrain tiles, the ocean texture and `ui/logo` retired), the style prefix, templates and checks in `tools/art_kit.gd`, the art test's checks (`tests/art_test.gd`: the plains tile, ocean texture and logo checks give way to checks of the drawn board and title; the flak icon check becomes a glyph check on a piece), and the generated `docs/art/SLOTS.md` and `slots.csv`.
+13. **Docs:** `docs/ART_GUIDE.md` rewritten for this direction; `docs/WORLD.md` (Tessera's colours); `docs/GAME_GUIDE.md` (the look).
+14. **Outside the game:** `icon.svg` (the wafer emblem), the installer artwork (`installer/windows/make_assets.py`), README and docs screenshots once the look is final.
+15. **Tests, updated and never loosened:** piece shape by affiliation, a glyph for every kind, glyph contrast on every face, text contrast on every style, the name-layout tests on the new board, the art test's pixel checks.
 
 ### Style test
 
-Judged in the running game before any batch: the title image, one portrait, one mission picture, and (if open question 1 keeps them) one site photograph and one recognition card. **Gate:** the owner settles the look in the game first.
+Judged in the running game before any batch: the title image, one portrait, one mission picture, one site photograph and one recognition card. **Gate:** the owner settles the look in the game first.
 
 ### Production
 
-Made outside the codebase by the owner with image generators or by artists, following the rewritten art guide. The title image, 37 portraits and 8 mission pictures in every case; plus the reference pictures if open question 1 keeps them (20 site photographs, 22 recognition cards). Supplied glyphs and emblems are optional: the game draws them all. Every batch passes `tools/art_kit.gd --check` and is reviewed in the game.
+Made outside the codebase by the owner with image generators or by artists, following the rewritten art guide. The title image, 37 portraits, 8 mission pictures, 20 site photographs and 22 recognition cards: 88 images, plus campaign versions of the reference pictures where the real equipment differs. Supplied glyphs and emblems are optional: the game draws them all. Every batch passes `tools/art_kit.gd --check` and is reviewed in the game.
 
 ### Release
 
