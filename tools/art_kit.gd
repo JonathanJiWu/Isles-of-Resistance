@@ -33,8 +33,9 @@ const KIT_DIR := "res://art_kit"
 # Production order and prompts
 # --------------------------------------------------------------------------------------------
 
-## Production order: 1 = what every player sees first, 2 = the core cast, 3 = finishing touches.
-const PRIORITY := {"structures": 1, "aircraft": 1, "ui": 1, "icons": 2, "ships": 2, "portraits": 2, "missions": 3}
+## Production order: 1 = what every player sees first, 2 = the core cast, 3 = finishing touches
+## (and the glyphs, which are optional: the game draws them all).
+const PRIORITY := {"structures": 1, "aircraft": 1, "ui": 1, "ships": 2, "portraits": 2, "missions": 3, "icons": 3}
 const PRIORITY_SLOTS := {
 	"structures/lab": 3, "structures/decoy": 2, "structures/ewar": 2, "structures/laser": 2, "structures/bunker": 2,
 	"structures/missile": 2, "structures/ruin": 3, "structures/city_towers": 2, "structures/city_oldtown": 2, "structures/city_port": 2,
@@ -45,10 +46,10 @@ const PRIORITY_SLOTS := {
 
 ## The look each view's prompt starts from (see ArtSlots.VIEWS).
 const STYLES := {
-	"photo": "Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural dusk or night light with the site's own lights on, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off.",
-	"card": "Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a cream (#EFE8D6) ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour.",
+	"photo": "Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural daylight or dusk light, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off.",
+	"card": "Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a plain cream ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour.",
 	"glyph": "A flat glyph in one colour: bold, simple shapes, strokes about a twelfth of the canvas wide, white on black, no shading, no gradients.",
-	"portrait": "Dossier portrait photograph: head and shoulders, a plain background, even light with a little rim light, as clipped into an intelligence file.",
+	"portrait": "Dossier portrait in painted realism with documentary restraint: head and shoulders, a plain background, soft key light from the upper left, a subtle rim light, film grain, no glamour, as clipped into an intelligence file.",
 	"keyart": "Key art for a serious strategy game, a painterly digital illustration with cinematic light.",
 }
 
@@ -360,6 +361,8 @@ static func slots_csv() -> String:
 
 ## Options art.json understands, with the JSON type each takes (the game's own list).
 const OPTIONS := Art.OPTIONS
+## Glyph slots printed on the board's pieces: always in the piece's ink, whatever art.json says.
+const PIECE_GLYPHS := ["structure", "unit", "aircraft", "carrier"]
 ## Working files that look like art but the game cannot load.
 const WORKING := ["psd", "psb", "kra", "xcf", "tif", "tiff", "tga", "bmp", "gif", "svg", "exr", "ora", "afphoto", "clip"]
 
@@ -475,6 +478,8 @@ static func check_meta(dir: String, meta: Dictionary) -> Array:
 				out.append(["warn", "\"%s\": unknown option \"%s\" (known: %s)" % [k, opt, ", ".join(OPTIONS.keys())]])
 			elif typeof(j[k][opt]) != OPTIONS[opt]:
 				out.append(["warn", "\"%s\": \"%s\" should be a %s" % [k, opt, {TYPE_FLOAT: "number", TYPE_BOOL: "true or false", TYPE_STRING: "string"}[OPTIONS[opt]]]])
+			elif opt == "tint" and pk["error"] == "" and String(ArtSlots.spec(pk["slot"]).get("mode", "")) in PIECE_GLYPHS:
+				out.append(["warn", "\"%s\": \"tint\" does nothing for a piece's glyph: the game prints it in the piece's ink" % k])
 	return out
 
 
@@ -542,7 +547,7 @@ static func check_file(path: String, rel: String, meta := {}) -> Array:
 				out.append(["error", "no transparency: a glyph is white on transparent (see the guide)"])
 			elif _edge_opacity(img) > 0.05:
 				out.append(["warn", "%d%% of the canvas edge is opaque: keep the glyph inside its 24-unit box" % roundi(_edge_opacity(img) * 100.0)])
-			if alpha and bool(opts.get("tint", s["tint"])) and _off_white(img) > 0.05:
+			if alpha and (s["mode"] in PIECE_GLYPHS or bool(opts.get("tint", s["tint"]))) and _off_white(img) > 0.05:
 				out.append(["warn", "the game prints a glyph in one colour: paint it flat white on transparent, or set \"tint\": false in art.json"])
 	var bytes := FileAccess.get_file_as_bytes(path).size()
 	if bytes > 8 * 1024 * 1024:
@@ -808,7 +813,7 @@ func _tpl_photo(ci: CanvasItem, size: Vector2, fs: int) -> void:
 	var safe := Rect2(size * 0.06, size * 0.88)
 	_dashed_rect(ci, safe, GUIDE, 2.0, 12.0)
 	_text(ci, safe.position + Vector2(10, fs + 8), "documentary photograph · 16:9 · opaque", fs)
-	_text(ci, safe.position + Vector2(10, fs * 2.3 + 8), "dusk or night, the site's own lights on, no people posing", fs)
+	_text(ci, safe.position + Vector2(10, fs * 2.3 + 8), "daylight or dusk, no people posing, no text", fs)
 	_text(ci, Vector2(safe.position.x + 10, safe.end.y - 12), "the whole site inside the line: the panel's print may crop the edges", fs, GUIDE)
 
 

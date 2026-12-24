@@ -11,20 +11,20 @@ Sizes are the recommended ones: an image from half to twice that size with the s
 | [Site photographs](#site-photographs) | 20 | 1024 × 576 | 1, 2, 3 | `structures/` |
 | [Aircraft recognition drawings](#aircraft-recognition-drawings) | 11 | 768 × 432 | 1, 2 | `aircraft/` |
 | [Ship recognition drawings](#ship-recognition-drawings) | 11 | 768 × 432 | 2, 3 | `ships/` |
-| [Glyphs](#glyphs) | 54 | 128 × 128 | 2 | `icons/` |
+| [Glyphs](#glyphs) | 54 | 128 × 128 | 3 | `icons/` |
 | [Portraits](#portraits) | 37 | 256 × 256 | 2 | `portraits/` |
 | [Menus](#menus) | 1 | 1920 × 1080 | 1 | `ui/` |
 | [Mission art](#mission-art) | 8 | 1280 × 720 | 3 | `missions/` |
 
 **Style prefixes** (the start of every prompt, by view):
 
-- `photo`: Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural dusk or night light with the site's own lights on, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off.
+- `photo`: Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural daylight or dusk light, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off.
 
-- `card`: Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a cream (#EFE8D6) ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour.
+- `card`: Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a plain cream ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour.
 
 - `glyph`: A flat glyph in one colour: bold, simple shapes, strokes about a twelfth of the canvas wide, white on black, no shading, no gradients.
 
-- `portrait`: Dossier portrait photograph: head and shoulders, a plain background, even light with a little rim light, as clipped into an intelligence file.
+- `portrait`: Dossier portrait in painted realism with documentary restraint: head and shoulders, a plain background, soft key light from the upper left, a subtle rim light, film grain, no glamour, as clipped into an intelligence file.
 
 - `keyart`: Key art for a serious strategy game, a painterly digital illustration with cinematic light.
 
@@ -32,7 +32,7 @@ Sizes are the recommended ones: an image from half to twice that size with the s
 
 Canvas **1024 × 576 px**.
 
-- **View:** A documentary photograph of the site, as a reconnaissance or press photographer would take it: eye level or a low oblique from a few hundred metres off, natural light at dusk or night with the site's own lights on, real materials and weather, no people posing. 16:9, the whole site in frame.
+- **View:** A documentary photograph of the site in its landscape, as a reconnaissance or press photographer would take it: eye level or a low oblique from a few hundred metres off, in daylight or at dusk, real materials and weather, no people posing, wordless. 16:9, the whole site in frame.
 - **In the game:** In the selected-site panel as a print, under the site's name.
 - **Opaque:** a photograph fills its frame (no transparency), 16:9.
 - **Negative prompt:** `text, letters, numbers, logo, watermark, signature, flag, national insignia, roundel, brand name, border, frame, cropped, blurry, low contrast, washed out, oversaturated, lens flare, illustration, painting, cartoon, 3D render, game art, isometric, top-down, people posing`
@@ -48,13 +48,13 @@ The seat of government in a dense downtown block at dusk: a low civic hall with 
 <details><summary>Prompt</summary>
 
 ```text
-Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural dusk or night light with the site's own lights on, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. The seat of government in a dense downtown block at dusk: a low civic hall with a gold-roofed central pavilion on a plaza, office towers behind it with lit windows, street lights along the avenues. Gold (#F5C84C) light on the roof. No people posing, no text on signs, no identifiable real building.
+Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural daylight or dusk light, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. The seat of government in a dense downtown block at dusk: a low civic hall with a gold-roofed central pavilion on a plaza, office towers behind it with lit windows, street lights along the avenues. Gold (#F5C84C) light on the roof. No people posing, no text on signs, no identifiable real building.
 ```
 
 Campaign version:
 
 ```text
-Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural dusk or night light with the site's own lights on, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. The seat of government in a dense downtown block at dusk: a low civic hall with a gold-roofed central pavilion on a plaza, office towers behind it with lit windows, street lights along the avenues. Gold (#F5C84C) light on the roof. Real-world look for the campaign: Taipei: a generic composite of a dense East Asian capital, with glass towers, a civic hall with a traditional hip roof and a broad boulevard. No identifiable real building. No people posing, no text on signs, no identifiable real building.
+Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural daylight or dusk light, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. The seat of government in a dense downtown block at dusk: a low civic hall with a gold-roofed central pavilion on a plaza, office towers behind it with lit windows, street lights along the avenues. Gold (#F5C84C) light on the roof. Real-world look for the campaign: Taipei: a generic composite of a dense East Asian capital, with glass towers, a civic hall with a traditional hip roof and a broad boulevard. No identifiable real building. No people posing, no text on signs, no identifiable real building.
 ```
 
 </details>
@@ -72,13 +72,13 @@ A city district at dusk from a nearby rooftop: residential towers and lower bloc
 <details><summary>Prompt</summary>
 
 ```text
-Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural dusk or night light with the site's own lights on, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. A city district at dusk from a nearby rooftop: residential towers and lower blocks on a street grid, lit windows, street lights, a couple of neon signs without legible text. Used for every city. No people posing, no text on signs, no identifiable real building.
+Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural daylight or dusk light, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. A city district at dusk from a nearby rooftop: residential towers and lower blocks on a street grid, lit windows, street lights, a couple of neon signs without legible text. Used for every city. No people posing, no text on signs, no identifiable real building.
 ```
 
 Campaign version:
 
 ```text
-Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural dusk or night light with the site's own lights on, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. A city district at dusk from a nearby rooftop: residential towers and lower blocks on a street grid, lit windows, street lights, a couple of neon signs without legible text. Used for every city. Real-world look for the campaign: A Taiwanese city: dense mid-rise blocks with metal window grilles and rooftop additions, arcaded shophouse fronts, neon shop signs without legible text. Generic, no identifiable building. No people posing, no text on signs, no identifiable real building.
+Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural daylight or dusk light, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. A city district at dusk from a nearby rooftop: residential towers and lower blocks on a street grid, lit windows, street lights, a couple of neon signs without legible text. Used for every city. Real-world look for the campaign: A Taiwanese city: dense mid-rise blocks with metal window grilles and rooftop additions, arcaded shophouse fronts, neon shop signs without legible text. Generic, no identifiable building. No people posing, no text on signs, no identifiable real building.
 ```
 
 </details>
@@ -96,13 +96,13 @@ A modern district: four to six residential and office towers of varied heights i
 <details><summary>Prompt</summary>
 
 ```text
-Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural dusk or night light with the site's own lights on, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. A modern district: four to six residential and office towers of varied heights in glass and concrete, lit windows, rooftop water tanks, traffic lights on the grid below. No people posing, no text on signs, no identifiable real building.
+Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural daylight or dusk light, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. A modern district: four to six residential and office towers of varied heights in glass and concrete, lit windows, rooftop water tanks, traffic lights on the grid below. No people posing, no text on signs, no identifiable real building.
 ```
 
 Campaign version:
 
 ```text
-Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural dusk or night light with the site's own lights on, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. A modern district: four to six residential and office towers of varied heights in glass and concrete, lit windows, rooftop water tanks, traffic lights on the grid below. Real-world look for the campaign: Taiwanese high-rise apartments and office towers; generic. No people posing, no text on signs, no identifiable real building.
+Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural daylight or dusk light, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. A modern district: four to six residential and office towers of varied heights in glass and concrete, lit windows, rooftop water tanks, traffic lights on the grid below. Real-world look for the campaign: Taiwanese high-rise apartments and office towers; generic. No people posing, no text on signs, no identifiable real building.
 ```
 
 </details>
@@ -120,13 +120,13 @@ An old quarter: a temple with a sweeping curved tile roof and red columns, rows 
 <details><summary>Prompt</summary>
 
 ```text
-Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural dusk or night light with the site's own lights on, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. An old quarter: a temple with a sweeping curved tile roof and red columns, rows of two- and three-storey shophouses with arcaded fronts, lanterns strung across a lane. No people posing, no text on signs, no identifiable real building.
+Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural daylight or dusk light, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. An old quarter: a temple with a sweeping curved tile roof and red columns, rows of two- and three-storey shophouses with arcaded fronts, lanterns strung across a lane. No people posing, no text on signs, no identifiable real building.
 ```
 
 Campaign version:
 
 ```text
-Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural dusk or night light with the site's own lights on, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. An old quarter: a temple with a sweeping curved tile roof and red columns, rows of two- and three-storey shophouses with arcaded fronts, lanterns strung across a lane. Real-world look for the campaign: A Taiwanese old street: an ornate temple roof with dragon ridge decorations, arcaded shophouses (ting-a-kha) and red lanterns. Generic, no identifiable temple. No people posing, no text on signs, no identifiable real building.
+Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural daylight or dusk light, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. An old quarter: a temple with a sweeping curved tile roof and red columns, rows of two- and three-storey shophouses with arcaded fronts, lanterns strung across a lane. Real-world look for the campaign: A Taiwanese old street: an ornate temple roof with dragon ridge decorations, arcaded shophouses (ting-a-kha) and red lanterns. Generic, no identifiable temple. No people posing, no text on signs, no identifiable real building.
 ```
 
 </details>
@@ -144,13 +144,13 @@ A port town from the water: concrete quays with two container cranes and stacked
 <details><summary>Prompt</summary>
 
 ```text
-Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural dusk or night light with the site's own lights on, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. A port town from the water: concrete quays with two container cranes and stacked containers, warehouses and a few towers inland, harbour lights on the water. No people posing, no text on signs, no identifiable real building.
+Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural daylight or dusk light, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. A port town from the water: concrete quays with two container cranes and stacked containers, warehouses and a few towers inland, harbour lights on the water. No people posing, no text on signs, no identifiable real building.
 ```
 
 Campaign version:
 
 ```text
-Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural dusk or night light with the site's own lights on, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. A port town from the water: concrete quays with two container cranes and stacked containers, warehouses and a few towers inland, harbour lights on the water. Real-world look for the campaign: A Taiwanese port city waterfront: gantry cranes, container stacks without company names, fishing boats in a basin. No people posing, no text on signs, no identifiable real building.
+Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural daylight or dusk light, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. A port town from the water: concrete quays with two container cranes and stacked containers, warehouses and a few towers inland, harbour lights on the water. Real-world look for the campaign: A Taiwanese port city waterfront: gantry cranes, container stacks without company names, fishing boats in a basin. No people posing, no text on signs, no identifiable real building.
 ```
 
 </details>
@@ -161,20 +161,20 @@ File `structures/foundry.png`, **1024 × 576 px**. Priority 1, aspect 16:9.
 
 **In the game:** In the selected-site panel for the foundry city; without it, the city photograph.
 
-A semiconductor fab campus at night: long windowless white cleanroom buildings with rows of rooftop air handlers and exhaust stacks, a glass office block, chillers and a gas yard, a soft magenta (#FF66BF) glow from the windows of the office. Precious and quiet. In Skirmish this is TLW Fab 18 (Tessera Lithographic Works).
+A semiconductor fab campus at dusk: long windowless white cleanroom buildings with rows of rooftop air handlers and exhaust stacks, a glass office block, chillers and a gas yard, a soft magenta (#FF66BF) glow from the windows of the office. Precious and quiet. In Skirmish this is TLW Fab 18 (Tessera Lithographic Works).
 
 **Campaign version** (`real/structures/foundry.png`, optional): Hsinchu Science Park: a generic fab campus. No company names or logos.
 
 <details><summary>Prompt</summary>
 
 ```text
-Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural dusk or night light with the site's own lights on, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. A semiconductor fab campus at night: long windowless white cleanroom buildings with rows of rooftop air handlers and exhaust stacks, a glass office block, chillers and a gas yard, a soft magenta (#FF66BF) glow from the windows of the office. Precious and quiet. In Skirmish this is TLW Fab 18 (Tessera Lithographic Works). No people posing, no text on signs, no identifiable real building.
+Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural daylight or dusk light, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. A semiconductor fab campus at dusk: long windowless white cleanroom buildings with rows of rooftop air handlers and exhaust stacks, a glass office block, chillers and a gas yard, a soft magenta (#FF66BF) glow from the windows of the office. Precious and quiet. In Skirmish this is TLW Fab 18 (Tessera Lithographic Works). No people posing, no text on signs, no identifiable real building.
 ```
 
 Campaign version:
 
 ```text
-Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural dusk or night light with the site's own lights on, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. A semiconductor fab campus at night: long windowless white cleanroom buildings with rows of rooftop air handlers and exhaust stacks, a glass office block, chillers and a gas yard, a soft magenta (#FF66BF) glow from the windows of the office. Precious and quiet. In Skirmish this is TLW Fab 18 (Tessera Lithographic Works). Real-world look for the campaign: Hsinchu Science Park: a generic fab campus. No company names or logos. No people posing, no text on signs, no identifiable real building.
+Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural daylight or dusk light, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. A semiconductor fab campus at dusk: long windowless white cleanroom buildings with rows of rooftop air handlers and exhaust stacks, a glass office block, chillers and a gas yard, a soft magenta (#FF66BF) glow from the windows of the office. Precious and quiet. In Skirmish this is TLW Fab 18 (Tessera Lithographic Works). Real-world look for the campaign: Hsinchu Science Park: a generic fab campus. No company names or logos. No people posing, no text on signs, no identifiable real building.
 ```
 
 </details>
@@ -190,13 +190,13 @@ A gas-fired power station on the coast at dusk: a turbine hall, two tall stacks 
 <details><summary>Prompt</summary>
 
 ```text
-Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural dusk or night light with the site's own lights on, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. A gas-fired power station on the coast at dusk: a turbine hall, two tall stacks with red aviation lights, two white LNG storage tanks and a jetty reaching into the water, amber security lights. No people posing, no text on signs, no identifiable real building.
+Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural daylight or dusk light, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. A gas-fired power station on the coast at dusk: a turbine hall, two tall stacks with red aviation lights, two white LNG storage tanks and a jetty reaching into the water, amber security lights. No people posing, no text on signs, no identifiable real building.
 ```
 
 Campaign version:
 
 ```text
-Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural dusk or night light with the site's own lights on, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. A gas-fired power station on the coast at dusk: a turbine hall, two tall stacks with red aviation lights, two white LNG storage tanks and a jetty reaching into the water, amber security lights. Real-world look for the campaign: West Coast LNG Power Station: a generic combined-cycle gas plant with an LNG receiving terminal. No people posing, no text on signs, no identifiable real building.
+Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural daylight or dusk light, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. A gas-fired power station on the coast at dusk: a turbine hall, two tall stacks with red aviation lights, two white LNG storage tanks and a jetty reaching into the water, amber security lights. Real-world look for the campaign: West Coast LNG Power Station: a generic combined-cycle gas plant with an LNG receiving terminal. No people posing, no text on signs, no identifiable real building.
 ```
 
 </details>
@@ -212,13 +212,13 @@ A cable landing station by a beach: a small fenced, windowless equipment buildin
 <details><summary>Prompt</summary>
 
 ```text
-Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural dusk or night light with the site's own lights on, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. A cable landing station by a beach: a small fenced, windowless equipment building, a relay mast and a manhole cover where the cable runs into the surf. Deliberately unremarkable; amber lights. No people posing, no text on signs, no identifiable real building.
+Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural daylight or dusk light, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. A cable landing station by a beach: a small fenced, windowless equipment building, a relay mast and a manhole cover where the cable runs into the surf. Deliberately unremarkable; amber lights. No people posing, no text on signs, no identifiable real building.
 ```
 
 Campaign version:
 
 ```text
-Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural dusk or night light with the site's own lights on, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. A cable landing station by a beach: a small fenced, windowless equipment building, a relay mast and a manhole cover where the cable runs into the surf. Deliberately unremarkable; amber lights. Real-world look for the campaign: North-east Cable Landing: Taiwan's landing stations are plain buildings near beaches. Keep it generic. No people posing, no text on signs, no identifiable real building.
+Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural daylight or dusk light, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. A cable landing station by a beach: a small fenced, windowless equipment building, a relay mast and a manhole cover where the cable runs into the surf. Deliberately unremarkable; amber lights. Real-world look for the campaign: North-east Cable Landing: Taiwan's landing stations are plain buildings near beaches. Keep it generic. No people posing, no text on signs, no identifiable real building.
 ```
 
 </details>
@@ -234,13 +234,13 @@ Two sandbagged gun pits, each with a twin-barrelled anti-aircraft gun angled up 
 <details><summary>Prompt</summary>
 
 ```text
-Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural dusk or night light with the site's own lights on, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. Two sandbagged gun pits, each with a twin-barrelled anti-aircraft gun angled up toward the sea, a fire-control radar trailer and an ammunition bunker on a gravel pad, under a dusk sky. No people posing, no text on signs, no identifiable real building.
+Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural daylight or dusk light, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. Two sandbagged gun pits, each with a twin-barrelled anti-aircraft gun angled up toward the sea, a fire-control radar trailer and an ammunition bunker on a gravel pad, under a dusk sky. No people posing, no text on signs, no identifiable real building.
 ```
 
 Campaign version:
 
 ```text
-Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural dusk or night light with the site's own lights on, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. Two sandbagged gun pits, each with a twin-barrelled anti-aircraft gun angled up toward the sea, a fire-control radar trailer and an ammunition bunker on a gravel pad, under a dusk sky. Real-world look for the campaign: Twin 35 mm towed anti-aircraft guns of the GDF type with a Skyguard-type fire-control radar unit, in army green. No people posing, no text on signs, no identifiable real building.
+Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural daylight or dusk light, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. Two sandbagged gun pits, each with a twin-barrelled anti-aircraft gun angled up toward the sea, a fire-control radar trailer and an ammunition bunker on a gravel pad, under a dusk sky. Real-world look for the campaign: Twin 35 mm towed anti-aircraft guns of the GDF type with a Skyguard-type fire-control radar unit, in army green. No people posing, no text on signs, no identifiable real building.
 ```
 
 </details>
@@ -256,13 +256,13 @@ An air-defence radar site on a ridge: a steel lattice tower with a rectangular a
 <details><summary>Prompt</summary>
 
 ```text
-Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural dusk or night light with the site's own lights on, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. An air-defence radar site on a ridge: a steel lattice tower with a rectangular antenna, a white radome on a concrete plinth, an operations hut with lit windows, a chain-link fence, a red beacon on the tower. No people posing, no text on signs, no identifiable real building.
+Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural daylight or dusk light, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. An air-defence radar site on a ridge: a steel lattice tower with a rectangular antenna, a white radome on a concrete plinth, an operations hut with lit windows, a chain-link fence, a red beacon on the tower. No people posing, no text on signs, no identifiable real building.
 ```
 
 Campaign version:
 
 ```text
-Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural dusk or night light with the site's own lights on, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. An air-defence radar site on a ridge: a steel lattice tower with a rectangular antenna, a white radome on a concrete plinth, an operations hut with lit windows, a chain-link fence, a red beacon on the tower. Real-world look for the campaign: An air-defense radar site: a radome and a rotating long-range array. Generic, not a specific site. No people posing, no text on signs, no identifiable real building.
+Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural daylight or dusk light, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. An air-defence radar site on a ridge: a steel lattice tower with a rectangular antenna, a white radome on a concrete plinth, an operations hut with lit windows, a chain-link fence, a red beacon on the tower. Real-world look for the campaign: An air-defense radar site: a radome and a rotating long-range array. Generic, not a specific site. No people posing, no text on signs, no identifiable real building.
 ```
 
 </details>
@@ -278,13 +278,13 @@ An air-defence missile battery in a field: three launcher trucks with boxy canis
 <details><summary>Prompt</summary>
 
 ```text
-Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural dusk or night light with the site's own lights on, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. An air-defence missile battery in a field: three launcher trucks with boxy canister packs raised toward the sea, a flat phased-array radar panel on a truck, a command van and a generator under camouflage nets. No people posing, no text on signs, no identifiable real building.
+Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural daylight or dusk light, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. An air-defence missile battery in a field: three launcher trucks with boxy canister packs raised toward the sea, a flat phased-array radar panel on a truck, a command van and a generator under camouflage nets. No people posing, no text on signs, no identifiable real building.
 ```
 
 Campaign version:
 
 ```text
-Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural dusk or night light with the site's own lights on, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. An air-defence missile battery in a field: three launcher trucks with boxy canister packs raised toward the sea, a flat phased-array radar panel on a truck, a command van and a generator under camouflage nets. Real-world look for the campaign: Patriot battery: M903-type launcher trailers with four large canisters or 12–16 small PAC-3 MSE canisters, the AN/MPQ-65 radar's flat face, olive-drab vehicles. No people posing, no text on signs, no identifiable real building.
+Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural daylight or dusk light, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. An air-defence missile battery in a field: three launcher trucks with boxy canister packs raised toward the sea, a flat phased-array radar panel on a truck, a command van and a generator under camouflage nets. Real-world look for the campaign: Patriot battery: M903-type launcher trailers with four large canisters or 12–16 small PAC-3 MSE canisters, the AN/MPQ-65 radar's flat face, olive-drab vehicles. No people posing, no text on signs, no identifiable real building.
 ```
 
 </details>
@@ -300,13 +300,13 @@ An air base at dusk from the end of the runway: hardened aircraft shelters (low 
 <details><summary>Prompt</summary>
 
 ```text
-Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural dusk or night light with the site's own lights on, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. An air base at dusk from the end of the runway: hardened aircraft shelters (low concrete arches), a control tower with a lit cab, one fighter on the apron, white and green runway edge lights. No people posing, no text on signs, no identifiable real building.
+Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural daylight or dusk light, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. An air base at dusk from the end of the runway: hardened aircraft shelters (low concrete arches), a control tower with a lit cab, one fighter on the apron, white and green runway edge lights. No people posing, no text on signs, no identifiable real building.
 ```
 
 Campaign version:
 
 ```text
-Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural dusk or night light with the site's own lights on, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. An air base at dusk from the end of the runway: hardened aircraft shelters (low concrete arches), a control tower with a lit cab, one fighter on the apron, white and green runway edge lights. Real-world look for the campaign: A generic Taiwanese air base: hardened shelters and an F-16V on the apron. No real base layout. No people posing, no text on signs, no identifiable real building.
+Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural daylight or dusk light, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. An air base at dusk from the end of the runway: hardened aircraft shelters (low concrete arches), a control tower with a lit cab, one fighter on the apron, white and green runway edge lights. Real-world look for the campaign: A generic Taiwanese air base: hardened shelters and an F-16V on the apron. No real base layout. No people posing, no text on signs, no identifiable real building.
 ```
 
 </details>
@@ -322,13 +322,13 @@ A naval pier: a concrete quay with a crane, a moored patrol corvette, fuel tanks
 <details><summary>Prompt</summary>
 
 ```text
-Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural dusk or night light with the site's own lights on, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. A naval pier: a concrete quay with a crane, a moored patrol corvette, fuel tanks and a warehouse, lights along the quay reflected in still water. No people posing, no text on signs, no identifiable real building.
+Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural daylight or dusk light, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. A naval pier: a concrete quay with a crane, a moored patrol corvette, fuel tanks and a warehouse, lights along the quay reflected in still water. No people posing, no text on signs, no identifiable real building.
 ```
 
 Campaign version:
 
 ```text
-Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural dusk or night light with the site's own lights on, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. A naval pier: a concrete quay with a crane, a moored patrol corvette, fuel tanks and a warehouse, lights along the quay reflected in still water. Real-world look for the campaign: Naval Port: a generic navy pier with a twin-hulled Tuo Chiang-class corvette moored. No people posing, no text on signs, no identifiable real building.
+Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural daylight or dusk light, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. A naval pier: a concrete quay with a crane, a moored patrol corvette, fuel tanks and a warehouse, lights along the quay reflected in still water. Real-world look for the campaign: Naval Port: a generic navy pier with a twin-hulled Tuo Chiang-class corvette moored. No people posing, no text on signs, no identifiable real building.
 ```
 
 </details>
@@ -342,7 +342,7 @@ A compact research campus (Skirmish only): a glass-fronted laboratory with a sat
 <details><summary>Prompt</summary>
 
 ```text
-Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural dusk or night light with the site's own lights on, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. A compact research campus (Skirmish only): a glass-fronted laboratory with a satellite dish on the roof, a domed test chamber and lit windows. No people posing, no text on signs, no identifiable real building.
+Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural daylight or dusk light, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. A compact research campus (Skirmish only): a glass-fronted laboratory with a satellite dish on the roof, a domed test chamber and lit windows. No people posing, no text on signs, no identifiable real building.
 ```
 
 </details>
@@ -358,13 +358,13 @@ Civil-defence shelter entrances: low concrete portals with heavy blast doors set
 <details><summary>Prompt</summary>
 
 ```text
-Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural dusk or night light with the site's own lights on, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. Civil-defence shelter entrances: low concrete portals with heavy blast doors set into a grassy earth berm, ventilation shafts with grilles, a plain sign panel without text. People are inside. No people posing, no text on signs, no identifiable real building.
+Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural daylight or dusk light, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. Civil-defence shelter entrances: low concrete portals with heavy blast doors set into a grassy earth berm, ventilation shafts with grilles, a plain sign panel without text. People are inside. No people posing, no text on signs, no identifiable real building.
 ```
 
 Campaign version:
 
 ```text
-Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural dusk or night light with the site's own lights on, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. Civil-defence shelter entrances: low concrete portals with heavy blast doors set into a grassy earth berm, ventilation shafts with grilles, a plain sign panel without text. People are inside. Real-world look for the campaign: Civil Defense Shelters: Taiwan marks public shelters with yellow signs. Use a plain yellow sign panel without text. No people posing, no text on signs, no identifiable real building.
+Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural daylight or dusk light, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. Civil-defence shelter entrances: low concrete portals with heavy blast doors set into a grassy earth berm, ventilation shafts with grilles, a plain sign panel without text. People are inside. Real-world look for the campaign: Civil Defense Shelters: Taiwan marks public shelters with yellow signs. Use a plain yellow sign panel without text. No people posing, no text on signs, no identifiable real building.
 ```
 
 </details>
@@ -380,13 +380,13 @@ A fake air-defence site: inflatable dummies of two launchers and a radar under n
 <details><summary>Prompt</summary>
 
 ```text
-Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural dusk or night light with the site's own lights on, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. A fake air-defence site: inflatable dummies of two launchers and a radar under nets, laid out a little too neatly, with a small blower for the inflatables; up close a seam and a sagging corner give it away. No people posing, no text on signs, no identifiable real building.
+Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural daylight or dusk light, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. A fake air-defence site: inflatable dummies of two launchers and a radar under nets, laid out a little too neatly, with a small blower for the inflatables; up close a seam and a sagging corner give it away. No people posing, no text on signs, no identifiable real building.
 ```
 
 Campaign version:
 
 ```text
-Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural dusk or night light with the site's own lights on, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. A fake air-defence site: inflatable dummies of two launchers and a radar under nets, laid out a little too neatly, with a small blower for the inflatables; up close a seam and a sagging corner give it away. Real-world look for the campaign: Decoy Site: the same idea with dummies of Patriot launchers. No people posing, no text on signs, no identifiable real building.
+Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural daylight or dusk light, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. A fake air-defence site: inflatable dummies of two launchers and a radar under nets, laid out a little too neatly, with a small blower for the inflatables; up close a seam and a sagging corner give it away. Real-world look for the campaign: Decoy Site: the same idea with dummies of Patriot launchers. No people posing, no text on signs, no identifiable real building.
 ```
 
 </details>
@@ -402,13 +402,13 @@ A coastal anti-ship missile battery on a bluff: two trucks each carrying a box o
 <details><summary>Prompt</summary>
 
 ```text
-Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural dusk or night light with the site's own lights on, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. A coastal anti-ship missile battery on a bluff: two trucks each carrying a box of four missile canisters angled toward the sea, a radar mast and a command truck under camouflage nets. No people posing, no text on signs, no identifiable real building.
+Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural daylight or dusk light, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. A coastal anti-ship missile battery on a bluff: two trucks each carrying a box of four missile canisters angled toward the sea, a radar mast and a command truck under camouflage nets. No people posing, no text on signs, no identifiable real building.
 ```
 
 Campaign version:
 
 ```text
-Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural dusk or night light with the site's own lights on, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. A coastal anti-ship missile battery on a bluff: two trucks each carrying a box of four missile canisters angled toward the sea, a radar mast and a command truck under camouflage nets. Real-world look for the campaign: Harpoon Coastal Defense System: trucks with four Harpoon canisters each. No people posing, no text on signs, no identifiable real building.
+Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural daylight or dusk light, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. A coastal anti-ship missile battery on a bluff: two trucks each carrying a box of four missile canisters angled toward the sea, a radar mast and a command truck under camouflage nets. Real-world look for the campaign: Harpoon Coastal Defense System: trucks with four Harpoon canisters each. No people posing, no text on signs, no identifiable real building.
 ```
 
 </details>
@@ -424,13 +424,13 @@ A high-energy laser on a squat, container-sized base: a large lensed beam direct
 <details><summary>Prompt</summary>
 
 ```text
-Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural dusk or night light with the site's own lights on, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. A high-energy laser on a squat, container-sized base: a large lensed beam director on a rotating mount, a generator and a cooling unit, a faint cyan glow at the lens. No people posing, no text on signs, no identifiable real building.
+Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural daylight or dusk light, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. A high-energy laser on a squat, container-sized base: a large lensed beam director on a rotating mount, a generator and a cooling unit, a faint cyan glow at the lens. No people posing, no text on signs, no identifiable real building.
 ```
 
 Campaign version:
 
 ```text
-Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural dusk or night light with the site's own lights on, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. A high-energy laser on a squat, container-sized base: a large lensed beam director on a rotating mount, a generator and a cooling unit, a faint cyan glow at the lens. Real-world look for the campaign: Laser Counter-Drone: a truck- or container-mounted laser; generic. No people posing, no text on signs, no identifiable real building.
+Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural daylight or dusk light, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. A high-energy laser on a squat, container-sized base: a large lensed beam director on a rotating mount, a generator and a cooling unit, a faint cyan glow at the lens. Real-world look for the campaign: Laser Counter-Drone: a truck- or container-mounted laser; generic. No people posing, no text on signs, no identifiable real building.
 ```
 
 </details>
@@ -446,13 +446,13 @@ An electronic-warfare station: two trucks with telescoping masts carrying flat p
 <details><summary>Prompt</summary>
 
 ```text
-Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural dusk or night light with the site's own lights on, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. An electronic-warfare station: two trucks with telescoping masts carrying flat panel antennas, a generator and cable runs, small emitter lights. No people posing, no text on signs, no identifiable real building.
+Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural daylight or dusk light, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. An electronic-warfare station: two trucks with telescoping masts carrying flat panel antennas, a generator and cable runs, small emitter lights. No people posing, no text on signs, no identifiable real building.
 ```
 
 Campaign version:
 
 ```text
-Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural dusk or night light with the site's own lights on, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. An electronic-warfare station: two trucks with telescoping masts carrying flat panel antennas, a generator and cable runs, small emitter lights. Real-world look for the campaign: EW Jammer: generic truck-mounted jammers with mast antennas. No people posing, no text on signs, no identifiable real building.
+Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural daylight or dusk light, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. An electronic-warfare station: two trucks with telescoping masts carrying flat panel antennas, a generator and cable runs, small emitter lights. Real-world look for the campaign: EW Jammer: generic truck-mounted jammers with mast antennas. No people posing, no text on signs, no identifiable real building.
 ```
 
 </details>
@@ -468,7 +468,7 @@ What is left of a destroyed installation the morning after: a scorched footprint
 <details><summary>Prompt</summary>
 
 ```text
-Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural dusk or night light with the site's own lights on, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. What is left of a destroyed installation the morning after: a scorched footprint, low rubble and twisted steel where the buildings stood, a few dying fires and smoke. No people posing, no text on signs, no identifiable real building.
+Documentary photograph, as a reconnaissance or press photographer would take it: realistic, natural daylight or dusk light, real materials and weather, a 35 mm lens at eye level or a low oblique from a few hundred metres off. The whole site in frame, 16:9, the horizon low; one site, nothing else of interest. What is left of a destroyed installation the morning after: a scorched footprint, low rubble and twisted steel where the buildings stood, a few dying fires and smoke. No people posing, no text on signs, no identifiable real building.
 ```
 
 </details>
@@ -477,7 +477,7 @@ Documentary photograph, as a reconnaissance or press photographer would take it:
 
 Canvas **768 × 432 px**.
 
-- **View:** A technical recognition drawing, grey on cream: a clean side or plan view in fine grey line and flat grey tone on a cream (#EFE8D6) ground, like a page of an aircraft or ship recognition manual. One view, centred, the subject alone; the edges of the canvas left clear.
+- **View:** A technical recognition drawing, grey on cream: a clean side or plan view in fine grey line and flat grey tone on a plain cream ground, like a page of an aircraft or ship recognition manual. One view, centred, the subject alone, the edges of the canvas left clear; delivered on transparent, as the card prints its own cream.
 - **In the game:** On the recognition card when an aircraft is inspected.
 - **Transparent:** make the cream transparent before delivery (colour to alpha), with the edges of the canvas clear; the card prints its own cream under the drawing.
 - **Negative prompt:** `text, letters, numbers, logo, watermark, signature, flag, national insignia, roundel, brand name, border, frame, cropped, blurry, low contrast, washed out, oversaturated, lens flare, colour, photograph, perspective, shading gradients, background scene, clouds, ground`
@@ -493,13 +493,13 @@ A high-flying surveillance drone in plan view: a slender fuselage with a bulbous
 <details><summary>Prompt</summary>
 
 ```text
-Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a cream (#EFE8D6) ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One view (plan or side, as described), centred: a plan view nose up, a side view facing right; the whole aircraft with a clear margin of cream all round. A high-flying surveillance drone in plan view: a slender fuselage with a bulbous sensor nose, very long thin wings and a twin tail, no cockpit. No markings, no numbers, no roundels; the edges of the canvas left clear.
+Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a plain cream ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One view (plan or side, as described), centred: a plan view nose up, a side view facing right; the whole aircraft with a clear margin of cream all round. A high-flying surveillance drone in plan view: a slender fuselage with a bulbous sensor nose, very long thin wings and a twin tail, no cockpit. No markings, no numbers, no roundels; the edges of the canvas left clear.
 ```
 
 Campaign version:
 
 ```text
-Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a cream (#EFE8D6) ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One view (plan or side, as described), centred: a plan view nose up, a side view facing right; the whole aircraft with a clear margin of cream all round. A high-flying surveillance drone in plan view: a slender fuselage with a bulbous sensor nose, very long thin wings and a twin tail, no cockpit. Real-world look for the campaign: WZ-7 Soaring Dragon: its distinctive joined wings forming a diamond in plan view, twin vertical tails, a rear engine intake on top. No markings, no numbers, no roundels; the edges of the canvas left clear.
+Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a plain cream ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One view (plan or side, as described), centred: a plan view nose up, a side view facing right; the whole aircraft with a clear margin of cream all round. A high-flying surveillance drone in plan view: a slender fuselage with a bulbous sensor nose, very long thin wings and a twin tail, no cockpit. Real-world look for the campaign: WZ-7 Soaring Dragon: its distinctive joined wings forming a diamond in plan view, twin vertical tails, a rear engine intake on top. No markings, no numbers, no roundels; the edges of the canvas left clear.
 ```
 
 </details>
@@ -515,13 +515,13 @@ A jet decoy built from a retired fighter, in plan view: small, swept wings, a no
 <details><summary>Prompt</summary>
 
 ```text
-Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a cream (#EFE8D6) ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One view (plan or side, as described), centred: a plan view nose up, a side view facing right; the whole aircraft with a clear margin of cream all round. A jet decoy built from a retired fighter, in plan view: small, swept wings, a nose intake, crude modifications. No markings, no numbers, no roundels; the edges of the canvas left clear.
+Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a plain cream ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One view (plan or side, as described), centred: a plan view nose up, a side view facing right; the whole aircraft with a clear margin of cream all round. A jet decoy built from a retired fighter, in plan view: small, swept wings, a nose intake, crude modifications. No markings, no numbers, no roundels; the edges of the canvas left clear.
 ```
 
 Campaign version:
 
 ```text
-Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a cream (#EFE8D6) ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One view (plan or side, as described), centred: a plan view nose up, a side view facing right; the whole aircraft with a clear margin of cream all round. A jet decoy built from a retired fighter, in plan view: small, swept wings, a nose intake, crude modifications. Real-world look for the campaign: A J-6 converted into a drone: the MiG-19-type swept wing, side-by-side twin engines in the tail, a nose intake. No markings, no numbers, no roundels; the edges of the canvas left clear.
+Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a plain cream ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One view (plan or side, as described), centred: a plan view nose up, a side view facing right; the whole aircraft with a clear margin of cream all round. A jet decoy built from a retired fighter, in plan view: small, swept wings, a nose intake, crude modifications. Real-world look for the campaign: A J-6 converted into a drone: the MiG-19-type swept wing, side-by-side twin engines in the tail, a nose intake. No markings, no numbers, no roundels; the edges of the canvas left clear.
 ```
 
 </details>
@@ -537,13 +537,13 @@ A small loitering munition in plan view: a blunt delta wing, short fuselage, ver
 <details><summary>Prompt</summary>
 
 ```text
-Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a cream (#EFE8D6) ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One view (plan or side, as described), centred: a plan view nose up, a side view facing right; the whole aircraft with a clear margin of cream all round. A small loitering munition in plan view: a blunt delta wing, short fuselage, vertical fins at the wingtips and a pusher propeller at the rear. No markings, no numbers, no roundels; the edges of the canvas left clear.
+Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a plain cream ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One view (plan or side, as described), centred: a plan view nose up, a side view facing right; the whole aircraft with a clear margin of cream all round. A small loitering munition in plan view: a blunt delta wing, short fuselage, vertical fins at the wingtips and a pusher propeller at the rear. No markings, no numbers, no roundels; the edges of the canvas left clear.
 ```
 
 Campaign version:
 
 ```text
-Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a cream (#EFE8D6) ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One view (plan or side, as described), centred: a plan view nose up, a side view facing right; the whole aircraft with a clear margin of cream all round. A small loitering munition in plan view: a blunt delta wing, short fuselage, vertical fins at the wingtips and a pusher propeller at the rear. Real-world look for the campaign: ASN-301: a delta-wing loitering munition with wingtip fins and a rear propeller. No markings, no numbers, no roundels; the edges of the canvas left clear.
+Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a plain cream ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One view (plan or side, as described), centred: a plan view nose up, a side view facing right; the whole aircraft with a clear margin of cream all round. A small loitering munition in plan view: a blunt delta wing, short fuselage, vertical fins at the wingtips and a pusher propeller at the rear. Real-world look for the campaign: ASN-301: a delta-wing loitering munition with wingtip fins and a rear propeller. No markings, no numbers, no roundels; the edges of the canvas left clear.
 ```
 
 </details>
@@ -559,13 +559,13 @@ A heavy twin-engine strike fighter in plan view: long nose, large swept wings, t
 <details><summary>Prompt</summary>
 
 ```text
-Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a cream (#EFE8D6) ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One view (plan or side, as described), centred: a plan view nose up, a side view facing right; the whole aircraft with a clear margin of cream all round. A heavy twin-engine strike fighter in plan view: long nose, large swept wings, twin tails, engines set wide apart, missiles on the wing pylons. No markings, no numbers, no roundels; the edges of the canvas left clear.
+Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a plain cream ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One view (plan or side, as described), centred: a plan view nose up, a side view facing right; the whole aircraft with a clear margin of cream all round. A heavy twin-engine strike fighter in plan view: long nose, large swept wings, twin tails, engines set wide apart, missiles on the wing pylons. No markings, no numbers, no roundels; the edges of the canvas left clear.
 ```
 
 Campaign version:
 
 ```text
-Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a cream (#EFE8D6) ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One view (plan or side, as described), centred: a plan view nose up, a side view facing right; the whole aircraft with a clear margin of cream all round. A heavy twin-engine strike fighter in plan view: long nose, large swept wings, twin tails, engines set wide apart, missiles on the wing pylons. Real-world look for the campaign: J-16: the Flanker-family planform with a long nose, twin fins and wide-set engines. No markings, no numbers, no roundels; the edges of the canvas left clear.
+Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a plain cream ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One view (plan or side, as described), centred: a plan view nose up, a side view facing right; the whole aircraft with a clear margin of cream all round. A heavy twin-engine strike fighter in plan view: long nose, large swept wings, twin tails, engines set wide apart, missiles on the wing pylons. Real-world look for the campaign: J-16: the Flanker-family planform with a long nose, twin fins and wide-set engines. No markings, no numbers, no roundels; the edges of the canvas left clear.
 ```
 
 </details>
@@ -581,13 +581,13 @@ The same heavy fighter converted for electronic warfare, in plan view: large jam
 <details><summary>Prompt</summary>
 
 ```text
-Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a cream (#EFE8D6) ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One view (plan or side, as described), centred: a plan view nose up, a side view facing right; the whole aircraft with a clear margin of cream all round. The same heavy fighter converted for electronic warfare, in plan view: large jamming pods on the wingtips and under the fuselage. No markings, no numbers, no roundels; the edges of the canvas left clear.
+Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a plain cream ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One view (plan or side, as described), centred: a plan view nose up, a side view facing right; the whole aircraft with a clear margin of cream all round. The same heavy fighter converted for electronic warfare, in plan view: large jamming pods on the wingtips and under the fuselage. No markings, no numbers, no roundels; the edges of the canvas left clear.
 ```
 
 Campaign version:
 
 ```text
-Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a cream (#EFE8D6) ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One view (plan or side, as described), centred: a plan view nose up, a side view facing right; the whole aircraft with a clear margin of cream all round. The same heavy fighter converted for electronic warfare, in plan view: large jamming pods on the wingtips and under the fuselage. Real-world look for the campaign: J-16D: wingtip jamming pods and extra pods under the fuselage and intakes. No markings, no numbers, no roundels; the edges of the canvas left clear.
+Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a plain cream ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One view (plan or side, as described), centred: a plan view nose up, a side view facing right; the whole aircraft with a clear margin of cream all round. The same heavy fighter converted for electronic warfare, in plan view: large jamming pods on the wingtips and under the fuselage. Real-world look for the campaign: J-16D: wingtip jamming pods and extra pods under the fuselage and intakes. No markings, no numbers, no roundels; the edges of the canvas left clear.
 ```
 
 </details>
@@ -603,13 +603,13 @@ An airborne early-warning plane in side view: a four-engine turboprop transport 
 <details><summary>Prompt</summary>
 
 ```text
-Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a cream (#EFE8D6) ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One view (plan or side, as described), centred: a plan view nose up, a side view facing right; the whole aircraft with a clear margin of cream all round. An airborne early-warning plane in side view: a four-engine turboprop transport with a large flat disc radome above the fuselage. No markings, no numbers, no roundels; the edges of the canvas left clear.
+Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a plain cream ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One view (plan or side, as described), centred: a plan view nose up, a side view facing right; the whole aircraft with a clear margin of cream all round. An airborne early-warning plane in side view: a four-engine turboprop transport with a large flat disc radome above the fuselage. No markings, no numbers, no roundels; the edges of the canvas left clear.
 ```
 
 Campaign version:
 
 ```text
-Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a cream (#EFE8D6) ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One view (plan or side, as described), centred: a plan view nose up, a side view facing right; the whole aircraft with a clear margin of cream all round. An airborne early-warning plane in side view: a four-engine turboprop transport with a large flat disc radome above the fuselage. Real-world look for the campaign: KJ-500: the Y-9 airframe with a fixed (non-rotating) radar dome on top. No markings, no numbers, no roundels; the edges of the canvas left clear.
+Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a plain cream ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One view (plan or side, as described), centred: a plan view nose up, a side view facing right; the whole aircraft with a clear margin of cream all round. An airborne early-warning plane in side view: a four-engine turboprop transport with a large flat disc radome above the fuselage. Real-world look for the campaign: KJ-500: the Y-9 airframe with a fixed (non-rotating) radar dome on top. No markings, no numbers, no roundels; the edges of the canvas left clear.
 ```
 
 </details>
@@ -625,13 +625,13 @@ A large twin-jet missile bomber in plan view: long swept wings, engines at the w
 <details><summary>Prompt</summary>
 
 ```text
-Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a cream (#EFE8D6) ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One view (plan or side, as described), centred: a plan view nose up, a side view facing right; the whole aircraft with a clear margin of cream all round. A large twin-jet missile bomber in plan view: long swept wings, engines at the wing roots, a solid nose, cruise missiles on underwing pylons. Old and slow-looking. No markings, no numbers, no roundels; the edges of the canvas left clear.
+Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a plain cream ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One view (plan or side, as described), centred: a plan view nose up, a side view facing right; the whole aircraft with a clear margin of cream all round. A large twin-jet missile bomber in plan view: long swept wings, engines at the wing roots, a solid nose, cruise missiles on underwing pylons. Old and slow-looking. No markings, no numbers, no roundels; the edges of the canvas left clear.
 ```
 
 Campaign version:
 
 ```text
-Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a cream (#EFE8D6) ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One view (plan or side, as described), centred: a plan view nose up, a side view facing right; the whole aircraft with a clear margin of cream all round. A large twin-jet missile bomber in plan view: long swept wings, engines at the wing roots, a solid nose, cruise missiles on underwing pylons. Old and slow-looking. Real-world look for the campaign: H-6K: the Tu-16-lineage bomber with a solid radar nose, engines at the wing roots and six underwing pylons. No markings, no numbers, no roundels; the edges of the canvas left clear.
+Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a plain cream ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One view (plan or side, as described), centred: a plan view nose up, a side view facing right; the whole aircraft with a clear margin of cream all round. A large twin-jet missile bomber in plan view: long swept wings, engines at the wing roots, a solid nose, cruise missiles on underwing pylons. Old and slow-looking. Real-world look for the campaign: H-6K: the Tu-16-lineage bomber with a solid radar nose, engines at the wing roots and six underwing pylons. No markings, no numbers, no roundels; the edges of the canvas left clear.
 ```
 
 </details>
@@ -647,13 +647,13 @@ A cruise missile in side view: a cylindrical body with a pointed nose, small pop
 <details><summary>Prompt</summary>
 
 ```text
-Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a cream (#EFE8D6) ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One view (plan or side, as described), centred: a plan view nose up, a side view facing right; the whole aircraft with a clear margin of cream all round. A cruise missile in side view: a cylindrical body with a pointed nose, small pop-out wings and tail fins. No markings, no numbers, no roundels; the edges of the canvas left clear.
+Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a plain cream ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One view (plan or side, as described), centred: a plan view nose up, a side view facing right; the whole aircraft with a clear margin of cream all round. A cruise missile in side view: a cylindrical body with a pointed nose, small pop-out wings and tail fins. No markings, no numbers, no roundels; the edges of the canvas left clear.
 ```
 
 Campaign version:
 
 ```text
-Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a cream (#EFE8D6) ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One view (plan or side, as described), centred: a plan view nose up, a side view facing right; the whole aircraft with a clear margin of cream all round. A cruise missile in side view: a cylindrical body with a pointed nose, small pop-out wings and tail fins. Real-world look for the campaign: A land-attack cruise missile of the CJ-10 class; generic. No markings, no numbers, no roundels; the edges of the canvas left clear.
+Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a plain cream ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One view (plan or side, as described), centred: a plan view nose up, a side view facing right; the whole aircraft with a clear margin of cream all round. A cruise missile in side view: a cylindrical body with a pointed nose, small pop-out wings and tail fins. Real-world look for the campaign: A land-attack cruise missile of the CJ-10 class; generic. No markings, no numbers, no roundels; the edges of the canvas left clear.
 ```
 
 </details>
@@ -669,13 +669,13 @@ A faceted stealth fighter in plan view: a long fuselage, canards, a delta wing a
 <details><summary>Prompt</summary>
 
 ```text
-Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a cream (#EFE8D6) ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One view (plan or side, as described), centred: a plan view nose up, a side view facing right; the whole aircraft with a clear margin of cream all round. A faceted stealth fighter in plan view: a long fuselage, canards, a delta wing and canted twin tails, every edge aligned. No markings, no numbers, no roundels; the edges of the canvas left clear.
+Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a plain cream ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One view (plan or side, as described), centred: a plan view nose up, a side view facing right; the whole aircraft with a clear margin of cream all round. A faceted stealth fighter in plan view: a long fuselage, canards, a delta wing and canted twin tails, every edge aligned. No markings, no numbers, no roundels; the edges of the canvas left clear.
 ```
 
 Campaign version:
 
 ```text
-Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a cream (#EFE8D6) ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One view (plan or side, as described), centred: a plan view nose up, a side view facing right; the whole aircraft with a clear margin of cream all round. A faceted stealth fighter in plan view: a long fuselage, canards, a delta wing and canted twin tails, every edge aligned. Real-world look for the campaign: J-20: long fuselage, canards, delta wing and canted twin tails. No markings, no numbers, no roundels; the edges of the canvas left clear.
+Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a plain cream ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One view (plan or side, as described), centred: a plan view nose up, a side view facing right; the whole aircraft with a clear margin of cream all round. A faceted stealth fighter in plan view: a long fuselage, canards, a delta wing and canted twin tails, every edge aligned. Real-world look for the campaign: J-20: long fuselage, canards, delta wing and canted twin tails. No markings, no numbers, no roundels; the edges of the canvas left clear.
 ```
 
 </details>
@@ -691,13 +691,13 @@ An attack helicopter in side view: a narrow tandem-seat fuselage, stub wings wit
 <details><summary>Prompt</summary>
 
 ```text
-Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a cream (#EFE8D6) ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One view (plan or side, as described), centred: a plan view nose up, a side view facing right; the whole aircraft with a clear margin of cream all round. An attack helicopter in side view: a narrow tandem-seat fuselage, stub wings with rocket pods, a long tail boom with a tail rotor, the main rotor drawn as a thin line. No markings, no numbers, no roundels; the edges of the canvas left clear.
+Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a plain cream ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One view (plan or side, as described), centred: a plan view nose up, a side view facing right; the whole aircraft with a clear margin of cream all round. An attack helicopter in side view: a narrow tandem-seat fuselage, stub wings with rocket pods, a long tail boom with a tail rotor, the main rotor drawn as a thin line. No markings, no numbers, no roundels; the edges of the canvas left clear.
 ```
 
 Campaign version:
 
 ```text
-Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a cream (#EFE8D6) ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One view (plan or side, as described), centred: a plan view nose up, a side view facing right; the whole aircraft with a clear margin of cream all round. An attack helicopter in side view: a narrow tandem-seat fuselage, stub wings with rocket pods, a long tail boom with a tail rotor, the main rotor drawn as a thin line. Real-world look for the campaign: Z-10: narrow tandem fuselage, stub wings with rocket and missile pods. No markings, no numbers, no roundels; the edges of the canvas left clear.
+Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a plain cream ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One view (plan or side, as described), centred: a plan view nose up, a side view facing right; the whole aircraft with a clear margin of cream all round. An attack helicopter in side view: a narrow tandem-seat fuselage, stub wings with rocket pods, a long tail boom with a tail rotor, the main rotor drawn as a thin line. Real-world look for the campaign: Z-10: narrow tandem fuselage, stub wings with rocket and missile pods. No markings, no numbers, no roundels; the edges of the canvas left clear.
 ```
 
 </details>
@@ -713,13 +713,13 @@ The player's lightweight interceptor in plan view: a single engine and single ta
 <details><summary>Prompt</summary>
 
 ```text
-Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a cream (#EFE8D6) ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One view (plan or side, as described), centred: a plan view nose up, a side view facing right; the whole aircraft with a clear margin of cream all round. The player's lightweight interceptor in plan view: a single engine and single tail, cropped delta wings, a bubble canopy and missiles on the wingtips. No markings, no numbers, no roundels; the edges of the canvas left clear.
+Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a plain cream ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One view (plan or side, as described), centred: a plan view nose up, a side view facing right; the whole aircraft with a clear margin of cream all round. The player's lightweight interceptor in plan view: a single engine and single tail, cropped delta wings, a bubble canopy and missiles on the wingtips. No markings, no numbers, no roundels; the edges of the canvas left clear.
 ```
 
 Campaign version:
 
 ```text
-Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a cream (#EFE8D6) ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One view (plan or side, as described), centred: a plan view nose up, a side view facing right; the whole aircraft with a clear margin of cream all round. The player's lightweight interceptor in plan view: a single engine and single tail, cropped delta wings, a bubble canopy and missiles on the wingtips. Real-world look for the campaign: F-16V: the F-16 planform (single fin, cropped delta wing, belly intake), without roundels. No markings, no numbers, no roundels; the edges of the canvas left clear.
+Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a plain cream ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One view (plan or side, as described), centred: a plan view nose up, a side view facing right; the whole aircraft with a clear margin of cream all round. The player's lightweight interceptor in plan view: a single engine and single tail, cropped delta wings, a bubble canopy and missiles on the wingtips. Real-world look for the campaign: F-16V: the F-16 planform (single fin, cropped delta wing, belly intake), without roundels. No markings, no numbers, no roundels; the edges of the canvas left clear.
 ```
 
 </details>
@@ -728,7 +728,7 @@ Technical recognition drawing, grey on cream: fine grey line work and flat grey 
 
 Canvas **768 × 432 px**.
 
-- **View:** A technical recognition drawing, grey on cream: a clean side or plan view in fine grey line and flat grey tone on a cream (#EFE8D6) ground, like a page of an aircraft or ship recognition manual. One view, centred, the subject alone; the edges of the canvas left clear.
+- **View:** A technical recognition drawing, grey on cream: a clean side or plan view in fine grey line and flat grey tone on a plain cream ground, like a page of an aircraft or ship recognition manual. One view, centred, the subject alone, the edges of the canvas left clear; delivered on transparent, as the card prints its own cream.
 - **In the game:** On the recognition card when a ship or boat is inspected.
 - **Transparent:** make the cream transparent before delivery (colour to alpha), with the edges of the canvas clear; the card prints its own cream under the drawing.
 - **Negative prompt:** `text, letters, numbers, logo, watermark, signature, flag, national insignia, roundel, brand name, border, frame, cropped, blurry, low contrast, washed out, oversaturated, lens flare, colour, photograph, perspective, water, waves, wake, background scene`
@@ -744,13 +744,13 @@ A small, fast missile corvette in side view: an angular stealthy superstructure,
 <details><summary>Prompt</summary>
 
 ```text
-Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a cream (#EFE8D6) ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One side view, centred, bow to the right, the whole hull with a clear margin of cream all round. A small, fast missile corvette in side view: an angular stealthy superstructure, a gun on the bow, missile canisters amidships, a helicopter spot aft. No markings, no hull numbers, no flags; the edges of the canvas left clear.
+Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a plain cream ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One side view, centred, bow to the right, the whole hull with a clear margin of cream all round. A small, fast missile corvette in side view: an angular stealthy superstructure, a gun on the bow, missile canisters amidships, a helicopter spot aft. No markings, no hull numbers, no flags; the edges of the canvas left clear.
 ```
 
 Campaign version:
 
 ```text
-Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a cream (#EFE8D6) ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One side view, centred, bow to the right, the whole hull with a clear margin of cream all round. A small, fast missile corvette in side view: an angular stealthy superstructure, a gun on the bow, missile canisters amidships, a helicopter spot aft. Real-world look for the campaign: Tuo Chiang-class corvette: a twin-hulled catamaran with a broad angular superstructure and slanted missile launchers. No markings, no hull numbers, no flags; the edges of the canvas left clear.
+Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a plain cream ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One side view, centred, bow to the right, the whole hull with a clear margin of cream all round. A small, fast missile corvette in side view: an angular stealthy superstructure, a gun on the bow, missile canisters amidships, a helicopter spot aft. Real-world look for the campaign: Tuo Chiang-class corvette: a twin-hulled catamaran with a broad angular superstructure and slanted missile launchers. No markings, no hull numbers, no flags; the edges of the canvas left clear.
 ```
 
 </details>
@@ -766,13 +766,13 @@ A small uncrewed explosive boat in side view: a narrow speedboat hull, a low dec
 <details><summary>Prompt</summary>
 
 ```text
-Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a cream (#EFE8D6) ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One side view, centred, bow to the right, the whole hull with a clear margin of cream all round. A small uncrewed explosive boat in side view: a narrow speedboat hull, a low deck housing and an antenna mast. No markings, no hull numbers, no flags; the edges of the canvas left clear.
+Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a plain cream ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One side view, centred, bow to the right, the whole hull with a clear margin of cream all round. A small uncrewed explosive boat in side view: a narrow speedboat hull, a low deck housing and an antenna mast. No markings, no hull numbers, no flags; the edges of the canvas left clear.
 ```
 
 Campaign version:
 
 ```text
-Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a cream (#EFE8D6) ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One side view, centred, bow to the right, the whole hull with a clear margin of cream all round. A small uncrewed explosive boat in side view: a narrow speedboat hull, a low deck housing and an antenna mast. Real-world look for the campaign: An uncrewed surface vessel built in a fishing-boat yard; generic. No markings, no hull numbers, no flags; the edges of the canvas left clear.
+Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a plain cream ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One side view, centred, bow to the right, the whole hull with a clear margin of cream all round. A small uncrewed explosive boat in side view: a narrow speedboat hull, a low deck housing and an antenna mast. Real-world look for the campaign: An uncrewed surface vessel built in a fishing-boat yard; generic. No markings, no hull numbers, no flags; the edges of the canvas left clear.
 ```
 
 </details>
@@ -788,13 +788,13 @@ An aircraft carrier in side view: a ski-jump bow, a few parked aircraft on deck 
 <details><summary>Prompt</summary>
 
 ```text
-Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a cream (#EFE8D6) ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One side view, centred, bow to the right, the whole hull with a clear margin of cream all round. An aircraft carrier in side view: a ski-jump bow, a few parked aircraft on deck and the island superstructure. No markings, no hull numbers, no flags; the edges of the canvas left clear.
+Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a plain cream ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One side view, centred, bow to the right, the whole hull with a clear margin of cream all round. An aircraft carrier in side view: a ski-jump bow, a few parked aircraft on deck and the island superstructure. No markings, no hull numbers, no flags; the edges of the canvas left clear.
 ```
 
 Campaign version:
 
 ```text
-Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a cream (#EFE8D6) ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One side view, centred, bow to the right, the whole hull with a clear margin of cream all round. An aircraft carrier in side view: a ski-jump bow, a few parked aircraft on deck and the island superstructure. Real-world look for the campaign: A PLA Navy carrier of the Shandong type: ski-jump bow, island on the starboard side. No markings, no hull numbers, no flags; the edges of the canvas left clear.
+Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a plain cream ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One side view, centred, bow to the right, the whole hull with a clear margin of cream all round. An aircraft carrier in side view: a ski-jump bow, a few parked aircraft on deck and the island superstructure. Real-world look for the campaign: A PLA Navy carrier of the Shandong type: ski-jump bow, island on the starboard side. No markings, no hull numbers, no flags; the edges of the canvas left clear.
 ```
 
 </details>
@@ -812,13 +812,13 @@ The flagship of a landing group in side view: a big-deck amphibious assault ship
 <details><summary>Prompt</summary>
 
 ```text
-Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a cream (#EFE8D6) ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One side view, centred, bow to the right, the whole hull with a clear margin of cream all round. The flagship of a landing group in side view: a big-deck amphibious assault ship with a full-length flat flight deck and the island. No markings, no hull numbers, no flags; the edges of the canvas left clear.
+Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a plain cream ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One side view, centred, bow to the right, the whole hull with a clear margin of cream all round. The flagship of a landing group in side view: a big-deck amphibious assault ship with a full-length flat flight deck and the island. No markings, no hull numbers, no flags; the edges of the canvas left clear.
 ```
 
 Campaign version:
 
 ```text
-Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a cream (#EFE8D6) ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One side view, centred, bow to the right, the whole hull with a clear margin of cream all round. The flagship of a landing group in side view: a big-deck amphibious assault ship with a full-length flat flight deck and the island. Real-world look for the campaign: Type 075 landing helicopter dock. No markings, no hull numbers, no flags; the edges of the canvas left clear.
+Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a plain cream ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One side view, centred, bow to the right, the whole hull with a clear margin of cream all round. The flagship of a landing group in side view: a big-deck amphibious assault ship with a full-length flat flight deck and the island. Real-world look for the campaign: Type 075 landing helicopter dock. No markings, no hull numbers, no flags; the edges of the canvas left clear.
 ```
 
 </details>
@@ -836,13 +836,13 @@ A landing ship in side view with a forward superstructure and a helicopter deck 
 <details><summary>Prompt</summary>
 
 ```text
-Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a cream (#EFE8D6) ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One side view, centred, bow to the right, the whole hull with a clear margin of cream all round. A landing ship in side view with a forward superstructure and a helicopter deck aft, or a roll-on/roll-off ferry pressed into service. No markings, no hull numbers, no flags; the edges of the canvas left clear.
+Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a plain cream ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One side view, centred, bow to the right, the whole hull with a clear margin of cream all round. A landing ship in side view with a forward superstructure and a helicopter deck aft, or a roll-on/roll-off ferry pressed into service. No markings, no hull numbers, no flags; the edges of the canvas left clear.
 ```
 
 Campaign version:
 
 ```text
-Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a cream (#EFE8D6) ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One side view, centred, bow to the right, the whole hull with a clear margin of cream all round. A landing ship in side view with a forward superstructure and a helicopter deck aft, or a roll-on/roll-off ferry pressed into service. Real-world look for the campaign: Type 071 landing platform dock, or a requisitioned ro-ro ferry (no company livery). No markings, no hull numbers, no flags; the edges of the canvas left clear.
+Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a plain cream ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One side view, centred, bow to the right, the whole hull with a clear margin of cream all round. A landing ship in side view with a forward superstructure and a helicopter deck aft, or a roll-on/roll-off ferry pressed into service. Real-world look for the campaign: Type 071 landing platform dock, or a requisitioned ro-ro ferry (no company livery). No markings, no hull numbers, no flags; the edges of the canvas left clear.
 ```
 
 </details>
@@ -860,13 +860,13 @@ A destroyer escort in side view: a sharp bow, a forward gun and vertical launch 
 <details><summary>Prompt</summary>
 
 ```text
-Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a cream (#EFE8D6) ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One side view, centred, bow to the right, the whole hull with a clear margin of cream all round. A destroyer escort in side view: a sharp bow, a forward gun and vertical launch cells, a superstructure with flat radar panels and a helicopter pad aft. No markings, no hull numbers, no flags; the edges of the canvas left clear.
+Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a plain cream ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One side view, centred, bow to the right, the whole hull with a clear margin of cream all round. A destroyer escort in side view: a sharp bow, a forward gun and vertical launch cells, a superstructure with flat radar panels and a helicopter pad aft. No markings, no hull numbers, no flags; the edges of the canvas left clear.
 ```
 
 Campaign version:
 
 ```text
-Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a cream (#EFE8D6) ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One side view, centred, bow to the right, the whole hull with a clear margin of cream all round. A destroyer escort in side view: a sharp bow, a forward gun and vertical launch cells, a superstructure with flat radar panels and a helicopter pad aft. Real-world look for the campaign: Type 052D destroyer. No markings, no hull numbers, no flags; the edges of the canvas left clear.
+Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a plain cream ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One side view, centred, bow to the right, the whole hull with a clear margin of cream all round. A destroyer escort in side view: a sharp bow, a forward gun and vertical launch cells, a superstructure with flat radar panels and a helicopter pad aft. Real-world look for the campaign: Type 052D destroyer. No markings, no hull numbers, no flags; the edges of the canvas left clear.
 ```
 
 </details>
@@ -882,7 +882,7 @@ A merchant container ship in side view: container stacks and the bridge aft. No 
 <details><summary>Prompt</summary>
 
 ```text
-Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a cream (#EFE8D6) ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One side view, centred, bow to the right, the whole hull with a clear margin of cream all round. A merchant container ship in side view: container stacks and the bridge aft. No company names. No markings, no hull numbers, no flags; the edges of the canvas left clear.
+Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a plain cream ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One side view, centred, bow to the right, the whole hull with a clear margin of cream all round. A merchant container ship in side view: container stacks and the bridge aft. No company names. No markings, no hull numbers, no flags; the edges of the canvas left clear.
 ```
 
 </details>
@@ -898,7 +898,7 @@ An LNG tanker in side view: the domed tanks and the bridge aft.
 <details><summary>Prompt</summary>
 
 ```text
-Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a cream (#EFE8D6) ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One side view, centred, bow to the right, the whole hull with a clear margin of cream all round. An LNG tanker in side view: the domed tanks and the bridge aft. No markings, no hull numbers, no flags; the edges of the canvas left clear.
+Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a plain cream ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One side view, centred, bow to the right, the whole hull with a clear margin of cream all round. An LNG tanker in side view: the domed tanks and the bridge aft. No markings, no hull numbers, no flags; the edges of the canvas left clear.
 ```
 
 </details>
@@ -914,7 +914,7 @@ A coast guard cutter in side view, with a diagonal hull stripe and no readable m
 <details><summary>Prompt</summary>
 
 ```text
-Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a cream (#EFE8D6) ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One side view, centred, bow to the right, the whole hull with a clear margin of cream all round. A coast guard cutter in side view, with a diagonal hull stripe and no readable markings. No markings, no hull numbers, no flags; the edges of the canvas left clear.
+Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a plain cream ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One side view, centred, bow to the right, the whole hull with a clear margin of cream all round. A coast guard cutter in side view, with a diagonal hull stripe and no readable markings. No markings, no hull numbers, no flags; the edges of the canvas left clear.
 ```
 
 </details>
@@ -930,7 +930,7 @@ An inter-island passenger ferry in side view, with rows of windows.
 <details><summary>Prompt</summary>
 
 ```text
-Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a cream (#EFE8D6) ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One side view, centred, bow to the right, the whole hull with a clear margin of cream all round. An inter-island passenger ferry in side view, with rows of windows. No markings, no hull numbers, no flags; the edges of the canvas left clear.
+Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a plain cream ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One side view, centred, bow to the right, the whole hull with a clear margin of cream all round. An inter-island passenger ferry in side view, with rows of windows. No markings, no hull numbers, no flags; the edges of the canvas left clear.
 ```
 
 </details>
@@ -946,7 +946,7 @@ A small fishing boat in side view with a wheelhouse and a row of squid-fishing l
 <details><summary>Prompt</summary>
 
 ```text
-Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a cream (#EFE8D6) ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One side view, centred, bow to the right, the whole hull with a clear margin of cream all round. A small fishing boat in side view with a wheelhouse and a row of squid-fishing lamps. No markings, no hull numbers, no flags; the edges of the canvas left clear.
+Technical recognition drawing, grey on cream: fine grey line work and flat grey tone on a plain cream ground, like a page of an aircraft or ship recognition manual. Precise, calm, no colour. One side view, centred, bow to the right, the whole hull with a clear margin of cream all round. A small fishing boat in side view with a wheelhouse and a row of squid-fishing lamps. No markings, no hull numbers, no flags; the edges of the canvas left clear.
 ```
 
 </details>
@@ -962,7 +962,7 @@ Canvas 32 × 32 world units at 4 px per unit: **128 × 128 px**.
 
 ### Capital · `icons/structures/capital`
 
-File `icons/structures/capital.png`, **128 × 128 px**. Priority 2, aspect 1:1.
+File `icons/structures/capital.png`, **128 × 128 px**. Priority 3, aspect 1:1.
 
 The glyph for the Capital, printed on its counter and its build key: the installation reduced to one or two bold shapes.
 
@@ -976,7 +976,7 @@ A flat glyph in one colour: bold, simple shapes, strokes about a twelfth of the 
 
 ### City · `icons/structures/city`
 
-File `icons/structures/city.png`, **128 × 128 px**. Priority 2, aspect 1:1.
+File `icons/structures/city.png`, **128 × 128 px**. Priority 3, aspect 1:1.
 
 The glyph for the City, printed on its counter and its build key: the installation reduced to one or two bold shapes.
 
@@ -990,7 +990,7 @@ A flat glyph in one colour: bold, simple shapes, strokes about a twelfth of the 
 
 ### Power Station · `icons/structures/power`
 
-File `icons/structures/power.png`, **128 × 128 px**. Priority 2, campaign name: LNG Power Station, aspect 1:1.
+File `icons/structures/power.png`, **128 × 128 px**. Priority 3, campaign name: LNG Power Station, aspect 1:1.
 
 The glyph for the Power Station, printed on its counter and its build key: the installation reduced to one or two bold shapes.
 
@@ -1004,7 +1004,7 @@ A flat glyph in one colour: bold, simple shapes, strokes about a twelfth of the 
 
 ### Cable Landing Station · `icons/structures/cable`
 
-File `icons/structures/cable.png`, **128 × 128 px**. Priority 2, aspect 1:1.
+File `icons/structures/cable.png`, **128 × 128 px**. Priority 3, aspect 1:1.
 
 The glyph for the Cable Landing Station, printed on its counter and its build key: the installation reduced to one or two bold shapes.
 
@@ -1018,7 +1018,7 @@ A flat glyph in one colour: bold, simple shapes, strokes about a twelfth of the 
 
 ### Flak Battery · `icons/structures/flak`
 
-File `icons/structures/flak.png`, **128 × 128 px**. Priority 2, campaign name: 35 mm AA Guns, aspect 1:1.
+File `icons/structures/flak.png`, **128 × 128 px**. Priority 3, campaign name: 35 mm AA Guns, aspect 1:1.
 
 The glyph for the Flak Battery, printed on its counter and its build key: the installation reduced to one or two bold shapes.
 
@@ -1032,7 +1032,7 @@ A flat glyph in one colour: bold, simple shapes, strokes about a twelfth of the 
 
 ### Radar Station · `icons/structures/radar`
 
-File `icons/structures/radar.png`, **128 × 128 px**. Priority 2, campaign name: Air-Defense Radar, aspect 1:1.
+File `icons/structures/radar.png`, **128 × 128 px**. Priority 3, campaign name: Air-Defense Radar, aspect 1:1.
 
 The glyph for the Radar Station, printed on its counter and its build key: the installation reduced to one or two bold shapes.
 
@@ -1046,7 +1046,7 @@ A flat glyph in one colour: bold, simple shapes, strokes about a twelfth of the 
 
 ### Harbor · `icons/structures/harbor`
 
-File `icons/structures/harbor.png`, **128 × 128 px**. Priority 2, campaign name: Naval Port, aspect 1:1.
+File `icons/structures/harbor.png`, **128 × 128 px**. Priority 3, campaign name: Naval Port, aspect 1:1.
 
 The glyph for the Harbor, printed on its counter and its build key: the installation reduced to one or two bold shapes.
 
@@ -1060,7 +1060,7 @@ A flat glyph in one colour: bold, simple shapes, strokes about a twelfth of the 
 
 ### Research Lab · `icons/structures/lab`
 
-File `icons/structures/lab.png`, **128 × 128 px**. Priority 2, campaign name: Defense Lab, aspect 1:1.
+File `icons/structures/lab.png`, **128 × 128 px**. Priority 3, campaign name: Defense Lab, aspect 1:1.
 
 The glyph for the Research Lab, printed on its counter and its build key: the installation reduced to one or two bold shapes.
 
@@ -1074,7 +1074,7 @@ A flat glyph in one colour: bold, simple shapes, strokes about a twelfth of the 
 
 ### Airbase · `icons/structures/airbase`
 
-File `icons/structures/airbase.png`, **128 × 128 px**. Priority 2, campaign name: Air Base, aspect 1:1.
+File `icons/structures/airbase.png`, **128 × 128 px**. Priority 3, campaign name: Air Base, aspect 1:1.
 
 The glyph for the Airbase, printed on its counter and its build key: the installation reduced to one or two bold shapes.
 
@@ -1088,7 +1088,7 @@ A flat glyph in one colour: bold, simple shapes, strokes about a twelfth of the 
 
 ### Longbow SAM Site · `icons/structures/sam`
 
-File `icons/structures/sam.png`, **128 × 128 px**. Priority 2, campaign name: Patriot Battery, aspect 1:1.
+File `icons/structures/sam.png`, **128 × 128 px**. Priority 3, campaign name: Patriot Battery, aspect 1:1.
 
 The glyph for the Longbow SAM Site, printed on its counter and its build key: the installation reduced to one or two bold shapes.
 
@@ -1102,7 +1102,7 @@ A flat glyph in one colour: bold, simple shapes, strokes about a twelfth of the 
 
 ### Shelter Network · `icons/structures/bunker`
 
-File `icons/structures/bunker.png`, **128 × 128 px**. Priority 2, campaign name: Civil Defense Shelters, aspect 1:1.
+File `icons/structures/bunker.png`, **128 × 128 px**. Priority 3, campaign name: Civil Defense Shelters, aspect 1:1.
 
 The glyph for the Shelter Network, printed on its counter and its build key: the installation reduced to one or two bold shapes.
 
@@ -1116,7 +1116,7 @@ A flat glyph in one colour: bold, simple shapes, strokes about a twelfth of the 
 
 ### Decoy Site · `icons/structures/decoy`
 
-File `icons/structures/decoy.png`, **128 × 128 px**. Priority 2, aspect 1:1.
+File `icons/structures/decoy.png`, **128 × 128 px**. Priority 3, aspect 1:1.
 
 The glyph for the Decoy Site, printed on its counter and its build key: the installation reduced to one or two bold shapes.
 
@@ -1130,7 +1130,7 @@ A flat glyph in one colour: bold, simple shapes, strokes about a twelfth of the 
 
 ### Missile Battery · `icons/structures/missile`
 
-File `icons/structures/missile.png`, **128 × 128 px**. Priority 2, campaign name: Harpoon Battery, aspect 1:1.
+File `icons/structures/missile.png`, **128 × 128 px**. Priority 3, campaign name: Harpoon Battery, aspect 1:1.
 
 The glyph for the Missile Battery, printed on its counter and its build key: the installation reduced to one or two bold shapes.
 
@@ -1144,7 +1144,7 @@ A flat glyph in one colour: bold, simple shapes, strokes about a twelfth of the 
 
 ### Lumen Laser · `icons/structures/laser`
 
-File `icons/structures/laser.png`, **128 × 128 px**. Priority 2, campaign name: Laser Counter-Drone, aspect 1:1.
+File `icons/structures/laser.png`, **128 × 128 px**. Priority 3, campaign name: Laser Counter-Drone, aspect 1:1.
 
 The glyph for the Lumen Laser, printed on its counter and its build key: the installation reduced to one or two bold shapes.
 
@@ -1158,7 +1158,7 @@ A flat glyph in one colour: bold, simple shapes, strokes about a twelfth of the 
 
 ### Cicada EW Station · `icons/structures/ewar`
 
-File `icons/structures/ewar.png`, **128 × 128 px**. Priority 2, campaign name: EW Jammer, aspect 1:1.
+File `icons/structures/ewar.png`, **128 × 128 px**. Priority 3, campaign name: EW Jammer, aspect 1:1.
 
 The glyph for the Cicada EW Station, printed on its counter and its build key: the installation reduced to one or two bold shapes.
 
@@ -1172,7 +1172,7 @@ A flat glyph in one colour: bold, simple shapes, strokes about a twelfth of the 
 
 ### Kestrel Interceptors · `icons/units/interceptor`
 
-File `icons/units/interceptor.png`, **128 × 128 px**. Priority 2, campaign name: F-16V Fighters, aspect 1:1.
+File `icons/units/interceptor.png`, **128 × 128 px**. Priority 3, campaign name: F-16V Fighters, aspect 1:1.
 
 The glyph for Kestrel Interceptors, printed on its disc, nose or bow pointing up (the game turns it to the heading).
 
@@ -1186,7 +1186,7 @@ A flat glyph in one colour: bold, simple shapes, strokes about a twelfth of the 
 
 ### Lantern-class Corvette · `icons/units/frigate`
 
-File `icons/units/frigate.png`, **128 × 128 px**. Priority 2, campaign name: Tuo Chiang Corvette, aspect 1:1.
+File `icons/units/frigate.png`, **128 × 128 px**. Priority 3, campaign name: Tuo Chiang Corvette, aspect 1:1.
 
 The glyph for Lantern-class Corvette, printed on its disc, nose or bow pointing up (the game turns it to the heading).
 
@@ -1200,7 +1200,7 @@ A flat glyph in one colour: bold, simple shapes, strokes about a twelfth of the 
 
 ### Swiftlet Drone Boats · `icons/units/droneboat`
 
-File `icons/units/droneboat.png`, **128 × 128 px**. Priority 2, campaign name: Uncrewed Strike Boats, aspect 1:1.
+File `icons/units/droneboat.png`, **128 × 128 px**. Priority 3, campaign name: Uncrewed Strike Boats, aspect 1:1.
 
 The glyph for Swiftlet Drone Boats, printed on its disc, nose or bow pointing up (the game turns it to the heading).
 
@@ -1214,7 +1214,7 @@ A flat glyph in one colour: bold, simple shapes, strokes about a twelfth of the 
 
 ### Magpie ISR Drone · `icons/enemies/drone`
 
-File `icons/enemies/drone.png`, **128 × 128 px**. Priority 2, campaign name: WZ-7 Recon Drone, aspect 1:1.
+File `icons/enemies/drone.png`, **128 × 128 px**. Priority 3, campaign name: WZ-7 Recon Drone, aspect 1:1.
 
 The glyph for the Magpie ISR Drone, printed on its red diamond, nose up (the game turns it to the heading).
 
@@ -1228,7 +1228,7 @@ A flat glyph in one colour: bold, simple shapes, strokes about a twelfth of the 
 
 ### Paper Lantern · `icons/enemies/decoy`
 
-File `icons/enemies/decoy.png`, **128 × 128 px**. Priority 2, campaign name: J-6 Decoy Drone, aspect 1:1.
+File `icons/enemies/decoy.png`, **128 × 128 px**. Priority 3, campaign name: J-6 Decoy Drone, aspect 1:1.
 
 The glyph for the Paper Lantern, printed on its red diamond, nose up (the game turns it to the heading).
 
@@ -1242,7 +1242,7 @@ A flat glyph in one colour: bold, simple shapes, strokes about a twelfth of the 
 
 ### Kitefang Loitering Munition · `icons/enemies/kitefang`
 
-File `icons/enemies/kitefang.png`, **128 × 128 px**. Priority 2, campaign name: ASN-301 Attack Drone, aspect 1:1.
+File `icons/enemies/kitefang.png`, **128 × 128 px**. Priority 3, campaign name: ASN-301 Attack Drone, aspect 1:1.
 
 The glyph for the Kitefang Loitering Munition, printed on its red diamond, nose up (the game turns it to the heading).
 
@@ -1256,7 +1256,7 @@ A flat glyph in one colour: bold, simple shapes, strokes about a twelfth of the 
 
 ### Shrike Strike Fighter · `icons/enemies/fighter`
 
-File `icons/enemies/fighter.png`, **128 × 128 px**. Priority 2, campaign name: J-16 Fighter, aspect 1:1.
+File `icons/enemies/fighter.png`, **128 × 128 px**. Priority 3, campaign name: J-16 Fighter, aspect 1:1.
 
 The glyph for the Shrike Strike Fighter, printed on its red diamond, nose up (the game turns it to the heading).
 
@@ -1270,7 +1270,7 @@ A flat glyph in one colour: bold, simple shapes, strokes about a twelfth of the 
 
 ### Static EW Jet · `icons/enemies/jammer`
 
-File `icons/enemies/jammer.png`, **128 × 128 px**. Priority 2, campaign name: J-16D Jammer, aspect 1:1.
+File `icons/enemies/jammer.png`, **128 × 128 px**. Priority 3, campaign name: J-16D Jammer, aspect 1:1.
 
 The glyph for the Static EW Jet, printed on its red diamond, nose up (the game turns it to the heading).
 
@@ -1284,7 +1284,7 @@ A flat glyph in one colour: bold, simple shapes, strokes about a twelfth of the 
 
 ### Skylark AEW&C · `icons/enemies/aew`
 
-File `icons/enemies/aew.png`, **128 × 128 px**. Priority 2, campaign name: KJ-500 AEW&C, aspect 1:1.
+File `icons/enemies/aew.png`, **128 × 128 px**. Priority 3, campaign name: KJ-500 AEW&C, aspect 1:1.
 
 The glyph for the Skylark AEW&C, printed on its red diamond, nose up (the game turns it to the heading).
 
@@ -1298,7 +1298,7 @@ A flat glyph in one colour: bold, simple shapes, strokes about a twelfth of the 
 
 ### Monsoon Missile Bomber · `icons/enemies/bomber`
 
-File `icons/enemies/bomber.png`, **128 × 128 px**. Priority 2, campaign name: H-6K Bomber, aspect 1:1.
+File `icons/enemies/bomber.png`, **128 × 128 px**. Priority 3, campaign name: H-6K Bomber, aspect 1:1.
 
 The glyph for the Monsoon Missile Bomber, printed on its red diamond, nose up (the game turns it to the heading).
 
@@ -1312,7 +1312,7 @@ A flat glyph in one colour: bold, simple shapes, strokes about a twelfth of the 
 
 ### Needle Cruise Missile · `icons/enemies/missile`
 
-File `icons/enemies/missile.png`, **128 × 128 px**. Priority 2, campaign name: Cruise Missile, aspect 1:1.
+File `icons/enemies/missile.png`, **128 × 128 px**. Priority 3, campaign name: Cruise Missile, aspect 1:1.
 
 The glyph for the Needle Cruise Missile, printed on its red diamond, nose up (the game turns it to the heading).
 
@@ -1326,7 +1326,7 @@ A flat glyph in one colour: bold, simple shapes, strokes about a twelfth of the 
 
 ### Inkwash Stealth Fighter · `icons/enemies/stealth`
 
-File `icons/enemies/stealth.png`, **128 × 128 px**. Priority 2, campaign name: J-20 Stealth Fighter, aspect 1:1.
+File `icons/enemies/stealth.png`, **128 × 128 px**. Priority 3, campaign name: J-20 Stealth Fighter, aspect 1:1.
 
 The glyph for the Inkwash Stealth Fighter, printed on its red diamond, nose up (the game turns it to the heading).
 
@@ -1340,7 +1340,7 @@ A flat glyph in one colour: bold, simple shapes, strokes about a twelfth of the 
 
 ### Mantis Attack Helicopter · `icons/enemies/gunship`
 
-File `icons/enemies/gunship.png`, **128 × 128 px**. Priority 2, campaign name: Z-10 Attack Helicopter, aspect 1:1.
+File `icons/enemies/gunship.png`, **128 × 128 px**. Priority 3, campaign name: Z-10 Attack Helicopter, aspect 1:1.
 
 The glyph for the Mantis Attack Helicopter, printed on its red diamond, nose up (the game turns it to the heading).
 
@@ -1354,7 +1354,7 @@ A flat glyph in one colour: bold, simple shapes, strokes about a twelfth of the 
 
 ### Carrier · `icons/enemies/carrier`
 
-File `icons/enemies/carrier.png`, **128 × 128 px**. Priority 2, aspect 1:1.
+File `icons/enemies/carrier.png`, **128 × 128 px**. Priority 3, aspect 1:1.
 
 The glyph for the enemy carrier group, printed on its large diamond.
 
@@ -1368,7 +1368,7 @@ A flat glyph in one colour: bold, simple shapes, strokes about a twelfth of the 
 
 ### Glyph: supplies · `icons/glyphs/supplies`
 
-File `icons/glyphs/supplies.png`, **128 × 128 px**. Priority 2, aspect 1:1.
+File `icons/glyphs/supplies.png`, **128 × 128 px**. Priority 3, aspect 1:1.
 
 Supply crates (the build currency).
 
@@ -1382,7 +1382,7 @@ A flat glyph in one colour: bold, simple shapes, strokes about a twelfth of the 
 
 ### Glyph: research · `icons/glyphs/research`
 
-File `icons/glyphs/research.png`, **128 × 128 px**. Priority 2, aspect 1:1.
+File `icons/glyphs/research.png`, **128 × 128 px**. Priority 3, aspect 1:1.
 
 An atom or circuit (research points).
 
@@ -1396,7 +1396,7 @@ A flat glyph in one colour: bold, simple shapes, strokes about a twelfth of the 
 
 ### Glyph: turn · `icons/glyphs/turn`
 
-File `icons/glyphs/turn.png`, **128 × 128 px**. Priority 2, aspect 1:1.
+File `icons/glyphs/turn.png`, **128 × 128 px**. Priority 3, aspect 1:1.
 
 A clock face (the turn counter).
 
@@ -1410,7 +1410,7 @@ A flat glyph in one colour: bold, simple shapes, strokes about a twelfth of the 
 
 ### Glyph: wave · `icons/glyphs/wave`
 
-File `icons/glyphs/wave.png`, **128 × 128 px**. Priority 2, aspect 1:1.
+File `icons/glyphs/wave.png`, **128 × 128 px**. Priority 3, aspect 1:1.
 
 Three aircraft in formation (incoming raids).
 
@@ -1424,7 +1424,7 @@ A flat glyph in one colour: bold, simple shapes, strokes about a twelfth of the 
 
 ### Glyph: score · `icons/glyphs/score`
 
-File `icons/glyphs/score.png`, **128 × 128 px**. Priority 2, aspect 1:1.
+File `icons/glyphs/score.png`, **128 × 128 px**. Priority 3, aspect 1:1.
 
 A star (score).
 
@@ -1438,7 +1438,7 @@ A flat glyph in one colour: bold, simple shapes, strokes about a twelfth of the 
 
 ### Glyph: lock · `icons/glyphs/lock`
 
-File `icons/glyphs/lock.png`, **128 × 128 px**. Priority 2, aspect 1:1.
+File `icons/glyphs/lock.png`, **128 × 128 px**. Priority 3, aspect 1:1.
 
 A padlock (locked).
 
@@ -1452,7 +1452,7 @@ A flat glyph in one colour: bold, simple shapes, strokes about a twelfth of the 
 
 ### Glyph: recon · `icons/glyphs/recon`
 
-File `icons/glyphs/recon.png`, **128 × 128 px**. Priority 2, aspect 1:1.
+File `icons/glyphs/recon.png`, **128 × 128 px**. Priority 3, aspect 1:1.
 
 A crosshair or scope (recon flights).
 
@@ -1466,7 +1466,7 @@ A flat glyph in one colour: bold, simple shapes, strokes about a twelfth of the 
 
 ### Glyph: strike · `icons/glyphs/strike`
 
-File `icons/glyphs/strike.png`, **128 × 128 px**. Priority 2, aspect 1:1.
+File `icons/glyphs/strike.png`, **128 × 128 px**. Priority 3, aspect 1:1.
 
 A jet diving (air strikes).
 
@@ -1480,7 +1480,7 @@ A flat glyph in one colour: bold, simple shapes, strokes about a twelfth of the 
 
 ### Glyph: repair · `icons/glyphs/repair`
 
-File `icons/glyphs/repair.png`, **128 × 128 px**. Priority 2, aspect 1:1.
+File `icons/glyphs/repair.png`, **128 × 128 px**. Priority 3, aspect 1:1.
 
 A wrench (repairs).
 
@@ -1494,7 +1494,7 @@ A flat glyph in one colour: bold, simple shapes, strokes about a twelfth of the 
 
 ### Glyph: resolve · `icons/glyphs/resolve`
 
-File `icons/glyphs/resolve.png`, **128 × 128 px**. Priority 2, aspect 1:1.
+File `icons/glyphs/resolve.png`, **128 × 128 px**. Priority 3, aspect 1:1.
 
 A lantern (public resolve).
 
@@ -1508,7 +1508,7 @@ A flat glyph in one colour: bold, simple shapes, strokes about a twelfth of the 
 
 ### Glyph: ally · `icons/glyphs/ally`
 
-File `icons/glyphs/ally.png`, **128 × 128 px**. Priority 2, aspect 1:1.
+File `icons/glyphs/ally.png`, **128 × 128 px**. Priority 3, aspect 1:1.
 
 A compass rose (allied support).
 
@@ -1522,7 +1522,7 @@ A flat glyph in one colour: bold, simple shapes, strokes about a twelfth of the 
 
 ### Glyph: intel · `icons/glyphs/intel`
 
-File `icons/glyphs/intel.png`, **128 × 128 px**. Priority 2, aspect 1:1.
+File `icons/glyphs/intel.png`, **128 × 128 px**. Priority 3, aspect 1:1.
 
 A folder of papers (intelligence).
 
@@ -1536,7 +1536,7 @@ A flat glyph in one colour: bold, simple shapes, strokes about a twelfth of the 
 
 ### Glyph: stock · `icons/glyphs/stock`
 
-File `icons/glyphs/stock.png`, **128 × 128 px**. Priority 2, aspect 1:1.
+File `icons/glyphs/stock.png`, **128 × 128 px**. Priority 3, aspect 1:1.
 
 Two interceptor missiles (interceptor stock).
 
@@ -1550,7 +1550,7 @@ A flat glyph in one colour: bold, simple shapes, strokes about a twelfth of the 
 
 ### Glyph: alert · `icons/glyphs/alert`
 
-File `icons/glyphs/alert.png`, **128 × 128 px**. Priority 2, aspect 1:1.
+File `icons/glyphs/alert.png`, **128 × 128 px**. Priority 3, aspect 1:1.
 
 A warning triangle (alerts, ballistic missiles).
 
@@ -1564,7 +1564,7 @@ A flat glyph in one colour: bold, simple shapes, strokes about a twelfth of the 
 
 ### Glyph: landing · `icons/glyphs/landing`
 
-File `icons/glyphs/landing.png`, **128 × 128 px**. Priority 2, aspect 1:1.
+File `icons/glyphs/landing.png`, **128 × 128 px**. Priority 3, aspect 1:1.
 
 Landing craft in a line (amphibious groups).
 
@@ -1578,7 +1578,7 @@ A flat glyph in one colour: bold, simple shapes, strokes about a twelfth of the 
 
 ### Glyph: cyber · `icons/glyphs/cyber`
 
-File `icons/glyphs/cyber.png`, **128 × 128 px**. Priority 2, aspect 1:1.
+File `icons/glyphs/cyber.png`, **128 × 128 px**. Priority 3, aspect 1:1.
 
 A terminal prompt (cyber operations).
 
@@ -1592,7 +1592,7 @@ A flat glyph in one colour: bold, simple shapes, strokes about a twelfth of the 
 
 ### Emblem: plum · `icons/emblems/plum`
 
-File `icons/emblems/plum.png`, **128 × 128 px**. Priority 2, aspect 1:1.
+File `icons/emblems/plum.png`, **128 × 128 px**. Priority 3, aspect 1:1.
 
 A five-petal plum blossom (Taiwan, campaign).
 
@@ -1606,7 +1606,7 @@ A flat glyph in one colour: bold, simple shapes, strokes about a twelfth of the 
 
 ### Emblem: sun · `icons/emblems/sun`
 
-File `icons/emblems/sun.png`, **128 × 128 px**. Priority 2, aspect 1:1.
+File `icons/emblems/sun.png`, **128 × 128 px**. Priority 3, aspect 1:1.
 
 A sun disc with a ring (Japan, campaign).
 
@@ -1620,7 +1620,7 @@ A flat glyph in one colour: bold, simple shapes, strokes about a twelfth of the 
 
 ### Emblem: lantern · `icons/emblems/lantern`
 
-File `icons/emblems/lantern.png`, **128 × 128 px**. Priority 2, aspect 1:1.
+File `icons/emblems/lantern.png`, **128 × 128 px**. Priority 3, aspect 1:1.
 
 A paper lantern (Tessera; civilians in the campaign).
 
@@ -1634,7 +1634,7 @@ A flat glyph in one colour: bold, simple shapes, strokes about a twelfth of the 
 
 ### Emblem: star · `icons/emblems/star`
 
-File `icons/emblems/star.png`, **128 × 128 px**. Priority 2, aspect 1:1.
+File `icons/emblems/star.png`, **128 × 128 px**. Priority 3, aspect 1:1.
 
 A star over a wave (the Celestine Commonwealth; the PRC in the campaign).
 
@@ -1648,7 +1648,7 @@ A flat glyph in one colour: bold, simple shapes, strokes about a twelfth of the 
 
 ### Emblem: compass · `icons/emblems/compass`
 
-File `icons/emblems/compass.png`, **128 × 128 px**. Priority 2, aspect 1:1.
+File `icons/emblems/compass.png`, **128 × 128 px**. Priority 3, aspect 1:1.
 
 A four-point compass rose (the Hesperian Federation; the US in the campaign).
 
@@ -1662,7 +1662,7 @@ A flat glyph in one colour: bold, simple shapes, strokes about a twelfth of the 
 
 ### Emblem: rings · `icons/emblems/rings`
 
-File `icons/emblems/rings.png`, **128 × 128 px**. Priority 2, aspect 1:1.
+File `icons/emblems/rings.png`, **128 × 128 px**. Priority 3, aspect 1:1.
 
 Three linked rings (the Littoral Compact).
 
@@ -1676,7 +1676,7 @@ A flat glyph in one colour: bold, simple shapes, strokes about a twelfth of the 
 
 ### Emblem: wafer · `icons/emblems/wafer`
 
-File `icons/emblems/wafer.png`, **128 × 128 px**. Priority 2, aspect 1:1.
+File `icons/emblems/wafer.png`, **128 × 128 px**. Priority 3, aspect 1:1.
 
 A silicon wafer of chip dies (TLW).
 
@@ -1690,7 +1690,7 @@ A flat glyph in one colour: bold, simple shapes, strokes about a twelfth of the 
 
 ### Emblem: grid · `icons/emblems/grid`
 
-File `icons/emblems/grid.png`, **128 × 128 px**. Priority 2, aspect 1:1.
+File `icons/emblems/grid.png`, **128 × 128 px**. Priority 3, aspect 1:1.
 
 A grid with a centre node (Harmony Grid).
 
@@ -1704,7 +1704,7 @@ A flat glyph in one colour: bold, simple shapes, strokes about a twelfth of the 
 
 ### Emblem: null · `icons/emblems/null`
 
-File `icons/emblems/null.png`, **128 × 128 px**. Priority 2, aspect 1:1.
+File `icons/emblems/null.png`, **128 × 128 px**. Priority 3, aspect 1:1.
 
 A slashed circle (the Null Collective).
 
@@ -1720,7 +1720,7 @@ A flat glyph in one colour: bold, simple shapes, strokes about a twelfth of the 
 
 Canvas 64 × 64 world units at 4 px per unit: **256 × 256 px**.
 
-- **View:** A dossier portrait: a head-and-shoulders photograph on a square canvas, plain background, even light with a little rim light, as clipped into an intelligence file. The game prints it as a square print with a thin border.
+- **View:** A dossier portrait in painted realism with documentary restraint: head and shoulders on a square canvas, a plain background, soft key light from the upper left (north-west), a subtle rim light in the speaker's faction colour, film grain, no glamour, as clipped into an intelligence file. The game prints it as a square print with a thin border.
 - **In the game:** Radio calls, briefings, decisions and the Intel Archive, as a square print 44–56 pixels across with a hairline in the faction colour.
 - **Print:** the game prints the square as a print with a thin bone border and a hairline in the faction colour.
 - **Negative prompt:** `text, letters, numbers, logo, watermark, signature, flag, national insignia, roundel, brand name, border, frame, cropped, blurry, low contrast, washed out, oversaturated, lens flare, real person, celebrity, likeness of a real politician, caricature, distorted face, extra fingers`
@@ -1729,12 +1729,12 @@ Canvas 64 × 64 world units at 4 px per unit: **256 × 256 px**.
 
 File `portraits/ardent.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-A dossier portrait of Capt. Teo Ardent (Air Defense Command, Republic of Tessera). Mid-forties air-defense officer, short greying hair, sleeves rolled on a dark uniform shirt, a headset round his neck and a paper coffee cup in reach. Dry, competent, running on no sleep. A little rim light in the faction colour #2A5BFF.
+A dossier portrait of Capt. Teo Ardent (Air Defense Command, Republic of Tessera). Mid-forties air-defense officer, short greying hair, sleeves rolled on a dark uniform shirt, a headset round his neck and a paper coffee cup in reach. Dry, competent, running on no sleep. A subtle rim light in the faction colour #2A5BFF.
 
 <details><summary>Prompt</summary>
 
 ```text
-Dossier portrait photograph: head and shoulders, a plain background, even light with a little rim light, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Capt. Teo Ardent (Air Defense Command, Republic of Tessera). Mid-forties air-defense officer, short greying hair, sleeves rolled on a dark uniform shirt, a headset round his neck and a paper coffee cup in reach. Dry, competent, running on no sleep. A little rim light in the faction colour #2A5BFF. An invented person: not the likeness of any real individual.
+Dossier portrait in painted realism with documentary restraint: head and shoulders, a plain background, soft key light from the upper left, a subtle rim light, film grain, no glamour, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Capt. Teo Ardent (Air Defense Command, Republic of Tessera). Mid-forties air-defense officer, short greying hair, sleeves rolled on a dark uniform shirt, a headset round his neck and a paper coffee cup in reach. Dry, competent, running on no sleep. A subtle rim light in the faction colour #2A5BFF. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -1743,12 +1743,12 @@ Dossier portrait photograph: head and shoulders, a plain background, even light 
 
 File `portraits/tamsin.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-A dossier portrait of Cmdr. Rhea Tamsin (Coast Guard Administration, Republic of Tessera). Coast guard commander in a navy foul-weather jacket with the collar up, hair tied back, sea spray, a steady gaze. A little rim light in the faction colour #2A5BFF.
+A dossier portrait of Cmdr. Rhea Tamsin (Coast Guard Administration, Republic of Tessera). Coast guard commander in a navy foul-weather jacket with the collar up, hair tied back, sea spray, a steady gaze. A subtle rim light in the faction colour #2A5BFF.
 
 <details><summary>Prompt</summary>
 
 ```text
-Dossier portrait photograph: head and shoulders, a plain background, even light with a little rim light, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Cmdr. Rhea Tamsin (Coast Guard Administration, Republic of Tessera). Coast guard commander in a navy foul-weather jacket with the collar up, hair tied back, sea spray, a steady gaze. A little rim light in the faction colour #2A5BFF. An invented person: not the likeness of any real individual.
+Dossier portrait in painted realism with documentary restraint: head and shoulders, a plain background, soft key light from the upper left, a subtle rim light, film grain, no glamour, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Cmdr. Rhea Tamsin (Coast Guard Administration, Republic of Tessera). Coast guard commander in a navy foul-weather jacket with the collar up, hair tied back, sea spray, a steady gaze. A subtle rim light in the faction colour #2A5BFF. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -1757,12 +1757,12 @@ Dossier portrait photograph: head and shoulders, a plain background, even light 
 
 File `portraits/solenne.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-A dossier portrait of President Imara Solenne (Republic of Tessera, Republic of Tessera). President in her early fifties, a former process engineer: a practical short haircut, reading glasses pushed up, a plain dark suit with a small lantern pin. Composed, under strain. A little rim light in the faction colour #2A5BFF.
+A dossier portrait of President Imara Solenne (Republic of Tessera, Republic of Tessera). President in her early fifties, a former process engineer: a practical short haircut, reading glasses pushed up, a plain dark suit with a small lantern pin. Composed, under strain. A subtle rim light in the faction colour #2A5BFF.
 
 <details><summary>Prompt</summary>
 
 ```text
-Dossier portrait photograph: head and shoulders, a plain background, even light with a little rim light, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of President Imara Solenne (Republic of Tessera, Republic of Tessera). President in her early fifties, a former process engineer: a practical short haircut, reading glasses pushed up, a plain dark suit with a small lantern pin. Composed, under strain. A little rim light in the faction colour #2A5BFF. An invented person: not the likeness of any real individual.
+Dossier portrait in painted realism with documentary restraint: head and shoulders, a plain background, soft key light from the upper left, a subtle rim light, film grain, no glamour, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of President Imara Solenne (Republic of Tessera, Republic of Tessera). President in her early fifties, a former process engineer: a practical short haircut, reading glasses pushed up, a plain dark suit with a small lantern pin. Composed, under strain. A subtle rim light in the faction colour #2A5BFF. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -1771,12 +1771,12 @@ Dossier portrait photograph: head and shoulders, a plain background, even light 
 
 File `portraits/haldane.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-A dossier portrait of Dr. Ines Haldane (CEO, Tessera Lithographic Works, Tessera Lithographic Works). Chip-company chief executive in her late fifties: a silver bob, a sharp charcoal jacket, a small wafer-shaped gold pin. Confident and guarded. A little rim light in the faction colour #F5C84C.
+A dossier portrait of Dr. Ines Haldane (CEO, Tessera Lithographic Works, Tessera Lithographic Works). Chip-company chief executive in her late fifties: a silver bob, a sharp charcoal jacket, a small wafer-shaped gold pin. Confident and guarded. A subtle rim light in the faction colour #F5C84C.
 
 <details><summary>Prompt</summary>
 
 ```text
-Dossier portrait photograph: head and shoulders, a plain background, even light with a little rim light, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Dr. Ines Haldane (CEO, Tessera Lithographic Works, Tessera Lithographic Works). Chip-company chief executive in her late fifties: a silver bob, a sharp charcoal jacket, a small wafer-shaped gold pin. Confident and guarded. A little rim light in the faction colour #F5C84C. An invented person: not the likeness of any real individual.
+Dossier portrait in painted realism with documentary restraint: head and shoulders, a plain background, soft key light from the upper left, a subtle rim light, film grain, no glamour, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Dr. Ines Haldane (CEO, Tessera Lithographic Works, Tessera Lithographic Works). Chip-company chief executive in her late fifties: a silver bob, a sharp charcoal jacket, a small wafer-shaped gold pin. Confident and guarded. A subtle rim light in the faction colour #F5C84C. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -1785,12 +1785,12 @@ Dossier portrait photograph: head and shoulders, a plain background, even light 
 
 File `portraits/mara.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-A dossier portrait of Mara Okafor-Lin (Process Engineer, Fab 18, Tessera Lithographic Works). Night-shift process engineer in a white cleanroom suit with the hood down, safety glasses pushed up, a tired half-smile in magenta cleanroom light. A little rim light in the faction colour #F5C84C.
+A dossier portrait of Mara Okafor-Lin (Process Engineer, Fab 18, Tessera Lithographic Works). Night-shift process engineer in a white cleanroom suit with the hood down, safety glasses pushed up, a tired half-smile, magenta cleanroom light in the background. A subtle rim light in the faction colour #F5C84C.
 
 <details><summary>Prompt</summary>
 
 ```text
-Dossier portrait photograph: head and shoulders, a plain background, even light with a little rim light, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Mara Okafor-Lin (Process Engineer, Fab 18, Tessera Lithographic Works). Night-shift process engineer in a white cleanroom suit with the hood down, safety glasses pushed up, a tired half-smile in magenta cleanroom light. A little rim light in the faction colour #F5C84C. An invented person: not the likeness of any real individual.
+Dossier portrait in painted realism with documentary restraint: head and shoulders, a plain background, soft key light from the upper left, a subtle rim light, film grain, no glamour, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Mara Okafor-Lin (Process Engineer, Fab 18, Tessera Lithographic Works). Night-shift process engineer in a white cleanroom suit with the hood down, safety glasses pushed up, a tired half-smile, magenta cleanroom light in the background. A subtle rim light in the faction colour #F5C84C. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -1799,12 +1799,12 @@ Dossier portrait photograph: head and shoulders, a plain background, even light 
 
 File `portraits/sol.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-A dossier portrait of Auntie Sol (Strait Talk (pirate radio), Republic of Tessera). Fishmonger and pirate-radio host in their sixties: a round, laughing face, an apron over a floral shirt, big headphones and a microphone, market lights behind. A little rim light in the faction colour #2A5BFF.
+A dossier portrait of Auntie Sol (Strait Talk (pirate radio), Republic of Tessera). Fishmonger and pirate-radio host in their sixties: a round, laughing face, an apron over a floral shirt, big headphones and a microphone, market lights behind. A subtle rim light in the faction colour #2A5BFF.
 
 <details><summary>Prompt</summary>
 
 ```text
-Dossier portrait photograph: head and shoulders, a plain background, even light with a little rim light, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Auntie Sol (Strait Talk (pirate radio), Republic of Tessera). Fishmonger and pirate-radio host in their sixties: a round, laughing face, an apron over a floral shirt, big headphones and a microphone, market lights behind. A little rim light in the faction colour #2A5BFF. An invented person: not the likeness of any real individual.
+Dossier portrait in painted realism with documentary restraint: head and shoulders, a plain background, soft key light from the upper left, a subtle rim light, film grain, no glamour, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Auntie Sol (Strait Talk (pirate radio), Republic of Tessera). Fishmonger and pirate-radio host in their sixties: a round, laughing face, an apron over a floral shirt, big headphones and a microphone, market lights behind. A subtle rim light in the faction colour #2A5BFF. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -1813,12 +1813,12 @@ Dossier portrait photograph: head and shoulders, a plain background, even light 
 
 File `portraits/kai.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-A dossier portrait of Kai Revers (Lantern Movement, Republic of Tessera). Young protest organizer: messy hair, a hoodie with a paper-lantern pin, determined. A little rim light in the faction colour #2A5BFF.
+A dossier portrait of Kai Revers (Lantern Movement, Republic of Tessera). Young protest organizer: messy hair, a hoodie with a paper-lantern pin, determined. A subtle rim light in the faction colour #2A5BFF.
 
 <details><summary>Prompt</summary>
 
 ```text
-Dossier portrait photograph: head and shoulders, a plain background, even light with a little rim light, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Kai Revers (Lantern Movement, Republic of Tessera). Young protest organizer: messy hair, a hoodie with a paper-lantern pin, determined. A little rim light in the faction colour #2A5BFF. An invented person: not the likeness of any real individual.
+Dossier portrait in painted realism with documentary restraint: head and shoulders, a plain background, soft key light from the upper left, a subtle rim light, film grain, no glamour, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Kai Revers (Lantern Movement, Republic of Tessera). Young protest organizer: messy hair, a hoodie with a paper-lantern pin, determined. A subtle rim light in the faction colour #2A5BFF. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -1827,12 +1827,12 @@ Dossier portrait photograph: head and shoulders, a plain background, even light 
 
 File `portraits/marrane.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-A dossier portrait of Hollis Marrane (Harbor Party, Republic of Tessera). Veteran politician in their sixties, heavy-set, in a three-piece suit, wearing a measured half-smile. A little rim light in the faction colour #2A5BFF.
+A dossier portrait of Hollis Marrane (Harbor Party, Republic of Tessera). Veteran politician in their sixties, heavy-set, in a three-piece suit, wearing a measured half-smile. A subtle rim light in the faction colour #2A5BFF.
 
 <details><summary>Prompt</summary>
 
 ```text
-Dossier portrait photograph: head and shoulders, a plain background, even light with a little rim light, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Hollis Marrane (Harbor Party, Republic of Tessera). Veteran politician in their sixties, heavy-set, in a three-piece suit, wearing a measured half-smile. A little rim light in the faction colour #2A5BFF. An invented person: not the likeness of any real individual.
+Dossier portrait in painted realism with documentary restraint: head and shoulders, a plain background, soft key light from the upper left, a subtle rim light, film grain, no glamour, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Hollis Marrane (Harbor Party, Republic of Tessera). Veteran politician in their sixties, heavy-set, in a three-piece suit, wearing a measured half-smile. A subtle rim light in the faction colour #2A5BFF. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -1841,12 +1841,12 @@ Dossier portrait photograph: head and shoulders, a plain background, even light 
 
 File `portraits/morai.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-A dossier portrait of First Steward Taveth Morai (Steering Council, Celestine Commonwealth). Elderly head of government in an immaculate grey high-collared suit with a small red pin. Still, patient, unreadable. A little rim light in the faction colour #E8352E.
+A dossier portrait of First Steward Taveth Morai (Steering Council, Celestine Commonwealth). Elderly head of government in an immaculate grey high-collared suit with a small red pin. Still, patient, unreadable. A subtle rim light in the faction colour #E8352E.
 
 <details><summary>Prompt</summary>
 
 ```text
-Dossier portrait photograph: head and shoulders, a plain background, even light with a little rim light, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of First Steward Taveth Morai (Steering Council, Celestine Commonwealth). Elderly head of government in an immaculate grey high-collared suit with a small red pin. Still, patient, unreadable. A little rim light in the faction colour #E8352E. An invented person: not the likeness of any real individual.
+Dossier portrait in painted realism with documentary restraint: head and shoulders, a plain background, soft key light from the upper left, a subtle rim light, film grain, no glamour, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of First Steward Taveth Morai (Steering Council, Celestine Commonwealth). Elderly head of government in an immaculate grey high-collared suit with a small red pin. Still, patient, unreadable. A subtle rim light in the faction colour #E8352E. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -1855,12 +1855,12 @@ Dossier portrait photograph: head and shoulders, a plain background, even light 
 
 File `portraits/kost.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-A dossier portrait of Marshal Idrena Kost (Eastern Theater Command, Celestine Commonwealth). Senior marshal in their fifties: stern, in a dark military uniform with red piping and invented insignia. A little rim light in the faction colour #E8352E.
+A dossier portrait of Marshal Idrena Kost (Eastern Theater Command, Celestine Commonwealth). Senior marshal in their fifties: stern, in a dark military uniform with red piping and invented insignia. A subtle rim light in the faction colour #E8352E.
 
 <details><summary>Prompt</summary>
 
 ```text
-Dossier portrait photograph: head and shoulders, a plain background, even light with a little rim light, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Marshal Idrena Kost (Eastern Theater Command, Celestine Commonwealth). Senior marshal in their fifties: stern, in a dark military uniform with red piping and invented insignia. A little rim light in the faction colour #E8352E. An invented person: not the likeness of any real individual.
+Dossier portrait in painted realism with documentary restraint: head and shoulders, a plain background, soft key light from the upper left, a subtle rim light, film grain, no glamour, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Marshal Idrena Kost (Eastern Theater Command, Celestine Commonwealth). Senior marshal in their fifties: stern, in a dark military uniform with red piping and invented insignia. A subtle rim light in the faction colour #E8352E. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -1869,12 +1869,12 @@ Dossier portrait photograph: head and shoulders, a plain background, even light 
 
 File `portraits/varo.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-A dossier portrait of Deputy Minister Sel Varo (Celestine Commerce Ministry, Celestine Commonwealth). Trade official in their forties: rimless glasses, an open-collar shirt under a suit, a wry look. A little rim light in the faction colour #E8352E.
+A dossier portrait of Deputy Minister Sel Varo (Celestine Commerce Ministry, Celestine Commonwealth). Trade official in their forties: rimless glasses, an open-collar shirt under a suit, a wry look. A subtle rim light in the faction colour #E8352E.
 
 <details><summary>Prompt</summary>
 
 ```text
-Dossier portrait photograph: head and shoulders, a plain background, even light with a little rim light, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Deputy Minister Sel Varo (Celestine Commerce Ministry, Celestine Commonwealth). Trade official in their forties: rimless glasses, an open-collar shirt under a suit, a wry look. A little rim light in the faction colour #E8352E. An invented person: not the likeness of any real individual.
+Dossier portrait in painted realism with documentary restraint: head and shoulders, a plain background, soft key light from the upper left, a subtle rim light, film grain, no glamour, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Deputy Minister Sel Varo (Celestine Commerce Ministry, Celestine Commonwealth). Trade official in their forties: rimless glasses, an open-collar shirt under a suit, a wry look. A subtle rim light in the faction colour #E8352E. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -1883,12 +1883,12 @@ Dossier portrait photograph: head and shoulders, a plain background, even light 
 
 File `portraits/sorei.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-A dossier portrait of Flt. Lt. Ilan Sorei (Monsoon-2, Celestine Aerospace Force, Celestine Commonwealth). Bomber pilot in his late twenties, in a flight suit with the oxygen mask hanging loose and the helmet under his arm. Uncertain eyes. A little rim light in the faction colour #E8352E.
+A dossier portrait of Flt. Lt. Ilan Sorei (Monsoon-2, Celestine Aerospace Force, Celestine Commonwealth). Bomber pilot in his late twenties, in a flight suit with the oxygen mask hanging loose and the helmet under his arm. Uncertain eyes. A subtle rim light in the faction colour #E8352E.
 
 <details><summary>Prompt</summary>
 
 ```text
-Dossier portrait photograph: head and shoulders, a plain background, even light with a little rim light, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Flt. Lt. Ilan Sorei (Monsoon-2, Celestine Aerospace Force, Celestine Commonwealth). Bomber pilot in his late twenties, in a flight suit with the oxygen mask hanging loose and the helmet under his arm. Uncertain eyes. A little rim light in the faction colour #E8352E. An invented person: not the likeness of any real individual.
+Dossier portrait in painted realism with documentary restraint: head and shoulders, a plain background, soft key light from the upper left, a subtle rim light, film grain, no glamour, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Flt. Lt. Ilan Sorei (Monsoon-2, Celestine Aerospace Force, Celestine Commonwealth). Bomber pilot in his late twenties, in a flight suit with the oxygen mask hanging loose and the helmet under his arm. Uncertain eyes. A subtle rim light in the faction colour #E8352E. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -1897,12 +1897,12 @@ Dossier portrait photograph: head and shoulders, a plain background, even light 
 
 File `portraits/haskar.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-A dossier portrait of Director Lume Haskar (Harmony Grid, Harmony Grid). Tech executive in a minimalist black turtleneck with a glowing earpiece and a smile that doesn't reach the eyes. A little rim light in the faction colour #FF73BF.
+A dossier portrait of Director Lume Haskar (Harmony Grid, Harmony Grid). Tech executive in a minimalist black turtleneck with a glowing earpiece and a smile that doesn't reach the eyes. A subtle rim light in the faction colour #FF73BF.
 
 <details><summary>Prompt</summary>
 
 ```text
-Dossier portrait photograph: head and shoulders, a plain background, even light with a little rim light, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Director Lume Haskar (Harmony Grid, Harmony Grid). Tech executive in a minimalist black turtleneck with a glowing earpiece and a smile that doesn't reach the eyes. A little rim light in the faction colour #FF73BF. An invented person: not the likeness of any real individual.
+Dossier portrait in painted realism with documentary restraint: head and shoulders, a plain background, soft key light from the upper left, a subtle rim light, film grain, no glamour, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Director Lume Haskar (Harmony Grid, Harmony Grid). Tech executive in a minimalist black turtleneck with a glowing earpiece and a smile that doesn't reach the eyes. A subtle rim light in the faction colour #FF73BF. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -1911,12 +1911,12 @@ Dossier portrait photograph: head and shoulders, a plain background, even light 
 
 File `portraits/ashdale.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-A dossier portrait of President Corwin Ashdale (Hesperian Federation, Hesperian Federation). Head of state in an election year: a campaign-ready smile, a tan suit, a blue tie, a podium edge in frame. A little rim light in the faction colour #B9C6DB.
+A dossier portrait of President Corwin Ashdale (Hesperian Federation, Hesperian Federation). Head of state in an election year: a campaign-ready smile, a tan suit, a blue tie, a podium edge in frame. A subtle rim light in the faction colour #B9C6DB.
 
 <details><summary>Prompt</summary>
 
 ```text
-Dossier portrait photograph: head and shoulders, a plain background, even light with a little rim light, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of President Corwin Ashdale (Hesperian Federation, Hesperian Federation). Head of state in an election year: a campaign-ready smile, a tan suit, a blue tie, a podium edge in frame. A little rim light in the faction colour #B9C6DB. An invented person: not the likeness of any real individual.
+Dossier portrait in painted realism with documentary restraint: head and shoulders, a plain background, soft key light from the upper left, a subtle rim light, film grain, no glamour, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of President Corwin Ashdale (Hesperian Federation, Hesperian Federation). Head of state in an election year: a campaign-ready smile, a tan suit, a blue tie, a podium edge in frame. A subtle rim light in the faction colour #B9C6DB. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -1925,12 +1925,12 @@ Dossier portrait photograph: head and shoulders, a plain background, even light 
 
 File `portraits/whitlow.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-A dossier portrait of Adm. Constance Whitlow (Task Force Palisade, Hesperian Federation). Admiral in their fifties in a navy uniform with invented insignia and a white cap, binoculars on a strap, patient and wry. A little rim light in the faction colour #B9C6DB.
+A dossier portrait of Adm. Constance Whitlow (Task Force Palisade, Hesperian Federation). Admiral in their fifties in a navy uniform with invented insignia and a white cap, binoculars on a strap, patient and wry. A subtle rim light in the faction colour #B9C6DB.
 
 <details><summary>Prompt</summary>
 
 ```text
-Dossier portrait photograph: head and shoulders, a plain background, even light with a little rim light, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Adm. Constance Whitlow (Task Force Palisade, Hesperian Federation). Admiral in their fifties in a navy uniform with invented insignia and a white cap, binoculars on a strap, patient and wry. A little rim light in the faction colour #B9C6DB. An invented person: not the likeness of any real individual.
+Dossier portrait in painted realism with documentary restraint: head and shoulders, a plain background, soft key light from the upper left, a subtle rim light, film grain, no glamour, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Adm. Constance Whitlow (Task Force Palisade, Hesperian Federation). Admiral in their fifties in a navy uniform with invented insignia and a white cap, binoculars on a strap, patient and wry. A subtle rim light in the faction colour #B9C6DB. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -1939,12 +1939,12 @@ Dossier portrait photograph: head and shoulders, a plain background, even light 
 
 File `portraits/marchetti.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-A dossier portrait of Under-Sec. Delphine Marchetti (Hesperian Commerce, Hesperian Federation). Trade official in their late forties: sleek, pearl earrings, holding a tablet with a chart. Brisk. A little rim light in the faction colour #B9C6DB.
+A dossier portrait of Under-Sec. Delphine Marchetti (Hesperian Commerce, Hesperian Federation). Trade official in their late forties: sleek, pearl earrings, holding a tablet with a chart. Brisk. A subtle rim light in the faction colour #B9C6DB.
 
 <details><summary>Prompt</summary>
 
 ```text
-Dossier portrait photograph: head and shoulders, a plain background, even light with a little rim light, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Under-Sec. Delphine Marchetti (Hesperian Commerce, Hesperian Federation). Trade official in their late forties: sleek, pearl earrings, holding a tablet with a chart. Brisk. A little rim light in the faction colour #B9C6DB. An invented person: not the likeness of any real individual.
+Dossier portrait in painted realism with documentary restraint: head and shoulders, a plain background, soft key light from the upper left, a subtle rim light, film grain, no glamour, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Under-Sec. Delphine Marchetti (Hesperian Commerce, Hesperian Federation). Trade official in their late forties: sleek, pearl earrings, holding a tablet with a chart. Brisk. A subtle rim light in the faction colour #B9C6DB. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -1953,12 +1953,12 @@ Dossier portrait photograph: head and shoulders, a plain background, even light 
 
 File `portraits/halvorsen.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-A dossier portrait of Sen. Rook Halvorsen (Hesperian Assembly, Hesperian Federation). Veteran senator with white hair and a regional string tie: folksy and calculating. A little rim light in the faction colour #B9C6DB.
+A dossier portrait of Sen. Rook Halvorsen (Hesperian Assembly, Hesperian Federation). Veteran senator with white hair and a regional string tie: folksy and calculating. A subtle rim light in the faction colour #B9C6DB.
 
 <details><summary>Prompt</summary>
 
 ```text
-Dossier portrait photograph: head and shoulders, a plain background, even light with a little rim light, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Sen. Rook Halvorsen (Hesperian Assembly, Hesperian Federation). Veteran senator with white hair and a regional string tie: folksy and calculating. A little rim light in the faction colour #B9C6DB. An invented person: not the likeness of any real individual.
+Dossier portrait in painted realism with documentary restraint: head and shoulders, a plain background, soft key light from the upper left, a subtle rim light, film grain, no glamour, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Sen. Rook Halvorsen (Hesperian Assembly, Hesperian Federation). Veteran senator with white hair and a regional string tie: folksy and calculating. A subtle rim light in the faction colour #B9C6DB. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -1967,12 +1967,12 @@ Dossier portrait photograph: head and shoulders, a plain background, even light 
 
 File `portraits/pryce.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-A dossier portrait of Brannock Pryce (CEO, Halberd Dynamics, Halberd Dynamics). Defense-company chief executive: an expensive suit, a glossy grin, a model missile on the desk behind. A little rim light in the faction colour #B3BFD9.
+A dossier portrait of Brannock Pryce (CEO, Halberd Dynamics, Halberd Dynamics). Defense-company chief executive: an expensive suit, a glossy grin, a model missile on the desk behind. A subtle rim light in the faction colour #B3BFD9.
 
 <details><summary>Prompt</summary>
 
 ```text
-Dossier portrait photograph: head and shoulders, a plain background, even light with a little rim light, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Brannock Pryce (CEO, Halberd Dynamics, Halberd Dynamics). Defense-company chief executive: an expensive suit, a glossy grin, a model missile on the desk behind. A little rim light in the faction colour #B3BFD9. An invented person: not the likeness of any real individual.
+Dossier portrait in painted realism with documentary restraint: head and shoulders, a plain background, soft key light from the upper left, a subtle rim light, film grain, no glamour, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Brannock Pryce (CEO, Halberd Dynamics, Halberd Dynamics). Defense-company chief executive: an expensive suit, a glossy grin, a model missile on the desk behind. A subtle rim light in the faction colour #B3BFD9. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -1981,12 +1981,12 @@ Dossier portrait photograph: head and shoulders, a plain background, even light 
 
 File `portraits/kemalu.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-A dossier portrait of Sec. Rasa Kemalu (Littoral Compact, Littoral Compact). Diplomat in their fifties with a colourful patterned scarf and wire glasses. Calm. A little rim light in the faction colour #73E699.
+A dossier portrait of Sec. Rasa Kemalu (Littoral Compact, Littoral Compact). Diplomat in their fifties with a colourful patterned scarf and wire glasses. Calm. A subtle rim light in the faction colour #73E699.
 
 <details><summary>Prompt</summary>
 
 ```text
-Dossier portrait photograph: head and shoulders, a plain background, even light with a little rim light, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Sec. Rasa Kemalu (Littoral Compact, Littoral Compact). Diplomat in their fifties with a colourful patterned scarf and wire glasses. Calm. A little rim light in the faction colour #73E699. An invented person: not the likeness of any real individual.
+Dossier portrait in painted realism with documentary restraint: head and shoulders, a plain background, soft key light from the upper left, a subtle rim light, film grain, no glamour, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Sec. Rasa Kemalu (Littoral Compact, Littoral Compact). Diplomat in their fifties with a colourful patterned scarf and wire glasses. Calm. A subtle rim light in the faction colour #73E699. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -1995,12 +1995,12 @@ Dossier portrait photograph: head and shoulders, a plain background, even light 
 
 File `portraits/segfault.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-A dossier portrait of segfault (Null Collective, Null Collective). Not a face: a hooded figure whose face is a glitching green terminal screen. A little rim light in the faction colour #BFFF73.
+A dossier portrait of segfault (Null Collective, Null Collective). Not a face: a hooded figure whose face is a glitching green terminal screen. A subtle rim light in the faction colour #BFFF73.
 
 <details><summary>Prompt</summary>
 
 ```text
-Dossier portrait photograph: head and shoulders, a plain background, even light with a little rim light, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of segfault (Null Collective, Null Collective). Not a face: a hooded figure whose face is a glitching green terminal screen. A little rim light in the faction colour #BFFF73. An invented person: not the likeness of any real individual.
+Dossier portrait in painted realism with documentary restraint: head and shoulders, a plain background, soft key light from the upper left, a subtle rim light, film grain, no glamour, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of segfault (Null Collective, Null Collective). Not a face: a hooded figure whose face is a glitching green terminal screen. A subtle rim light in the faction colour #BFFF73. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -2009,12 +2009,12 @@ Dossier portrait photograph: head and shoulders, a plain background, even light 
 
 File `portraits/duty.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-A dossier portrait of Col. Chou Ya-ting (Air Defense Operations Center, Taiwan (Republic of China)). Air force colonel in their forties at the air-defense operations center: a headset, operations screens reflected in their glasses, calm under pressure. A little rim light in the faction colour #2A5BFF.
+A dossier portrait of Col. Chou Ya-ting (Air Defense Operations Center, Taiwan (Republic of China)). Air force colonel in their forties at the air-defense operations center: a headset, operations screens reflected in their glasses, calm under pressure. A subtle rim light in the faction colour #2A5BFF.
 
 <details><summary>Prompt</summary>
 
 ```text
-Dossier portrait photograph: head and shoulders, a plain background, even light with a little rim light, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Col. Chou Ya-ting (Air Defense Operations Center, Taiwan (Republic of China)). Air force colonel in their forties at the air-defense operations center: a headset, operations screens reflected in their glasses, calm under pressure. A little rim light in the faction colour #2A5BFF. An invented person: not the likeness of any real individual.
+Dossier portrait in painted realism with documentary restraint: head and shoulders, a plain background, soft key light from the upper left, a subtle rim light, film grain, no glamour, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Col. Chou Ya-ting (Air Defense Operations Center, Taiwan (Republic of China)). Air force colonel in their forties at the air-defense operations center: a headset, operations screens reflected in their glasses, calm under pressure. A subtle rim light in the faction colour #2A5BFF. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -2023,12 +2023,12 @@ Dossier portrait photograph: head and shoulders, a plain background, even light 
 
 File `portraits/cgcmdr.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-A dossier portrait of Capt. Huang Kuo-an (Coast Guard Administration, Taiwan (Republic of China)). Coast guard captain in their late forties: a dark blue jacket and cap, salt-weathered, on a ship's bridge at dawn. A little rim light in the faction colour #2A5BFF.
+A dossier portrait of Capt. Huang Kuo-an (Coast Guard Administration, Taiwan (Republic of China)). Coast guard captain in their late forties: a dark blue jacket and cap, salt-weathered, on a ship's bridge at dawn. A subtle rim light in the faction colour #2A5BFF.
 
 <details><summary>Prompt</summary>
 
 ```text
-Dossier portrait photograph: head and shoulders, a plain background, even light with a little rim light, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Capt. Huang Kuo-an (Coast Guard Administration, Taiwan (Republic of China)). Coast guard captain in their late forties: a dark blue jacket and cap, salt-weathered, on a ship's bridge at dawn. A little rim light in the faction colour #2A5BFF. An invented person: not the likeness of any real individual.
+Dossier portrait in painted realism with documentary restraint: head and shoulders, a plain background, soft key light from the upper left, a subtle rim light, film grain, no glamour, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Capt. Huang Kuo-an (Coast Guard Administration, Taiwan (Republic of China)). Coast guard captain in their late forties: a dark blue jacket and cap, salt-weathered, on a ship's bridge at dawn. A subtle rim light in the faction colour #2A5BFF. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -2037,12 +2037,12 @@ Dossier portrait photograph: head and shoulders, a plain background, even light 
 
 File `portraits/pilot.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-A dossier portrait of Lt. Col. Peng Chia-hao (F-16V squadron leader, Taiwan (Republic of China)). F-16V squadron leader in their late thirties: flight suit and G-suit harness, helmet under the arm, a confident half-smile, flight-line lights behind. A little rim light in the faction colour #2A5BFF.
+A dossier portrait of Lt. Col. Peng Chia-hao (F-16V squadron leader, Taiwan (Republic of China)). F-16V squadron leader in their late thirties: flight suit and G-suit harness, helmet under the arm, a confident half-smile, flight-line lights behind. A subtle rim light in the faction colour #2A5BFF.
 
 <details><summary>Prompt</summary>
 
 ```text
-Dossier portrait photograph: head and shoulders, a plain background, even light with a little rim light, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Lt. Col. Peng Chia-hao (F-16V squadron leader, Taiwan (Republic of China)). F-16V squadron leader in their late thirties: flight suit and G-suit harness, helmet under the arm, a confident half-smile, flight-line lights behind. A little rim light in the faction colour #2A5BFF. An invented person: not the likeness of any real individual.
+Dossier portrait in painted realism with documentary restraint: head and shoulders, a plain background, soft key light from the upper left, a subtle rim light, film grain, no glamour, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Lt. Col. Peng Chia-hao (F-16V squadron leader, Taiwan (Republic of China)). F-16V squadron leader in their late thirties: flight suit and G-suit harness, helmet under the arm, a confident half-smile, flight-line lights behind. A subtle rim light in the faction colour #2A5BFF. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -2051,12 +2051,12 @@ Dossier portrait photograph: head and shoulders, a plain background, even light 
 
 File `portraits/nsc.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-A dossier portrait of Kuo Chien-ming (Deputy Secretary-General, National Security Council, Taiwan (Republic of China)). Senior national-security official in their late fifties: a dark suit and tired eyes in a government office at night. A little rim light in the faction colour #2A5BFF.
+A dossier portrait of Kuo Chien-ming (Deputy Secretary-General, National Security Council, Taiwan (Republic of China)). Senior national-security official in their late fifties: a dark suit and tired eyes in a government office at night. A subtle rim light in the faction colour #2A5BFF.
 
 <details><summary>Prompt</summary>
 
 ```text
-Dossier portrait photograph: head and shoulders, a plain background, even light with a little rim light, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Kuo Chien-ming (Deputy Secretary-General, National Security Council, Taiwan (Republic of China)). Senior national-security official in their late fifties: a dark suit and tired eyes in a government office at night. A little rim light in the faction colour #2A5BFF. An invented person: not the likeness of any real individual.
+Dossier portrait in painted realism with documentary restraint: head and shoulders, a plain background, soft key light from the upper left, a subtle rim light, film grain, no glamour, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Kuo Chien-ming (Deputy Secretary-General, National Security Council, Taiwan (Republic of China)). Senior national-security official in their late fifties: a dark suit and tired eyes in a government office at night. A subtle rim light in the faction colour #2A5BFF. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -2065,12 +2065,12 @@ Dossier portrait photograph: head and shoulders, a plain background, even light 
 
 File `portraits/mayor.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-A dossier portrait of Tsao Li-hua (Deputy Mayor of Tainan, Taiwan (Republic of China)). Deputy mayor in their early fifties wearing an emergency-management vest over a jacket, in a crisis room. Determined. A little rim light in the faction colour #2A5BFF.
+A dossier portrait of Tsao Li-hua (Deputy Mayor of Tainan, Taiwan (Republic of China)). Deputy mayor in their early fifties wearing an emergency-management vest over a jacket, in a crisis room. Determined. A subtle rim light in the faction colour #2A5BFF.
 
 <details><summary>Prompt</summary>
 
 ```text
-Dossier portrait photograph: head and shoulders, a plain background, even light with a little rim light, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Tsao Li-hua (Deputy Mayor of Tainan, Taiwan (Republic of China)). Deputy mayor in their early fifties wearing an emergency-management vest over a jacket, in a crisis room. Determined. A little rim light in the faction colour #2A5BFF. An invented person: not the likeness of any real individual.
+Dossier portrait in painted realism with documentary restraint: head and shoulders, a plain background, soft key light from the upper left, a subtle rim light, film grain, no glamour, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Tsao Li-hua (Deputy Mayor of Tainan, Taiwan (Republic of China)). Deputy mayor in their early fifties wearing an emergency-management vest over a jacket, in a crisis room. Determined. A subtle rim light in the faction colour #2A5BFF. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -2079,12 +2079,12 @@ Dossier portrait photograph: head and shoulders, a plain background, even light 
 
 File `portraits/grid.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-A dossier portrait of Liang Wen-hui (Grid dispatcher, national control center, Civil society). Power-grid dispatcher in their early forties at a control console in front of a wall-sized grid display, short sleeves, a mug of tea. A little rim light in the faction colour #F5C84C.
+A dossier portrait of Liang Wen-hui (Grid dispatcher, national control center, Civil society). Power-grid dispatcher in their early forties at a control console in front of a wall-sized grid display, short sleeves, a mug of tea. A subtle rim light in the faction colour #F5C84C.
 
 <details><summary>Prompt</summary>
 
 ```text
-Dossier portrait photograph: head and shoulders, a plain background, even light with a little rim light, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Liang Wen-hui (Grid dispatcher, national control center, Civil society). Power-grid dispatcher in their early forties at a control console in front of a wall-sized grid display, short sleeves, a mug of tea. A little rim light in the faction colour #F5C84C. An invented person: not the likeness of any real individual.
+Dossier portrait in painted realism with documentary restraint: head and shoulders, a plain background, soft key light from the upper left, a subtle rim light, film grain, no glamour, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Liang Wen-hui (Grid dispatcher, national control center, Civil society). Power-grid dispatcher in their early forties at a control console in front of a wall-sized grid display, short sleeves, a mug of tea. A subtle rim light in the faction colour #F5C84C. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -2093,12 +2093,12 @@ Dossier portrait photograph: head and shoulders, a plain background, even light 
 
 File `portraits/radio.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-A dossier portrait of Su A-chu (Overnight host, community radio, Civil society). Overnight community-radio host in their sixties: a cardigan, headphones, a studio microphone, warm late-night studio light. A little rim light in the faction colour #F5C84C.
+A dossier portrait of Su A-chu (Overnight host, community radio, Civil society). Overnight community-radio host in their sixties: a cardigan, headphones, a studio microphone, the warm lamps of a late-night studio behind. A subtle rim light in the faction colour #F5C84C.
 
 <details><summary>Prompt</summary>
 
 ```text
-Dossier portrait photograph: head and shoulders, a plain background, even light with a little rim light, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Su A-chu (Overnight host, community radio, Civil society). Overnight community-radio host in their sixties: a cardigan, headphones, a studio microphone, warm late-night studio light. A little rim light in the faction colour #F5C84C. An invented person: not the likeness of any real individual.
+Dossier portrait in painted realism with documentary restraint: head and shoulders, a plain background, soft key light from the upper left, a subtle rim light, film grain, no glamour, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Su A-chu (Overnight host, community radio, Civil society). Overnight community-radio host in their sixties: a cardigan, headphones, a studio microphone, the warm lamps of a late-night studio behind. A subtle rim light in the faction colour #F5C84C. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -2107,12 +2107,12 @@ Dossier portrait photograph: head and shoulders, a plain background, even light 
 
 File `portraits/fisher.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-A dossier portrait of Lin Bao-chu (Fishing boat captain, Penghu, Civil society). Fishing-boat captain in their fifties: sun-darkened skin, a cap and a rain jacket, wheelhouse lights. A little rim light in the faction colour #F5C84C.
+A dossier portrait of Lin Bao-chu (Fishing boat captain, Penghu, Civil society). Fishing-boat captain in their fifties: sun-darkened skin, a cap and a rain jacket, wheelhouse lights. A subtle rim light in the faction colour #F5C84C.
 
 <details><summary>Prompt</summary>
 
 ```text
-Dossier portrait photograph: head and shoulders, a plain background, even light with a little rim light, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Lin Bao-chu (Fishing boat captain, Penghu, Civil society). Fishing-boat captain in their fifties: sun-darkened skin, a cap and a rain jacket, wheelhouse lights. A little rim light in the faction colour #F5C84C. An invented person: not the likeness of any real individual.
+Dossier portrait in painted realism with documentary restraint: head and shoulders, a plain background, soft key light from the upper left, a subtle rim light, film grain, no glamour, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Lin Bao-chu (Fishing boat captain, Penghu, Civil society). Fishing-boat captain in their fifties: sun-darkened skin, a cap and a rain jacket, wheelhouse lights. A subtle rim light in the faction colour #F5C84C. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -2121,12 +2121,12 @@ Dossier portrait photograph: head and shoulders, a plain background, even light 
 
 File `portraits/engineer.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-A dossier portrait of Ko Jia-wen (Process engineer, Hsinchu, Civil society). Chip process engineer in their early thirties: a cleanroom suit with the hood down, safety glasses, magenta light. A little rim light in the faction colour #F5C84C.
+A dossier portrait of Ko Jia-wen (Process engineer, Hsinchu, Civil society). Chip process engineer in their early thirties: a cleanroom suit with the hood down, safety glasses, magenta cleanroom light in the background. A subtle rim light in the faction colour #F5C84C.
 
 <details><summary>Prompt</summary>
 
 ```text
-Dossier portrait photograph: head and shoulders, a plain background, even light with a little rim light, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Ko Jia-wen (Process engineer, Hsinchu, Civil society). Chip process engineer in their early thirties: a cleanroom suit with the hood down, safety glasses, magenta light. A little rim light in the faction colour #F5C84C. An invented person: not the likeness of any real individual.
+Dossier portrait in painted realism with documentary restraint: head and shoulders, a plain background, soft key light from the upper left, a subtle rim light, film grain, no glamour, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Ko Jia-wen (Process engineer, Hsinchu, Civil society). Chip process engineer in their early thirties: a cleanroom suit with the hood down, safety glasses, magenta cleanroom light in the background. A subtle rim light in the faction colour #F5C84C. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -2135,12 +2135,12 @@ Dossier portrait photograph: head and shoulders, a plain background, even light 
 
 File `portraits/clerk.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-A dossier portrait of Hsu Pei-chen (Night clerk, convenience store, Keelung, Civil society). Convenience-store night clerk in her late twenties: a plain store polo with no logo under a cardigan, hair in a low ponytail, tired eyes, bright shelf lights behind. A little rim light in the faction colour #F5C84C.
+A dossier portrait of Hsu Pei-chen (Night clerk, convenience store, Keelung, Civil society). Convenience-store night clerk in her late twenties: a plain store polo with no logo under a cardigan, hair in a low ponytail, tired eyes, bright shelf lights behind. A subtle rim light in the faction colour #F5C84C.
 
 <details><summary>Prompt</summary>
 
 ```text
-Dossier portrait photograph: head and shoulders, a plain background, even light with a little rim light, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Hsu Pei-chen (Night clerk, convenience store, Keelung, Civil society). Convenience-store night clerk in her late twenties: a plain store polo with no logo under a cardigan, hair in a low ponytail, tired eyes, bright shelf lights behind. A little rim light in the faction colour #F5C84C. An invented person: not the likeness of any real individual.
+Dossier portrait in painted realism with documentary restraint: head and shoulders, a plain background, soft key light from the upper left, a subtle rim light, film grain, no glamour, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Hsu Pei-chen (Night clerk, convenience store, Keelung, Civil society). Convenience-store night clerk in her late twenties: a plain store polo with no logo under a cardigan, hair in a low ponytail, tired eyes, bright shelf lights behind. A subtle rim light in the faction colour #F5C84C. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -2149,12 +2149,12 @@ Dossier portrait photograph: head and shoulders, a plain background, even light 
 
 File `portraits/deckhand.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-A dossier portrait of Agus Setiawan (Deckhand on a Keelung night boat, from Indonesia, Civil society). Indonesian fishing-boat deckhand in his thirties: a faded rain jacket and a knit cap, rope-worn hands, green deck-lamp light on the water behind. A little rim light in the faction colour #F5C84C.
+A dossier portrait of Agus Setiawan (Deckhand on a Keelung night boat, from Indonesia, Civil society). Indonesian fishing-boat deckhand in his thirties: a faded rain jacket and a knit cap, rope-worn hands, green deck-lamp light on the water behind. A subtle rim light in the faction colour #F5C84C.
 
 <details><summary>Prompt</summary>
 
 ```text
-Dossier portrait photograph: head and shoulders, a plain background, even light with a little rim light, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Agus Setiawan (Deckhand on a Keelung night boat, from Indonesia, Civil society). Indonesian fishing-boat deckhand in his thirties: a faded rain jacket and a knit cap, rope-worn hands, green deck-lamp light on the water behind. A little rim light in the faction colour #F5C84C. An invented person: not the likeness of any real individual.
+Dossier portrait in painted realism with documentary restraint: head and shoulders, a plain background, soft key light from the upper left, a subtle rim light, film grain, no glamour, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Agus Setiawan (Deckhand on a Keelung night boat, from Indonesia, Civil society). Indonesian fishing-boat deckhand in his thirties: a faded rain jacket and a knit cap, rope-worn hands, green deck-lamp light on the water behind. A subtle rim light in the faction colour #F5C84C. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -2163,12 +2163,12 @@ Dossier portrait photograph: head and shoulders, a plain background, even light 
 
 File `portraits/shopkeeper.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-A dossier portrait of Zheng Yanling (Breakfast shop owner, Tainan; born in Fujian, Civil society). Breakfast-shop owner in her early forties: an apron over a sweater, sleeves pushed up, flour on her forearms, steam from a griddle behind. Calm and guarded. A little rim light in the faction colour #F5C84C.
+A dossier portrait of Zheng Yanling (Breakfast shop owner, Tainan; born in Fujian, Civil society). Breakfast-shop owner in her early forties: an apron over a sweater, sleeves pushed up, flour on her forearms, steam from a griddle behind. Calm and guarded. A subtle rim light in the faction colour #F5C84C.
 
 <details><summary>Prompt</summary>
 
 ```text
-Dossier portrait photograph: head and shoulders, a plain background, even light with a little rim light, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Zheng Yanling (Breakfast shop owner, Tainan; born in Fujian, Civil society). Breakfast-shop owner in her early forties: an apron over a sweater, sleeves pushed up, flour on her forearms, steam from a griddle behind. Calm and guarded. A little rim light in the faction colour #F5C84C. An invented person: not the likeness of any real individual.
+Dossier portrait in painted realism with documentary restraint: head and shoulders, a plain background, soft key light from the upper left, a subtle rim light, film grain, no glamour, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Zheng Yanling (Breakfast shop owner, Tainan; born in Fujian, Civil society). Breakfast-shop owner in her early forties: an apron over a sweater, sleeves pushed up, flour on her forearms, steam from a griddle behind. Calm and guarded. A subtle rim light in the faction colour #F5C84C. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -2177,12 +2177,12 @@ Dossier portrait photograph: head and shoulders, a plain background, even light 
 
 File `portraits/caregiver.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-A dossier portrait of Siti Rahmawati (Live-in caregiver, Yilan; from Indonesia, Civil society). Indonesian live-in caregiver in her thirties: a headscarf and a cardigan, house keys on a lanyard, a small oxygen battery pack in one hand, warm stairwell light. A little rim light in the faction colour #F5C84C.
+A dossier portrait of Siti Rahmawati (Live-in caregiver, Yilan; from Indonesia, Civil society). Indonesian live-in caregiver in her thirties: a headscarf and a cardigan, house keys on a lanyard, a small oxygen battery pack in one hand, warm stairwell light. A subtle rim light in the faction colour #F5C84C.
 
 <details><summary>Prompt</summary>
 
 ```text
-Dossier portrait photograph: head and shoulders, a plain background, even light with a little rim light, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Siti Rahmawati (Live-in caregiver, Yilan; from Indonesia, Civil society). Indonesian live-in caregiver in her thirties: a headscarf and a cardigan, house keys on a lanyard, a small oxygen battery pack in one hand, warm stairwell light. A little rim light in the faction colour #F5C84C. An invented person: not the likeness of any real individual.
+Dossier portrait in painted realism with documentary restraint: head and shoulders, a plain background, soft key light from the upper left, a subtle rim light, film grain, no glamour, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Siti Rahmawati (Live-in caregiver, Yilan; from Indonesia, Civil society). Indonesian live-in caregiver in her thirties: a headscarf and a cardigan, house keys on a lanyard, a small oxygen battery pack in one hand, warm stairwell light. A subtle rim light in the faction colour #F5C84C. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -2191,12 +2191,12 @@ Dossier portrait photograph: head and shoulders, a plain background, even light 
 
 File `portraits/student.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-A dossier portrait of Ho Hsin-yi (High school student, Taoyuan, Civil society). High-school student of sixteen in a plain track jacket with no crest, sitting on a hallway floor at night, her face lit by the phone in her hand. A little rim light in the faction colour #F5C84C.
+A dossier portrait of Ho Hsin-yi (High school student, Taoyuan, Civil society). High-school student of sixteen in a plain track jacket with no crest, sitting on a hallway floor at night, her phone in her hand. A subtle rim light in the faction colour #F5C84C.
 
 <details><summary>Prompt</summary>
 
 ```text
-Dossier portrait photograph: head and shoulders, a plain background, even light with a little rim light, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Ho Hsin-yi (High school student, Taoyuan, Civil society). High-school student of sixteen in a plain track jacket with no crest, sitting on a hallway floor at night, her face lit by the phone in her hand. A little rim light in the faction colour #F5C84C. An invented person: not the likeness of any real individual.
+Dossier portrait in painted realism with documentary restraint: head and shoulders, a plain background, soft key light from the upper left, a subtle rim light, film grain, no glamour, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Ho Hsin-yi (High school student, Taoyuan, Civil society). High-school student of sixteen in a plain track jacket with no crest, sitting on a hallway floor at night, her phone in her hand. A subtle rim light in the faction colour #F5C84C. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -2205,12 +2205,12 @@ Dossier portrait photograph: head and shoulders, a plain background, even light 
 
 File `portraits/liaison.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-A dossier portrait of Maj. Dana Whitfield (US liaison officer, United States). US liaison officer in their late thirties: an operational camouflage uniform without unit patches, a headset, focused. A little rim light in the faction colour #B9C6DB.
+A dossier portrait of Maj. Dana Whitfield (US liaison officer, United States). US liaison officer in their late thirties: an operational camouflage uniform without unit patches, a headset, focused. A subtle rim light in the faction colour #B9C6DB.
 
 <details><summary>Prompt</summary>
 
 ```text
-Dossier portrait photograph: head and shoulders, a plain background, even light with a little rim light, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Maj. Dana Whitfield (US liaison officer, United States). US liaison officer in their late thirties: an operational camouflage uniform without unit patches, a headset, focused. A little rim light in the faction colour #B9C6DB. An invented person: not the likeness of any real individual.
+Dossier portrait in painted realism with documentary restraint: head and shoulders, a plain background, soft key light from the upper left, a subtle rim light, film grain, no glamour, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Maj. Dana Whitfield (US liaison officer, United States). US liaison officer in their late thirties: an operational camouflage uniform without unit patches, a headset, focused. A subtle rim light in the faction colour #B9C6DB. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -2219,12 +2219,12 @@ Dossier portrait photograph: head and shoulders, a plain background, even light 
 
 File `portraits/jsdf.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-A dossier portrait of Cmdr. Sato Haruki (Japan Self-Defense Forces liaison, Japan). Japanese naval liaison officer in their forties in a working uniform without unit insignia, measured. A little rim light in the faction colour #FF73BF.
+A dossier portrait of Cmdr. Sato Haruki (Japan Self-Defense Forces liaison, Japan). Japanese naval liaison officer in their forties in a working uniform without unit insignia, measured. A subtle rim light in the faction colour #FF73BF.
 
 <details><summary>Prompt</summary>
 
 ```text
-Dossier portrait photograph: head and shoulders, a plain background, even light with a little rim light, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Cmdr. Sato Haruki (Japan Self-Defense Forces liaison, Japan). Japanese naval liaison officer in their forties in a working uniform without unit insignia, measured. A little rim light in the faction colour #FF73BF. An invented person: not the likeness of any real individual.
+Dossier portrait in painted realism with documentary restraint: head and shoulders, a plain background, soft key light from the upper left, a subtle rim light, film grain, no glamour, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of Cmdr. Sato Haruki (Japan Self-Defense Forces liaison, Japan). Japanese naval liaison officer in their forties in a working uniform without unit insignia, measured. A subtle rim light in the faction colour #FF73BF. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -2233,12 +2233,12 @@ Dossier portrait photograph: head and shoulders, a plain background, even light 
 
 File `portraits/plapilot.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-A dossier portrait of "Falcon Two" (J-16 pilot (intercepted), People's Republic of China). A fighter pilot seen in the cockpit with the visor down and the oxygen mask on: the face stays hidden; we only know the callsign. A little rim light in the faction colour #E8352E.
+A dossier portrait of "Falcon Two" (J-16 pilot (intercepted), People's Republic of China). A fighter pilot seen in the cockpit with the visor down and the oxygen mask on: the face stays hidden; we only know the callsign. A subtle rim light in the faction colour #E8352E.
 
 <details><summary>Prompt</summary>
 
 ```text
-Dossier portrait photograph: head and shoulders, a plain background, even light with a little rim light, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of "Falcon Two" (J-16 pilot (intercepted), People's Republic of China). A fighter pilot seen in the cockpit with the visor down and the oxygen mask on: the face stays hidden; we only know the callsign. A little rim light in the faction colour #E8352E. An invented person: not the likeness of any real individual.
+Dossier portrait in painted realism with documentary restraint: head and shoulders, a plain background, soft key light from the upper left, a subtle rim light, film grain, no glamour, as clipped into an intelligence file. Head and shoulders in a square frame, the face slightly above the middle (the game prints it as a square print). A dossier portrait of "Falcon Two" (J-16 pilot (intercepted), People's Republic of China). A fighter pilot seen in the cockpit with the visor down and the oxygen mask on: the face stays hidden; we only know the callsign. A subtle rim light in the faction colour #E8352E. An invented person: not the likeness of any real individual.
 ```
 
 </details>

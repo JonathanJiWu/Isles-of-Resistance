@@ -4,6 +4,13 @@ What changed in each release of Isles of Resistance. The [release pages](https:/
 
 ## Unreleased
 
+### The look
+- A new look, the Command Table: a serious board war game laid out on a command table. The map is a relief board printed in muted inks, with shelves and soundings in the sea, raised hills and mountains, and map symbols for forests, towns and landmarks. Sites are laminated counters, and units, aircraft and ships are tokens, each printed with one glyph for its kind; the build keys, panels and threat list use the same glyphs. Health shows as pips, a site's state as a small chit, and a destroyed site flips to its grey back.
+- The fighting is drawn as projected light over the board: your shots and trails in the spectrum of a silicon wafer, the enemy's in red. Weather is laid over the board as printed acetate, and the fog of war as smoked glass.
+- The interface is a console of machined metal modules, keycaps, readouts and lamps. Story pages and the Intel Archive are printed paper, briefings and directives carry a letterhead naming the sender, and a printed player aid explains every piece (shown on Recruit and in the first mission, and on the AID key).
+- The title screen shows a silicon wafer setting over the strait at dusk. The game's icon and the installer's artwork use the wafer too.
+- Your own art now means reference pictures: a photograph of the selected site, a recognition drawing on the card of an inspected aircraft or ship, glyphs for the pieces, portraits, the title picture and mission pictures (142 slots; see the [art guide](docs/ART_GUIDE.md)). Terrain tiles, the sea texture, ground marks, effect strips, the logo and pictures of sites, aircraft and ships drawn on the map are no longer used, so art made for them needs remaking: a structure picture is now a photograph shown in a panel, and an aircraft or ship picture a drawing on a card.
+
 ### Engine
 - The game now runs on Godot 4.8. The 4.4 series it was built on is no longer maintained, so engine fixes now reach the game again. The Windows packages are 1 to 4 MB larger.
 - Godot 4.8's own Alt + Enter fullscreen shortcut is switched off, so it can't toggle twice alongside the game's (which also handles F11 and remembers the choice).

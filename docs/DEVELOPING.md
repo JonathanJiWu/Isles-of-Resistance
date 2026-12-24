@@ -128,16 +128,16 @@ $ godot --headless --path . --export-release "Linux" builds/IslesOfResistance.x8
 The Web export is a static site that any static host can serve, such as AWS S3 + CloudFront.
 
 ## Art
-Everything on screen is drawn in code, and any picture can be replaced by an image file, one slot at a time: put `structures/radar.png` into an art folder (on Windows `%APPDATA%\Isles of Resistance\art\`) and press <kbd>F6</kbd> in the game. Whatever has no file keeps its procedural drawing.
+Everything on screen is drawn in code. Image files add reference pictures, one slot at a time: put `structures/radar.png` (the radar station's photograph) into an art folder (on Windows `%APPDATA%\Isles of Resistance\art\`) and press <kbd>F6</kbd> in the game. Whatever has no file keeps what the game draws: the counter, the glyph, the emblem.
 
-- **[docs/ART_GUIDE.md](ART_GUIDE.md)** sets out the requirements (scale, camera, light, palette, naming, content rules, what the game draws on top) and the workflow, including image generators, a review checklist and a production plan.
-- **[docs/art/SLOTS.md](art/SLOTS.md)** lists all 158 slots with their file names, sizes, anchors, briefs and ready-made prompts; **[docs/art/slots.csv](art/slots.csv)** is the same as a production tracker.
-- **The art kit** renders a template and a reference image for every slot, checks deliveries and shows new art next to the old. Every CI run also uploads the rendered kit as the `art-kit` artifact.
+- **[docs/ART_GUIDE.md](ART_GUIDE.md)** sets out the look and the requirements (what the game draws itself, light, materials, palette, content rules, each kind of picture, naming) and the workflow, including image generators, a review checklist and a production plan.
+- **[docs/art/SLOTS.md](art/SLOTS.md)** lists all 142 slots with their file names, sizes, where each shows, briefs and ready-made prompts; **[docs/art/slots.csv](art/slots.csv)** is the same as a production tracker.
+- **The art kit** renders a template and a reference image for every slot, checks deliveries and shows the game with and without new pictures. Every CI run also uploads the rendered kit as the `art-kit` artifact.
 
 ```sh
 $ godot --path . -s tools/art_kit.gd -- --render                   # templates, references, contact sheets (needs a display)
 $ godot --headless --path . -s tools/art_kit.gd -- --check=<folder>  # check a delivery
-$ godot --path . -s tools/art_kit.gd -- --compare=<folder>         # procedural and new art side by side
+$ godot --path . -s tools/art_kit.gd -- --compare=<folder>         # the game without and with the new pictures
 ```
 
 ## Project structure
@@ -149,17 +149,18 @@ Scripts/
                     Campaign (the story engine: acts, directives, standings, broadcasts, endings),
                     Missions + MissionRules (the Defend Taiwan campaign), TaiwanMap, RealNames,
                     SafeFile (crash-safe, size-capped file I/O), SaveData (save format and checks)
-  view/             MapView, FogView, entity nodes, Installations (the structures' drawings), Effects
-                    (particles/projectiles), weather, shipping and battle-scar layers, CameraRig,
-                    CanvasBatcher (batched static drawing), Icons (vector art),
-                    Art + ArtSlots (plug-in image files that replace the vector art, slot by slot)
+  view/             MapView (the relief board), FogView, Pieces and Glyphs (counters, tokens and
+                    their glyphs), entity nodes, Effects (projected light), weather and shipping
+                    layers, CameraRig, CanvasBatcher (batched static drawing), Icons (interface
+                    glyphs and emblems), Art + ArtSlots (plug-in reference pictures, slot by slot)
   ui/               HUD, research tree, directives, cyber ops, intel archive, campaign, briefing and
                     debrief panels, the prologue and epilogue pages, Field Training, settings, pause
-                    and game-over panels, modals, MainMenu, theme
+                    and game-over panels, modals, MainMenu and its WaferScene, the recognition card,
+                    the player aid, the threat scope, theme and ConsoleStyle (the console's materials)
   autoload/         Settings, Audio (sound effects & music playback), MusicSynth (procedural composer),
                     Session (saves, high scores, campaign progress, stories read), Transition
   Game.gd           scene controller: input modes and battle playback
-Shaders/            animated ocean
+Shaders/            the printed sea
 docs/CAMPAIGN.md    the Defend Taiwan campaign: design, learning curve, the people at home, sources,
                     boundaries
 docs/WORLD.md       Skirmish world bible: setting, factions, characters, tone rules
@@ -168,7 +169,7 @@ docs/ROSTER_AUDIT.md the game's forces checked against that research, and what c
 docs/ART_GUIDE.md   art requirements and workflow; docs/art/ has every slot's spec and prompts
 Assets/art/         shipped plug-in art (empty until art is approved)
 tools/art_kit.gd    art kit: templates, references, checker, comparison sheets, slot docs
-Assets/fonts/       Chakra Petch (SIL Open Font License)
+Assets/fonts/       Barlow, Barlow Condensed, Chakra Petch, Noto Sans Symbols 2 (SIL Open Font License)
 tests/              headless tests, test bot, rendered playtest and art test, screenshot automation,
                     run_checked.sh (fails a run on script errors), windows_smoke.ps1 (Windows install test)
 installer/          Windows packaging: build script, NSIS installer, executable check, release notes

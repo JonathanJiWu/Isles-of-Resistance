@@ -13,10 +13,10 @@ extends RefCounted
 
 ## The view each category is made in. Prompts and the guide build on these.
 const VIEWS := {
-	"photo": "A documentary photograph of the site, as a reconnaissance or press photographer would take it: eye level or a low oblique from a few hundred metres off, natural light at dusk or night with the site's own lights on, real materials and weather, no people posing. 16:9, the whole site in frame.",
-	"card": "A technical recognition drawing, grey on cream: a clean side or plan view in fine grey line and flat grey tone on a cream (#EFE8D6) ground, like a page of an aircraft or ship recognition manual. One view, centred, the subject alone; the edges of the canvas left clear.",
+	"photo": "A documentary photograph of the site in its landscape, as a reconnaissance or press photographer would take it: eye level or a low oblique from a few hundred metres off, in daylight or at dusk, real materials and weather, no people posing, wordless. 16:9, the whole site in frame.",
+	"card": "A technical recognition drawing, grey on cream: a clean side or plan view in fine grey line and flat grey tone on a plain cream ground, like a page of an aircraft or ship recognition manual. One view, centred, the subject alone, the edges of the canvas left clear; delivered on transparent, as the card prints its own cream.",
 	"glyph": "A flat glyph in one colour, white on transparent: bold simple shapes with strokes about 2 units wide in a 24-unit box, centred on the square canvas and readable at 16 pixels. The game prints it in the piece's ink.",
-	"portrait": "A dossier portrait: a head-and-shoulders photograph on a square canvas, plain background, even light with a little rim light, as clipped into an intelligence file. The game prints it as a square print with a thin border.",
+	"portrait": "A dossier portrait in painted realism with documentary restraint: head and shoulders on a square canvas, a plain background, soft key light from the upper left (north-west), a subtle rim light in the speaker's faction colour, film grain, no glamour, as clipped into an intelligence file. The game prints it as a square print with a thin border.",
 	"keyart": "An illustration at the stated aspect ratio; the game crops to fit.",
 }
 
@@ -62,7 +62,7 @@ const STRUCTURES := [
 		"real": "A Taiwanese old street: an ornate temple roof with dragon ridge decorations, arcaded shophouses (ting-a-kha) and red lanterns. Generic, no identifiable temple."},
 	{"id": "city_port", "shown": "In the selected-site panel for the coastal cities in this style (a city's style is fixed by its name); without it they show the any-style city photograph.", "name": "City: port town", "brief": "A port town from the water: concrete quays with two container cranes and stacked containers, warehouses and a few towers inland, harbour lights on the water.",
 		"real": "A Taiwanese port city waterfront: gantry cranes, container stacks without company names, fishing boats in a basin."},
-	{"id": "foundry", "shown": "In the selected-site panel for the foundry city; without it, the city photograph.", "name": "Chip foundry", "brief": "A semiconductor fab campus at night: long windowless white cleanroom buildings with rows of rooftop air handlers and exhaust stacks, a glass office block, chillers and a gas yard, a soft magenta ({pink}) glow from the windows of the office. Precious and quiet. In Skirmish this is TLW Fab 18 (Tessera Lithographic Works).",
+	{"id": "foundry", "shown": "In the selected-site panel for the foundry city; without it, the city photograph.", "name": "Chip foundry", "brief": "A semiconductor fab campus at dusk: long windowless white cleanroom buildings with rows of rooftop air handlers and exhaust stacks, a glass office block, chillers and a gas yard, a soft magenta ({pink}) glow from the windows of the office. Precious and quiet. In Skirmish this is TLW Fab 18 (Tessera Lithographic Works).",
 		"real": "Hsinchu Science Park: a generic fab campus. No company names or logos."},
 	{"id": "power", "brief": "A gas-fired power station on the coast at dusk: a turbine hall, two tall stacks with red aviation lights, two white LNG storage tanks and a jetty reaching into the water, amber security lights.",
 		"real": "West Coast LNG Power Station: a generic combined-cycle gas plant with an LNG receiving terminal."},
@@ -288,7 +288,7 @@ const PORTRAIT_LOOKS := {
 	"tamsin": "Coast guard commander in a navy foul-weather jacket with the collar up, hair tied back, sea spray, a steady gaze.",
 	"solenne": "President in her early fifties, a former process engineer: a practical short haircut, reading glasses pushed up, a plain dark suit with a small lantern pin. Composed, under strain.",
 	"haldane": "Chip-company chief executive in her late fifties: a silver bob, a sharp charcoal jacket, a small wafer-shaped gold pin. Confident and guarded.",
-	"mara": "Night-shift process engineer in a white cleanroom suit with the hood down, safety glasses pushed up, a tired half-smile in magenta cleanroom light.",
+	"mara": "Night-shift process engineer in a white cleanroom suit with the hood down, safety glasses pushed up, a tired half-smile, magenta cleanroom light in the background.",
 	"sol": "Fishmonger and pirate-radio host in their sixties: a round, laughing face, an apron over a floral shirt, big headphones and a microphone, market lights behind.",
 	"kai": "Young protest organizer: messy hair, a hoodie with a paper-lantern pin, determined.",
 	"marrane": "Veteran politician in their sixties, heavy-set, in a three-piece suit, wearing a measured half-smile.",
@@ -310,9 +310,9 @@ const PORTRAIT_LOOKS := {
 	"nsc": "Senior national-security official in their late fifties: a dark suit and tired eyes in a government office at night.",
 	"mayor": "Deputy mayor in their early fifties wearing an emergency-management vest over a jacket, in a crisis room. Determined.",
 	"grid": "Power-grid dispatcher in their early forties at a control console in front of a wall-sized grid display, short sleeves, a mug of tea.",
-	"radio": "Overnight community-radio host in their sixties: a cardigan, headphones, a studio microphone, warm late-night studio light.",
+	"radio": "Overnight community-radio host in their sixties: a cardigan, headphones, a studio microphone, the warm lamps of a late-night studio behind.",
 	"fisher": "Fishing-boat captain in their fifties: sun-darkened skin, a cap and a rain jacket, wheelhouse lights.",
-	"engineer": "Chip process engineer in their early thirties: a cleanroom suit with the hood down, safety glasses, magenta light.",
+	"engineer": "Chip process engineer in their early thirties: a cleanroom suit with the hood down, safety glasses, magenta cleanroom light in the background.",
 	"liaison": "US liaison officer in their late thirties: an operational camouflage uniform without unit patches, a headset, focused.",
 	"jsdf": "Japanese naval liaison officer in their forties in a working uniform without unit insignia, measured.",
 	"plapilot": "A fighter pilot seen in the cockpit with the visor down and the oxygen mask on: the face stays hidden; we only know the callsign.",
@@ -320,13 +320,13 @@ const PORTRAIT_LOOKS := {
 	"deckhand": "Indonesian fishing-boat deckhand in his thirties: a faded rain jacket and a knit cap, rope-worn hands, green deck-lamp light on the water behind.",
 	"shopkeeper": "Breakfast-shop owner in her early forties: an apron over a sweater, sleeves pushed up, flour on her forearms, steam from a griddle behind. Calm and guarded.",
 	"caregiver": "Indonesian live-in caregiver in her thirties: a headscarf and a cardigan, house keys on a lanyard, a small oxygen battery pack in one hand, warm stairwell light.",
-	"student": "High-school student of sixteen in a plain track jacket with no crest, sitting on a hallway floor at night, her face lit by the phone in her hand.",
+	"student": "High-school student of sixteen in a plain track jacket with no crest, sitting on a hallway floor at night, her phone in her hand.",
 }
 
 
 static func _portrait_brief(id: String, p: Dictionary, f: Dictionary) -> String:
 	var col: Color = f.get("color", Defs.PLAYER_COLOR)
-	return "A dossier portrait of %s (%s, %s). %s A little rim light in the faction colour #%s." % [p["name"], p["title"], f.get("name", ""),
+	return "A dossier portrait of %s (%s, %s). %s A subtle rim light in the faction colour #%s." % [p["name"], p["title"], f.get("name", ""),
 		PORTRAIT_LOOKS.get(id, ""), col.to_html(false).to_upper()]
 
 

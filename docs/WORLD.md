@@ -55,7 +55,7 @@ Three days after the Saltmere Ferry Incident, the Steering Council declared the 
 Every faction has legitimate interests, real grievances, internal disagreements and contradictions it would rather not discuss.
 
 ### The Republic of Tessera
-**Symbol:** a lantern over a mosaic tile. **Colors:** teal and gold. **Motto:** *"Every tile its own light."*
+**Symbol:** a lantern over a mosaic tile. **Colors:** cobalt and gold. **Motto:** *"Every tile its own light."*
 
 *Wants:* to keep governing itself, keep its economy and keep its people alive, without becoming either superpower's forward base.
 

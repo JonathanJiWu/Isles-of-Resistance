@@ -143,7 +143,7 @@ Every control is listed in the [game guide](docs/GAME_GUIDE.md#controls).
 
 ## Use your own art
 
-Every picture in the game is drawn by the game itself, and any of them can be swapped for your own. Put image files in `%APPDATA%\Isles of Resistance\art` and press <kbd>F6</kbd> in the game. The [art guide](docs/ART_GUIDE.md) lists every picture with its size and what it should show.
+The game draws everything itself, and you can add your own pictures: photographs of your sites, recognition drawings of the aircraft and ships, portraits of the people who call in, glyphs for the pieces, and pictures for the title and the missions. Put image files in `%APPDATA%\Isles of Resistance\art` and press <kbd>F6</kbd> in the game. The [art guide](docs/ART_GUIDE.md) lists every picture with its size and what it should show.
 
 ## More
 

@@ -1,11 +1,43 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
-  <rect x="4" y="4" width="120" height="120" rx="24" fill="#0b1b2c"/>
-  <polygon points="64,14 107,39 107,89 64,114 21,89 21,39" fill="#123c63" stroke="#4fd1c5" stroke-width="5" stroke-linejoin="round"/>
-  <path d="M38 80 C40 66 52 60 60 62 C66 52 82 54 86 64 C96 66 98 78 90 84 C76 90 50 90 38 80 Z" fill="#7aa35a"/>
-  <path d="M60 70 L68 56 L76 70 Z" fill="#8b8580"/>
-  <path d="M66 59.5 L68 56 L70 59.5 Z" fill="#f2f4f7"/>
-  <circle cx="52" cy="76" r="4" fill="#ffd166"/>
-  <path d="M84 30 L92 38 L80 40 Z" fill="#ff5a5f"/>
-  <path d="M97 22 L74 45" stroke="#ff5a5f" stroke-width="4" stroke-linecap="round"/>
-  <path d="M47 66 Q60 40 84 34" stroke="#ffffff" stroke-width="2.5" fill="none" stroke-dasharray="4 3" stroke-linecap="round"/>
+  <!-- The wafer emblem on night navy: a thin-film disc with its die grid, a prismatic rim and the
+       notch at its crown. Colours from Scripts/core/Palette.gd (NIGHT_NAVY, WAFER_FILM, RAMP). -->
+  <defs>
+    <linearGradient id="film" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#6F7F80"/>
+      <stop offset="0.11" stop-color="#5F8A96"/>
+      <stop offset="0.22" stop-color="#5E89A6"/>
+      <stop offset="0.33" stop-color="#6383AE"/>
+      <stop offset="0.44" stop-color="#7178AA"/>
+      <stop offset="0.56" stop-color="#7E6E95"/>
+      <stop offset="0.67" stop-color="#82718A"/>
+      <stop offset="0.78" stop-color="#807C86"/>
+      <stop offset="0.89" stop-color="#637F87"/>
+      <stop offset="1" stop-color="#4F7D8D"/>
+    </linearGradient>
+    <linearGradient id="ramp" x1="0.15" y1="0.1" x2="0.85" y2="0.9">
+      <stop offset="0" stop-color="#E23A3A"/>
+      <stop offset="0.2" stop-color="#F08A2B"/>
+      <stop offset="0.4" stop-color="#F5D44A"/>
+      <stop offset="0.6" stop-color="#4FCB8E"/>
+      <stop offset="0.8" stop-color="#38B6E0"/>
+      <stop offset="1" stop-color="#6A5CE6"/>
+    </linearGradient>
+    <radialGradient id="shine" cx="0.34" cy="0.28" r="0.55">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.38"/>
+      <stop offset="0.6" stop-color="#FFFFFF" stop-opacity="0.04"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="disc">
+      <circle cx="64" cy="66" r="44"/>
+    </clipPath>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="24" fill="#0B1430"/>
+  <circle cx="64" cy="66" r="44" fill="url(#film)"/>
+  <g clip-path="url(#disc)" stroke="#FFFFFF" stroke-opacity="0.26" stroke-width="1.3">
+    <path d="M27 18V114M38 18V114M49 18V114M60 18V114M71 18V114M82 18V114M93 18V114M104 18V114"/>
+    <path d="M16 31H112M16 42H112M16 53H112M16 64H112M16 75H112M16 86H112M16 97H112M16 108H112"/>
+  </g>
+  <circle cx="64" cy="66" r="44" fill="url(#shine)"/>
+  <circle cx="64" cy="66" r="43" fill="none" stroke="url(#ramp)" stroke-width="5"/>
+  <circle cx="64" cy="21.5" r="5.5" fill="#0B1430"/>
 </svg>

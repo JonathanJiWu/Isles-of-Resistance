@@ -7,24 +7,28 @@ Godot renders icon.svg at every icon size (so small sizes stay crisp), then
 Pillow assembles icon.ico and draws the NSIS welcome and header bitmaps.
 The outputs are committed, so this only needs to run when the art changes.
 """
-import math
 import os
+import random
 import subprocess
 import sys
 import tempfile
 
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
-FONT = os.path.join(ROOT, "Assets", "fonts", "ChakraPetch-Bold.ttf")
-FONT_SEMI = os.path.join(ROOT, "Assets", "fonts", "ChakraPetch-SemiBold.ttf")
+FONT = os.path.join(ROOT, "Assets", "fonts", "BarlowCondensed-Bold.ttf")
+FONT_SEMI = os.path.join(ROOT, "Assets", "fonts", "BarlowCondensed-SemiBold.ttf")
+FONT_BODY = os.path.join(ROOT, "Assets", "fonts", "Barlow-Regular.ttf")
 ICON_SIZES = [16, 20, 24, 32, 40, 48, 64, 96, 128, 256]
 
-NAVY_TOP = (5, 12, 24)
-NAVY_BOTTOM = (11, 27, 44)
-CYAN = (79, 209, 197)
-PINK = (255, 143, 199)
+# From Scripts/core/Palette.gd: NIGHT_NAVY, DUSK_TOP, POSTER_WHITE, MEDAL_GOLD, TEXT_DIM and RAMP.
+NAVY = (11, 20, 48)
+NAVY_DEEP = (6, 11, 34)
+WHITE = (244, 238, 220)
+GOLD = (245, 200, 76)
+DIM = (184, 192, 210)
+RAMP = [(226, 58, 58), (240, 138, 43), (245, 212, 74), (79, 203, 142), (56, 182, 224), (106, 92, 230)]
 
 RENDER_SCRIPT = """extends SceneTree
 func _init() -> void:
@@ -50,80 +54,54 @@ def render_icons(godot, out_dir, sizes):
 
 
 def background(w, h):
+    """Night navy, a shade deeper at the foot, with a fine print grain."""
     img = Image.new("RGBA", (w, h))
     px = img.load()
+    rng = random.Random(7)
     for y in range(h):
         t = y / max(1, h - 1)
-        c = tuple(int(NAVY_TOP[i] + (NAVY_BOTTOM[i] - NAVY_TOP[i]) * t) for i in range(3))
+        base = [NAVY[i] + (NAVY_DEEP[i] - NAVY[i]) * t for i in range(3)]
         for x in range(w):
-            px[x, y] = c + (255,)
-    # faint hex grid
-    grid = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    d = ImageDraw.Draw(grid)
-    r = 14.0
-    dx, dy = math.sqrt(3) * r, 1.5 * r
-    for row in range(-1, int(h / dy) + 2):
-        for col in range(-1, int(w / dx) + 2):
-            cx = col * dx + (dx / 2 if row % 2 else 0)
-            cy = row * dy
-            pts = [(cx + r * math.cos(math.radians(60 * k + 30)),
-                    cy + r * math.sin(math.radians(60 * k + 30))) for k in range(7)]
-            d.line(pts, fill=CYAN + (22,), width=1)
-    return Image.alpha_composite(img, grid)
+            g = rng.uniform(-2.5, 2.5)
+            px[x, y] = tuple(int(max(0, min(255, c + g))) for c in base) + (255,)
+    return img
 
 
-def glow_text(img, xy, text, font, fill, glow, anchor="mm", spacing=0):
-    layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    d = ImageDraw.Draw(layer)
-    if spacing:
-        draw_spaced(d, xy, text, font, glow + (200,), spacing)
-    else:
-        d.text(xy, text, font=font, fill=glow + (200,), anchor=anchor)
-    img.alpha_composite(layer.filter(ImageFilter.GaussianBlur(3)))
-    d = ImageDraw.Draw(img)
-    if spacing:
-        draw_spaced(d, xy, text, font, fill, spacing)
-    else:
-        d.text(xy, text, font=font, fill=fill, anchor=anchor)
-
-
-def draw_spaced(d, xy, text, font, fill, spacing):
+def spaced(d, xy, text, font, fill, spacing, anchor="m"):
+    """Letterspaced text centred on xy (anchor "m") or starting at it (anchor "l")."""
     widths = [font.getlength(ch) for ch in text]
     total = sum(widths) + spacing * (len(text) - 1)
-    x = xy[0] - total / 2
+    x = xy[0] - total / 2 if anchor == "m" else xy[0]
     for ch, w in zip(text, widths):
         d.text((x, xy[1]), ch, font=font, fill=fill, anchor="lm")
         x += w + spacing
 
 
-def neon_line(img, y, x0, x1):
-    layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    d = ImageDraw.Draw(layer)
-    mid = (x0 + x1) / 2
-    d.line([(x0, y), (mid, y)], fill=CYAN + (255,), width=2)
-    d.line([(mid, y), (x1, y)], fill=PINK + (255,), width=2)
-    img.alpha_composite(layer.filter(ImageFilter.GaussianBlur(2.5)))
-    img.alpha_composite(layer)
+def ramp_rule(img, y, x0, x1, height=2):
+    """The prismatic ramp as a thin rule, always seen whole."""
+    d = ImageDraw.Draw(img)
+    n = len(RAMP)
+    for x in range(int(x0), int(x1)):
+        t = (x - x0) / max(1, x1 - x0 - 1) * (n - 1)
+        i = min(n - 2, int(t))
+        f = t - i
+        c = tuple(int(RAMP[i][k] + (RAMP[i + 1][k] - RAMP[i][k]) * f) for k in range(3))
+        d.line([(x, y), (x, y + height - 1)], fill=c + (255,))
 
 
 def welcome(icons):
     w, h = 164, 314
     img = background(w, h)
-    halo = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    ImageDraw.Draw(halo).ellipse((22, 22, 142, 142), fill=CYAN + (60,))
-    img.alpha_composite(halo.filter(ImageFilter.GaussianBlur(18)))
     icon = icons[96]
-    img.alpha_composite(icon, ((w - icon.width) // 2, 34))
-    title = ImageFont.truetype(FONT, 21)
-    glow_text(img, (w / 2, 160), "ISLES OF", title, (240, 246, 252, 255), CYAN)
-    glow_text(img, (w / 2, 184), "RESISTANCE", title, (240, 246, 252, 255), CYAN)
-    neon_line(img, 204, 26, w - 26)
-    kicker = ImageFont.truetype(FONT_SEMI, 9)
-    glow_text(img, (w / 2, 220), "THE LANTERN STRAIT", kicker, PINK + (255,), PINK, spacing=1.5)
-    small = ImageFont.truetype(FONT_SEMI, 9)
+    img.alpha_composite(icon, ((w - icon.width) // 2, 30))
     d = ImageDraw.Draw(img)
+    spaced(d, (w / 2, 152), "ISLES OF", ImageFont.truetype(FONT_SEMI, 13), WHITE + (255,), 4)
+    spaced(d, (w / 2, 176), "RESISTANCE", ImageFont.truetype(FONT, 27), WHITE + (255,), 1)
+    ramp_rule(img, 196, 30, w - 30)
+    spaced(d, (w / 2, 212), "THE LANTERN STRAIT", ImageFont.truetype(FONT_SEMI, 9), GOLD + (255,), 2)
+    body = ImageFont.truetype(FONT_BODY, 10)
     for i, line in enumerate(["A turn-based", "air defense campaign"]):
-        d.text((w / 2, 268 + i * 12), line, font=small, fill=(150, 175, 200, 255), anchor="mm")
+        d.text((w / 2, 266 + i * 13), line, font=body, fill=DIM + (255,), anchor="mm")
     return img.convert("RGB")
 
 
@@ -132,9 +110,10 @@ def header(icons):
     img = background(w, h)
     icon = icons[40]
     img.alpha_composite(icon, (8, (h - icon.height) // 2))
-    f = ImageFont.truetype(FONT, 13)
-    glow_text(img, (54, 22), "ISLES OF", f, (240, 246, 252, 255), CYAN, anchor="lm")
-    glow_text(img, (54, 37), "RESISTANCE", f, (240, 246, 252, 255), CYAN, anchor="lm")
+    d = ImageDraw.Draw(img)
+    spaced(d, (56, 20), "ISLES OF", ImageFont.truetype(FONT_SEMI, 10), WHITE + (255,), 3, anchor="l")
+    spaced(d, (56, 36), "RESISTANCE", ImageFont.truetype(FONT, 17), WHITE + (255,), 0.5, anchor="l")
+    ramp_rule(img, 48, 56, 140, 1)
     return img.convert("RGB")
 
 

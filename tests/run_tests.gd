@@ -47,6 +47,7 @@ func _init() -> void:
 	test_reference_pictures()
 	test_title()
 	test_documents()
+	test_guides()
 	test_full_campaigns()
 	if OS.get_cmdline_user_args().has("--balance"):
 		balance_report()
@@ -1172,10 +1173,24 @@ func test_art_framework() -> void:
 		var text := want.get_slice(":", 1)
 		var hit := res.any(func(r): return r[0] == level and String(r[1]).contains(text))
 		check(hit, "the checker reports \"%s\" for %s (%s)" % [text, key, res])
+	# "tint": false shows an interface glyph or emblem in its own colours; a piece's glyph is always
+	# printed in its ink, so it must still be one colour.
+	DirAccess.make_dir_recursive_absolute(chk.path_join("icons/structures"))
+	DirAccess.make_dir_recursive_absolute(chk.path_join("icons/emblems"))
+	two.save_png(chk.path_join("icons/structures/radar.png"))
+	two.save_png(chk.path_join("icons/emblems/plum.png"))
+	var own := {"icons/structures/radar": {"tint": false}, "icons/emblems/plum": {"tint": false}}
+	var piece_res: Array = Kit.check_file(chk.path_join("icons/structures/radar.png"), "icons/structures/radar.png", own)
+	check(piece_res.any(func(r): return r[0] == "warn" and String(r[1]).contains("one colour")), "a piece's glyph must be one colour even with \"tint\": false (%s)" % [piece_res])
+	var emblem_res: Array = Kit.check_file(chk.path_join("icons/emblems/plum.png"), "icons/emblems/plum.png", own)
+	check(emblem_res.is_empty(), "an emblem with \"tint\": false may keep its own colours (%s)" % [emblem_res])
 	_art_json(chk, {"icons/glyphs/supplies": {"tint": "yes", "sparkle": true}, "structures/nothing": {}})
 	var meta := {}
 	var mres: Array = Kit.check_meta(chk, meta)
 	check(mres.size() == 3 and meta.has("icons/glyphs/supplies"), "the checker reads art.json and flags unknown slots, options and wrong types (%s)" % [mres])
+	_art_json(chk, {"icons/structures/radar": {"tint": false}, "icons/emblems/plum": {"tint": false}})
+	mres = Kit.check_meta(chk, {})
+	check(mres.size() == 1 and String(mres[0][1]).contains("piece"), "the checker says \"tint\" does nothing for a piece's glyph (%s)" % [mres])
 	_rm_tree(chk)
 	_rm_tree(dir)
 	_rm_tree(dir2)
@@ -2421,6 +2436,31 @@ func test_documents() -> void:
 		var tag := Palette.bb(Palette.NAMED[k], "x", true)
 		var col := Color("#" + tag.get_slice("#", 1).substr(0, 6))
 		check(Palette.contrast(col, Palette.PAPER_FOOT) >= 4.5, "%s text reads on paper (%.2f)" % [k, Palette.contrast(col, Palette.PAPER_FOOT)])
+
+
+## The guides and the icons outside the game follow the Command Table: the art guide gives the
+## palette's role colours (and none of the old poster colours), the world bible gives Tessera's
+## colours as cobalt and gold, and the game's icon is the wafer on night navy.
+func test_guides() -> void:
+	section("guides and icons")
+	var guide := FileAccess.get_file_as_string("res://docs/ART_GUIDE.md").to_upper()
+	var hx := Palette.hexes()
+	var missing: Array = []
+	for k in ["cobalt", "red", "gold", "pink", "amber", "teal", "silver", "white", "navy"]:
+		if not guide.contains(String(hx[k])):
+			missing.append("%s %s" % [k, hx[k]])
+	check(guide != "" and missing.is_empty(), "the art guide gives the palette's role colours %s" % [missing])
+	check(not guide.contains("#FF595E") and not guide.contains("#FFD166"), "the art guide names none of the old poster colours")
+	var world := FileAccess.get_file_as_string("res://docs/WORLD.md")
+	var at := world.find("### The Republic of Tessera")
+	check(at >= 0 and world.substr(at, 300).contains("**Colors:** cobalt and gold"), "the world bible gives Tessera's colours as cobalt and gold")
+	var icon := FileAccess.get_file_as_string("res://icon.svg").to_upper()
+	check(icon.contains(String(hx["navy"])), "the game's icon stands on night navy")
+	var old: Array = []
+	for c in ["#4FD1C4", "#4FD1C5", "#FFD166", "#FF5A5F", "#0B1B2C", "#123C63"]:
+		if icon.contains(c):
+			old.append(c)
+	check(icon != "" and old.is_empty(), "the game's icon has left the old teal, yellow and red behind %s" % [old])
 
 
 ## Every .gd file under `dir`, recursively.
