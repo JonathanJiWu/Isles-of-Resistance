@@ -57,6 +57,19 @@ const INKS := {
 	"mountain": Color("#797B73"), "town": Color("#596161"), "mainland": Color("#5E5A50"),
 }
 
+# --- The title: the wafer at dusk ---
+const DUSK_TOP := Color("#060B22")       # the sky at the top of the screen
+const DUSK_GLOW := Color("#DDA07A")      # ...and at the horizon
+## The dusk sky from the top of the screen down to the horizon: [fraction of the way down, colour].
+const DUSK_SKY := [[0.0, DUSK_TOP], [0.3, Color("#0D1539")], [0.52, Color("#171E4A")], [0.66, Color("#252855")],
+	[0.76, Color("#3D355E")], [0.85, Color("#584266")], [0.92, Color("#8C616A")], [0.97, Color("#B98172")], [1.0, DUSK_GLOW]]
+const DUSK_SEA := [Color("#1A1E4D"), Color("#050A1E")]   # the still sea at the horizon and at the foot of the screen
+const DUSK_LAND := Color("#070D1D")                      # the island's silhouette
+## The wafer's thin film, in bands from its left edge to its right: teal, steel blue, blue, violet,
+## mauve, grey and teal again.
+const WAFER_FILM := [Color("#6F7F80"), Color("#5F8A96"), Color("#5E89A6"), Color("#6383AE"), Color("#7178AA"),
+	Color("#7E6E95"), Color("#82718A"), Color("#807C86"), Color("#637F87"), Color("#4F7D8D")]
+
 # --- The pieces: a printed face on a laminated tile ---
 const COBALT_TILE := Color("#2450E6")    # the player's tiles: deep enough for a white glyph
 ## Each material's face and the ink printed on it. The hostile face is signal red deepened so a white

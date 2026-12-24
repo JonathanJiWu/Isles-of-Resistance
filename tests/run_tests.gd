@@ -45,6 +45,7 @@ func _init() -> void:
 	test_sheets()
 	test_theme_contrast()
 	test_reference_pictures()
+	test_title()
 	test_full_campaigns()
 	if OS.get_cmdline_user_args().has("--balance"):
 		balance_report()
@@ -2406,6 +2407,21 @@ func test_reference_pictures() -> void:
 	card.draw_picture(cb, Rect2(0, 0, 160, 90))
 	check(card.picture == "" and cb.vertex_count() > 0 and cb._passthrough.is_empty(), "a card with no drawing shows the glyph")
 	card.free()
+
+
+## The title: the wafer at dusk, drawn in code where the approved concept put it; no logo image.
+func test_title() -> void:
+	section("title")
+	var c: Dictionary = load("res://Scripts/ui/WaferScene.gd").get_script_constant_map()
+	check(c.get("HORIZON", 0.0) == 0.648 and c.get("WAFER_C", Vector2.ZERO) == Vector2(0.703, 0.619) and c.get("WAFER_R", 0.0) == 0.294, "the wafer and the horizon sit where the concept put them")
+	var logo: Array = []
+	for path in _gd_sources("res://Scripts"):
+		if FileAccess.get_file_as_string(path).contains("\"ui/logo\""):
+			logo.append(path.get_file())
+	check(logo.is_empty(), "nothing looks for a logo image (%s)" % ", ".join(logo))
+	var b := CanvasBatcher.new()
+	WaferScene.paint(b, Vector2(1920, 1080))
+	check(b.vertex_count() > 500, "the wafer at dusk is drawn (%d vertices)" % b.vertex_count())
 
 
 ## Every .gd file under `dir`, recursively.

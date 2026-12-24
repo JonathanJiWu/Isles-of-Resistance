@@ -36,7 +36,6 @@ func _init() -> void:
 	change_scene_to_file("res://Scenes/Main.tscn")
 	await _wait(1.5)
 	_check(_find_texture(current_scene, Art.tex("ui/menu_background")), "the menu shows the background image")
-	_check(_find_texture(current_scene, Art.tex("ui/logo")), "the menu shows the logo")
 	await _shot("art_menu")
 
 	# A skirmish: the capital's counter, the printed board (supplied terrain tiles and sea texture

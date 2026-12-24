@@ -20,6 +20,7 @@ static var font_label: Font            # map labels and signs: narrow, so names 
 static var font_numbers: Font          # HUD numbers: Chakra Petch
 static var theme: Theme
 static var _heading_font: FontVariation
+static var _spaced := {}
 
 
 static func init() -> void:
@@ -221,6 +222,19 @@ static func count_time(skip: bool, speed: float) -> float:
 ## A speaker's line in their faction's colour, lightened just enough to read on a module.
 static func speaker_color(c: Color) -> Color:
 	return Palette.on_dark(c, ConsoleStyle.lightest("module"))
+
+
+## `font` with `spacing` pixels between its letters (cached).
+static func spaced(font: Font, spacing: int) -> Font:
+	if font == null:
+		return null
+	var key := "%s|%d" % [font.resource_path if font.resource_path != "" else str(font.get_instance_id()), spacing]
+	if not _spaced.has(key):
+		var v := FontVariation.new()
+		v.base_font = font
+		v.spacing_glyph = spacing
+		_spaced[key] = v
+	return _spaced[key]
 
 
 ## A heading: poster white, Barlow Condensed, letterspaced capitals.
