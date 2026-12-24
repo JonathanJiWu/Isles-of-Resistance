@@ -22,10 +22,6 @@ var _drawn_key := []   # what _draw last drew from; it draws again only when thi
 ## Small diamonds: drones, decoys, loitering munitions and missiles; everything else is large.
 const SMALL := ["drone", "decoy", "kitefang", "missile"]
 const HISTORY := 5
-## Half the wingspan in world units, where the art kit marks navigation lights on its templates.
-## Kept for the art kit until it is rewritten for the new art pipeline.
-const WINGSPAN := {"bomber": 15.0, "fighter": 9.0, "drone": 8.0, "stealth": 14.0, "gunship": 0.0, "missile": 0.0,
-	"decoy": 8.0, "kitefang": 0.0, "jammer": 9.5, "aew": 13.0}
 
 
 func setup(e: Dictionary) -> void:

@@ -1151,6 +1151,9 @@ func show_selection(h: Vector2i) -> void:
 		_info_box.add_child(UITheme.label("%s  ·  %s" % [tdef["name"], vis], 13, Palette.POSTER_WHITE, UITheme.font_semibold))
 	_info_text(Palette.bb(Palette.TEXT_DIM, tdef["desc"]))
 	if st.ruins.has(h) and s.is_empty():
+		var ruin := Art.site_photo("ruin")
+		if ruin != null:
+			_info_box.add_child(_print(ruin))
 		_info_text(Palette.bb(Palette.CRIMSON, "Ruins of a destroyed %s." % Defs.structure_name(st.ruins[h]).to_lower()))
 		if Defs.REBUILD.has(st.ruins[h]):
 			var rk: String = st.ruins[h]
@@ -1171,7 +1174,7 @@ func _show_structure(s: Dictionary) -> void:
 	var known: bool = st.ai.known.has(s["id"])
 	sub += ("  ·  " if sub != "" else "") + ("[spotted by enemy]" if known else "[unknown to enemy]")
 	_info_title(title, sub, _tray(s))
-	var photo := Art.site_photo(s["kind"])
+	var photo := Art.photo_for(s)
 	if photo != null:
 		_info_box.add_child(_print(photo))
 	_info_hp(s["hp"], s["max_hp"], Defs.GOOD)

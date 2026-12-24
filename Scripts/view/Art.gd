@@ -1,8 +1,9 @@
 class_name Art
 extends RefCounted
-## Plug-in artwork: image files that replace the game's procedural drawings, slot by slot.
-## Whatever has no image keeps its procedural drawing, so art can arrive one file at a time.
-## The slots (canvas, anchor, states) are in ArtSlots; the conventions are in docs/ART_GUIDE.md.
+## Plug-in artwork: the reference pictures the table takes from image files, slot by slot (site
+## photographs, recognition drawings, glyphs, portraits, the title's key art, mission pictures).
+## Whatever has no picture falls back (the counter, the glyph, the emblem), so art can arrive one
+## file at a time. The slots are in ArtSlots; the conventions are in docs/ART_GUIDE.md.
 ##
 ## Folders, searched in this order (the first file found wins):
 ##   1. --art-dir=<folder> on the command line (repeatable), then `extra_dirs` (tests, tools)
@@ -10,17 +11,13 @@ extends RefCounted
 ##   3. res://Assets/art (shipped with the game)
 ## During the campaign (Defs.real), each folder's real/ subfolder is searched before the folder
 ## itself, so the campaign can show an F-16V where Skirmish shows the fictional Kestrel.
-## A file is named after its slot plus optional suffixes: structures/harbor_f3_damaged.png.
+## A file is named after its slot: structures/harbor.png, aircraft/bomber.png.
 ## Each folder may hold an art.json with per-slot options (see the guide).
 
 const RES_DIR := "res://Assets/art"
 const USER_DIR := "user://art"
 const EXTS := ["png", "webp", "jpg", "jpeg"]
 const META_FILE := "art.json"
-## Terrain tiles are packed into one atlas at this size (4 pixels per unit) so the map stays a
-## single draw call.
-const TILE := Vector2i(256, 288)
-const TILE_PAD := 8
 ## Limits for images from outside the game, read from each file's header before it is decoded,
 ## so a broken or hostile file can't make the game run out of memory. An 8K screen picture fits.
 const MAX_SIDE := 8192
@@ -28,11 +25,9 @@ const MAX_PIXELS := 1 << 25            # 32 megapixels
 const MAX_FILE := 64 << 20             # 64 MiB
 const JPEG_HEAD := 4 << 20             # how far into a JPEG its frame header may be
 const PNG_SIGNATURE := [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]
-## Options art.json understands, with the JSON type each takes. Numbers are kept within a range;
-## an option of the wrong type is ignored (the art kit's --check reports it).
-const OPTIONS := {"fps": TYPE_FLOAT, "frames": TYPE_FLOAT, "duration": TYPE_FLOAT, "mirror": TYPE_BOOL, "tint": TYPE_BOOL,
-	"grade": TYPE_STRING, "decor": TYPE_BOOL, "signs": TYPE_BOOL, "smoke": TYPE_BOOL, "pulse": TYPE_FLOAT, "mix": TYPE_FLOAT}
-const RANGES := {"fps": [0.1, 120.0], "frames": [1.0, 256.0], "duration": [0.05, 10.0], "pulse": [0.1, 20.0], "mix": [0.0, 1.0]}
+## Options art.json understands, with the JSON type each takes. An option of the wrong type is
+## ignored (the art kit's --check reports it).
+const OPTIONS := {"tint": TYPE_BOOL}
 
 static var enabled := true
 static var extra_dirs: Array = []
@@ -45,12 +40,8 @@ static var _scanned := false
 static var _roots: Array = []          # [{"dir": String, "files": {key: path}}], highest priority first
 static var _resolved := {}             # "<mode>|key" -> path ("" when missing)
 static var _tex := {}                  # path -> Texture2D (null when it failed to load)
-static var _img := {}                  # path -> Image
 static var _meta := {}                 # key -> options from art.json files
 static var _meta_cache := {}           # "<mode>|key" -> merged options
-static var _frames := {}               # path -> frame count
-static var _tops := {}                 # path -> top extent in world units
-static var _atlases := {}              # mode -> terrain atlas
 
 
 ## Forgets everything loaded, so files added or changed on disk are picked up.
@@ -59,12 +50,8 @@ static func rescan() -> void:
 	_roots.clear()
 	_resolved.clear()
 	_tex.clear()
-	_img.clear()
 	_meta.clear()
 	_meta_cache.clear()
-	_frames.clear()
-	_tops.clear()
-	_atlases.clear()
 	revision += 1
 
 
@@ -122,19 +109,13 @@ static func _ensure() -> void:
 				_meta[key] = cur
 
 
-## The options of one art.json entry the game can use: known names with the right type, numbers
-## kept within their range. Everything else is left out.
+## The options of one art.json entry the game can use: known names with the right type.
+## Everything else is left out.
 static func clean_options(entry: Dictionary) -> Dictionary:
 	var out := {}
 	for opt in entry:
-		var v = entry[opt]
-		if not OPTIONS.has(opt) or typeof(v) != OPTIONS[opt]:
-			continue
-		if RANGES.has(opt):
-			if is_nan(v) or is_inf(v):
-				continue
-			v = clampf(v, RANGES[opt][0], RANGES[opt][1])
-		out[opt] = v
+		if OPTIONS.has(opt) and typeof(entry[opt]) == OPTIONS[opt]:
+			out[opt] = entry[opt]
 	return out
 
 
@@ -299,30 +280,9 @@ static func _load(p: String) -> Texture2D:
 		img.decompress()
 	if img.get_format() != Image.FORMAT_RGBA8:
 		img.convert(Image.FORMAT_RGBA8)
-	_img[p] = img
 	var mip := img.duplicate() as Image
 	mip.generate_mipmaps()
 	return ImageTexture.create_from_image(mip)
-
-
-## The pixels of `key` (for measuring and packing), or null if unavailable.
-static func image(key: String) -> Image:
-	var p := path_of(key)
-	if p == "":
-		return null
-	var t := tex(key)
-	if _img.has(p):
-		return _img[p]
-	if t == null:
-		return null
-	var img := t.get_image()
-	if img != null and img.is_compressed():
-		img = img.duplicate()
-		img.decompress()
-	if img != null and not img.is_empty():
-		img.clear_mipmaps()
-		_img[p] = img
-	return img
 
 
 ## Options for `key` from art.json: the slot's entry, then the file's own, then (during the
@@ -344,67 +304,20 @@ static func meta(key: String) -> Dictionary:
 	return out
 
 
-## Frames in a strip: art.json "frames", else the image's width over the slot's aspect.
-static func frames(key: String) -> int:
-	var p := path_of(key)
-	if p == "":
-		return 1
-	if _frames.has(p):
-		return _frames[p]
-	var n := 1
-	var m := meta(key)
-	var t := tex(key)
-	var s := ArtSlots.spec(ArtSlots.slot_of(key))
-	if m.has("frames"):
-		n = maxi(1, int(m["frames"]))
-	elif t != null and not s.is_empty():
-		var aspect: float = s["size"].x / s["size"].y
-		n = maxi(1, roundi((float(t.get_width()) / maxf(1.0, t.get_height())) / aspect))
-	_frames[p] = n
-	return n
-
-
-## The frame of a looping strip at time `t` (art.json "fps", 8 by default).
-static func anim_frame(key: String, t: float) -> int:
-	return int(floor(t * float(meta(key).get("fps", 8.0)))) % frames(key)
-
-
-## How far the opaque part of `key` reaches above its anchor, in world units (0 if unknown).
-static func top(key: String) -> float:
-	var p := path_of(key)
-	if p == "":
-		return 0.0
-	if _tops.has(p):
-		return _tops[p]
-	var out := 0.0
-	var img := image(key)
-	var s := ArtSlots.spec(ArtSlots.slot_of(key))
-	if img != null and not s.is_empty():
-		var used := img.get_used_rect()
-		var ppu: float = img.get_width() / (s["size"].x * frames(key))
-		if used.size.y > 0 and ppu > 0.0:
-			out = s["anchor"].y - used.position.y / ppu
-	_tops[p] = out
-	return out
-
-
 # --------------------------------------------------------------------------------------------
 # Drawing
 # --------------------------------------------------------------------------------------------
 
 ## Draws `key` with its slot's anchor at `pos`, rotated by `rot` and scaled by `s` (1 = the
-## slot's canvas in world units). `flip` mirrors it about the anchor; strips draw `frame`.
-## `ci` is a CanvasItem or a CanvasBatcher. Returns false, drawing nothing, without an image.
-static func draw(ci, key: String, pos: Vector2, rot := 0.0, s := 1.0, mod := Color.WHITE, flip := false, frame := 0) -> bool:
+## slot's canvas in world units). `flip` mirrors it about the anchor. `ci` is a CanvasItem or a
+## CanvasBatcher. Returns false, drawing nothing, without an image.
+static func draw(ci, key: String, pos: Vector2, rot := 0.0, s := 1.0, mod := Color.WHITE, flip := false) -> bool:
 	var t := tex(key)
 	if t == null:
 		return false
 	var sp := ArtSlots.spec(ArtSlots.slot_of(key))
 	if sp.is_empty():
 		return false
-	var n := frames(key)
-	var u0 := float(posmod(frame, n)) / n
-	var u1 := u0 + 1.0 / n
 	var size: Vector2 = sp["size"]
 	var anchor: Vector2 = sp["anchor"]
 	var cs := cos(rot)
@@ -412,7 +325,7 @@ static func draw(ci, key: String, pos: Vector2, rot := 0.0, s := 1.0, mod := Col
 	var pts := PackedVector2Array()
 	var uvs := PackedVector2Array()
 	var corners := [Vector2.ZERO, Vector2(size.x, 0), size, Vector2(0, size.y)]
-	var tex_uv := [Vector2(u0, 0), Vector2(u1, 0), Vector2(u1, 1), Vector2(u0, 1)]
+	var tex_uv := [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]
 	var order := [0, 1, 2, 3] if not flip else [1, 0, 3, 2]
 	for i in order:
 		var p: Vector2 = (corners[i] - anchor) * s
@@ -453,16 +366,40 @@ static func site_photo(kind: String) -> Texture2D:
 	return tex("structures/" + kind)
 
 
+## The photograph the selected-site panel shows for a site (a GameState structure): the foundry's
+## own, else any city's; a city's style, else any city's; otherwise its kind's. Null when none is
+## installed.
+static func photo_for(s: Dictionary) -> Texture2D:
+	var kind := String(s.get("kind", ""))
+	var kinds: Array = [kind]
+	if s.get("foundry", false):
+		kinds = ["foundry", "city"]
+	elif kind == "city":
+		kinds = ["city_" + city_style(String(s.get("name", "")), int(s.get("facing", -1))), "city"]
+	for k in kinds:
+		var t := site_photo(k)
+		if t != null:
+			return t
+	return null
+
+
+## A city's photograph style, fixed by its name: modern towers or the old quarter, or a port town for
+## a city on the coast (`facing` 0 to 5 is the direction of its water; -1 inland).
+static func city_style(city_name: String, facing: int) -> String:
+	var styles: Array = ["towers", "oldtown", "port"] if facing >= 0 else ["towers", "oldtown"]
+	return styles[absi(hash(city_name)) % styles.size()]
+
+
 ## The drawing on a recognition card: "aircraft/<kind>" for an enemy (and the interceptor),
-## "ships/<kind>" for a ship (and the frigate and drone boat); "" when none is installed, so the
-## card shows the glyph instead.
+## "ships/<kind>" for a ship (and the frigate and drone boat), the assault ship for a landing group;
+## "" when none is installed, so the card shows the glyph instead.
 static func card_key(mode: String, kind: String) -> String:
 	var k := ""
 	match mode:
 		"enemy":
 			k = "aircraft/" + kind
 		"ship":
-			k = "ships/" + kind
+			k = "ships/" + ("landing_assault" if kind == "landing" else kind)
 		"unit":
 			k = ("aircraft/" if kind == "interceptor" else "ships/") + kind
 	return k if k != "" and has(k) else ""
@@ -481,153 +418,3 @@ static func icon_key(mode: String, kind: String) -> String:
 ## Whether an icon is a mask the game colours (glyphs and emblems unless art.json says not).
 static func icon_tinted(key: String) -> bool:
 	return bool(meta(key).get("tint", ArtSlots.spec(ArtSlots.slot_of(key)).get("tint", false)))
-
-
-# --------------------------------------------------------------------------------------------
-# Structures
-# --------------------------------------------------------------------------------------------
-
-## The images for a structure, or {} to draw it procedurally. Picks the style (cities), the
-## facing variant or a mirrored copy (coastal sites), the animation and lights overlays.
-static func structure(kind: String, info: Dictionary) -> Dictionary:
-	var slots: Array
-	if info.get("foundry", false):
-		slots = ["structures/foundry", "structures/city"]
-	elif kind == "city":
-		slots = ["structures/city_" + String(info.get("style", "towers")), "structures/city"]
-	else:
-		slots = ["structures/" + kind]
-	var facing: int = info.get("facing", -1)
-	for slot in slots:
-		if not has(slot):
-			continue
-		var sp := ArtSlots.spec(slot)
-		var m := meta(slot)
-		# The plain image faces east (water to the right); mirror it for water to the west.
-		var flip_slot: bool = sp["facing"] and facing in [2, 3, 4] and bool(m.get("mirror", true))
-		var key: String = slot
-		var flip := flip_slot
-		if sp["facing"] and facing >= 0 and has("%s_f%d" % [slot, facing]):
-			key = "%s_f%d" % [slot, facing]
-			flip = false
-		var art := {"slot": slot, "key": key, "flip": flip, "flip_slot": flip_slot,
-			"smoke": bool(m.get("smoke", true)), "signs": bool(m.get("signs", true)),
-			"pulse": float(m.get("pulse", 2.0))}
-		var a := _part(art, "_anim")
-		art["anim"] = a[0]
-		art["anim_flip"] = a[1]
-		var l := _part(art, "_lights")
-		art["lights"] = l[0]
-		art["lights_flip"] = l[1]
-		art["top"] = top(key)
-		return art
-	return {}
-
-
-static func _part(art: Dictionary, suffix: String) -> Array:
-	if has(String(art["key"]) + suffix):
-		return [String(art["key"]) + suffix, art["flip"]]
-	if has(String(art["slot"]) + suffix):
-		return [String(art["slot"]) + suffix, art["flip_slot"]]
-	return ["", false]
-
-
-## The image for a damage stage (0 intact, 1 damaged, 2 critical): [key, flip, draw the
-## procedural damage marks on top].
-static func structure_image(art: Dictionary, stage: int) -> Array:
-	if stage >= 2:
-		var c := _part(art, "_critical")
-		if c[0] != "":
-			return [c[0], c[1], false]
-	if stage >= 1:
-		var d := _part(art, "_damaged")
-		if d[0] != "":
-			return [d[0], d[1], false]
-	return [art["key"], art["flip"], stage > 0]
-
-
-## Draws a destroyed structure's remains, if there is an image for them.
-static func draw_ruin(ci, kind: String, pos: Vector2) -> bool:
-	return draw(ci, "structures/%s_ruin" % kind, pos) or draw(ci, "structures/ruin", pos)
-
-
-# --------------------------------------------------------------------------------------------
-# Terrain and sea
-# --------------------------------------------------------------------------------------------
-
-## Every terrain tile packed into one texture with a white cell for untextured shapes, so the
-## map remains one draw call. {} when no terrain art is installed; otherwise
-## {"texture", "white" (UV of a white texel), "tiles": {terrain: [Rect2 UV, ...]},
-##  "meta": {terrain: options}}.
-static func terrain_atlas() -> Dictionary:
-	if not enabled:
-		return {}
-	var mode := "1" if Defs.real else "0"
-	if _atlases.has(mode):
-		return _atlases[mode]
-	var entries: Array = []
-	for slot in ArtSlots.ids("terrain"):
-		if slot == "terrain/ocean":
-			continue
-		for v in range(1, int(ArtSlots.spec(slot)["variants"]) + 1):
-			var key: String = slot if v == 1 else "%s_%d" % [slot, v]
-			var img := image(key)
-			if img != null and not img.is_empty():
-				entries.append([String(slot).get_file(), img])
-	if entries.is_empty():
-		_atlases[mode] = {}
-		return {}
-	var cell := TILE + Vector2i(TILE_PAD, TILE_PAD) * 2
-	var n := entries.size() + 1
-	var cols := ceili(sqrt(float(n)))
-	var rows := ceili(float(n) / cols)
-	var atlas := Image.create(cols * cell.x, rows * cell.y, false, Image.FORMAT_RGBA8)
-	var size := Vector2(atlas.get_size())
-	var tiles := {}
-	for i in entries.size():
-		var src := (entries[i][1] as Image).duplicate() as Image
-		if src.is_compressed():
-			src.decompress()
-		src.clear_mipmaps()
-		if src.get_format() != Image.FORMAT_RGBA8:
-			src.convert(Image.FORMAT_RGBA8)
-		var bleed := src.duplicate() as Image
-		bleed.resize(cell.x, cell.y, Image.INTERPOLATE_BILINEAR)
-		src.resize(TILE.x, TILE.y, Image.INTERPOLATE_LANCZOS)
-		var o := Vector2i(i % cols, i / cols) * cell
-		atlas.blit_rect(bleed, Rect2i(Vector2i.ZERO, cell), o)
-		atlas.blit_rect(src, Rect2i(Vector2i.ZERO, TILE), o + Vector2i(TILE_PAD, TILE_PAD))
-		var name: String = entries[i][0]
-		if not tiles.has(name):
-			tiles[name] = []
-		tiles[name].append(Rect2(Vector2(o + Vector2i(TILE_PAD, TILE_PAD)) / size, Vector2(TILE) / size))
-	var wo := Vector2i(entries.size() % cols, entries.size() / cols) * cell
-	atlas.fill_rect(Rect2i(wo, cell), Color.WHITE)
-	atlas.generate_mipmaps()
-	var out := {"texture": ImageTexture.create_from_image(atlas), "white": (Vector2(wo) + Vector2(cell) * 0.5) / size,
-		"tiles": tiles, "meta": {}}
-	for name in tiles:
-		out["meta"][name] = meta("terrain/" + name)
-	_atlases[mode] = out
-	return out
-
-
-## Atlas UVs for the corners `pts` of a hexagon centered on `center`, on the tile `uv`.
-static func hex_uvs(pts: PackedVector2Array, center: Vector2, uv: Rect2) -> PackedVector2Array:
-	var sp := ArtSlots.spec("terrain/plains")
-	var size: Vector2 = sp["size"]
-	var anchor: Vector2 = sp["anchor"]
-	var out := PackedVector2Array()
-	for p in pts:
-		out.append(uv.position + (anchor + p - center) / size * uv.size)
-	return out
-
-
-## Hands the ocean shader its texture, if there is one.
-static func apply_ocean(mat: ShaderMaterial) -> void:
-	var t := tex("terrain/ocean")
-	if t == null:
-		return
-	mat.set_shader_parameter("detail", t)
-	mat.set_shader_parameter("detail_mix", clampf(float(meta("terrain/ocean").get("mix", 1.0)), 0.0, 1.0))
-	mat.set_shader_parameter("detail_scale", ArtSlots.spec("terrain/ocean")["size"].x)

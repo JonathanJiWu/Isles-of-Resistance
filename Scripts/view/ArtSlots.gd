@@ -1,192 +1,142 @@
 class_name ArtSlots
 extends RefCounted
-## The catalogue of art slots: every picture the game can take from an image file instead of
-## drawing it procedurally. Each slot has a canvas (in world units), an anchor, the states and
-## extras it accepts, and the brief an artist works from. Art.gd loads the files; the art kit
-## (tools/art_kit.gd) turns this catalogue into templates, reference renders, a checker and
+## The catalogue of art slots: the reference pictures the table takes from image files. The board
+## and its pieces are drawn in code; pictures appear where a person would pick something up and
+## look closer: a photograph of the selected site, the drawing on a recognition card, the glyph
+## printed on a piece or key, a dossier portrait, the title's key art and the mission pictures.
+## Each slot has a canvas, an anchor and the brief an artist works from. Art.gd loads the files;
+## the art kit (tools/art_kit.gd) turns this catalogue into templates, a checker and
 ## docs/art/SLOTS.md. See docs/ART_GUIDE.md.
 ##
-## World units: 1 unit is 1 screen pixel at 100% zoom on the 1600×900 reference screen. The
-## camera zooms from 0.55× to 1.9× and the window scales with the screen, so images are made at
-## `ppu` pixels per unit (4 by default: a 96×112 canvas is a 384×448 image).
+## Sizes: photographs, card drawings and key art are in pixels (ppu 1); glyphs and portraits in
+## world units at `ppu` pixels per unit (a 32-unit glyph is 128 pixels at 4).
 
-const PPU_MIN := 2.0
-const PPU_MAX := 8.0
-
-## The view each category is drawn in. Prompts and the guide build on these.
+## The view each category is made in. Prompts and the guide build on these.
 const VIEWS := {
-	"oblique": "Top-down oblique (3/4) view: the ground is seen from straight above and not foreshortened; walls, towers and masts rise straight up the image; the south faces of buildings (the walls facing the viewer) are visible. Moonlight from the upper left; shadows fall to the lower right.",
-	"top": "Plan view from directly above, nose or bow pointing right (east), centered on the canvas, straight and level. Moonlight from the upper left.",
-	"tile": "Ground seen from directly above, filling a pointy-top hexagon. Even, soft light with no strong cast shadows; daylight colours (the game grades tiles to night).",
-	"decal": "Ground mark seen from directly above, soft edges fading to transparent.",
-	"fx": "An animation as a horizontal strip of square frames, left to right, centered in each frame.",
-	"icon": "Flat UI icon, centered on a square canvas, readable at 24 pixels.",
-	"portrait": "Head-and-shoulders portrait on a square canvas; the game crops it to a circle.",
-	"keyart": "Illustration at the stated aspect ratio; the game crops to fit.",
+	"photo": "A documentary photograph of the site, as a reconnaissance or press photographer would take it: eye level or a low oblique from a few hundred metres off, natural light at dusk or night with the site's own lights on, real materials and weather, no people posing. 16:9, the whole site in frame.",
+	"card": "A technical recognition drawing, grey on cream: a clean side or plan view in fine grey line and flat grey tone on a cream (#EFE8D6) ground, like a page of an aircraft or ship recognition manual. One view, centred, the subject alone; the edges of the canvas left clear.",
+	"glyph": "A flat glyph in one colour, white on transparent: bold simple shapes with strokes about 2 units wide in a 24-unit box, centred on the square canvas and readable at 16 pixels. The game prints it in the piece's ink.",
+	"portrait": "A dossier portrait: a head-and-shoulders photograph on a square canvas, plain background, even light with a little rim light, as clipped into an intelligence file. The game prints it as a square print with a thin border.",
+	"keyart": "An illustration at the stated aspect ratio; the game crops to fit.",
 }
 
-## Category defaults. `size` and `anchor` are in world units (UI categories: pixels).
+## Category defaults. `size` and `anchor` are in pixels for photographs, cards and key art, in
+## world units for glyphs and portraits.
 const CATEGORIES := {
-	"structures": {"title": "Structures", "size": Vector2(96, 112), "anchor": Vector2(48, 72), "ppu": 4, "view": "oblique",
-		"states": ["damaged", "critical", "ruin"], "extras": ["anim", "lights"],
-		"shown": "On the map, centered on its hex (a hex is 59 × 68 units). About 50–200 pixels tall on screen."},
-	"aircraft": {"title": "Aircraft", "size": Vector2(48, 48), "anchor": Vector2(24, 24), "ppu": 4, "view": "top",
-		"states": [], "extras": ["anim"],
-		"shown": "On the map, rotated to the heading; also as UI icons, nose up. About 25–90 pixels across on screen."},
-	"ships": {"title": "Ships", "ppu": 4, "view": "top", "states": [], "extras": [],
-		"shown": "On the map, rotated to the heading; also as UI icons."},
-	"terrain": {"title": "Terrain tiles", "size": Vector2(64, 72), "anchor": Vector2(32, 36), "ppu": 4, "view": "tile",
-		"states": [], "extras": [], "variants": 4,
-		"shown": "Every hex of that terrain. The game maps the hexagon (corner radius 34.5 units, centered) onto the tile; pixels outside it are not shown."},
-	"decals": {"title": "Ground decals", "ppu": 4, "view": "decal", "states": [], "extras": [],
-		"shown": "Marks left on the map by the fighting, scaled to the size of the blast."},
-	"fx": {"title": "Effects", "ppu": 2, "view": "fx", "states": [], "extras": [], "strip": true,
-		"shown": "Played once where something explodes, scaled to the size of the blast."},
-	"icons": {"title": "UI icons", "size": Vector2(32, 32), "anchor": Vector2(16, 16), "ppu": 4, "view": "icon",
+	"structures": {"title": "Site photographs", "size": Vector2(1024, 576), "anchor": Vector2(512, 288), "ppu": 1, "view": "photo",
+		"states": [], "extras": [], "opaque": true,
+		"shown": "In the selected-site panel as a print, under the site's name."},
+	"aircraft": {"title": "Aircraft recognition drawings", "size": Vector2(768, 432), "anchor": Vector2(384, 216), "ppu": 1, "view": "card",
 		"states": [], "extras": [],
-		"shown": "Build bar, info panel, briefings, threat list: 24–52 pixels at 1600×900."},
+		"shown": "On the recognition card when an aircraft is inspected."},
+	"ships": {"title": "Ship recognition drawings", "size": Vector2(768, 432), "anchor": Vector2(384, 216), "ppu": 1, "view": "card",
+		"states": [], "extras": [],
+		"shown": "On the recognition card when a ship or boat is inspected."},
+	"icons": {"title": "Glyphs", "size": Vector2(32, 32), "anchor": Vector2(16, 16), "ppu": 4, "view": "glyph",
+		"states": [], "extras": [],
+		"shown": "On the board's pieces and on every key, panel and card, in the piece's ink."},
 	"portraits": {"title": "Portraits", "size": Vector2(64, 64), "anchor": Vector2(32, 32), "ppu": 4, "view": "portrait",
 		"states": [], "extras": [],
-		"shown": "Radio calls, briefings, decisions and the Intel Archive, in a circle 44–56 pixels across with a ring in the faction colour."},
+		"shown": "Radio calls, briefings, decisions and the Intel Archive, as a square print 44–56 pixels across with a hairline in the faction colour."},
 	"ui": {"title": "Menus", "ppu": 1, "view": "keyart", "states": [], "extras": [],
-		"shown": "The title screen."},
+		"shown": "The title screen, in place of the drawn wafer at dusk."},
 	"missions": {"title": "Mission art", "size": Vector2(1280, 720), "anchor": Vector2(640, 360), "ppu": 1, "view": "keyart",
 		"states": [], "extras": [],
 		"shown": "The top of the mission briefing (cropped to a wide banner) and a thumbnail in the campaign list; the prologue and epilogue pictures head their pages."},
 }
 
-## What the damage states show, unless a slot says otherwise. Made from the intact image (same
-## layout, framing and light), e.g. by painting over it or with image-to-image generation.
-const DAMAGE := {
-	"damaged": "The same site, same layout and framing, after a strike: scorched ground, a broken roof or two, small fires, smoke, debris. Still clearly working.",
-	"critical": "The same site, same layout and framing, badly hit: parts collapsed, large fires, thick smoke, wreckage. Barely holding on.",
-	"ruin": "What is left of the site after it is destroyed: a scorched footprint, low rubble and twisted steel where the buildings stood, a few dying fires. Low and flat, nothing tall.",
-}
-
-## Structures whose layout points at the water (east in the image). The game mirrors the art
-## for sites whose water lies to the west, unless a facing variant (_f0 ... _f5) is supplied.
-const FACING := ["flak", "sam", "harbor", "missile", "power", "cable", "city_port"]
-
-## Hex directions for facing variants (_f0 ... _f5): where the nearest water lies.
-
 # --------------------------------------------------------------------------------------------
 # Slots. "name" is filled from the game's own tables where one exists. "brief" describes the
-# shared art (used in both modes); "real" describes the campaign look, for an optional
+# shared picture (used in both modes); "real" describes the campaign look, for an optional
 # real/ version of the file.
 # --------------------------------------------------------------------------------------------
 
 const STRUCTURES := [
-	{"id": "capital", "brief": "The seat of government in a dense downtown block: a low civic hall with a gold-roofed central pavilion or dome on a plaza, two or three office towers behind it, lit windows, street lights along the avenues. The grandest site on the map, with gold ({gold}) accent lights.",
-		"damage": "Damaged: fires in a few windows, a scorched plaza, one tower broken. Critical: towers collapsed, rubble and fires.",
+	{"id": "capital", "brief": "The seat of government in a dense downtown block at dusk: a low civic hall with a gold-roofed central pavilion on a plaza, office towers behind it with lit windows, street lights along the avenues. Gold ({gold}) light on the roof.",
 		"real": "Taipei: a generic composite of a dense East Asian capital, with glass towers, a civic hall with a traditional hip roof and a broad boulevard. No identifiable real building."},
-	{"id": "city", "name": "City (any style)", "brief": "A city district on a street grid: a mix of residential towers and lower blocks, lit windows, street lights and a couple of neon signs. Used for every city that has no style-specific image below.",
+	{"id": "city", "shown": "In the selected-site panel for every city whose own style has no photograph.", "name": "City (any style)", "brief": "A city district at dusk from a nearby rooftop: residential towers and lower blocks on a street grid, lit windows, street lights, a couple of neon signs without legible text. Used for every city.",
 		"real": "A Taiwanese city: dense mid-rise blocks with metal window grilles and rooftop additions, arcaded shophouse fronts, neon shop signs without legible text. Generic, no identifiable building."},
-	{"id": "city_towers", "name": "City: modern towers", "brief": "A modern district: four to six residential and office towers of varied heights in glass and concrete, lit windows, rooftop water tanks, a street grid with traffic lights.",
+	{"id": "city_towers", "shown": "In the selected-site panel for the cities in this style (a city's style is fixed by its name); without it they show the any-style city photograph.", "name": "City: modern towers", "brief": "A modern district: four to six residential and office towers of varied heights in glass and concrete, lit windows, rooftop water tanks, traffic lights on the grid below.",
 		"real": "Taiwanese high-rise apartments and office towers; generic."},
-	{"id": "city_oldtown", "name": "City: old quarter", "brief": "An old quarter: a temple with a sweeping curved tile roof and red columns, rows of two- and three-storey shophouses with arcaded fronts, one taller modern block, lanterns strung across a lane.",
+	{"id": "city_oldtown", "shown": "In the selected-site panel for the cities in this style (a city's style is fixed by its name); without it they show the any-style city photograph.", "name": "City: old quarter", "brief": "An old quarter: a temple with a sweeping curved tile roof and red columns, rows of two- and three-storey shophouses with arcaded fronts, lanterns strung across a lane.",
 		"real": "A Taiwanese old street: an ornate temple roof with dragon ridge decorations, arcaded shophouses (ting-a-kha) and red lanterns. Generic, no identifiable temple."},
-	{"id": "city_port", "name": "City: port town", "brief": "A port town on the waterfront: concrete quays with two container cranes and stacked containers on the water side (right of the image), warehouses and a few towers inland, harbor lights.",
+	{"id": "city_port", "shown": "In the selected-site panel for the coastal cities in this style (a city's style is fixed by its name); without it they show the any-style city photograph.", "name": "City: port town", "brief": "A port town from the water: concrete quays with two container cranes and stacked containers, warehouses and a few towers inland, harbour lights on the water.",
 		"real": "A Taiwanese port city waterfront: gantry cranes, container stacks without company names, fishing boats in a basin."},
-	{"id": "foundry", "name": "Chip foundry", "brief": "A semiconductor fab campus: two long, windowless white cleanroom buildings with rows of rooftop air handlers and exhaust stacks, a glass office block, chillers and a gas yard, a soft magenta ({pink}) glow at night. Reads as high-tech and precious. In Skirmish this is TLW Fab 18 (Tessera Lithographic Works).",
+	{"id": "foundry", "shown": "In the selected-site panel for the foundry city; without it, the city photograph.", "name": "Chip foundry", "brief": "A semiconductor fab campus at night: long windowless white cleanroom buildings with rows of rooftop air handlers and exhaust stacks, a glass office block, chillers and a gas yard, a soft magenta ({pink}) glow from the windows of the office. Precious and quiet. In Skirmish this is TLW Fab 18 (Tessera Lithographic Works).",
 		"real": "Hsinchu Science Park: a generic fab campus. No company names or logos."},
-	{"id": "power", "brief": "A gas-fired power station on the coast: a turbine hall, two tall stacks with red aviation lights, two white LNG storage tanks and a jetty reaching toward the water (right of the image). Amber security lights.",
+	{"id": "power", "brief": "A gas-fired power station on the coast at dusk: a turbine hall, two tall stacks with red aviation lights, two white LNG storage tanks and a jetty reaching into the water, amber security lights.",
 		"real": "West Coast LNG Power Station: a generic combined-cycle gas plant with an LNG receiving terminal."},
-	{"id": "cable", "brief": "A cable landing station: a small fenced, windowless equipment building, a relay mast, and a cable trench or beach manhole running into the surf on the water side (right of the image). Deliberately unremarkable; amber lights.",
+	{"id": "cable", "brief": "A cable landing station by a beach: a small fenced, windowless equipment building, a relay mast and a manhole cover where the cable runs into the surf. Deliberately unremarkable; amber lights.",
 		"real": "North-east Cable Landing: Taiwan's landing stations are plain buildings near beaches. Keep it generic."},
-	{"id": "flak", "brief": "Two sandbagged circular gun pits, each with a twin-barrelled anti-aircraft gun angled up toward the water side (right), a fire-control radar trailer and an ammunition bunker on a gravel pad. Teal ({teal}) perimeter lights.",
+	{"id": "flak", "brief": "Two sandbagged gun pits, each with a twin-barrelled anti-aircraft gun angled up toward the sea, a fire-control radar trailer and an ammunition bunker on a gravel pad, under a dusk sky.",
 		"real": "Twin 35 mm towed anti-aircraft guns of the GDF type with a Skyguard-type fire-control radar unit, in army green."},
-	{"id": "radar", "brief": "A tall steel lattice tower carrying a rectangular rotating antenna (the tallest element of the site), a white radome on a concrete plinth, an operations hut with green-lit windows, and a hexagonal chain-link fence. Optional _anim: the antenna turning, 8–16 frames of one rotation. Optional _lights: the red aviation beacon on the tower.",
+	{"id": "radar", "brief": "An air-defence radar site on a ridge: a steel lattice tower with a rectangular antenna, a white radome on a concrete plinth, an operations hut with lit windows, a chain-link fence, a red beacon on the tower.",
 		"real": "An air-defense radar site: a radome and a rotating long-range array. Generic, not a specific site."},
-	{"id": "sam", "brief": "An air-defense missile battery: three truck or trailer launchers with boxy canister packs raised to about 40° toward the water side (right), a flat phased-array radar panel on a truck tilted up, a command van and a generator under camouflage nets, on gravel. Teal perimeter lights.",
+	{"id": "sam", "brief": "An air-defence missile battery in a field: three launcher trucks with boxy canister packs raised toward the sea, a flat phased-array radar panel on a truck, a command van and a generator under camouflage nets.",
 		"real": "Patriot battery: M903-type launcher trailers with four large canisters or 12–16 small PAC-3 MSE canisters, the AN/MPQ-65 radar's flat face, olive-drab vehicles."},
-	{"id": "airbase", "brief": "A dark asphalt runway crossing the hex diagonally from lower left to upper right (about 30°) with white centreline dashes and threshold bars, a taxiway, two hardened aircraft shelters (low concrete arches), a control tower with a lit cab and one parked fighter. White and green runway edge lights.",
+	{"id": "airbase", "brief": "An air base at dusk from the end of the runway: hardened aircraft shelters (low concrete arches), a control tower with a lit cab, one fighter on the apron, white and green runway edge lights.",
 		"real": "A generic Taiwanese air base: hardened shelters and an F-16V on the apron. No real base layout."},
-	{"id": "harbor", "brief": "A naval pier on the water side (right of the image): a concrete quay with a crane, a moored patrol corvette, fuel tanks and a warehouse, teal lights along the quay.",
+	{"id": "harbor", "brief": "A naval pier: a concrete quay with a crane, a moored patrol corvette, fuel tanks and a warehouse, lights along the quay reflected in still water.",
 		"real": "Naval Port: a generic navy pier with a twin-hulled Tuo Chiang-class corvette moored."},
-	{"id": "lab", "brief": "A compact research campus (Skirmish only): a glass-fronted laboratory with a satellite dish on the roof, a domed test chamber, cyan-lit windows and a small car park.",
+	{"id": "lab", "brief": "A compact research campus (Skirmish only): a glass-fronted laboratory with a satellite dish on the roof, a domed test chamber and lit windows.",
 		"real": ""},
-	{"id": "bunker", "brief": "Civil-defense shelter entrances: two or three low concrete portals with heavy blast doors set into a grassy earth berm, ventilation shafts with grilles and a lit sign panel. Reads as hardened, with people inside.",
+	{"id": "bunker", "brief": "Civil-defence shelter entrances: low concrete portals with heavy blast doors set into a grassy earth berm, ventilation shafts with grilles, a plain sign panel without text. People are inside.",
 		"real": "Civil Defense Shelters: Taiwan marks public shelters with yellow signs. Use a plain yellow sign panel without text."},
-	{"id": "decoy", "brief": "A fake air-defense site: inflatable or plywood dummies of two launchers and a radar under nets, laid out a little too neatly, with a small generator and a blower for the inflatables. At a glance it passes for a missile battery; up close, seams and a sagging corner give it away.",
+	{"id": "decoy", "brief": "A fake air-defence site: inflatable dummies of two launchers and a radar under nets, laid out a little too neatly, with a small blower for the inflatables; up close a seam and a sagging corner give it away.",
 		"real": "Decoy Site: the same idea with dummies of Patriot launchers."},
-	{"id": "missile", "brief": "A coastal anti-ship missile battery on a bluff: two trucks each carrying a box of four missile canisters angled toward the sea (right of the image), a radar mast and a command truck under camouflage nets.",
+	{"id": "missile", "brief": "A coastal anti-ship missile battery on a bluff: two trucks each carrying a box of four missile canisters angled toward the sea, a radar mast and a command truck under camouflage nets.",
 		"real": "Harpoon Coastal Defense System: trucks with four Harpoon canisters each."},
-	{"id": "laser", "brief": "A high-energy laser turret on a squat, container-sized base: a large lensed beam director on a rotating mount, a power generator and a cooling unit with fans, and a cyan glow at the lens. Optional _lights: the lens glow.",
+	{"id": "laser", "brief": "A high-energy laser on a squat, container-sized base: a large lensed beam director on a rotating mount, a generator and a cooling unit, a faint cyan glow at the lens.",
 		"real": "Laser Counter-Drone: a truck- or container-mounted laser; generic."},
-	{"id": "ewar", "brief": "An electronic-warfare station: two trucks with telescoping masts carrying flat panel antennas, a generator and cable runs, small magenta emitter lights. Optional _lights: the emitters.",
+	{"id": "ewar", "brief": "An electronic-warfare station: two trucks with telescoping masts carrying flat panel antennas, a generator and cable runs, small emitter lights.",
 		"real": "EW Jammer: generic truck-mounted jammers with mast antennas."},
-	{"id": "ruin", "name": "Ruins (any structure)", "states": [], "extras": [], "brief": "What is left of a destroyed installation: a scorched oval of ground, scattered concrete slabs and twisted steel, a few small fires dying out. Low and flat, nothing tall. Used for any structure without its own _ruin image.",
+	{"id": "ruin", "shown": "In the panel when a hex with ruins is selected.", "name": "Ruins (any site)", "brief": "What is left of a destroyed installation the morning after: a scorched footprint, low rubble and twisted steel where the buildings stood, a few dying fires and smoke.",
 		"real": ""},
 ]
 
 const AIRCRAFT := [
-	{"id": "drone", "brief": "A slow, high-flying surveillance drone: a slender fuselage with a bulbous sensor nose, very long thin wings and a twin tail, no cockpit. Grey with red ({red}) accents on the wingtips.",
+	{"id": "drone", "brief": "A high-flying surveillance drone in plan view: a slender fuselage with a bulbous sensor nose, very long thin wings and a twin tail, no cockpit.",
 		"real": "WZ-7 Soaring Dragon: its distinctive joined wings forming a diamond in plan view, twin vertical tails, a rear engine intake on top."},
-	{"id": "decoy", "brief": "A cheap jet decoy built from a retired fighter: small, swept wings, a nose intake, crude repainting with red accents. It should look like a fighter that has seen better days.",
+	{"id": "decoy", "brief": "A jet decoy built from a retired fighter, in plan view: small, swept wings, a nose intake, crude modifications.",
 		"real": "A J-6 converted into a drone: the MiG-19-type swept wing, side-by-side twin engines in the tail, a nose intake."},
-	{"id": "kitefang", "brief": "A small loitering munition: a blunt delta wing, short fuselage, vertical fins at the wingtips and a pusher propeller at the rear. Dark red-grey. Optional: no lights needed; the game adds a blinking seeker light.",
+	{"id": "kitefang", "brief": "A small loitering munition in plan view: a blunt delta wing, short fuselage, vertical fins at the wingtips and a pusher propeller at the rear.",
 		"real": "ASN-301: a delta-wing loitering munition with wingtip fins and a rear propeller."},
-	{"id": "fighter", "brief": "A heavy twin-engine strike fighter: long nose, large swept wings, twin tails, engines set wide apart, missiles on the wing pylons. Grey camouflage with red accents.",
-		"real": "J-16: the Flanker-family planform with a long nose, twin fins and wide-set engines, in grey low-visibility camouflage."},
-	{"id": "jammer", "brief": "The same heavy fighter airframe converted for electronic warfare: large jamming pods on the wingtips and under the fuselage, no cannon. Red accents.",
+	{"id": "fighter", "brief": "A heavy twin-engine strike fighter in plan view: long nose, large swept wings, twin tails, engines set wide apart, missiles on the wing pylons.",
+		"real": "J-16: the Flanker-family planform with a long nose, twin fins and wide-set engines."},
+	{"id": "jammer", "brief": "The same heavy fighter converted for electronic warfare, in plan view: large jamming pods on the wingtips and under the fuselage.",
 		"real": "J-16D: wingtip jamming pods and extra pods under the fuselage and intakes."},
-	{"id": "aew", "brief": "An airborne early-warning plane: a four-engine turboprop transport with a large flat disc radome above the fuselage. Grey with red accents.",
+	{"id": "aew", "brief": "An airborne early-warning plane in side view: a four-engine turboprop transport with a large flat disc radome above the fuselage.",
 		"real": "KJ-500: the Y-9 airframe with a fixed (non-rotating) radar dome on top."},
-	{"id": "bomber", "brief": "A large twin-jet missile bomber: long swept wings, engines at the wing roots, a glazed or solid nose, cruise missiles on underwing pylons. Old and slow-looking; grey with red accents.",
+	{"id": "bomber", "brief": "A large twin-jet missile bomber in plan view: long swept wings, engines at the wing roots, a solid nose, cruise missiles on underwing pylons. Old and slow-looking.",
 		"real": "H-6K: the Tu-16-lineage bomber with a solid radar nose, engines at the wing roots and six underwing pylons."},
-	{"id": "missile", "brief": "A slim cruise missile: a cylindrical body with a pointed nose, small pop-out wings and tail fins. Light grey with a red nose band. Leave the tail clear: the game draws the exhaust flame behind it.",
+	{"id": "missile", "brief": "A cruise missile in side view: a cylindrical body with a pointed nose, small pop-out wings and tail fins.",
 		"real": "A land-attack cruise missile of the CJ-10 class; generic."},
-	{"id": "stealth", "brief": "A dark, faceted stealth fighter: a long fuselage, canards, a delta wing and canted twin tails, every edge aligned, matte charcoal with a faint red edge glow. It must read as hard to see.",
+	{"id": "stealth", "brief": "A faceted stealth fighter in plan view: a long fuselage, canards, a delta wing and canted twin tails, every edge aligned.",
 		"real": "J-20: long fuselage, canards, delta wing and canted twin tails."},
-	{"id": "gunship", "brief": "An attack helicopter from above: a narrow tandem-seat fuselage, stub wings with rocket pods, a long tail boom with a tail rotor. Leave the main rotor out: the game spins a rotor blur over it, unless you supply gunship_anim with the rotor (4–8 frames).",
+	{"id": "gunship", "brief": "An attack helicopter in side view: a narrow tandem-seat fuselage, stub wings with rocket pods, a long tail boom with a tail rotor, the main rotor drawn as a thin line.",
 		"real": "Z-10: narrow tandem fuselage, stub wings with rocket and missile pods."},
-	{"id": "interceptor", "name": "Player interceptor squadron", "brief": "The player's lightweight interceptor: a single engine and single tail, cropped delta or trapezoid wings, a bubble canopy and missiles on the wingtips. Light grey with teal ({teal}) accents. Also used for the plane parked at airbases and the strike flights.",
-		"real": "F-16V: the F-16 planform (single fin, cropped delta wing, belly intake) in Taiwan's grey camouflage, without roundels."},
+	{"id": "interceptor", "name": "Player interceptor squadron", "brief": "The player's lightweight interceptor in plan view: a single engine and single tail, cropped delta wings, a bubble canopy and missiles on the wingtips.",
+		"real": "F-16V: the F-16 planform (single fin, cropped delta wing, belly intake), without roundels."},
 ]
 
 const SHIPS := [
-	{"id": "frigate", "size": Vector2(48, 24), "anchor": Vector2(24, 12), "brief": "A small, fast missile corvette: an angular stealthy superstructure, a gun on the bow, missile canisters amidships, a helicopter spot aft and teal deck markings.",
+	{"id": "frigate", "brief": "A small, fast missile corvette in side view: an angular stealthy superstructure, a gun on the bow, missile canisters amidships, a helicopter spot aft.",
 		"real": "Tuo Chiang-class corvette: a twin-hulled catamaran with a broad angular superstructure and slanted missile launchers."},
-	{"id": "droneboat", "name": "Drone boat (one hull)", "size": Vector2(16, 8), "anchor": Vector2(8, 4), "brief": "One small uncrewed explosive boat: a narrow speedboat hull, a low deck housing and an antenna mast, an orange warhead marking at the bow. The game draws three of them in a vee with bow waves.",
+	{"id": "droneboat", "name": "Drone boat", "brief": "A small uncrewed explosive boat in side view: a narrow speedboat hull, a low deck housing and an antenna mast.",
 		"real": "An uncrewed surface vessel built in a fishing-boat yard; generic."},
-	{"id": "carrier", "name": "Enemy aircraft carrier", "size": Vector2(64, 32), "anchor": Vector2(32, 16), "brief": "An aircraft carrier: a ski-jump bow (pointing right), deck markings and a few parked aircraft, the island superstructure on the starboard side (the lower edge of the image). Red accent lights.",
+	{"id": "carrier", "name": "Enemy aircraft carrier", "brief": "An aircraft carrier in side view: a ski-jump bow, a few parked aircraft on deck and the island superstructure.",
 		"real": "A PLA Navy carrier of the Shandong type: ski-jump bow, island on the starboard side."},
-	{"id": "landing_assault", "name": "Assault ship", "size": Vector2(40, 12), "anchor": Vector2(20, 6), "brief": "The flagship of a landing group: a big-deck amphibious assault ship with a full-length flat flight deck, helicopter spots and the island on the starboard side.",
+	{"id": "landing_assault", "shown": "On the recognition card of an enemy landing group.", "name": "Assault ship", "brief": "The flagship of a landing group in side view: a big-deck amphibious assault ship with a full-length flat flight deck and the island.",
 		"real": "Type 075 landing helicopter dock."},
-	{"id": "landing_ship", "name": "Landing ship", "size": Vector2(24, 8), "anchor": Vector2(12, 4), "brief": "A landing ship with a forward superstructure and a helicopter deck aft, or a civilian roll-on/roll-off ferry pressed into service. Two of these sail with each group.",
+	{"id": "landing_ship", "shown": "Not shown yet: a landing group's card shows its assault ship.", "name": "Landing ship", "brief": "A landing ship in side view with a forward superstructure and a helicopter deck aft, or a roll-on/roll-off ferry pressed into service.",
 		"real": "Type 071 landing platform dock, or a requisitioned ro-ro ferry (no company livery)."},
-	{"id": "landing_escort", "name": "Escort destroyer", "size": Vector2(20, 8), "anchor": Vector2(10, 4), "brief": "A destroyer escort: a sharp bow, a forward gun and vertical launch cells, a superstructure with flat radar panels and a helicopter pad aft.",
+	{"id": "landing_escort", "shown": "Not shown yet: a landing group's card shows its assault ship.", "name": "Escort destroyer", "brief": "A destroyer escort in side view: a sharp bow, a forward gun and vertical launch cells, a superstructure with flat radar panels and a helicopter pad aft.",
 		"real": "Type 052D destroyer."},
-	{"id": "ambient_container", "name": "Container ship", "size": Vector2(32, 8), "anchor": Vector2(16, 4), "brief": "A merchant container ship: colourful container stacks, the bridge aft. Background traffic; no company names.", "real": ""},
-	{"id": "ambient_tanker", "name": "Tanker", "size": Vector2(32, 8), "anchor": Vector2(16, 4), "brief": "An LNG or oil tanker: LNG spheres or a pipe deck, the bridge aft. Background traffic.", "real": ""},
-	{"id": "ambient_cutter", "name": "Coast guard cutter", "size": Vector2(20, 6), "anchor": Vector2(10, 3), "brief": "A white coast guard cutter with a diagonal hull stripe and no readable markings.", "real": ""},
-	{"id": "ambient_ferry", "name": "Ferry", "size": Vector2(16, 6), "anchor": Vector2(8, 3), "brief": "An inter-island passenger ferry: white, with rows of windows.", "real": ""},
-	{"id": "ambient_fishing", "name": "Fishing boat", "size": Vector2(12, 4), "anchor": Vector2(6, 2), "brief": "A small fishing boat with a wheelhouse and squid-fishing lamps.", "real": ""},
-]
-
-const TERRAIN := [
-	{"id": "deep", "name": "Deep water", "brief": "Overlay for open-sea hexes over the animated ocean: dark blue with a faint swell, 35–50% opacity so the sea shows through.", "real": ""},
-	{"id": "shallow", "name": "Shallows", "brief": "Overlay for coastal water: turquoise over sand with ripples and the odd rock, 50–65% opacity.", "real": ""},
-	{"id": "beach", "name": "Beach", "brief": "Sand with a wet edge, tide lines and pebbles.", "real": ""},
-	{"id": "plains", "name": "Grassland", "brief": "Grass and small fields in varied greens, field boundaries, a footpath.", "real": "Taiwan's western plain: rice paddies and fields."},
-	{"id": "forest", "name": "Forest", "brief": "A dense subtropical canopy from above in varied greens with a few clearings.", "real": ""},
-	{"id": "hills", "name": "Hills", "brief": "Rolling hills with terraced plantations and scrub.", "real": "Tea terraces on Taiwan's hills."},
-	{"id": "mountain", "name": "Mountains", "brief": "High rocky ground: ridges, scree and patches of cloud forest.", "real": "The Central Range."},
-	{"id": "mainland", "name": "Mainland (foreign coast)", "brief": "The far shore across the strait, which the player cannot use: dark, built up, desaturated, with scattered lights. It must look clearly different from the playable land.", "real": "Fujian's coast."},
-	{"id": "ocean", "name": "Open sea (seamless)", "size": Vector2(256, 256), "anchor": Vector2(128, 128), "variants": 1,
-		"brief": "A seamless, tileable texture of the open sea at night under all the hexes: dark navy with a long swell and faint highlights, no foam lines or objects that would repeat visibly. It drifts slowly; the game adds moving wave crests and neon glints on top. Unlike the hex tiles it is shown as painted, without grading.", "real": ""},
-]
-
-const DECALS := [
-	{"id": "scorch", "size": Vector2(40, 28), "anchor": Vector2(20, 14), "brief": "A blackened burn mark: an irregular oval with soft edges and a few darker specks, semi-transparent."},
-	{"id": "crater", "size": Vector2(12, 12), "anchor": Vector2(6, 6), "brief": "A small bomb crater: a dark pit with a lighter raised rim and spattered soil."},
-]
-
-const FX := [
-	{"id": "explosion", "size": Vector2(96, 96), "anchor": Vector2(48, 48), "duration": 0.6, "brief": "A fireball: a white-hot flash, an expanding orange ball that rolls into dark smoke, sparks. 8–16 frames. The game still adds flying debris and sparks."},
-	{"id": "demolition", "size": Vector2(160, 160), "anchor": Vector2(80, 80), "duration": 1.2, "brief": "An installation blowing up: a big flash, a shockwave ring on the ground and a tall rolling fireball turning into a smoke column. 12–24 frames."},
-	{"id": "airburst", "size": Vector2(32, 32), "anchor": Vector2(16, 16), "duration": 0.5, "brief": "A flak shell bursting in the air: a quick orange flash and a small black puff that lingers. 6–10 frames."},
-	{"id": "splash", "size": Vector2(48, 48), "anchor": Vector2(24, 24), "duration": 0.6, "brief": "A miss landing in the sea: a white column of spray and a spreading ring of foam. 8–12 frames."},
+	{"id": "ambient_container", "shown": "Not shown yet: civilian boats are scenery and can't be inspected.", "name": "Container ship", "brief": "A merchant container ship in side view: container stacks and the bridge aft. No company names.", "real": ""},
+	{"id": "ambient_tanker", "shown": "Not shown yet: civilian boats are scenery and can't be inspected.", "name": "Tanker", "brief": "An LNG tanker in side view: the domed tanks and the bridge aft.", "real": ""},
+	{"id": "ambient_cutter", "shown": "Not shown yet: civilian boats are scenery and can't be inspected.", "name": "Coast guard cutter", "brief": "A coast guard cutter in side view, with a diagonal hull stripe and no readable markings.", "real": ""},
+	{"id": "ambient_ferry", "shown": "Not shown yet: civilian boats are scenery and can't be inspected.", "name": "Ferry", "brief": "An inter-island passenger ferry in side view, with rows of windows.", "real": ""},
+	{"id": "ambient_fishing", "shown": "Not shown yet: civilian boats are scenery and can't be inspected.", "name": "Fishing boat", "brief": "A small fishing boat in side view with a wheelhouse and a row of squid-fishing lamps.", "real": ""},
 ]
 
 const ICON_GLYPHS := {
@@ -209,8 +159,7 @@ const ICON_EMBLEMS := {
 }
 
 const UI := [
-	{"id": "menu_background", "name": "Title screen background", "size": Vector2(1920, 1080), "anchor": Vector2(960, 540), "brief": "Key art behind the title menu: a moonlit archipelago at night seen from high above at a slant, a lit capital on the coast, searchlights and radar sweeps, distant contrails over a dark sea. Keep the left half darker and calm: the title, story text and menu sit there. The fictional world (the Lantern Strait), not a real coastline. 16:9; 3840×2160 is welcome."},
-	{"id": "logo", "name": "Title logo", "size": Vector2(1200, 360), "anchor": Vector2(600, 180), "brief": "The ISLES OF RESISTANCE logotype on a transparent background: bold geometric letters in the spirit of the game's font (Chakra Petch), white with RESISTANCE in teal ({teal}) and a faint neon glow. It replaces the two lines of title text."},
+	{"id": "menu_background", "name": "Title screen background", "size": Vector2(1920, 1080), "anchor": Vector2(960, 540), "brief": "Key art behind the title menu: the drawn title's scene painted: a dusk sky over a still sea, a silicon wafer rising behind an island's silhouette like a moon, a radar dome, a lighthouse and a city skyline on the island, a formation of four jets drawing one rainbow line. Keep the left half darker and calm: the title, story text and menu sit there. The fictional world (the Lantern Strait). 16:9; 3840×2160 is welcome."},
 ]
 
 const MISSIONS := [
@@ -261,12 +210,11 @@ static func _add(cat: String, e: Dictionary, name := "", real_name := "") -> voi
 		"name": String(e.get("name", name if name != "" else String(e["id"]).capitalize())),
 		"real_name": real_name, "brief": String(e.get("brief", "")).format(Palette.hexes()), "real": String(e.get("real", "")),
 		"size": e.get("size", c.get("size", Vector2(32, 32))), "anchor": e.get("anchor", c.get("anchor", Vector2(16, 16))),
-		"ppu": float(e.get("ppu", c.get("ppu", 4))), "view": c["view"], "shown": String(c.get("shown", "")),
+		"ppu": float(e.get("ppu", c.get("ppu", 4))), "view": c["view"], "shown": String(e.get("shown", c.get("shown", ""))),
 		"states": e.get("states", c.get("states", [])), "extras": e.get("extras", c.get("extras", [])),
-		"variants": int(e.get("variants", c.get("variants", 1))), "strip": bool(c.get("strip", false)),
-		"duration": float(e.get("duration", 0.6)), "tint": bool(e.get("tint", false)),
-		"facing": cat == "structures" and FACING.has(String(e["id"])), "mode": String(e.get("mode", "")),
-		"person": String(e.get("person", "")), "damage": String(e.get("damage", ""))}
+		"variants": int(e.get("variants", c.get("variants", 1))), "tint": bool(e.get("tint", cat == "icons")),
+		"facing": false, "opaque": bool(c.get("opaque", false)), "mode": String(e.get("mode", "")),
+		"person": String(e.get("person", ""))}
 	_all.append(s)
 	_by_id[s["id"]] = s
 
@@ -301,31 +249,25 @@ static func _build() -> void:
 			fic = Defs.UNITS[k]["name"]
 			real = RealNames.UNITS.get(k, {}).get("name", "")
 		_add("ships", e, fic, real if real != fic else "")
-	for e in TERRAIN:
-		_add("terrain", e)
-	for e in DECALS:
-		_add("decals", e)
-	for e in FX:
-		_add("fx", e)
-	# UI icons: structures, units, enemies (full colour), glyphs and emblems (white masks the
-	# game tints).
+	# Glyphs, every one a white mask the game prints in the piece's ink: the sites, your units,
+	# the enemy's aircraft and carriers, and the interface's glyphs and emblems.
 	for k in Defs.STRUCTURES:
 		var real: String = RealNames.STRUCTURES.get(k, {}).get("name", "")
-		_add("icons", {"id": "structures/" + k, "mode": "structure", "brief": "Icon for the %s in the build bar and info panel: the installation itself, simplified, in the same three-quarter view as on the map." % Defs.STRUCTURES[k]["name"]},
+		_add("icons", {"id": "structures/" + k, "mode": "structure", "brief": "The glyph for the %s, printed on its counter and its build key: the installation reduced to one or two bold shapes." % Defs.STRUCTURES[k]["name"]},
 			Defs.STRUCTURES[k]["name"], real if real != Defs.STRUCTURES[k]["name"] else "")
 	for k in Defs.UNITS:
 		var real: String = RealNames.UNITS.get(k, {}).get("name", "")
-		_add("icons", {"id": "units/" + k, "mode": "unit", "brief": "Icon for %s in the info panel and briefings, nose or bow pointing to the upper right." % Defs.UNITS[k]["name"]},
+		_add("icons", {"id": "units/" + k, "mode": "unit", "brief": "The glyph for %s, printed on its disc, nose or bow pointing up (the game turns it to the heading)." % Defs.UNITS[k]["name"]},
 			Defs.UNITS[k]["name"], real if real != Defs.UNITS[k]["name"] else "")
 	for k in Defs.ENEMIES:
 		var real: String = RealNames.ENEMIES.get(k, {}).get("name", "")
-		_add("icons", {"id": "enemies/" + k, "mode": "aircraft", "brief": "Icon for the %s in the threat list and info panel, nose up." % Defs.ENEMIES[k]["name"]},
+		_add("icons", {"id": "enemies/" + k, "mode": "aircraft", "brief": "The glyph for the %s, printed on its red diamond, nose up (the game turns it to the heading)." % Defs.ENEMIES[k]["name"]},
 			Defs.ENEMIES[k]["name"], real if real != Defs.ENEMIES[k]["name"] else "")
-	_add("icons", {"id": "enemies/carrier", "mode": "carrier", "brief": "Icon for the enemy carrier group."}, "Carrier")
+	_add("icons", {"id": "enemies/carrier", "mode": "carrier", "brief": "The glyph for the enemy carrier group, printed on its large diamond."}, "Carrier")
 	for k in ICON_GLYPHS:
-		_add("icons", {"id": "glyphs/" + k, "mode": "glyph", "tint": true, "brief": ICON_GLYPHS[k]}, "Glyph: " + k)
+		_add("icons", {"id": "glyphs/" + k, "mode": "glyph", "brief": ICON_GLYPHS[k]}, "Glyph: " + k)
 	for k in ICON_EMBLEMS:
-		_add("icons", {"id": "emblems/" + k, "mode": "emblem", "tint": true, "brief": ICON_EMBLEMS[k]}, "Emblem: " + k)
+		_add("icons", {"id": "emblems/" + k, "mode": "emblem", "brief": ICON_EMBLEMS[k]}, "Emblem: " + k)
 	# Portraits: everyone who speaks in either mode.
 	for k in Lore.PEOPLE:
 		var p: Dictionary = Lore.PEOPLE[k]
@@ -384,7 +326,7 @@ const PORTRAIT_LOOKS := {
 
 static func _portrait_brief(id: String, p: Dictionary, f: Dictionary) -> String:
 	var col: Color = f.get("color", Defs.PLAYER_COLOR)
-	return "%s (%s, %s). %s Rim light in the faction colour #%s." % [p["name"], p["title"], f.get("name", ""),
+	return "A dossier portrait of %s (%s, %s). %s A little rim light in the faction colour #%s." % [p["name"], p["title"], f.get("name", ""),
 		PORTRAIT_LOOKS.get(id, ""), col.to_html(false).to_upper()]
 
 
@@ -392,7 +334,8 @@ static func _portrait_brief(id: String, p: Dictionary, f: Dictionary) -> String:
 # File names
 # --------------------------------------------------------------------------------------------
 
-## The slot a file key belongs to: "structures/harbor_f3_damaged" -> "structures/harbor".
+## The slot a file key belongs to: "structures/city_port" -> "structures/city_port",
+## "structures/harbor_damaged" -> "structures/harbor" (which parse() then rejects).
 ## A leading "real/" is ignored. Returns "" for a key that matches no slot.
 static func slot_of(key: String) -> String:
 	if _slot_cache.has(key):
@@ -412,8 +355,9 @@ static func slot_of(key: String) -> String:
 
 
 ## Splits a file key into slot, facing, state and variant, and says whether the slot accepts it.
-## Returns {"slot", "real", "facing" (-1 if none), "state" ("" | damaged | critical | ruin |
-## anim | lights), "variant" (1 = the plain file), "error" ("" when valid)}.
+## Returns {"slot", "real", "facing" (-1 if none), "state" (one of the slot's states or extras, or
+## ""), "variant" (1 = the plain file), "error" ("" when valid)}. No slot takes a facing, state or
+## variant now (they belonged to the retired board sprites), so any suffix is an error.
 static func parse(key: String) -> Dictionary:
 	var out := {"slot": "", "real": key.begins_with("real/"), "facing": -1, "state": "", "variant": 1, "error": ""}
 	var slot := slot_of(key)

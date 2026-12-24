@@ -28,12 +28,9 @@ var selected := false:
 			if _base != null:
 				_base.queue_redraw()
 			queue_redraw()
-## Kept for the art kit's reference renders until it is rewritten for the new art pipeline.
-var info := {}
 var _t := 0.0
 var _base: DrawLayer
 
-const ART_SCALE := 1.22
 const LABEL_Y := 39.0          # where a structure's name sits: its baseline, below the structure
 const SUB_SIZE := 9            # the second line under the capital's and the foundry's names
 const LIFT := 6.0
@@ -165,8 +162,6 @@ func setup(s: Dictionary) -> void:
 	hp = s["hp"]
 	max_hp = s["max_hp"]
 	foundry = s.get("foundry", false)
-	info = {"kind": kind, "facing": s.get("facing", -1), "axis": s.get("axis", 0.5236), "foundry": foundry, "stage": 0,
-		"seed": absi(hash(label if label != "" else str(s.get("pos", Vector2i(id, 0))))) % 100003}
 	_t = randf() * 10.0
 	if _base == null:
 		_base = DrawLayer.new()

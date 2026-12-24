@@ -10,7 +10,6 @@ var _shots: Array = []
 var _beams: Array = []
 var _texts: Array = []
 var _rings: Array = []
-var _anims: Array = []   # plug-in effect strips (fx/explosion ...), played once
 var _marks: Array = []   # positions of aircraft downed this turn
 var _rng := RandomNumberGenerator.new()
 
@@ -25,7 +24,6 @@ func clear_all() -> void:
 	_beams.clear()
 	_texts.clear()
 	_rings.clear()
-	_anims.clear()
 	queue_redraw()
 
 
@@ -39,18 +37,6 @@ func busy() -> bool:
 
 func _part(p: Vector2, v: Vector2, life: float, size: float, col: Color, grow: float = 0.0, drag: float = 2.0, kind: int = 0) -> void:
 	_parts.append({"p": p, "v": v, "life": life, "max": life, "size": size, "col": col, "grow": grow, "drag": drag, "kind": kind})
-
-
-## Plays a plug-in effect strip once, if the art is installed. Returns whether it did.
-func _anim(key: String, p: Vector2, size: float) -> bool:
-	if not Art.has(key):
-		return false
-	var m := Art.meta(key)
-	var dur := float(m.get("duration", ArtSlots.spec(key).get("duration", 0.6)))
-	if m.has("fps"):
-		dur = Art.frames(key) / maxf(1.0, float(m["fps"]))
-	_anims.append({"key": key, "p": p, "s": size, "life": dur, "max": dur, "flip": _rng.randf() < 0.5})
-	return true
 
 
 ## Reduce flashing: no explosion flashes or lightning, and hits tint gently instead of flashing.
@@ -77,22 +63,18 @@ func burst(p: Vector2, size: float, col: Color) -> void:
 
 
 func explosion(p: Vector2, size: float = 1.0) -> void:
-	if not _anim("fx/explosion", p, size):
-		burst(p, size, Palette.AMBER)
+	burst(p, size, Palette.AMBER)
 
 
 ## The destruction of a site: a larger burst with a red ring; its counter turns to its grey back.
 func demolition(p: Vector2, size: float = 1.0) -> void:
-	if not _anim("fx/demolition", p, size):
-		burst(p, 1.6 * size, Palette.AMBER)
-		_rings.append({"p": p, "r0": 10.0, "r1": 70.0 * size, "life": 0.7, "max": 0.7, "col": Color(Palette.SIGNAL_RED, 0.8)})
+	burst(p, 1.6 * size, Palette.AMBER)
+	_rings.append({"p": p, "r0": 10.0, "r1": 70.0 * size, "life": 0.7, "max": 0.7, "col": Color(Palette.SIGNAL_RED, 0.8)})
 
 
 ## A flak shell bursting in the air: a small white ring and four sparks.
 func airburst(p: Vector2) -> void:
 	var off := Vector2(_rng.randf_range(-10, 10), _rng.randf_range(-10, 10))
-	if _anim("fx/airburst", p + off, 1.0):
-		return
 	_rings.append({"p": p + off, "r0": 1.0, "r1": 9.0, "life": 0.25, "max": 0.25, "col": Color(1, 1, 1, 0.85)})
 	for i in 4:
 		var a := TAU * i / 4.0 + _rng.randf() * 0.6
@@ -100,8 +82,6 @@ func airburst(p: Vector2) -> void:
 
 
 func splash(p: Vector2) -> void:
-	if _anim("fx/splash", p, 1.0):
-		return
 	_rings.append({"p": p, "r0": 3.0, "r1": 16.0, "life": 0.5, "max": 0.5, "col": Color(Palette.BONE, 0.7)})
 	for i in 6:
 		var a := _rng.randf_range(-PI * 0.9, -PI * 0.1)
@@ -166,12 +146,8 @@ func beam(a: Vector2, b: Vector2, col: Color, dur: float = 0.25, spectral := fal
 
 func _process(delta: float) -> void:
 	var d := delta * speed
-	if _parts.is_empty() and _shots.is_empty() and _beams.is_empty() and _texts.is_empty() and _rings.is_empty() and _anims.is_empty():
+	if _parts.is_empty() and _shots.is_empty() and _beams.is_empty() and _texts.is_empty() and _rings.is_empty():
 		return
-	for i in range(_anims.size() - 1, -1, -1):
-		_anims[i]["life"] -= d
-		if _anims[i]["life"] <= 0.0:
-			_anims.remove_at(i)
 	for i in range(_parts.size() - 1, -1, -1):
 		var q: Dictionary = _parts[i]
 		q["life"] -= d
@@ -231,10 +207,6 @@ func _draw() -> void:
 		draw_arc(p, 9.0, 0, TAU, 24, Color(1, 1, 1, 0.9), 1.4, true)
 		draw_line(p + Vector2(-4.5, -4.5), p + Vector2(4.5, 4.5), Color(1, 1, 1, 0.9), 1.6, true)
 		draw_line(p + Vector2(4.5, -4.5), p + Vector2(-4.5, 4.5), Color(1, 1, 1, 0.9), 1.6, true)
-	for a in _anims:
-		var k := 1.0 - float(a["life"]) / float(a["max"])
-		var n := Art.frames(a["key"])
-		Art.draw(self, a["key"], a["p"], 0.0, a["s"], Color.WHITE, a["flip"], mini(n - 1, int(k * n)))
 	for r in _rings:
 		var k: float = 1.0 - r["life"] / r["max"]
 		var col: Color = r["col"]

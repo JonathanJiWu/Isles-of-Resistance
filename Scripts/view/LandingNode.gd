@@ -1,8 +1,7 @@
 class_name LandingNode
 extends Node2D
 ## An enemy landing group: one large hostile diamond token (the landing glyph) with its target and
-## ETA, or at its last-seen position a printed dashed outline. draw_ship stays for the art kit's
-## references until it is rewritten.
+## ETA, or at its last-seen position a printed dashed outline.
 ## Shows a ghost at its last known position when out of sight.
 
 var id := -1
@@ -46,41 +45,8 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
-## The ships of a group: length, width, hull and deck colours, and whether the deck is flat.
-const SHIPS := {
-	"assault": [30.0, 8.0, Color(0.42, 0.44, 0.48), Color(0.3, 0.31, 0.34), true],
-	"ship": [18.0, 5.0, Color(0.378, 0.396, 0.432), Color(0.35, 0.33, 0.3), false],
-	"escort": [15.0, 4.0, Color(0.5, 0.52, 0.56), Color(0.4, 0.42, 0.46), false],
-}
-
-
-## Draws one ship of a landing group ("assault", "ship" or "escort") centered on `c`.
-static func draw_ship(ci: CanvasItem, c: Vector2, rot: float, role: String, t := 0.0) -> void:
-	if Art.draw(ci, "ships/landing_" + role, c, rot):
-		return
-	var spec: Array = SHIPS[role]
-	var length: float = spec[0]
-	var width: float = spec[1]
-	var ax := Vector2.RIGHT.rotated(rot)
-	var nv := ax.orthogonal()
-	var pts := PackedVector2Array([c - ax * length * 0.5 - nv * width * 0.5, c + ax * length * 0.3 - nv * width * 0.5,
-		c + ax * length * 0.5, c + ax * length * 0.3 + nv * width * 0.5, c - ax * length * 0.5 + nv * width * 0.5])
-	var sh := PackedVector2Array()
-	for p in pts:
-		sh.append(p + Vector2(1.5, 1.5))
-	ci.draw_colored_polygon(sh, Color(0, 0, 0, 0.3))
-	ci.draw_colored_polygon(pts, spec[2])
-	var d := PackedVector2Array([c - ax * length * 0.42 - nv * width * 0.34, c + ax * length * 0.3 - nv * width * 0.34,
-		c + ax * length * 0.3 + nv * width * 0.34, c - ax * length * 0.42 + nv * width * 0.34])
-	ci.draw_colored_polygon(d, spec[3])
-	if spec[4]:
-		for k in 3:
-			var hp2 := c + ax * (-length * 0.25 + k * length * 0.22)
-			ci.draw_arc(hp2, width * 0.22, 0, TAU, 10, Color(0.9, 0.9, 0.85, 0.6), 0.8)
-		ci.draw_colored_polygon(Icons.xform(PackedVector2Array([Vector2(-2, -1.6), Vector2(3, -1.6), Vector2(3, 1.6), Vector2(-2, 1.6)]), c + nv * width * 0.38, rot, 1.0), Color(0.6, 0.62, 0.66))
-	else:
-		ci.draw_line(c - ax * length * 0.1, c + ax * length * 0.15, Color(0.6, 0.62, 0.66), 2.0)
-	ci.draw_circle(c + ax * length * 0.45, 0.8, Color(1.0, 0.3, 0.3, 0.6 + 0.4 * sin(t * 3.0)))
+## The ships of a landing group, by role (each has a recognition-drawing slot, ships/landing_<role>).
+const SHIPS := ["assault", "ship", "escort"]
 
 
 ## The token's width: a larger diamond than an aircraft's.
