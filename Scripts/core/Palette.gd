@@ -23,6 +23,12 @@ const TEXT_DIM := Color("#A9B3C9")
 const PAPER := POSTER_WHITE
 const INK := NIGHT_NAVY
 
+# --- Keys of the other factions, kept as they were (the on-screen key of each faction is in Lore and Missions) ---
+const SEA_GREEN := Color(0.45, 0.9, 0.6)       # the Littoral Compact
+const FACTION_PINK := Color(1.0, 0.45, 0.75)   # the Harmony Grid, and Japan in the campaign
+const LIME := Color(0.75, 1.0, 0.45)           # the Null Collective and cyber operations
+const HALBERD_GREY := Color(0.7, 0.75, 0.85)   # Halberd Dynamics
+
 ## The prismatic ramp ("wafer light"): the player's trails and shots, the foundry. Always seen whole.
 const RAMP := [Color("#E23A3A"), Color("#F08A2B"), Color("#F5D44A"), Color("#4FCB8E"), Color("#38B6E0"), Color("#6A5CE6")]
 ## The interface's stripe band and the signature on every player object: red, orange, gold, white, cobalt.

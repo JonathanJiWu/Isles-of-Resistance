@@ -21,7 +21,7 @@ func _init(p_state: GameState) -> void:
 	var t := UITheme.label("RESEARCH & DEVELOPMENT", 26, UITheme.ACCENT, UITheme.font_bold)
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(t)
-	_rp_label = UITheme.label("", 18, Color(0.6, 0.75, 1.0), UITheme.font_bold)
+	_rp_label = UITheme.label("", 18, Palette.TEAL, UITheme.font_bold)
 	head.add_child(_rp_label)
 	var close_b := UITheme.button("Close  [R]", 0, 34)
 	close_b.pressed.connect(func(): Audio.play("click"); close())
@@ -69,7 +69,7 @@ func _make_card(id: String) -> PanelContainer:
 	hb.add_child(vb)
 	var right := VBoxContainer.new()
 	right.alignment = BoxContainer.ALIGNMENT_CENTER
-	var cost := UITheme.label("%d RP" % def["cost"], 14, Color(0.6, 0.75, 1.0), UITheme.font_bold)
+	var cost := UITheme.label("%d RP" % def["cost"], 14, Palette.TEAL, UITheme.font_bold)
 	cost.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	right.add_child(cost)
 	var b := UITheme.button("Research", 82, 30)

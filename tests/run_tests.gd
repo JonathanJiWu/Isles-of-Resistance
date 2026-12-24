@@ -32,6 +32,7 @@ func _init() -> void:
 	test_story_campaign()
 	test_civilian_story()
 	test_palette()
+	test_faction_colours()
 	test_full_campaigns()
 	if OS.get_cmdline_user_args().has("--balance"):
 		balance_report()
@@ -1794,7 +1795,7 @@ func test_story_campaign() -> void:
 		check(Missions.PEOPLE.has(m["speaker"]), "%s: the briefing speaker exists" % id)
 		check(not m["goals"].is_empty() and m["reality"].size() >= 2, "%s: goals and reality notes" % id)
 		for r in m["reality"]:
-			check(r["label"] in ["Fact", "Assessment", "Contested", "Speculative"] and r["text"] != "" and r["source"] != "", "%s: every reality note is labeled and sourced" % id)
+			check(r["label"] in Missions.REALITY_COLORS and r["text"] != "" and r["source"] != "", "%s: every reality note is labeled and sourced" % id)
 		for ev in m.get("events", []):
 			if ev.has("beat"):
 				check(Missions.PEOPLE.has(ev["beat"]["speaker"]), "%s: beat speaker %s exists" % [id, ev["beat"]["speaker"]])
@@ -1957,6 +1958,69 @@ func test_palette() -> void:
 
 ## Simulated colour vision deficiency (Machado, Oliveira and Fernandes 2009, severity 1.0), applied
 ## in linear RGB.
+func test_faction_colours() -> void:
+	section("faction colours")
+	var pc: Dictionary = load("res://Scripts/core/Palette.gd").get_script_constant_map()
+	var roles: Array = pc.values().filter(func(v): return v is Color)
+	check(Lore.FACTIONS["tessera"]["color"] == Palette.COBALT and Missions.FACTIONS["roc"]["color"] == Palette.COBALT, "Tessera and Taiwan wear cobalt")
+	check(Lore.FACTIONS["celestine"]["color"] == Palette.SIGNAL_RED and Missions.FACTIONS["prc"]["color"] == Palette.SIGNAL_RED, "the Commonwealth and the PRC wear signal red")
+	check(Lore.FACTIONS["hesperia"]["color"] == Palette.STEEL_SILVER and Missions.FACTIONS["us"]["color"] == Palette.STEEL_SILVER, "Hesperia and the US wear steel silver")
+	check(Missions.FACTIONS["civil"]["color"] == Palette.MEDAL_GOLD and Lore.FACTIONS["tlw"]["color"] == Palette.MEDAL_GOLD, "civilians and TLW wear gold")
+	# The keys that stay as they are move into the palette unchanged; Japan shares the Harmony Grid's pink.
+	check(pc.get("SEA_GREEN") == Color(0.45, 0.9, 0.6) and Lore.FACTIONS["littoral"]["color"] == pc.get("SEA_GREEN"), "the Littoral Compact keeps its sea green, now from the palette")
+	check(pc.get("FACTION_PINK") == Color(1.0, 0.45, 0.75) and Lore.FACTIONS["harmony"]["color"] == pc.get("FACTION_PINK") and Missions.FACTIONS["japan"]["color"] == pc.get("FACTION_PINK"), "the Harmony Grid and Japan share one pink from the palette")
+	check(pc.get("LIME") == Color(0.75, 1.0, 0.45) and Lore.FACTIONS["null"]["color"] == pc.get("LIME"), "the Null Collective keeps its lime, now from the palette")
+	check(pc.get("HALBERD_GREY") == Color(0.7, 0.75, 0.85) and Lore.FACTIONS["halberd"]["color"] == pc.get("HALBERD_GREY"), "Halberd keeps its grey, now from the palette")
+	var keys := ["tessera", "celestine", "hesperia", "littoral"]
+	for i in keys.size():
+		for j in range(i + 1, keys.size()):
+			check(Lore.FACTIONS[keys[i]]["color"] != Lore.FACTIONS[keys[j]]["color"], "%s and %s have different key colours" % [keys[i], keys[j]])
+	for table in [Lore.FACTIONS, Missions.FACTIONS]:
+		for fid in table:
+			var c: Color = table[fid]["color"]
+			check(roles.has(c), "the key colour of %s comes from the palette" % fid)
+			check(Palette.contrast(c, Palette.NIGHT_NAVY) >= 3.0, "the key colour of %s reads on night navy (%.2f:1)" % [fid, Palette.contrast(c, Palette.NIGHT_NAVY)])
+			check(c != Palette.COBALT or fid in ["tessera", "roc"], "only the player wears cobalt, not %s" % fid)
+	check(Defs.INTEL == Palette.TEAL, "intel is teal")
+	# Escalation rungs, message kinds, structure names and real-world labels take palette roles; none borrows the player's blue.
+	for i in Defs.ESCALATION.size():
+		var c: Color = Defs.ESCALATION[i]["color"]
+		check(roles.has(c) and c != Palette.COBALT, "the %s rung takes a palette role other than cobalt" % Defs.ESCALATION[i]["name"])
+		check(Palette.contrast(c, Palette.NIGHT_NAVY) >= 3.0, "the %s rung reads on night navy" % Defs.ESCALATION[i]["name"])
+		for j in range(i + 1, Defs.ESCALATION.size()):
+			check(c != Defs.ESCALATION[j]["color"], "escalation rungs %d and %d differ" % [i, j])
+	for kind in ["good", "bad", "warn", "intel", "intercept"]:
+		check(roles.has(UITheme.kind_color(kind)), "the %s message kind takes a palette role" % kind)
+	var sn := StructureNode.new()
+	for k in ["capital", "city", "radar"]:
+		sn.kind = k
+		check(roles.has(Color(sn.name_color(), 1.0)), "the name of a %s takes a palette role" % k)
+	sn.free()
+	var reality: Dictionary = load("res://Scripts/core/Missions.gd").get_script_constant_map().get("REALITY_COLORS", {})
+	check(reality.size() == 4 and reality.get("Assessment") == Palette.TEAL and reality.values().all(func(v): return roles.has(v)), "real-world labels take palette roles, and assessments are intel teal")
+	# No script keeps the old blues of intel, research, Hesperia, the interceptor stock or the gray zone, or a copy of the lime.
+	var offenders: Array = []
+	for path in _gd_sources("res://Scripts"):
+		if path.get_file() == "Palette.gd":
+			continue
+		var src := FileAccess.get_file_as_string(path)
+		for old in ["Color(0.6, 0.75, 1.0", "Color(0.55, 0.68, 1.0", "Color(0.7, 0.88, 1.0", "Color(0.55, 0.75, 1.0", "Color(0.75, 1.0, 0.45"]:
+			if src.contains(old):
+				offenders.append("%s: %s)" % [path.get_file(), old])
+	check(offenders.is_empty(), "no script keeps an old blue or a copied faction colour: %s" % ", ".join(offenders))
+
+
+## Every .gd file under `dir`, recursively.
+static func _gd_sources(dir: String) -> PackedStringArray:
+	var out := PackedStringArray()
+	for f in DirAccess.get_files_at(dir):
+		if f.ends_with(".gd"):
+			out.append(dir.path_join(f))
+	for sub in DirAccess.get_directories_at(dir):
+		out.append_array(_gd_sources(dir.path_join(sub)))
+	return out
+
+
 static func _cvd(c: Color, kind: String) -> Color:
 	var m: Array = {
 		"protan": [[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216], [-0.003882, -0.048116, 1.051998]],

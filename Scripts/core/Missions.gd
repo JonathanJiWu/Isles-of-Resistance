@@ -12,12 +12,15 @@ extends RefCounted
 const ORDER := ["live_fire", "quarantine", "cut_off", "missile_night", "crossing", "hold"]
 
 const FACTIONS := {
-	"roc": {"name": "Taiwan (Republic of China)", "short": "Taiwan", "color": Color(0.31, 0.82, 0.77), "emblem": "plum"},
-	"prc": {"name": "People's Republic of China", "short": "PRC", "color": Color(1.0, 0.35, 0.37), "emblem": "star"},
-	"us": {"name": "United States", "short": "US", "color": Color(0.55, 0.68, 1.0), "emblem": "compass"},
-	"japan": {"name": "Japan", "short": "Japan", "color": Color(1.0, 0.6, 0.62), "emblem": "sun"},
-	"civil": {"name": "Civil society", "short": "Civilians", "color": Color(1.0, 0.82, 0.4), "emblem": "lantern"},
+	"roc": {"name": "Taiwan (Republic of China)", "short": "Taiwan", "color": Palette.COBALT, "emblem": "plum"},
+	"prc": {"name": "People's Republic of China", "short": "PRC", "color": Palette.SIGNAL_RED, "emblem": "star"},
+	"us": {"name": "United States", "short": "US", "color": Palette.STEEL_SILVER, "emblem": "compass"},
+	"japan": {"name": "Japan", "short": "Japan", "color": Palette.FACTION_PINK, "emblem": "sun"},
+	"civil": {"name": "Civil society", "short": "Civilians", "color": Palette.MEDAL_GOLD, "emblem": "lantern"},
 }
+
+## How each real-world note is labeled, and the colour of its label in the debrief.
+const REALITY_COLORS := {"Fact": Palette.GOOD, "Assessment": Palette.TEAL, "Contested": Palette.MEDAL_GOLD, "Speculative": Palette.NEON_PINK}
 
 ## Everyone here is invented.
 const PEOPLE := {

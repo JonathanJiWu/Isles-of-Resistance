@@ -1661,7 +1661,7 @@ func _draw_low(l: DrawLayer) -> void:
 			l.hex_fill(h, _top(h), Color(UITheme.ACCENT, minf(0.06 + 0.05 * cov[h], 0.3)))
 		l.region_outline(cov, tiles, Color(UITheme.ACCENT, 0.55), 1.5)
 		if show_coverage:
-			l.region_outline(state.radar_cov, tiles, Color(0.55, 0.75, 1.0, 0.45), 1.5)
+			l.region_outline(state.radar_cov, tiles, Color(Palette.COBALT, 0.45), 1.5)
 	if mode == Mode.BUILD and hover != Hex.INVALID:
 		var err := state.build_check(build_kind, hover)
 		var col := UITheme.ACCENT if err == "" else Defs.ENEMY_COLOR
@@ -1675,7 +1675,7 @@ func _draw_low(l: DrawLayer) -> void:
 			var t := state.terrain(hover)
 			v += 1 if t == "hills" else (2 if t == "mountain" else 0)
 			v += 1 if state.has_tech("coastwatchers") else 0
-			l.region_outline(_weapon_range_set(hover, v), tiles, Color(0.55, 0.75, 1.0, 0.9), 2.0)
+			l.region_outline(_weapon_range_set(hover, v), tiles, Color(Palette.COBALT, 0.9), 2.0)
 	if mode == Mode.UNIT:
 		for h in _reach:
 			l.hex_fill(h, _top(h), Color(UITheme.ACCENT, 0.16))
@@ -1712,7 +1712,7 @@ func _draw_low(l: DrawLayer) -> void:
 		if not s2.is_empty() and Defs.STRUCTURES[s2["kind"]].has("weapon") and mode != Mode.BUILD:
 			l.region_outline(_weapon_range_set(s2["pos"], state.s_range(s2)), tiles, Color(Defs.GOLD, 0.8), 2.0)
 		elif not s2.is_empty() and s2["kind"] == "radar":
-			l.region_outline(_weapon_range_set(s2["pos"], state.s_vision(s2)), tiles, Color(0.55, 0.75, 1.0, 0.8), 2.0)
+			l.region_outline(_weapon_range_set(s2["pos"], state.s_vision(s2)), tiles, Color(Palette.COBALT, 0.8), 2.0)
 		l.hex_outline(_top(selected), Color(1, 1, 1, 0.95), 2.5)
 	if hover != Hex.INVALID and mode != Mode.BUILD:
 		l.hex_outline(_top(hover), Color(1, 1, 1, 0.45), 1.5)

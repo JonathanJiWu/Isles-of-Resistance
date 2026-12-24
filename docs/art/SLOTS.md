@@ -2236,12 +2236,12 @@ Canvas 64 × 64 world units at 4 px per unit: **256 × 256 px**, anchor (32, 32)
 
 File `portraits/ardent.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-Capt. Teo Ardent (Air Defense Command, Republic of Tessera). Mid-forties air-defense officer, short greying hair, sleeves rolled on a dark uniform shirt, a headset round his neck and a paper coffee cup in reach. Dry, competent, running on no sleep. Rim light in the faction colour #4FD1C4.
+Capt. Teo Ardent (Air Defense Command, Republic of Tessera). Mid-forties air-defense officer, short greying hair, sleeves rolled on a dark uniform shirt, a headset round his neck and a paper coffee cup in reach. Dry, competent, running on no sleep. Rim light in the faction colour #2A5BFF.
 
 <details><summary>Prompt</summary>
 
 ```text
-Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Capt. Teo Ardent (Air Defense Command, Republic of Tessera). Mid-forties air-defense officer, short greying hair, sleeves rolled on a dark uniform shirt, a headset round his neck and a paper coffee cup in reach. Dry, competent, running on no sleep. Rim light in the faction colour #4FD1C4. An invented person: not the likeness of any real individual.
+Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Capt. Teo Ardent (Air Defense Command, Republic of Tessera). Mid-forties air-defense officer, short greying hair, sleeves rolled on a dark uniform shirt, a headset round his neck and a paper coffee cup in reach. Dry, competent, running on no sleep. Rim light in the faction colour #2A5BFF. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -2250,12 +2250,12 @@ Game art for a strategy game about defending an island at night. Stylized realis
 
 File `portraits/tamsin.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-Cmdr. Rhea Tamsin (Coast Guard Administration, Republic of Tessera). Coast guard commander in a navy foul-weather jacket with the collar up, hair tied back, sea spray, a steady gaze. Rim light in the faction colour #4FD1C4.
+Cmdr. Rhea Tamsin (Coast Guard Administration, Republic of Tessera). Coast guard commander in a navy foul-weather jacket with the collar up, hair tied back, sea spray, a steady gaze. Rim light in the faction colour #2A5BFF.
 
 <details><summary>Prompt</summary>
 
 ```text
-Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Cmdr. Rhea Tamsin (Coast Guard Administration, Republic of Tessera). Coast guard commander in a navy foul-weather jacket with the collar up, hair tied back, sea spray, a steady gaze. Rim light in the faction colour #4FD1C4. An invented person: not the likeness of any real individual.
+Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Cmdr. Rhea Tamsin (Coast Guard Administration, Republic of Tessera). Coast guard commander in a navy foul-weather jacket with the collar up, hair tied back, sea spray, a steady gaze. Rim light in the faction colour #2A5BFF. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -2264,12 +2264,12 @@ Game art for a strategy game about defending an island at night. Stylized realis
 
 File `portraits/solenne.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-President Imara Solenne (Republic of Tessera, Republic of Tessera). President in her early fifties, a former process engineer: a practical short haircut, reading glasses pushed up, a plain dark suit with a small lantern pin. Composed, under strain. Rim light in the faction colour #4FD1C4.
+President Imara Solenne (Republic of Tessera, Republic of Tessera). President in her early fifties, a former process engineer: a practical short haircut, reading glasses pushed up, a plain dark suit with a small lantern pin. Composed, under strain. Rim light in the faction colour #2A5BFF.
 
 <details><summary>Prompt</summary>
 
 ```text
-Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. President Imara Solenne (Republic of Tessera, Republic of Tessera). President in her early fifties, a former process engineer: a practical short haircut, reading glasses pushed up, a plain dark suit with a small lantern pin. Composed, under strain. Rim light in the faction colour #4FD1C4. An invented person: not the likeness of any real individual.
+Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. President Imara Solenne (Republic of Tessera, Republic of Tessera). President in her early fifties, a former process engineer: a practical short haircut, reading glasses pushed up, a plain dark suit with a small lantern pin. Composed, under strain. Rim light in the faction colour #2A5BFF. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -2278,12 +2278,12 @@ Game art for a strategy game about defending an island at night. Stylized realis
 
 File `portraits/haldane.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-Dr. Ines Haldane (CEO, Tessera Lithographic Works, Tessera Lithographic Works). Chip-company chief executive in her late fifties: a silver bob, a sharp charcoal jacket, a small wafer-shaped gold pin. Confident and guarded. Rim light in the faction colour #FFD166.
+Dr. Ines Haldane (CEO, Tessera Lithographic Works, Tessera Lithographic Works). Chip-company chief executive in her late fifties: a silver bob, a sharp charcoal jacket, a small wafer-shaped gold pin. Confident and guarded. Rim light in the faction colour #F5C84C.
 
 <details><summary>Prompt</summary>
 
 ```text
-Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Dr. Ines Haldane (CEO, Tessera Lithographic Works, Tessera Lithographic Works). Chip-company chief executive in her late fifties: a silver bob, a sharp charcoal jacket, a small wafer-shaped gold pin. Confident and guarded. Rim light in the faction colour #FFD166. An invented person: not the likeness of any real individual.
+Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Dr. Ines Haldane (CEO, Tessera Lithographic Works, Tessera Lithographic Works). Chip-company chief executive in her late fifties: a silver bob, a sharp charcoal jacket, a small wafer-shaped gold pin. Confident and guarded. Rim light in the faction colour #F5C84C. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -2292,12 +2292,12 @@ Game art for a strategy game about defending an island at night. Stylized realis
 
 File `portraits/mara.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-Mara Okafor-Lin (Process Engineer, Fab 18, Tessera Lithographic Works). Night-shift process engineer in a white cleanroom suit with the hood down, safety glasses pushed up, a tired half-smile in magenta cleanroom light. Rim light in the faction colour #FFD166.
+Mara Okafor-Lin (Process Engineer, Fab 18, Tessera Lithographic Works). Night-shift process engineer in a white cleanroom suit with the hood down, safety glasses pushed up, a tired half-smile in magenta cleanroom light. Rim light in the faction colour #F5C84C.
 
 <details><summary>Prompt</summary>
 
 ```text
-Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Mara Okafor-Lin (Process Engineer, Fab 18, Tessera Lithographic Works). Night-shift process engineer in a white cleanroom suit with the hood down, safety glasses pushed up, a tired half-smile in magenta cleanroom light. Rim light in the faction colour #FFD166. An invented person: not the likeness of any real individual.
+Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Mara Okafor-Lin (Process Engineer, Fab 18, Tessera Lithographic Works). Night-shift process engineer in a white cleanroom suit with the hood down, safety glasses pushed up, a tired half-smile in magenta cleanroom light. Rim light in the faction colour #F5C84C. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -2306,12 +2306,12 @@ Game art for a strategy game about defending an island at night. Stylized realis
 
 File `portraits/sol.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-Auntie Sol (Strait Talk (pirate radio), Republic of Tessera). Fishmonger and pirate-radio host in their sixties: a round, laughing face, an apron over a floral shirt, big headphones and a microphone, market lights behind. Rim light in the faction colour #4FD1C4.
+Auntie Sol (Strait Talk (pirate radio), Republic of Tessera). Fishmonger and pirate-radio host in their sixties: a round, laughing face, an apron over a floral shirt, big headphones and a microphone, market lights behind. Rim light in the faction colour #2A5BFF.
 
 <details><summary>Prompt</summary>
 
 ```text
-Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Auntie Sol (Strait Talk (pirate radio), Republic of Tessera). Fishmonger and pirate-radio host in their sixties: a round, laughing face, an apron over a floral shirt, big headphones and a microphone, market lights behind. Rim light in the faction colour #4FD1C4. An invented person: not the likeness of any real individual.
+Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Auntie Sol (Strait Talk (pirate radio), Republic of Tessera). Fishmonger and pirate-radio host in their sixties: a round, laughing face, an apron over a floral shirt, big headphones and a microphone, market lights behind. Rim light in the faction colour #2A5BFF. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -2320,12 +2320,12 @@ Game art for a strategy game about defending an island at night. Stylized realis
 
 File `portraits/kai.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-Kai Revers (Lantern Movement, Republic of Tessera). Young protest organizer: messy hair, a hoodie with a paper-lantern pin, determined. Rim light in the faction colour #4FD1C4.
+Kai Revers (Lantern Movement, Republic of Tessera). Young protest organizer: messy hair, a hoodie with a paper-lantern pin, determined. Rim light in the faction colour #2A5BFF.
 
 <details><summary>Prompt</summary>
 
 ```text
-Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Kai Revers (Lantern Movement, Republic of Tessera). Young protest organizer: messy hair, a hoodie with a paper-lantern pin, determined. Rim light in the faction colour #4FD1C4. An invented person: not the likeness of any real individual.
+Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Kai Revers (Lantern Movement, Republic of Tessera). Young protest organizer: messy hair, a hoodie with a paper-lantern pin, determined. Rim light in the faction colour #2A5BFF. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -2334,12 +2334,12 @@ Game art for a strategy game about defending an island at night. Stylized realis
 
 File `portraits/marrane.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-Hollis Marrane (Harbor Party, Republic of Tessera). Veteran politician in their sixties, heavy-set, in a three-piece suit, wearing a measured half-smile. Rim light in the faction colour #4FD1C4.
+Hollis Marrane (Harbor Party, Republic of Tessera). Veteran politician in their sixties, heavy-set, in a three-piece suit, wearing a measured half-smile. Rim light in the faction colour #2A5BFF.
 
 <details><summary>Prompt</summary>
 
 ```text
-Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Hollis Marrane (Harbor Party, Republic of Tessera). Veteran politician in their sixties, heavy-set, in a three-piece suit, wearing a measured half-smile. Rim light in the faction colour #4FD1C4. An invented person: not the likeness of any real individual.
+Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Hollis Marrane (Harbor Party, Republic of Tessera). Veteran politician in their sixties, heavy-set, in a three-piece suit, wearing a measured half-smile. Rim light in the faction colour #2A5BFF. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -2348,12 +2348,12 @@ Game art for a strategy game about defending an island at night. Stylized realis
 
 File `portraits/morai.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-First Steward Taveth Morai (Steering Council, Celestine Commonwealth). Elderly head of government in an immaculate grey high-collared suit with a small red pin. Still, patient, unreadable. Rim light in the faction colour #FF595E.
+First Steward Taveth Morai (Steering Council, Celestine Commonwealth). Elderly head of government in an immaculate grey high-collared suit with a small red pin. Still, patient, unreadable. Rim light in the faction colour #E8352E.
 
 <details><summary>Prompt</summary>
 
 ```text
-Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. First Steward Taveth Morai (Steering Council, Celestine Commonwealth). Elderly head of government in an immaculate grey high-collared suit with a small red pin. Still, patient, unreadable. Rim light in the faction colour #FF595E. An invented person: not the likeness of any real individual.
+Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. First Steward Taveth Morai (Steering Council, Celestine Commonwealth). Elderly head of government in an immaculate grey high-collared suit with a small red pin. Still, patient, unreadable. Rim light in the faction colour #E8352E. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -2362,12 +2362,12 @@ Game art for a strategy game about defending an island at night. Stylized realis
 
 File `portraits/kost.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-Marshal Idrena Kost (Eastern Theater Command, Celestine Commonwealth). Senior marshal in their fifties: stern, in a dark military uniform with red piping and invented insignia. Rim light in the faction colour #FF595E.
+Marshal Idrena Kost (Eastern Theater Command, Celestine Commonwealth). Senior marshal in their fifties: stern, in a dark military uniform with red piping and invented insignia. Rim light in the faction colour #E8352E.
 
 <details><summary>Prompt</summary>
 
 ```text
-Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Marshal Idrena Kost (Eastern Theater Command, Celestine Commonwealth). Senior marshal in their fifties: stern, in a dark military uniform with red piping and invented insignia. Rim light in the faction colour #FF595E. An invented person: not the likeness of any real individual.
+Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Marshal Idrena Kost (Eastern Theater Command, Celestine Commonwealth). Senior marshal in their fifties: stern, in a dark military uniform with red piping and invented insignia. Rim light in the faction colour #E8352E. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -2376,12 +2376,12 @@ Game art for a strategy game about defending an island at night. Stylized realis
 
 File `portraits/varo.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-Deputy Minister Sel Varo (Celestine Commerce Ministry, Celestine Commonwealth). Trade official in their forties: rimless glasses, an open-collar shirt under a suit, a wry look. Rim light in the faction colour #FF595E.
+Deputy Minister Sel Varo (Celestine Commerce Ministry, Celestine Commonwealth). Trade official in their forties: rimless glasses, an open-collar shirt under a suit, a wry look. Rim light in the faction colour #E8352E.
 
 <details><summary>Prompt</summary>
 
 ```text
-Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Deputy Minister Sel Varo (Celestine Commerce Ministry, Celestine Commonwealth). Trade official in their forties: rimless glasses, an open-collar shirt under a suit, a wry look. Rim light in the faction colour #FF595E. An invented person: not the likeness of any real individual.
+Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Deputy Minister Sel Varo (Celestine Commerce Ministry, Celestine Commonwealth). Trade official in their forties: rimless glasses, an open-collar shirt under a suit, a wry look. Rim light in the faction colour #E8352E. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -2390,12 +2390,12 @@ Game art for a strategy game about defending an island at night. Stylized realis
 
 File `portraits/sorei.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-Flt. Lt. Ilan Sorei (Monsoon-2, Celestine Aerospace Force, Celestine Commonwealth). Bomber pilot in his late twenties, in a flight suit with the oxygen mask hanging loose and the helmet under his arm. Uncertain eyes. Rim light in the faction colour #FF595E.
+Flt. Lt. Ilan Sorei (Monsoon-2, Celestine Aerospace Force, Celestine Commonwealth). Bomber pilot in his late twenties, in a flight suit with the oxygen mask hanging loose and the helmet under his arm. Uncertain eyes. Rim light in the faction colour #E8352E.
 
 <details><summary>Prompt</summary>
 
 ```text
-Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Flt. Lt. Ilan Sorei (Monsoon-2, Celestine Aerospace Force, Celestine Commonwealth). Bomber pilot in his late twenties, in a flight suit with the oxygen mask hanging loose and the helmet under his arm. Uncertain eyes. Rim light in the faction colour #FF595E. An invented person: not the likeness of any real individual.
+Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Flt. Lt. Ilan Sorei (Monsoon-2, Celestine Aerospace Force, Celestine Commonwealth). Bomber pilot in his late twenties, in a flight suit with the oxygen mask hanging loose and the helmet under his arm. Uncertain eyes. Rim light in the faction colour #E8352E. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -2418,12 +2418,12 @@ Game art for a strategy game about defending an island at night. Stylized realis
 
 File `portraits/ashdale.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-President Corwin Ashdale (Hesperian Federation, Hesperian Federation). Head of state in an election year: a campaign-ready smile, a tan suit, a blue tie, a podium edge in frame. Rim light in the faction colour #8CADFF.
+President Corwin Ashdale (Hesperian Federation, Hesperian Federation). Head of state in an election year: a campaign-ready smile, a tan suit, a blue tie, a podium edge in frame. Rim light in the faction colour #B9C6DB.
 
 <details><summary>Prompt</summary>
 
 ```text
-Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. President Corwin Ashdale (Hesperian Federation, Hesperian Federation). Head of state in an election year: a campaign-ready smile, a tan suit, a blue tie, a podium edge in frame. Rim light in the faction colour #8CADFF. An invented person: not the likeness of any real individual.
+Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. President Corwin Ashdale (Hesperian Federation, Hesperian Federation). Head of state in an election year: a campaign-ready smile, a tan suit, a blue tie, a podium edge in frame. Rim light in the faction colour #B9C6DB. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -2432,12 +2432,12 @@ Game art for a strategy game about defending an island at night. Stylized realis
 
 File `portraits/whitlow.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-Adm. Constance Whitlow (Task Force Palisade, Hesperian Federation). Admiral in their fifties in a navy uniform with invented insignia and a white cap, binoculars on a strap, patient and wry. Rim light in the faction colour #8CADFF.
+Adm. Constance Whitlow (Task Force Palisade, Hesperian Federation). Admiral in their fifties in a navy uniform with invented insignia and a white cap, binoculars on a strap, patient and wry. Rim light in the faction colour #B9C6DB.
 
 <details><summary>Prompt</summary>
 
 ```text
-Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Adm. Constance Whitlow (Task Force Palisade, Hesperian Federation). Admiral in their fifties in a navy uniform with invented insignia and a white cap, binoculars on a strap, patient and wry. Rim light in the faction colour #8CADFF. An invented person: not the likeness of any real individual.
+Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Adm. Constance Whitlow (Task Force Palisade, Hesperian Federation). Admiral in their fifties in a navy uniform with invented insignia and a white cap, binoculars on a strap, patient and wry. Rim light in the faction colour #B9C6DB. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -2446,12 +2446,12 @@ Game art for a strategy game about defending an island at night. Stylized realis
 
 File `portraits/marchetti.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-Under-Sec. Delphine Marchetti (Hesperian Commerce, Hesperian Federation). Trade official in their late forties: sleek, pearl earrings, holding a tablet with a chart. Brisk. Rim light in the faction colour #8CADFF.
+Under-Sec. Delphine Marchetti (Hesperian Commerce, Hesperian Federation). Trade official in their late forties: sleek, pearl earrings, holding a tablet with a chart. Brisk. Rim light in the faction colour #B9C6DB.
 
 <details><summary>Prompt</summary>
 
 ```text
-Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Under-Sec. Delphine Marchetti (Hesperian Commerce, Hesperian Federation). Trade official in their late forties: sleek, pearl earrings, holding a tablet with a chart. Brisk. Rim light in the faction colour #8CADFF. An invented person: not the likeness of any real individual.
+Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Under-Sec. Delphine Marchetti (Hesperian Commerce, Hesperian Federation). Trade official in their late forties: sleek, pearl earrings, holding a tablet with a chart. Brisk. Rim light in the faction colour #B9C6DB. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -2460,12 +2460,12 @@ Game art for a strategy game about defending an island at night. Stylized realis
 
 File `portraits/halvorsen.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-Sen. Rook Halvorsen (Hesperian Assembly, Hesperian Federation). Veteran senator with white hair and a regional string tie: folksy and calculating. Rim light in the faction colour #8CADFF.
+Sen. Rook Halvorsen (Hesperian Assembly, Hesperian Federation). Veteran senator with white hair and a regional string tie: folksy and calculating. Rim light in the faction colour #B9C6DB.
 
 <details><summary>Prompt</summary>
 
 ```text
-Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Sen. Rook Halvorsen (Hesperian Assembly, Hesperian Federation). Veteran senator with white hair and a regional string tie: folksy and calculating. Rim light in the faction colour #8CADFF. An invented person: not the likeness of any real individual.
+Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Sen. Rook Halvorsen (Hesperian Assembly, Hesperian Federation). Veteran senator with white hair and a regional string tie: folksy and calculating. Rim light in the faction colour #B9C6DB. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -2516,12 +2516,12 @@ Game art for a strategy game about defending an island at night. Stylized realis
 
 File `portraits/duty.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-Col. Chou Ya-ting (Air Defense Operations Center, Taiwan (Republic of China)). Air force colonel in their forties at the air-defense operations center: a headset, operations screens reflected in their glasses, calm under pressure. Rim light in the faction colour #4FD1C4.
+Col. Chou Ya-ting (Air Defense Operations Center, Taiwan (Republic of China)). Air force colonel in their forties at the air-defense operations center: a headset, operations screens reflected in their glasses, calm under pressure. Rim light in the faction colour #2A5BFF.
 
 <details><summary>Prompt</summary>
 
 ```text
-Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Col. Chou Ya-ting (Air Defense Operations Center, Taiwan (Republic of China)). Air force colonel in their forties at the air-defense operations center: a headset, operations screens reflected in their glasses, calm under pressure. Rim light in the faction colour #4FD1C4. An invented person: not the likeness of any real individual.
+Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Col. Chou Ya-ting (Air Defense Operations Center, Taiwan (Republic of China)). Air force colonel in their forties at the air-defense operations center: a headset, operations screens reflected in their glasses, calm under pressure. Rim light in the faction colour #2A5BFF. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -2530,12 +2530,12 @@ Game art for a strategy game about defending an island at night. Stylized realis
 
 File `portraits/cgcmdr.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-Capt. Huang Kuo-an (Coast Guard Administration, Taiwan (Republic of China)). Coast guard captain in their late forties: a dark blue jacket and cap, salt-weathered, on a ship's bridge at dawn. Rim light in the faction colour #4FD1C4.
+Capt. Huang Kuo-an (Coast Guard Administration, Taiwan (Republic of China)). Coast guard captain in their late forties: a dark blue jacket and cap, salt-weathered, on a ship's bridge at dawn. Rim light in the faction colour #2A5BFF.
 
 <details><summary>Prompt</summary>
 
 ```text
-Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Capt. Huang Kuo-an (Coast Guard Administration, Taiwan (Republic of China)). Coast guard captain in their late forties: a dark blue jacket and cap, salt-weathered, on a ship's bridge at dawn. Rim light in the faction colour #4FD1C4. An invented person: not the likeness of any real individual.
+Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Capt. Huang Kuo-an (Coast Guard Administration, Taiwan (Republic of China)). Coast guard captain in their late forties: a dark blue jacket and cap, salt-weathered, on a ship's bridge at dawn. Rim light in the faction colour #2A5BFF. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -2544,12 +2544,12 @@ Game art for a strategy game about defending an island at night. Stylized realis
 
 File `portraits/pilot.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-Lt. Col. Peng Chia-hao (F-16V squadron leader, Taiwan (Republic of China)). F-16V squadron leader in their late thirties: flight suit and G-suit harness, helmet under the arm, a confident half-smile, flight-line lights behind. Rim light in the faction colour #4FD1C4.
+Lt. Col. Peng Chia-hao (F-16V squadron leader, Taiwan (Republic of China)). F-16V squadron leader in their late thirties: flight suit and G-suit harness, helmet under the arm, a confident half-smile, flight-line lights behind. Rim light in the faction colour #2A5BFF.
 
 <details><summary>Prompt</summary>
 
 ```text
-Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Lt. Col. Peng Chia-hao (F-16V squadron leader, Taiwan (Republic of China)). F-16V squadron leader in their late thirties: flight suit and G-suit harness, helmet under the arm, a confident half-smile, flight-line lights behind. Rim light in the faction colour #4FD1C4. An invented person: not the likeness of any real individual.
+Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Lt. Col. Peng Chia-hao (F-16V squadron leader, Taiwan (Republic of China)). F-16V squadron leader in their late thirties: flight suit and G-suit harness, helmet under the arm, a confident half-smile, flight-line lights behind. Rim light in the faction colour #2A5BFF. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -2558,12 +2558,12 @@ Game art for a strategy game about defending an island at night. Stylized realis
 
 File `portraits/nsc.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-Kuo Chien-ming (Deputy Secretary-General, National Security Council, Taiwan (Republic of China)). Senior national-security official in their late fifties: a dark suit and tired eyes in a government office at night. Rim light in the faction colour #4FD1C4.
+Kuo Chien-ming (Deputy Secretary-General, National Security Council, Taiwan (Republic of China)). Senior national-security official in their late fifties: a dark suit and tired eyes in a government office at night. Rim light in the faction colour #2A5BFF.
 
 <details><summary>Prompt</summary>
 
 ```text
-Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Kuo Chien-ming (Deputy Secretary-General, National Security Council, Taiwan (Republic of China)). Senior national-security official in their late fifties: a dark suit and tired eyes in a government office at night. Rim light in the faction colour #4FD1C4. An invented person: not the likeness of any real individual.
+Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Kuo Chien-ming (Deputy Secretary-General, National Security Council, Taiwan (Republic of China)). Senior national-security official in their late fifties: a dark suit and tired eyes in a government office at night. Rim light in the faction colour #2A5BFF. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -2572,12 +2572,12 @@ Game art for a strategy game about defending an island at night. Stylized realis
 
 File `portraits/mayor.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-Tsao Li-hua (Deputy Mayor of Tainan, Taiwan (Republic of China)). Deputy mayor in their early fifties wearing an emergency-management vest over a jacket, in a crisis room. Determined. Rim light in the faction colour #4FD1C4.
+Tsao Li-hua (Deputy Mayor of Tainan, Taiwan (Republic of China)). Deputy mayor in their early fifties wearing an emergency-management vest over a jacket, in a crisis room. Determined. Rim light in the faction colour #2A5BFF.
 
 <details><summary>Prompt</summary>
 
 ```text
-Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Tsao Li-hua (Deputy Mayor of Tainan, Taiwan (Republic of China)). Deputy mayor in their early fifties wearing an emergency-management vest over a jacket, in a crisis room. Determined. Rim light in the faction colour #4FD1C4. An invented person: not the likeness of any real individual.
+Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Tsao Li-hua (Deputy Mayor of Tainan, Taiwan (Republic of China)). Deputy mayor in their early fifties wearing an emergency-management vest over a jacket, in a crisis room. Determined. Rim light in the faction colour #2A5BFF. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -2586,12 +2586,12 @@ Game art for a strategy game about defending an island at night. Stylized realis
 
 File `portraits/grid.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-Liang Wen-hui (Grid dispatcher, national control center, Civil society). Power-grid dispatcher in their early forties at a control console in front of a wall-sized grid display, short sleeves, a mug of tea. Rim light in the faction colour #FFD166.
+Liang Wen-hui (Grid dispatcher, national control center, Civil society). Power-grid dispatcher in their early forties at a control console in front of a wall-sized grid display, short sleeves, a mug of tea. Rim light in the faction colour #F5C84C.
 
 <details><summary>Prompt</summary>
 
 ```text
-Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Liang Wen-hui (Grid dispatcher, national control center, Civil society). Power-grid dispatcher in their early forties at a control console in front of a wall-sized grid display, short sleeves, a mug of tea. Rim light in the faction colour #FFD166. An invented person: not the likeness of any real individual.
+Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Liang Wen-hui (Grid dispatcher, national control center, Civil society). Power-grid dispatcher in their early forties at a control console in front of a wall-sized grid display, short sleeves, a mug of tea. Rim light in the faction colour #F5C84C. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -2600,12 +2600,12 @@ Game art for a strategy game about defending an island at night. Stylized realis
 
 File `portraits/radio.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-Su A-chu (Overnight host, community radio, Civil society). Overnight community-radio host in their sixties: a cardigan, headphones, a studio microphone, warm late-night studio light. Rim light in the faction colour #FFD166.
+Su A-chu (Overnight host, community radio, Civil society). Overnight community-radio host in their sixties: a cardigan, headphones, a studio microphone, warm late-night studio light. Rim light in the faction colour #F5C84C.
 
 <details><summary>Prompt</summary>
 
 ```text
-Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Su A-chu (Overnight host, community radio, Civil society). Overnight community-radio host in their sixties: a cardigan, headphones, a studio microphone, warm late-night studio light. Rim light in the faction colour #FFD166. An invented person: not the likeness of any real individual.
+Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Su A-chu (Overnight host, community radio, Civil society). Overnight community-radio host in their sixties: a cardigan, headphones, a studio microphone, warm late-night studio light. Rim light in the faction colour #F5C84C. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -2614,12 +2614,12 @@ Game art for a strategy game about defending an island at night. Stylized realis
 
 File `portraits/fisher.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-Lin Bao-chu (Fishing boat captain, Penghu, Civil society). Fishing-boat captain in their fifties: sun-darkened skin, a cap and a rain jacket, wheelhouse lights. Rim light in the faction colour #FFD166.
+Lin Bao-chu (Fishing boat captain, Penghu, Civil society). Fishing-boat captain in their fifties: sun-darkened skin, a cap and a rain jacket, wheelhouse lights. Rim light in the faction colour #F5C84C.
 
 <details><summary>Prompt</summary>
 
 ```text
-Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Lin Bao-chu (Fishing boat captain, Penghu, Civil society). Fishing-boat captain in their fifties: sun-darkened skin, a cap and a rain jacket, wheelhouse lights. Rim light in the faction colour #FFD166. An invented person: not the likeness of any real individual.
+Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Lin Bao-chu (Fishing boat captain, Penghu, Civil society). Fishing-boat captain in their fifties: sun-darkened skin, a cap and a rain jacket, wheelhouse lights. Rim light in the faction colour #F5C84C. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -2628,12 +2628,12 @@ Game art for a strategy game about defending an island at night. Stylized realis
 
 File `portraits/engineer.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-Ko Jia-wen (Process engineer, Hsinchu, Civil society). Chip process engineer in their early thirties: a cleanroom suit with the hood down, safety glasses, magenta light. Rim light in the faction colour #FFD166.
+Ko Jia-wen (Process engineer, Hsinchu, Civil society). Chip process engineer in their early thirties: a cleanroom suit with the hood down, safety glasses, magenta light. Rim light in the faction colour #F5C84C.
 
 <details><summary>Prompt</summary>
 
 ```text
-Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Ko Jia-wen (Process engineer, Hsinchu, Civil society). Chip process engineer in their early thirties: a cleanroom suit with the hood down, safety glasses, magenta light. Rim light in the faction colour #FFD166. An invented person: not the likeness of any real individual.
+Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Ko Jia-wen (Process engineer, Hsinchu, Civil society). Chip process engineer in their early thirties: a cleanroom suit with the hood down, safety glasses, magenta light. Rim light in the faction colour #F5C84C. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -2642,12 +2642,12 @@ Game art for a strategy game about defending an island at night. Stylized realis
 
 File `portraits/clerk.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-Hsu Pei-chen (Night clerk, convenience store, Keelung, Civil society). Convenience-store night clerk in her late twenties: a plain store polo with no logo under a cardigan, hair in a low ponytail, tired eyes, bright shelf lights behind. Rim light in the faction colour #FFD166.
+Hsu Pei-chen (Night clerk, convenience store, Keelung, Civil society). Convenience-store night clerk in her late twenties: a plain store polo with no logo under a cardigan, hair in a low ponytail, tired eyes, bright shelf lights behind. Rim light in the faction colour #F5C84C.
 
 <details><summary>Prompt</summary>
 
 ```text
-Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Hsu Pei-chen (Night clerk, convenience store, Keelung, Civil society). Convenience-store night clerk in her late twenties: a plain store polo with no logo under a cardigan, hair in a low ponytail, tired eyes, bright shelf lights behind. Rim light in the faction colour #FFD166. An invented person: not the likeness of any real individual.
+Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Hsu Pei-chen (Night clerk, convenience store, Keelung, Civil society). Convenience-store night clerk in her late twenties: a plain store polo with no logo under a cardigan, hair in a low ponytail, tired eyes, bright shelf lights behind. Rim light in the faction colour #F5C84C. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -2656,12 +2656,12 @@ Game art for a strategy game about defending an island at night. Stylized realis
 
 File `portraits/deckhand.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-Agus Setiawan (Deckhand on a Keelung night boat, from Indonesia, Civil society). Indonesian fishing-boat deckhand in his thirties: a faded rain jacket and a knit cap, rope-worn hands, green deck-lamp light on the water behind. Rim light in the faction colour #FFD166.
+Agus Setiawan (Deckhand on a Keelung night boat, from Indonesia, Civil society). Indonesian fishing-boat deckhand in his thirties: a faded rain jacket and a knit cap, rope-worn hands, green deck-lamp light on the water behind. Rim light in the faction colour #F5C84C.
 
 <details><summary>Prompt</summary>
 
 ```text
-Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Agus Setiawan (Deckhand on a Keelung night boat, from Indonesia, Civil society). Indonesian fishing-boat deckhand in his thirties: a faded rain jacket and a knit cap, rope-worn hands, green deck-lamp light on the water behind. Rim light in the faction colour #FFD166. An invented person: not the likeness of any real individual.
+Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Agus Setiawan (Deckhand on a Keelung night boat, from Indonesia, Civil society). Indonesian fishing-boat deckhand in his thirties: a faded rain jacket and a knit cap, rope-worn hands, green deck-lamp light on the water behind. Rim light in the faction colour #F5C84C. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -2670,12 +2670,12 @@ Game art for a strategy game about defending an island at night. Stylized realis
 
 File `portraits/shopkeeper.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-Zheng Yanling (Breakfast shop owner, Tainan; born in Fujian, Civil society). Breakfast-shop owner in her early forties: an apron over a sweater, sleeves pushed up, flour on her forearms, steam from a griddle behind. Calm and guarded. Rim light in the faction colour #FFD166.
+Zheng Yanling (Breakfast shop owner, Tainan; born in Fujian, Civil society). Breakfast-shop owner in her early forties: an apron over a sweater, sleeves pushed up, flour on her forearms, steam from a griddle behind. Calm and guarded. Rim light in the faction colour #F5C84C.
 
 <details><summary>Prompt</summary>
 
 ```text
-Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Zheng Yanling (Breakfast shop owner, Tainan; born in Fujian, Civil society). Breakfast-shop owner in her early forties: an apron over a sweater, sleeves pushed up, flour on her forearms, steam from a griddle behind. Calm and guarded. Rim light in the faction colour #FFD166. An invented person: not the likeness of any real individual.
+Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Zheng Yanling (Breakfast shop owner, Tainan; born in Fujian, Civil society). Breakfast-shop owner in her early forties: an apron over a sweater, sleeves pushed up, flour on her forearms, steam from a griddle behind. Calm and guarded. Rim light in the faction colour #F5C84C. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -2684,12 +2684,12 @@ Game art for a strategy game about defending an island at night. Stylized realis
 
 File `portraits/caregiver.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-Siti Rahmawati (Live-in caregiver, Yilan; from Indonesia, Civil society). Indonesian live-in caregiver in her thirties: a headscarf and a cardigan, house keys on a lanyard, a small oxygen battery pack in one hand, warm stairwell light. Rim light in the faction colour #FFD166.
+Siti Rahmawati (Live-in caregiver, Yilan; from Indonesia, Civil society). Indonesian live-in caregiver in her thirties: a headscarf and a cardigan, house keys on a lanyard, a small oxygen battery pack in one hand, warm stairwell light. Rim light in the faction colour #F5C84C.
 
 <details><summary>Prompt</summary>
 
 ```text
-Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Siti Rahmawati (Live-in caregiver, Yilan; from Indonesia, Civil society). Indonesian live-in caregiver in her thirties: a headscarf and a cardigan, house keys on a lanyard, a small oxygen battery pack in one hand, warm stairwell light. Rim light in the faction colour #FFD166. An invented person: not the likeness of any real individual.
+Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Siti Rahmawati (Live-in caregiver, Yilan; from Indonesia, Civil society). Indonesian live-in caregiver in her thirties: a headscarf and a cardigan, house keys on a lanyard, a small oxygen battery pack in one hand, warm stairwell light. Rim light in the faction colour #F5C84C. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -2698,12 +2698,12 @@ Game art for a strategy game about defending an island at night. Stylized realis
 
 File `portraits/student.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-Ho Hsin-yi (High school student, Taoyuan, Civil society). High-school student of sixteen in a plain track jacket with no crest, sitting on a hallway floor at night, her face lit by the phone in her hand. Rim light in the faction colour #FFD166.
+Ho Hsin-yi (High school student, Taoyuan, Civil society). High-school student of sixteen in a plain track jacket with no crest, sitting on a hallway floor at night, her face lit by the phone in her hand. Rim light in the faction colour #F5C84C.
 
 <details><summary>Prompt</summary>
 
 ```text
-Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Ho Hsin-yi (High school student, Taoyuan, Civil society). High-school student of sixteen in a plain track jacket with no crest, sitting on a hallway floor at night, her face lit by the phone in her hand. Rim light in the faction colour #FFD166. An invented person: not the likeness of any real individual.
+Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Ho Hsin-yi (High school student, Taoyuan, Civil society). High-school student of sixteen in a plain track jacket with no crest, sitting on a hallway floor at night, her face lit by the phone in her hand. Rim light in the faction colour #F5C84C. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -2712,12 +2712,12 @@ Game art for a strategy game about defending an island at night. Stylized realis
 
 File `portraits/liaison.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-Maj. Dana Whitfield (US liaison officer, United States). US liaison officer in their late thirties: an operational camouflage uniform without unit patches, a headset, focused. Rim light in the faction colour #8CADFF.
+Maj. Dana Whitfield (US liaison officer, United States). US liaison officer in their late thirties: an operational camouflage uniform without unit patches, a headset, focused. Rim light in the faction colour #B9C6DB.
 
 <details><summary>Prompt</summary>
 
 ```text
-Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Maj. Dana Whitfield (US liaison officer, United States). US liaison officer in their late thirties: an operational camouflage uniform without unit patches, a headset, focused. Rim light in the faction colour #8CADFF. An invented person: not the likeness of any real individual.
+Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Maj. Dana Whitfield (US liaison officer, United States). US liaison officer in their late thirties: an operational camouflage uniform without unit patches, a headset, focused. Rim light in the faction colour #B9C6DB. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -2726,12 +2726,12 @@ Game art for a strategy game about defending an island at night. Stylized realis
 
 File `portraits/jsdf.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-Cmdr. Sato Haruki (Japan Self-Defense Forces liaison, Japan). Japanese naval liaison officer in their forties in a working uniform without unit insignia, measured. Rim light in the faction colour #FF999E.
+Cmdr. Sato Haruki (Japan Self-Defense Forces liaison, Japan). Japanese naval liaison officer in their forties in a working uniform without unit insignia, measured. Rim light in the faction colour #FF73BF.
 
 <details><summary>Prompt</summary>
 
 ```text
-Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Cmdr. Sato Haruki (Japan Self-Defense Forces liaison, Japan). Japanese naval liaison officer in their forties in a working uniform without unit insignia, measured. Rim light in the faction colour #FF999E. An invented person: not the likeness of any real individual.
+Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. Cmdr. Sato Haruki (Japan Self-Defense Forces liaison, Japan). Japanese naval liaison officer in their forties in a working uniform without unit insignia, measured. Rim light in the faction colour #FF73BF. An invented person: not the likeness of any real individual.
 ```
 
 </details>
@@ -2740,12 +2740,12 @@ Game art for a strategy game about defending an island at night. Stylized realis
 
 File `portraits/plapilot.png`, **256 × 256 px**. Priority 2, aspect 1:1.
 
-"Falcon Two" (J-16 pilot (intercepted), People's Republic of China). A fighter pilot seen in the cockpit with the visor down and the oxygen mask on: the face stays hidden; we only know the callsign. Rim light in the faction colour #FF595E.
+"Falcon Two" (J-16 pilot (intercepted), People's Republic of China). A fighter pilot seen in the cockpit with the visor down and the oxygen mask on: the face stays hidden; we only know the callsign. Rim light in the faction colour #E8352E.
 
 <details><summary>Prompt</summary>
 
 ```text
-Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. "Falcon Two" (J-16 pilot (intercepted), People's Republic of China). A fighter pilot seen in the cockpit with the visor down and the oxygen mask on: the face stays hidden; we only know the callsign. Rim light in the faction colour #FF595E. An invented person: not the likeness of any real individual.
+Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise. Character portrait for a strategy game's dialogue window, painterly realism in a graphic-novel style. Head and shoulders in a square frame, the face centered slightly above the middle (the game crops it to a circle), dramatic low-key lighting, dark softly blurred background. "Falcon Two" (J-16 pilot (intercepted), People's Republic of China). A fighter pilot seen in the cockpit with the visor down and the oxygen mask on: the face stays hidden; we only know the callsign. Rim light in the faction colour #E8352E. An invented person: not the likeness of any real individual.
 ```
 
 </details>

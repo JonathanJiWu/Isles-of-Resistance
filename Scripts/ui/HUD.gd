@@ -118,13 +118,13 @@ func _build_top_bar() -> void:
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(sp)
 	for k in [["supplies", Defs.GOLD, "Supplies: spent on construction, units, repairs and strikes. Income arrives each turn from your Capital, Cities and Harbors."],
-			["research", Color(0.6, 0.75, 1.0), "Research points: spend them in the Research tree [R]. Produced by your Capital and Research Labs."],
+			["research", Palette.TEAL, "Research points: spend them in the Research tree [R]. Produced by your Capital and Research Labs."],
 			["turn", UITheme.TEXT, "Current turn and today's weather."],
 			["wave", Defs.ENEMY_COLOR, "Enemy waves launched so far, and when intelligence expects the next one. Poor intelligence widens the window."],
-			["stock", Color(0.7, 0.88, 1.0), "Interceptor stockpile. Every %s shot uses one; trying to stop a ballistic missile uses %d. %s delivers more each turn, and you can order an emergency batch from OPERATIONS. When it runs dry, the %s fall silent." % [Defs.structure_name("sam"), Defs.BMD_COST, Defs.term("factory").capitalize(), Defs.term("sams")]],
+			["stock", Palette.COBALT, "Interceptor stockpile. Every %s shot uses one; trying to stop a ballistic missile uses %d. %s delivers more each turn, and you can order an emergency batch from OPERATIONS. When it runs dry, the %s fall silent." % [Defs.structure_name("sam"), Defs.BMD_COST, Defs.term("factory").capitalize(), Defs.term("sams")]],
 			["alert", Color(1.0, 0.6, 0.3), ""],
 			["resolve", Defs.GOLD, "Public Resolve: " + Defs.term("island") + "'s will to keep going. Defiant (75+) adds 10% income; Shaken (below 40) and Breaking (below 20) cut it. Losing cities hurts it; repelling waves, sinking carriers and some directives raise it."],
-			["ally", Color(0.55, 0.68, 1.0), ("Allied Support: how far the US and its partners are willing to go. At 55+ every repelled raid brings a resupply convoy, bigger the higher it goes." if Defs.real else "Hesperian Commitment: how much the Federation is willing to help. At 55+ every repelled wave brings an arms shipment, bigger the higher it goes.")]]:
+			["ally", Palette.STEEL_SILVER, ("Allied Support: how far the US and its partners are willing to go. At 55+ every repelled raid brings a resupply convoy, bigger the higher it goes." if Defs.real else "Hesperian Commitment: how much the Federation is willing to help. At 55+ every repelled wave brings an arms shipment, bigger the higher it goes.")]]:
 		var chip := HBoxContainer.new()
 		chip.add_theme_constant_override("separation", 6)
 		chip.tooltip_text = k[2]

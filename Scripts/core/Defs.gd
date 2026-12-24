@@ -230,15 +230,15 @@ const LANDING := {
 ## Escalation ladder. budget: wave budget multiplier; civil/infra: how much the enemy values cities and
 ## strategic infrastructure; interval: turns between waves.
 const ESCALATION := [
-	{"name": "Gray Zone", "budget": 0.8, "civil": 0.15, "infra": 0.3, "interval": 4, "color": Color(0.55, 0.75, 1.0),
+	{"name": "Gray Zone", "budget": 0.8, "civil": 0.15, "infra": 0.3, "interval": 4, "color": Palette.STEEL_SILVER,
 		"desc": "Patrols, drones and pressure short of open war. Raids are small, probe your defenses and avoid towns."},
-	{"name": "Quarantine", "budget": 0.95, "civil": 0.55, "infra": 0.6, "interval": 3, "color": Color(1.0, 0.82, 0.4),
+	{"name": "Quarantine", "budget": 0.95, "civil": 0.55, "infra": 0.6, "interval": 3, "color": Palette.MEDAL_GOLD,
 		"desc": "Shipping is \"inspected\". Raids grow, military sites are fair game and decoy swarms appear."},
-	{"name": "Blockade", "budget": 1.0, "civil": 0.55, "infra": 1.4, "interval": 3, "color": Color(1.0, 0.6, 0.3),
+	{"name": "Blockade", "budget": 1.0, "civil": 0.55, "infra": 1.4, "interval": 3, "color": Palette.AMBER,
 		"desc": "Ships are turned away: the LNG reserve drains a day every other turn. Power, cables and ports become targets."},
-	{"name": "Strikes", "budget": 1.0, "civil": 1.0, "infra": 1.3, "interval": 3, "color": Color(1.0, 0.42, 0.42),
+	{"name": "Strikes", "budget": 1.0, "civil": 1.0, "infra": 1.3, "interval": 3, "color": Palette.SIGNAL_RED,
 		"desc": "Ballistic salvos open every raid, aimed at runways, radars and launchers. Stealth fighters hunt emitters."},
-	{"name": "Assault", "budget": 1.0, "civil": 1.1, "infra": 1.1, "interval": 2, "color": Color(1.0, 0.25, 0.35),
+	{"name": "Assault", "budget": 1.0, "civil": 1.1, "infra": 1.1, "interval": 2, "color": Palette.ALERT_FILL,
 		"desc": "Landing groups sail for the beaches, raids come every 2 turns and LNG drains every turn. Sink the landing groups before they arrive."},
 ]
 const ESCALATION_THRESHOLDS := [18, 42, 64, 84]   # pressure needed for levels 1..4

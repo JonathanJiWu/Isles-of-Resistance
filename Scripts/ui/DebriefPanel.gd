@@ -58,7 +58,7 @@ func _init(st: GameState) -> void:
 	parts.append("[b][color=#4fd1c5]OBJECTIVES[/color][/b]\n" + "\n".join(goals))
 	var notes: Array = []
 	for r in m.get("reality", []):
-		var col: String = {"Fact": "#7ee2b8", "Assessment": "#8cb8ff", "Contested": "#ffd166", "Speculative": "#ff9ecf"}.get(r["label"], "#c8d3de")
+		var col: String = "#" + (Missions.REALITY_COLORS.get(r["label"], Palette.TEXT_DIM) as Color).to_html(false)
 		var src: String = r["source"]
 		if String(r.get("url", "")) != "":
 			src = "[url=%s]%s[/url]" % [r["url"], src]

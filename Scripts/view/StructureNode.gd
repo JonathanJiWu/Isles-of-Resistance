@@ -81,8 +81,8 @@ func name_color() -> Color:
 	if kind == "capital":
 		return Defs.GOLD
 	if kind == "city":
-		return Color(0.92, 0.95, 0.98)
-	return Color(0.75, 0.85, 0.95, 0.9)
+		return Palette.TEXT
+	return Color(Palette.STEEL_SILVER, 0.9)
 
 
 ## Draws these structures' names onto one layer that sits above every building, so a neighbour's

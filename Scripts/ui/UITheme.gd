@@ -170,7 +170,7 @@ static func kind_color(kind: String) -> Color:
 		"intel":
 			return Defs.INTEL
 		"intercept":
-			return Color(1.0, 0.55, 0.78)
+			return Palette.NEON_PINK
 	return TEXT_DIM
 
 

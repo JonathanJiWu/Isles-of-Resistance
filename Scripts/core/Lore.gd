@@ -4,14 +4,14 @@ extends RefCounted
 ## Pure data: Campaign.gd decides when each piece appears.
 
 const FACTIONS := {
-	"tessera": {"name": "Republic of Tessera", "short": "Tessera", "color": Color(0.31, 0.82, 0.77), "emblem": "lantern"},
-	"celestine": {"name": "Celestine Commonwealth", "short": "Commonwealth", "color": Color(1.0, 0.35, 0.37), "emblem": "star"},
-	"hesperia": {"name": "Hesperian Federation", "short": "Federation", "color": Color(0.55, 0.68, 1.0), "emblem": "compass"},
-	"littoral": {"name": "Littoral Compact", "short": "Compact", "color": Color(0.45, 0.9, 0.6), "emblem": "rings"},
-	"tlw": {"name": "Tessera Lithographic Works", "short": "TLW", "color": Color(1.0, 0.82, 0.4), "emblem": "wafer"},
-	"harmony": {"name": "Harmony Grid", "short": "Harmony Grid", "color": Color(1.0, 0.45, 0.75), "emblem": "grid"},
-	"null": {"name": "Null Collective", "short": "Null Collective", "color": Color(0.75, 1.0, 0.45), "emblem": "null"},
-	"halberd": {"name": "Halberd Dynamics", "short": "Halberd", "color": Color(0.7, 0.75, 0.85), "emblem": "compass"},
+	"tessera": {"name": "Republic of Tessera", "short": "Tessera", "color": Palette.COBALT, "emblem": "lantern"},
+	"celestine": {"name": "Celestine Commonwealth", "short": "Commonwealth", "color": Palette.SIGNAL_RED, "emblem": "star"},
+	"hesperia": {"name": "Hesperian Federation", "short": "Federation", "color": Palette.STEEL_SILVER, "emblem": "compass"},
+	"littoral": {"name": "Littoral Compact", "short": "Compact", "color": Palette.SEA_GREEN, "emblem": "rings"},
+	"tlw": {"name": "Tessera Lithographic Works", "short": "TLW", "color": Palette.MEDAL_GOLD, "emblem": "wafer"},
+	"harmony": {"name": "Harmony Grid", "short": "Harmony Grid", "color": Palette.FACTION_PINK, "emblem": "grid"},
+	"null": {"name": "Null Collective", "short": "Null Collective", "color": Palette.LIME, "emblem": "null"},
+	"halberd": {"name": "Halberd Dynamics", "short": "Halberd", "color": Palette.HALBERD_GREY, "emblem": "compass"},
 }
 
 const PEOPLE := {
