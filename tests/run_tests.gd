@@ -2334,6 +2334,20 @@ func test_theme_contrast() -> void:
 			if Palette.contrast(UITheme.speaker_color(fs[fid]["color"]), ConsoleStyle.lightest("module")) < 4.5:
 				dim.append(fid)
 	check(dim.is_empty(), "every speaker's line reads on a module in their faction's colour (%s)" % ", ".join(dim))
+	# Role-coloured text (Palette.bb and the {role} tags) sits on modules and readouts now, so it must
+	# read at the lightest point of a module, not only on night navy.
+	var module := ConsoleStyle.lightest("module")
+	var faint: Array = []
+	var tags := Palette.tags()
+	for k in tags:
+		if Palette.contrast(Color(tags[k]), module) < 4.5:
+			faint.append("%s %.2f" % [k, Palette.contrast(Color(tags[k]), module)])
+	for k in ["crimson", "enemy", "bad", "warn"]:
+		var c: Color = {"crimson": Palette.CRIMSON, "enemy": Defs.ENEMY_COLOR, "bad": Defs.BAD, "warn": Defs.WARN}[k]
+		var shown := Color(Palette.bb(c, "x").get_slice("#", 1).left(6))
+		if Palette.contrast(shown, module) < 4.5:
+			faint.append("%s %.2f" % [k, Palette.contrast(shown, module)])
+	check(faint.is_empty(), "every role colour's text reads at 4.5:1 on a module (%s)" % ", ".join(faint))
 	# The HUD needs the autoloads, which this runner lacks: the input playtest checks a live chip.
 	check(UITheme.count_time(true, 1.5) == 0.0, "with animations off a chip shows its new value at once")
 	check(is_equal_approx(UITheme.count_time(false, 1.5), 0.2) and is_equal_approx(UITheme.count_time(false, 3.0), 0.1), "chips count up over 0.3 s at normal speed, faster when animations are faster")

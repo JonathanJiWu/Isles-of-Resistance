@@ -96,6 +96,9 @@ const KEY_COBALT_FOOT := Color("#1E44D2")
 const LAMP_RED := Color("#CC281C")       # an annunciator's core, dark enough for poster-white text
 const PAPER_TOP := Color("#ECE5D2")
 const PAPER_FOOT := Color("#DDD4BD")
+## The lightest point of a console module (its brushed metal at the brightest, as
+## ConsoleStyle.lightest("module") gives it), rounded up: text on the console is measured against it.
+const CONSOLE_LIGHT := Color("#343C58")
 
 
 ## A tile's edge: its face colour darkened by half.
@@ -116,8 +119,10 @@ static func contrast(a: Color, b: Color) -> float:
 	return (maxf(la, lb) + 0.05) / (minf(la, lb) + 0.05)
 
 
-## The colour itself when it reads on bg at 4.5:1, else the least lightened version that does.
-static func on_dark(c: Color, bg: Color = NIGHT_NAVY) -> Color:
+## The colour itself when it reads on bg at 4.5:1, else the least lightened version that does. By
+## default bg is the console's lightest point, so the text also reads on the darker readouts and on
+## night navy.
+static func on_dark(c: Color, bg: Color = CONSOLE_LIGHT) -> Color:
 	if contrast(c, bg) >= 4.5:
 		return c
 	for i in range(1, 51):
