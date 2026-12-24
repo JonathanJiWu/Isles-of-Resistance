@@ -293,7 +293,7 @@ Each art folder may hold an `art.json` with options per slot or per file. A key 
 
 ## The art kit
 
-`tools/art_kit.gd` runs with the Godot 4.4 editor binary (the same one that runs the game from source). Run it from the project folder:
+`tools/art_kit.gd` runs with the Godot 4.8 editor binary (the same one that runs the game from source). Run it from the project folder:
 
 ```sh
 # Templates, references and contact sheets into art_kit/ (needs a display; on a server use xvfb-run)

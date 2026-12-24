@@ -40,4 +40,4 @@ Saves, campaign progress, the Hall of Fame and settings from 1.3 carry over; the
 
 Full details are in the [README](https://github.com/JonathanJiWu/Isles-of-Resistance#readme). The research behind both modes is in [docs/RESEARCH.md](https://github.com/JonathanJiWu/Isles-of-Resistance/blob/v{VERSION}/docs/RESEARCH.md), and Skirmish's world bible is in [docs/WORLD.md](https://github.com/JonathanJiWu/Isles-of-Resistance/blob/v{VERSION}/docs/WORLD.md).
 
-Built with [Godot Engine](https://godotengine.org) 4.4.1. Third-party licenses are in `THIRD-PARTY-NOTICES.txt` next to the game.
+Built with [Godot Engine](https://godotengine.org) 4.8. Third-party licenses are in `THIRD-PARTY-NOTICES.txt` next to the game.

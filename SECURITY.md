@@ -29,4 +29,4 @@ Releases are built only by the GitHub Actions workflow in `.github/workflows/rel
 
 ## Limits
 
-No software is free of security problems, and this game is no exception. It is built on the [Godot Engine](https://godotengine.org) 4.4.1, whose image decoders, font rendering and other components are maintained by the Godot project; problems in those belong to Godot (see Godot's own security policy) and are fixed here by moving to a fixed Godot release.
+No software is free of security problems, and this game is no exception. It is built on the [Godot Engine](https://godotengine.org) 4.8, whose image decoders, font rendering and other components are maintained by the Godot project; problems in those belong to Godot (see Godot's own security policy) and are fixed here by moving to a fixed Godot release.

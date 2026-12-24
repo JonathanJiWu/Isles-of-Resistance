@@ -123,7 +123,7 @@ The world and its people are described in [docs/WORLD.md](docs/WORLD.md).
 
 ### Mac and Linux
 
-There is no ready-made download yet, but you can play from the source: install the free [Godot engine](https://godotengine.org/download) (version 4.4 or newer), [download this project](https://github.com/JonathanJiWu/Isles-of-Resistance/archive/refs/heads/main.zip), open `project.godot` in Godot and press <kbd>F5</kbd>. More in [docs/DEVELOPING.md](docs/DEVELOPING.md#run-from-source).
+There is no ready-made download yet, but you can play from the source: install the free [Godot engine](https://godotengine.org/download) (version 4.8 or newer), [download this project](https://github.com/JonathanJiWu/Isles-of-Resistance/archive/refs/heads/main.zip), open `project.godot` in Godot and press <kbd>F5</kbd>. More in [docs/DEVELOPING.md](docs/DEVELOPING.md#run-from-source).
 
 ## Controls
 

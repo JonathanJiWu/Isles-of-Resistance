@@ -171,8 +171,14 @@ func _show(i: int) -> void:
 		_tween.tween_property(_sheet, "modulate:a", 1.0, 0.35)
 
 
-func _unhandled_key_input(event: InputEvent) -> void:
-	if not (event is InputEventKey) or not event.is_pressed() or event.is_echo():
+## The pages' keys, taken before Godot's focus handling so nothing behind the pages takes the
+## arrows. Tab, Up and Down do nothing here; Esc still skips (Modal).
+func _input(event: InputEvent) -> void:
+	if _closing or not (event is InputEventKey) or not event.is_pressed():
+		return
+	if event.is_echo():
+		if KeyNav.is_nav_key(event):
+			get_viewport().set_input_as_handled()
 		return
 	match (event as InputEventKey).keycode:
 		KEY_RIGHT, KEY_SPACE, KEY_ENTER, KEY_KP_ENTER, KEY_PAGEDOWN:
@@ -182,4 +188,5 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			back_page()
 		_:
-			super._unhandled_key_input(event)
+			if KeyNav.is_nav_key(event):
+				get_viewport().set_input_as_handled()

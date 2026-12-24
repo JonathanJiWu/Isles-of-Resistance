@@ -11,7 +11,7 @@ How to run the game from source, test it, build the Windows installers, publish 
 - [Contributing](#contributing)
 
 ## Technology
-- **Engine:** [Godot 4.4](https://godotengine.org/) (GL Compatibility renderer, so it runs on modest GPUs and can export to the web)
+- **Engine:** [Godot 4.8](https://godotengine.org/) (GL Compatibility renderer, so it runs on modest GPUs and can export to the web)
 - **Language:** GDScript
 - **Game logic:** a deterministic, engine-independent simulation (`Scripts/core`) that emits event streams for the view layer to animate
 - **Persistence:** local saves, settings, campaign progress and high scores in Godot's `user://` directory, as plain data (JSON and a values-only binary save), checked on load and written crash-safely (`Scripts/core/SafeFile.gd`, `SaveData.gd`). [SECURITY.md](../SECURITY.md) explains why
@@ -24,7 +24,7 @@ The `backend/` folder holds the original C++ server skeleton (WebSocket/REST/SQL
 
 ## Run from source
 ### Prerequisites
-- [Godot Engine 4.4 or newer](https://godotengine.org/download) (the standard build, not .NET)
+- [Godot Engine 4.8 or newer](https://godotengine.org/download) (the standard build, not .NET)
 - Git
 
 ### Clone the Repository
@@ -75,13 +75,12 @@ $ tests/run_checked.sh godot --headless --path . -s tests/run_tests.gd
 ```sh
 $ GODOT=/path/to/godot installer/build_windows.sh          # version from project.godot
 ```
-It needs Godot 4.4.1 with its export templates (**Editor → Manage Export Templates**), [NSIS 3](https://nsis.sourceforge.io/) (`makensis`; `apt install nsis` or `brew install makensis`), Node.js 20+, `zip` and Python 3. The script:
-- exports both architectures (game executable plus `.pck`);
-- stamps the game icon and version information into each executable with [resedit](https://github.com/jet2jet/resedit-js), which is pure JavaScript, so Wine and rcedit aren't needed;
+It needs Godot 4.8 with its export templates (**Editor → Manage Export Templates**), [NSIS 3](https://nsis.sourceforge.io/) (`makensis`; `apt install nsis` or `brew install makensis`), `zip` and Python 3. The script:
+- exports both architectures (game executable plus `.pck`); Godot writes the game's icon and version information into each executable itself (export option `application/modify_resources`), and `installer/windows/check_exe.py` checks that it did;
 - writes `THIRD-PARTY-NOTICES.txt` (Godot's license and components, Mesa, which Godot's Windows templates contain, and the font license) and stops if a section is missing;
 - builds the installers and zips.
 
-It stops early if the Godot or Node.js version is wrong or the project doesn't import. To change Godot versions, update `GODOT_VERSION` in the script and both workflows, and the SHA-512 checksums in the workflows (from `SHA512-SUMS.txt` on Godot's release page).
+It stops early if the Godot version is wrong or the project doesn't import. To change Godot versions, update `GODOT_VERSION` in the script and both workflows, and the SHA-512 checksums in the workflows (from `SHA512-SUMS.txt` on Godot's release page).
 
 The installer's artwork (`installer/windows/icon.ico`, `welcome.bmp`, `header.bmp`) is generated from `icon.svg` by `installer/windows/make_assets.py`.
 
@@ -113,7 +112,7 @@ A run that fails creates no tag, so fix the problem and push again (or use **Re-
 
 **Before you publish:** rewrite `installer/release_notes.md` and add the release to [CHANGELOG.md](../CHANGELOG.md); do a dry run if the build or installer changed; play the new build for a few minutes on Windows.
 
-**Dependabot** opens a grouped pull request each month for the pinned GitHub Actions and for the installer's npm package (`.github/dependabot.yml`). The Tests workflow covers the actions it uses; for an update to the packaging package or to actions only the release uses (`setup-node`, `cache`, `download-artifact`), run a release dry run on the pull request's branch before merging.
+**Dependabot** opens a grouped pull request each month for the pinned GitHub Actions (`.github/dependabot.yml`). The Tests workflow covers the actions it uses; for an update to actions only the release uses (`cache`, `download-artifact`), run a release dry run on the pull request's branch before merging.
 
 ### If a release goes wrong
 - **Don't reuse a version number.** Players and the download links rely on each version being one build. Fix forward: change the version (1.4.0 to 1.4.1), fix, and publish.
@@ -172,7 +171,7 @@ tools/art_kit.gd    art kit: templates, references, checker, comparison sheets, 
 Assets/fonts/       Chakra Petch (SIL Open Font License)
 tests/              headless tests, test bot, rendered playtest and art test, screenshot automation,
                     run_checked.sh (fails a run on script errors), windows_smoke.ps1 (Windows install test)
-installer/          Windows packaging: build script, NSIS installer, icon/version stamping, release notes
+installer/          Windows packaging: build script, NSIS installer, executable check, release notes
 export_presets.cfg  Windows x64 and ARM64 export presets
 backend/            legacy C++ server skeleton (unused by the game, left out of exports)
 SECURITY.md         reporting security problems; what the game trusts and why

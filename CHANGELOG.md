@@ -2,6 +2,14 @@
 
 What changed in each release of Isles of Resistance. The [release pages](https://github.com/JonathanJiWu/Isles-of-Resistance/releases) have the downloads and the full notes.
 
+## Unreleased
+
+### Engine
+- The game now runs on Godot 4.8. The 4.4 series it was built on is no longer maintained, so engine fixes now reach the game again. The Windows packages are 1 to 4 MB larger.
+- Godot 4.8's own Alt + Enter fullscreen shortcut is switched off, so it can't toggle twice alongside the game's (which also handles F11 and remembers the choice).
+- Menus and dialogs take Tab and the arrow keys before Godot's own focus handling, which in 4.8 would otherwise move the focus to a control behind an open dialog.
+- The Windows build lets Godot write the game's icon and version details into the executable and checks the result; Node.js is no longer needed to build.
+
 ## 1.4.0 (2026-12-23)
 
 ### Safety and reliability

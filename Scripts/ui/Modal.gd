@@ -130,13 +130,25 @@ func _on_backdrop_input(event: InputEvent) -> void:
 		close()
 
 
+## Tab and the arrow keys reach the dialog before Godot's own focus handling, which, with nothing
+## focused, would hand the focus to the first control it finds, possibly one behind the dialog.
+## They stop here either way; a fresh press after the first moments starts keyboard use (KeyNav).
+func _input(event: InputEvent) -> void:
+	_nav_key(event)
+
+
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event.is_pressed() and not event.is_echo() and event is InputEventKey and (event as InputEventKey).keycode == KEY_ESCAPE:
 		if close_on_escape:
 			get_viewport().set_input_as_handled()
 			close()
-	elif not _closing and get_viewport().gui_get_focus_owner() == null and KeyNav.starts(event):
-		# Tab and the arrows stop here either way, so they can't reach a dialog or menu behind this one.
-		get_viewport().set_input_as_handled()
-		if keyboard_nav and Time.get_ticks_msec() - _opened_at >= KeyNav.GRACE_MS:
-			KeyNav.begin(panel, default_focus)
+	else:
+		_nav_key(event)   # for a dialog whose own _input doesn't pass keys on
+
+
+func _nav_key(event: InputEvent) -> void:
+	if _closing or not KeyNav.is_nav_key(event) or get_viewport().gui_get_focus_owner() != null:
+		return
+	get_viewport().set_input_as_handled()
+	if keyboard_nav and KeyNav.starts(event) and Time.get_ticks_msec() - _opened_at >= KeyNav.GRACE_MS:
+		KeyNav.begin(panel, default_focus)

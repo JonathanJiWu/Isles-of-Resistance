@@ -8,8 +8,8 @@
 #
 # usage: GODOT=/path/to/godot installer/build_windows.sh [version]
 #
-# Needs: Godot 4.4.1 with its export templates installed, makensis (NSIS 3),
-# Node.js 20+, zip and python3. Runs on Linux, macOS, or Windows with Git Bash.
+# Needs: Godot 4.8 with its export templates installed, makensis (NSIS 3), zip
+# and python3. Runs on Linux, macOS, or Windows with Git Bash.
 # The version defaults to application/config/version in project.godot.
 #
 # Code signing: set SIGN_CMD to a command that signs, in place, the Windows
@@ -25,7 +25,7 @@ WIN="$ROOT/installer/windows"
 BUILD="$ROOT/build"
 DIST="$ROOT/dist"
 GODOT="${GODOT:-godot}"
-GODOT_VERSION="${GODOT_VERSION:-4.4.1}"
+GODOT_VERSION="${GODOT_VERSION:-4.8}"
 VERSION="${1:-$(sed -n 's/^config\/version="\(.*\)"$/\1/p' "$ROOT/project.godot")}"
 VERSION="${VERSION#v}"
 
@@ -44,19 +44,15 @@ sign() {
 }
 
 [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "version must look like 1.2.3 (got '$VERSION')"
-for tool in "$GODOT" makensis node npm zip python3; do
+for tool in "$GODOT" makensis zip python3; do
 	command -v "$tool" >/dev/null || die "'$tool' not found"
 done
 GODOT_FOUND="$("$GODOT" --version)"
 [[ "$GODOT_FOUND" == "$GODOT_VERSION".stable* ]] || die "needs Godot $GODOT_VERSION (found $GODOT_FOUND)"
-node -e 'process.exit(Number(process.versions.node.split(".")[0]) >= 20 ? 0 : 1)' || die "needs Node.js 20 or newer (found $(node --version))"
 
 say "Isles of Resistance $VERSION for Windows (Godot $GODOT_FOUND)"
 rm -rf "$BUILD" "$DIST"
 mkdir -p "$BUILD" "$DIST"
-
-say "Installing the resource stamper"
-(cd "$WIN" && npm ci --ignore-scripts --no-audit --no-fund --loglevel=error)
 
 say "Importing project"
 # Godot's first import of a fresh checkout now and then stops partway; a second run finishes it.
@@ -85,7 +81,9 @@ build_arch() {
 	if grep -E "^(ERROR|SCRIPT ERROR)" "$log"; then die "export of $preset reported errors (see $log)"; fi
 	[[ -s "$out/IslesOfResistance.exe" && -s "$out/IslesOfResistance.pck" ]] || die "export of $preset produced no game files"
 
-	node "$WIN/stamp_exe.mjs" "$out/IslesOfResistance.exe" "$WIN/icon.ico" "$VERSION" "$arch"
+	# Godot writes the game's icon and version information into the executable itself
+	# (export option application/modify_resources); make sure it did before signing and packing.
+	python3 "$WIN/check_exe.py" "$out/IslesOfResistance.exe" "$WIN/icon.ico" "$VERSION" "$arch"
 	sign "$out/IslesOfResistance.exe"
 	cp "$ROOT/LICENSE" "$out/LICENSE.txt"
 	cp "$BUILD/THIRD-PARTY-NOTICES.txt" "$out/THIRD-PARTY-NOTICES.txt"

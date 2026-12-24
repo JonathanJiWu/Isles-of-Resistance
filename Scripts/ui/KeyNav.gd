@@ -18,15 +18,20 @@ const GRACE_MS := 300
 static var _enabled := {}
 
 
-## Whether `event` starts keyboard use: Tab, Shift+Tab or an arrow key, freshly pressed (not the
-## repeats of a key held down).
-static func starts(event: InputEvent) -> bool:
-	if not (event is InputEventKey) or not event.is_pressed() or event.is_echo():
+## Whether `event` is a press of Tab, Shift+Tab or an arrow key, repeats of a held key included.
+static func is_nav_key(event: InputEvent) -> bool:
+	if not (event is InputEventKey) or not event.is_pressed():
 		return false
 	for action in ["ui_focus_next", "ui_focus_prev", "ui_up", "ui_down", "ui_left", "ui_right"]:
 		if event.is_action_pressed(action, true):
 			return true
 	return false
+
+
+## Whether `event` starts keyboard use: Tab, Shift+Tab or an arrow key, freshly pressed (not the
+## repeats of a key held down).
+static func starts(event: InputEvent) -> bool:
+	return is_nav_key(event) and not event.is_echo()
 
 
 ## Makes the controls under `root` reachable by keyboard and focuses `first`, or else the first
