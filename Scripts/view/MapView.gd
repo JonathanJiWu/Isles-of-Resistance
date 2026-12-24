@@ -18,6 +18,8 @@ static var tint := Color(1, 1, 1)
 static var dark := 0.0
 
 ## Distances of the two dotted soundings from the coast, in hex sizes.
+## The width of the dark keyline under the board's printed names, in pixels.
+const KEYLINE := 4
 const SOUNDINGS := [1.9, 2.6]
 ## The south edges of the shelves and of the island, in world units.
 const SHELF_EDGE := 2.0
@@ -633,35 +635,37 @@ func _median() -> void:
 			_c.draw_line(a.lerp(b, float(i) / n), a.lerp(b, float(i + 1) / n), col, 1.6, true)
 
 
+## How a kind of name is printed on the board: its size, its ink (with alpha), whether it is
+## letterspaced, and the keyline under it (alpha 0: none).
+static func label_style(kind: String) -> Dictionary:
+	var out := {"size": 13, "col": Color(Palette.BONE, 0.85), "spaced": false, "keyline": Color(Palette.SHADOW_INK, 0.75)}
+	match kind:
+		"sea":
+			out.merge({"size": 15, "col": Color(Palette.SWELL, 0.95), "spaced": true}, true)
+		"mainland":
+			out.merge({"size": 15, "col": Color(Palette.BONE, 0.8), "spaced": true}, true)
+		"mainland_city":
+			out.merge({"size": 12, "col": Color(Palette.BONE, 0.8)}, true)
+		"island":
+			out.merge({"size": 12, "col": Color(Palette.BONE, 0.9), "spaced": true}, true)
+		"line":
+			out.merge({"size": 11, "col": Color(Palette.BONE, 0.8)}, true)
+	return out
+
+
 ## Names, in letterspaced Barlow Condensed.
 func _label(text: String, p: Vector2, kind: String) -> void:
 	var font: Font = UITheme.font_label if UITheme.font_label != null else ThemeDB.fallback_font
-	var size := 13
-	var col := Color(Palette.BONE, 0.7)
-	var spaced := false
-	match kind:
-		"sea":
-			size = 15
-			col = Color(Palette.SWELL, 0.45)
-			spaced = true
-		"mainland":
-			size = 15
-			col = Color(Palette.BONE, 0.55)
-			spaced = true
-		"mainland_city":
-			size = 12
-			col = Color(Palette.BONE, 0.5)
-		"island":
-			size = 12
-			col = Color(Palette.BONE, 0.8)
-			spaced = true
-		"line":
-			size = 11
-			col = Color(Palette.BONE, 0.6)
-	if spaced:
+	var st := label_style(kind)
+	var size: int = st["size"]
+	if st["spaced"]:
 		text = " ".join(text.split(""))
 	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
-	_c.draw_string(font, p - Vector2(w * 0.5, 0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, lamp(col))
+	var at := p - Vector2(w * 0.5, 0)
+	var keyline: Color = st["keyline"]
+	if keyline.a > 0.0:
+		_c.draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, KEYLINE, lamp(keyline))
+	_c.draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, lamp(st["col"]))
 
 
 ## After dark the towns' and villages' lamps glow as small warm points (they are light, so the lamp

@@ -145,7 +145,8 @@ static func _print_glyph(ci, mode: String, kind: String, c: Vector2, size: float
 
 
 ## A site counter: a square tile of its material, a printed frame, its glyph, and the numbers band
-## (strength left, reach or yield right). `foil` adds the foundry's strip of the ramp along the top.
+## (strength left, reach or yield right). `foil` marks the foundry: the strip of the ramp along the
+## top, and the foundry's glyph whatever kind its site is.
 static func counter(ci, c: Vector2, span: float, material: String, kind: String, numbers := PackedStringArray(), lift := 0.0, foil := false) -> void:
 	var m: Dictionary = Palette.MATERIALS[material]
 	var face: Color = m["face"]
@@ -159,7 +160,7 @@ static func counter(ci, c: Vector2, span: float, material: String, kind: String,
 	if foil:
 		_foil(ci, Rect2(top.x - span * 0.348, top.y - span * 0.467, span * 0.696, span * 0.06))
 	var has_numbers := numbers.size() == 2
-	_print_glyph(ci, "structure", kind, top - Vector2(0, span * 0.087 if has_numbers else 0.0), span * (0.56 if has_numbers else 0.62), ink)
+	_print_glyph(ci, "structure", "foundry" if foil else kind, top - Vector2(0, span * 0.087 if has_numbers else 0.0), span * (0.56 if has_numbers else 0.62), ink)
 	if has_numbers:
 		var band := Rect2(top.x - span * 0.413, top.y + span * 0.217, span * 0.826, span * 0.207)
 		ci.draw_rect(band, Color(Palette.INK, 0.13) if light else Color(Palette.SHADOW_INK, 0.34))

@@ -11,6 +11,11 @@ var out_dir := "user://readme_shots"
 
 
 func _init() -> void:
+	# It deletes the save and resets the campaign: only ever in the sandbox, never the player's own.
+	if not OS.get_cmdline_user_args().has("--sandbox"):
+		printerr("readme_shots: run with -- --sandbox (it replaces the save and resets campaign progress)")
+		quit(1)
+		return
 	for a in OS.get_cmdline_user_args():
 		if not a.begins_with("--"):
 			out_dir = a

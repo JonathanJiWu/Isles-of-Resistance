@@ -10,11 +10,20 @@ var kind := ""
 var label := ""
 var label_dy := 0.0       # how far the name drops below its usual line to clear a neighbour's (see layout_names)
 var show_name := true     # false when a names layer above all the pieces draws it (see draw_names)
+var show_sub := true      # the capital's or foundry's second line (see layout_names)
 var hp := 1
 var max_hp := 1
 var targeted := false
 var order_ready := false         # an order is available here (train, commission, strike)
 var foundry := false
+## The figures the numbers band prints (GameState.counter_numbers); the kind's own until set.
+var numbers := PackedStringArray():
+	set(v):
+		if v != numbers:
+			numbers = v
+			if _base != null:
+				_base.queue_redraw()
+			queue_redraw()
 var marker := "":                # "", "damaged", "setup" or "empty" (see marker_for)
 	set(v):
 		if v != marker:
@@ -48,8 +57,10 @@ static func label_size(p_kind: String) -> int:
 	return 0
 
 
-## A counter's numbers: strength (hit points) on the left; on the right its yield ("+" supplies per
-## turn) when it has one, else its weapon reach ("R" and hexes), else how far it sees.
+## A kind's numbers before terrain and research (the art kit's references, and a counter whose site
+## the game hasn't given figures yet): strength on the left; on the right its yield ("+" supplies per
+## turn) when it has one, else its weapon reach ("R" and hexes), else how far it sees. In play the
+## game sets each counter's own figures (GameState.counter_numbers).
 static func counter_numbers(p_kind: String) -> PackedStringArray:
 	var d: Dictionary = Defs.STRUCTURES.get(p_kind, {})
 	var right := ""
@@ -146,6 +157,20 @@ static func layout_names(nodes: Array) -> void:
 		if not is_equal_approx(n.label_dy, dy):
 			n.label_dy = dy
 			n.queue_redraw()
+	# The names sit above every piece, so a second line prints only where it clears every other
+	# counter; without it the capital still reads by its gold counter and ring, and its panel says.
+	for n in nodes:
+		if not is_instance_valid(n) or n.subtitle() == "":
+			continue
+		var r: Rect2 = n.sub_rect()
+		var clear := true
+		for o in nodes:
+			if o != n and is_instance_valid(o) and r.intersects(o.counter_rect()):
+				clear = false
+				break
+		if clear != n.show_sub:
+			n.show_sub = clear
+			n.queue_redraw()
 
 
 static func _overlaps(r: Rect2, others: Array) -> bool:
@@ -183,6 +208,19 @@ func span() -> float:
 
 
 ## What the capital's and the foundry's second name line says.
+## The counter's box on the board (at rest).
+func counter_rect() -> Rect2:
+	var sp := span()
+	return Rect2(position - Vector2(sp, sp) * 0.5, Vector2(sp, sp))
+
+
+## The box the second line covers under the name, where it is drawn.
+func sub_rect() -> Rect2:
+	var w := label_width(label_font(), subtitle(), SUB_SIZE)
+	var base := position.y + LABEL_Y + label_dy + SUB_SIZE + 3.0
+	return Rect2(position.x - w * 0.5, base - SUB_SIZE, w, SUB_SIZE + 3.0)
+
+
 func subtitle() -> String:
 	if kind == "capital":
 		return "CAPITAL · OBJECTIVE"
@@ -225,7 +263,7 @@ func _process(delta: float) -> void:
 
 func _draw_counter(ci, lift: float) -> void:
 	Pieces.counter(ci, Vector2.ZERO, span(), Pieces.material_for(kind, foundry), "foundry" if foundry else kind,
-		counter_numbers(kind), lift, foundry)
+		numbers if numbers.size() == 2 else counter_numbers(kind), lift, foundry)
 
 
 ## The counter at rest, drawn once (a selected counter is drawn lifted in _draw instead).
@@ -275,5 +313,5 @@ func draw_name(ci: CanvasItem, at: Vector2) -> void:
 	var y := LABEL_Y + label_dy
 	EntityNodes.outlined_text(ci, at + Vector2(0, y), label, label_size(kind), name_color())
 	var sub := subtitle()
-	if sub != "":
+	if sub != "" and show_sub:
 		EntityNodes.outlined_text(ci, at + Vector2(0, y + SUB_SIZE + 3.0), sub, SUB_SIZE, Palette.MEDAL_GOLD if kind == "capital" else Palette.NEON_PINK)

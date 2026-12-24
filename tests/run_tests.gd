@@ -39,6 +39,7 @@ func _init() -> void:
 	test_pieces()
 	test_site_counters()
 	test_saved_board()
+	test_counter_numbers()
 	test_tokens()
 	test_token_cost()
 	test_board()
@@ -955,6 +956,18 @@ func test_canvas_batcher() -> void:
 	check(b.vertex_count() == 18, "a thick line is one quad")
 	b.draw_line(Vector2.ZERO, Vector2(10, 0), Color.WHITE, 2.0, true)
 	check(b.vertex_count() == 36, "an antialiased line adds a feather on each side")
+	# An antialiased line keeps the ink of its width, as Godot's own lines do: drawn wider (a one-unit
+	# floor and a full feather outside it), the thin frames and glyph outlines of the small tokens
+	# turned them white.
+	for w in [0.8, 3.0]:
+		var lb := CanvasBatcher.new()
+		lb.draw_line(Vector2.ZERO, Vector2(40, 0), Color.WHITE, w, true)
+		var ink := _ink(lb)
+		check(absf(ink - 40.0 * w) <= 40.0 * w * 0.1, "an antialiased %.1f-unit line prints %.1f units² of ink (its width: %.0f)" % [w, ink, 40.0 * w])
+	var zb := CanvasBatcher.new()
+	zb.draw_set_transform(Vector2.ZERO, 0.0, Vector2(2, 2))
+	zb.draw_line(Vector2.ZERO, Vector2(20, 0), Color.WHITE, 0.4, true)
+	check(absf(_ink(zb) - 40.0 * 0.8) <= 3.2, "and keeps it when drawn scaled (%.1f units², want 32)" % _ink(zb))
 	var before := b.vertex_count()
 	b.draw_circle(Vector2(5, 5), 4.0, Color.BLUE)
 	check(b.vertex_count() > before and (b.vertex_count() - before) % 3 == 0, "circles are triangle fans")
@@ -982,6 +995,19 @@ func test_canvas_batcher() -> void:
 	for s in st.structures.values():
 		Pieces.counter(nb, Hex.to_pixel(s["pos"]), Pieces.HEX_W * Pieces.COUNTER, Pieces.material_for(s["kind"], s.get("foundry", false)), s["kind"], StructureNode.counter_numbers(s["kind"]))
 	check(nb.vertex_count() > 1000, "the sites' counters record into the batch")
+
+
+## The ink a batch prints: each triangle's area times its vertices' mean alpha (exact for the
+## linear alpha the mesh interpolates), in the batch's own units.
+static func _ink(b: CanvasBatcher) -> float:
+	var total := 0.0
+	for i in range(0, b._pts.size(), 3):
+		var p0: Vector2 = b._pts[i]
+		var p1: Vector2 = b._pts[i + 1]
+		var p2: Vector2 = b._pts[i + 2]
+		var area := absf((p1 - p0).cross(p2 - p0)) * 0.5
+		total += area * (b._cols[i].a + b._cols[i + 1].a + b._cols[i + 2].a) / 3.0
+	return total
 
 
 # --------------------------------------------------------------------------------------------
@@ -1096,6 +1122,12 @@ func test_art_framework() -> void:
 	pts = b._passthrough[0][2][0]
 	check(pts[0].is_equal_approx(Vector2(16, -16)), "and rotated about it")
 	check(not Art.draw(b, "icons/structures/radar", Vector2.ZERO), "a slot without an image draws nothing (the caller draws its own)")
+	# A supplied glyph's 24-unit box fills the size a glyph is drawn at, as the drawn glyphs do: its
+	# 32-unit canvas prints 32/24 of that size.
+	b = CanvasBatcher.new()
+	Glyphs.draw(b, "structure", "flak", Vector2.ZERO, 24.0, Color.WHITE)
+	pts = b._passthrough[0][2][0] if not b._passthrough.is_empty() else PackedVector2Array([Vector2.ZERO, Vector2.ZERO, Vector2.ZERO])
+	check((pts[2] - pts[0]).is_equal_approx(Vector2(32, 32)), "a supplied glyph's box fills the glyph's size (canvas %s for size 24)" % (pts[2] - pts[0]))
 	check(Art.icon_key("structure", "flak") == "icons/structures/flak" and Art.icon_key("structure", "radar") == "", "glyphs are found, or left to the drawn ones")
 	check(Art.icon_tinted("icons/glyphs/supplies") and not Art.icon_tinted("icons/glyphs/research"), "glyphs are tinted unless art.json says not")
 	check(not Art.path_of("aircraft/bomber").contains("/real/"), "Skirmish uses the shared image")
@@ -1690,6 +1722,24 @@ func test_label_layout() -> void:
 	for st in maps:
 		worst = maxi(worst, _tag_overlaps(st, true))
 	check(worst == 0, "no two structure names overlap on the Taiwan map or on %d generated maps" % (maps.size() - 1))
+	# The capital's and the foundry's second line prints only where it clears every other counter
+	# (the names sit above the pieces), and stays where there is room.
+	var crossed: Array = []
+	var shown := 0
+	for st in maps:
+		var nodes := _structure_nodes(st)
+		StructureNode.layout_names(nodes)
+		for n in nodes:
+			if n.subtitle() == "" or not n.show_sub:
+				continue
+			shown += 1
+			for o in nodes:
+				if o != n and n.sub_rect().intersects(o.counter_rect()):
+					crossed.append("%s over a %s" % [n.label, o.kind])
+		for n in nodes:
+			n.free()
+	check(crossed.is_empty(), "a second line never prints across another counter %s" % [crossed])
+	check(shown > 0, "a capital or foundry with room keeps its second line (%d shown)" % shown)
 
 
 func _structure_nodes(st: GameState) -> Array:
@@ -2102,6 +2152,13 @@ func test_pieces() -> void:
 	check(Pieces.COUNTER == 0.58 and Pieces.CAPITAL == 0.65 and Pieces.FOUNDRY == 0.6 and Pieces.DISC == 0.36, "site and unit sizes match the spec")
 	check(Pieces.DIAMOND_LARGE == 0.43 and Pieces.DIAMOND_SMALL == 0.28 and Pieces.CIVIL == 0.25 and absf(Pieces.HEX_W - 58.89) < 0.01, "hostile and civilian sizes match the spec")
 	check(absf(Pieces.edge(46.0) - 3.91) < 0.01 and Pieces.edge(10.0) == 1.2, "a tile's edge is 8.5 % of its span, at least 1.2")
+	# The foundry's counter prints the foundry's glyph however its site is named (a city), so the
+	# panel's tray and the board show the same piece.
+	var fa := CanvasBatcher.new()
+	var fb := CanvasBatcher.new()
+	Pieces.counter(fa, Vector2(50, 50), 40.0, "foundry", "city", PackedStringArray(["80", "+11"]), 0.0, true)
+	Pieces.counter(fb, Vector2(50, 50), 40.0, "foundry", "foundry", PackedStringArray(["80", "+11"]), 0.0, true)
+	check(fa._pts == fb._pts, "the foundry's counter prints the foundry glyph, not the city's")
 	for span in [12.0, 120.0]:
 		var c := Vector2(200, 200)
 		var b0 := CanvasBatcher.new()
@@ -2161,6 +2218,42 @@ func test_site_counters() -> void:
 
 
 ## A save from 1.4.0 with a ruin and a damaged site still builds the board and its counters.
+## A counter prints its site's own figures, as the site's panel gives them: strength, then its yield
+## or its reach with terrain and research counted.
+func test_counter_numbers() -> void:
+	section("counter numbers")
+	var st := GameState.create(4242, "veteran")
+	var foundry := {}
+	var radar := {}
+	for s in st.structures.values():
+		if s.get("foundry", false):
+			foundry = s
+		elif s["kind"] == "radar" and radar.is_empty():
+			radar = s
+	check(not foundry.is_empty() and st.counter_numbers(foundry)[1] == "+%d" % (int(Defs.STRUCTURES["city"]["income"]) + st.story.foundry_income(st)),
+		"the foundry prints its whole yield, as its panel does (%s)" % [st.counter_numbers(foundry) if not foundry.is_empty() else []])
+	check(st.counter_numbers(st.capital())[0] == str(st.capital()["max_hp"]), "the strength is the site's own")
+	if radar.is_empty():
+		radar = st._add_structure("radar", _free_land(st))
+	var before: String = st.counter_numbers(radar)[1]
+	st.techs["improved_radar"] = true
+	check(st.counter_numbers(radar)[1] == "R%d" % st.s_vision(radar) and st.counter_numbers(radar)[1] != before, "a radar's reach grows with research (%s, then %s)" % [before, st.counter_numbers(radar)[1]])
+	var air := st._add_structure("airbase", _free_land(st))
+	var battery := st._add_structure("missile", _free_land(st))
+	var lab := st._add_structure("lab", _free_land(st))
+	check(st.counter_numbers(air)[1] == "R%d" % Defs.AIR_STRIKE_RANGE and st.counter_numbers(battery)[1] == "R%d" % Defs.MISSILE_RANGE,
+		"an airbase and a missile battery print how far they strike (%s, %s)" % [st.counter_numbers(air), st.counter_numbers(battery)])
+	check(st.counter_numbers(lab)[1] == "+%d" % int(Defs.STRUCTURES["lab"]["rp"]), "a lab prints its research (%s)" % [st.counter_numbers(lab)])
+
+
+## A land hex with nothing on it.
+static func _free_land(st: GameState) -> Vector2i:
+	for h in st.tiles:
+		if st.is_land(h) and not Defs.TERRAIN[st.terrain(h)].get("foreign", false) and st.structure_at(h).is_empty():
+			return h
+	return Hex.INVALID
+
+
 func test_saved_board() -> void:
 	section("saved board")
 	var st := GameState.create(901, "regular", {"map": "taiwan"})
@@ -2272,6 +2365,25 @@ func test_board() -> void:
 		darker = darker and Palette.luminance(MapView.lamp(Palette.INKS[k])) < Palette.luminance(Palette.INKS[k])
 	check(darker, "at night every ink prints darker")
 	check(Palette.contrast(Palette.BONE, MapView.lamp(Palette.SEA_SE)) >= 4.5, "bone names keep 4.5:1 on the sea at full night")
+	# The board's printed names, measured as they are drawn (their ink and alpha through the lamp, on
+	# their keyline), on every ground they can sit on, at full night and by day.
+	var grounds: Array = [Palette.SEA_NW, Palette.SEA_SE, Palette.SHELF_OUTER, Palette.SHELF_INNER]
+	grounds.append_array(Palette.INKS.values())
+	var faint: Array = []
+	for d in [0.25, 0.0]:
+		MapView.dark = d
+		for kind in ["sea", "mainland", "mainland_city", "island", "line"]:
+			var style := MapView.label_style(kind)
+			var worst := 99.0
+			for g in grounds:
+				var under := MapView.lamp(g)
+				var key: Color = MapView.lamp(style["keyline"])
+				var halo := under.lerp(Color(key, 1.0), key.a)
+				var ink: Color = MapView.lamp(style["col"])
+				worst = minf(worst, Palette.contrast(halo.lerp(Color(ink, 1.0), ink.a), halo))
+			if worst < 4.5:
+				faint.append("%s %.2f%s" % [kind, worst, " at night" if d > 0.0 else " by day"])
+	check(faint.is_empty(), "the board's printed names read at 4.5:1, as drawn (%s)" % ", ".join(faint))
 	var st := GameState.create(901, "regular", {"map": "taiwan"})
 	var mv := MapView.new()
 	mv.setup(st.tiles, st.cells, st.env)
@@ -2348,6 +2460,39 @@ func test_theme_contrast() -> void:
 		if Palette.contrast(shown, module) < 4.5:
 			faint.append("%s %.2f" % [k, Palette.contrast(shown, module)])
 	check(faint.is_empty(), "every role colour's text reads at 4.5:1 on a module (%s)" % ", ".join(faint))
+	# Text on a key (a cost, a warning) is set on the lightest surface of the console.
+	var key := ConsoleStyle.lightest("key")
+	var on_keys: Array = []
+	for c in [Defs.BAD, Palette.NEON_PINK, Defs.GOLD, Defs.ENEMY_COLOR]:
+		if Palette.contrast(UITheme.on_key(c), key) < 4.5:
+			on_keys.append("#" + c.to_html(false))
+	check(on_keys.is_empty(), "a role colour on a key reads at 4.5:1 (%s)" % ", ".join(on_keys))
+	# And no text takes a role colour straight: a raw status red reads at about 2.6:1 on the metal.
+	var raw := RegEx.create_from_string('(font_color"|font_hover_color"|UITheme\\.label\\(|UITheme\\.heading\\(|draw_string\\().*(Defs\\.(ENEMY_COLOR|BAD|PLAYER_COLOR)|Palette\\.(SIGNAL_RED|CRIMSON|NEON_PINK|COBALT|ALERT_FILL|FACTION_PINK|TEAL)|UITheme\\.ACCENT|ed\\["color"\\])')
+	var straight: Array = []
+	var ui_paths := _gd_sources("res://Scripts/ui")
+	ui_paths.append("res://Scripts/Game.gd")
+	for path in ui_paths:
+		var lines := FileAccess.get_file_as_string(path).split("\n")
+		for i in lines.size():
+			var line: String = lines[i]
+			if raw.search(line) != null and not (line.contains("on_dark(") or line.contains("on_paper(") or line.contains("on_key(")):
+				straight.append("%s:%d" % [path.get_file(), i + 1])
+	check(straight.is_empty(), "text in a role colour goes through on_dark, on_key or on_paper (%s)" % ", ".join(straight))
+	# No teal from the old look stays in the code: teal is the intel colour, named Palette.TEAL.
+	var literal := RegEx.create_from_string("Color\\(\\s*([0-9.]+)\\s*,\\s*([0-9.]+)\\s*,\\s*([0-9.]+)")
+	var teals: Array = []
+	var code := _gd_sources("res://Scripts/ui")
+	code.append_array(_gd_sources("res://Scripts/view"))
+	code.append("res://Scripts/Game.gd")
+	for path in code:
+		var lines := FileAccess.get_file_as_string(path).split("\n")
+		for i in lines.size():
+			for m in literal.search_all(lines[i]):
+				var c := Color(float(m.get_string(1)), float(m.get_string(2)), float(m.get_string(3)))
+				if c.s > 0.3 and c.h * 360.0 >= 160.0 and c.h * 360.0 <= 200.0:
+					teals.append("%s:%d" % [path.get_file(), i + 1])
+	check(teals.is_empty(), "no old-look teal is written into the code (%s)" % ", ".join(teals))
 	# The HUD needs the autoloads, which this runner lacks: the input playtest checks a live chip.
 	check(UITheme.count_time(true, 1.5) == 0.0, "with animations off a chip shows its new value at once")
 	check(is_equal_approx(UITheme.count_time(false, 1.5), 0.2) and is_equal_approx(UITheme.count_time(false, 3.0), 0.1), "chips count up over 0.3 s at normal speed, faster when animations are faster")

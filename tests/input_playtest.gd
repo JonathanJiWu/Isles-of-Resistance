@@ -398,6 +398,11 @@ func _build_flow() -> void:
 	check(st.structures.size() == n0 + 1 and st.supplies == sup0 - 30, "clicking the hex builds the flak battery")
 	check(game.mode == game.Mode.IDLE, "build mode ends after placing")
 	await wait(0.25)
+	var plain := 0
+	for s in st.structures.values():
+		if game.s_nodes.has(s["id"]) and game.s_nodes[s["id"]].numbers != st.counter_numbers(s):
+			plain += 1
+	check(plain == 0, "every counter on the board prints its site's own figures")
 	check(game.hud._chips["supplies"][0].text == str(st.supplies), "the supplies chip counts to the new total")
 	Settings.skip_animations = true
 	st.supplies += 7

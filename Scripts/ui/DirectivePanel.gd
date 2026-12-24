@@ -21,7 +21,7 @@ func _init(st: GameState) -> void:
 	hv.add_theme_constant_override("separation", -2)
 	if situation:
 		var ed: Dictionary = Defs.ESCALATION[st.escalation()]
-		hv.add_child(UITheme.label("SITUATION · %s · intel confidence %s" % [String(ed["name"]).to_upper(), GameState.confidence_label(st.intel_confidence()).to_lower()], 12, ed["color"], UITheme.font_semibold))
+		hv.add_child(UITheme.label("SITUATION · %s · intel confidence %s" % [String(ed["name"]).to_upper(), GameState.confidence_label(st.intel_confidence()).to_lower()], 12, Palette.on_dark(ed["color"]), UITheme.font_semibold))
 	else:
 		hv.add_child(UITheme.label("DIRECTIVE · %s" % Lore.ACTS[maxi(st.story.act, 0)]["title"], 12, Defs.GOLD, UITheme.font_semibold))
 	hv.add_child(UITheme.label(d["title"], 26, UITheme.TEXT, UITheme.font_bold))

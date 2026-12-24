@@ -714,21 +714,21 @@ func refresh() -> void:
 		_chips["wave"][1].add_theme_color_override("font_color", UITheme.TEXT_DIM)
 	elif eta[0] != eta[1]:
 		_chips["wave"][1].text = "expected turn %d-%d" % eta
-		_chips["wave"][1].add_theme_color_override("font_color", Defs.ENEMY_COLOR if eta[0] <= st.turn else Defs.WARN)
+		_chips["wave"][1].add_theme_color_override("font_color", Palette.on_dark(Defs.ENEMY_COLOR if eta[0] <= st.turn else Defs.WARN))
 	elif cd <= 0:
 		_chips["wave"][1].text = "launches end of this turn"
-		_chips["wave"][1].add_theme_color_override("font_color", Defs.ENEMY_COLOR)
+		_chips["wave"][1].add_theme_color_override("font_color", Palette.on_dark(Defs.ENEMY_COLOR))
 	else:
 		_chips["wave"][1].text = "next: end of turn %d" % st.next_wave_turn
 		_chips["wave"][1].add_theme_color_override("font_color", Defs.WARN if cd == 1 else UITheme.TEXT_DIM)
 	_chips["stock"][0].text = "%d/%d" % [st.interceptors, Defs.INTERCEPTOR_CAP]
-	_chips["stock"][0].add_theme_color_override("font_color", Defs.BAD if st.interceptors < 6 else (Defs.WARN if st.interceptors < 12 else UITheme.TEXT))
+	_chips["stock"][0].add_theme_color_override("font_color", Palette.on_dark(Defs.BAD if st.interceptors < 6 else (Defs.WARN if st.interceptors < 12 else UITheme.TEXT)))
 	_chips["stock"][1].text = "+%d / turn" % st.interceptor_regen()
-	_chips["stock"][1].add_theme_color_override("font_color", Defs.BAD if st.interceptors < 6 else (Defs.WARN if st.interceptors < 12 else UITheme.TEXT_DIM))
+	_chips["stock"][1].add_theme_color_override("font_color", Palette.on_dark(Defs.BAD if st.interceptors < 6 else (Defs.WARN if st.interceptors < 12 else UITheme.TEXT_DIM)))
 	var esc := st.escalation()
 	var ed: Dictionary = Defs.ESCALATION[esc]
 	_chips["alert"][0].text = ed["name"]
-	_chips["alert"][0].add_theme_color_override("font_color", ed["color"])
+	_chips["alert"][0].add_theme_color_override("font_color", Palette.on_dark(ed["color"]))
 	_chips["alert"][2].color = ed["color"]
 	_chips["alert"][2].queue_redraw()
 	_chips["alert"][1].text = "pressure %d%s" % [st.story.pressure, (" → %d" % Defs.ESCALATION_THRESHOLDS[esc]) if esc < 4 else ""]
@@ -741,7 +741,7 @@ func refresh() -> void:
 	_chips["alert"][3].tooltip_text = "ESCALATION: %s (pressure %d/100)\n%s\n\n%s\n\nPressure rises with every raid and with provocative choices; restraint, pauses and diplomacy lower it." % [ed["name"], st.story.pressure, ed["desc"], "\n".join(ladder)]
 	_count("resolve", st.story.resolve)
 	_chips["resolve"][1].text = "%s · x%.2f" % [st.story.resolve_label(), st.story.resolve_mult()]
-	_chips["resolve"][1].add_theme_color_override("font_color", Defs.BAD if st.story.resolve < 40 else UITheme.TEXT_DIM)
+	_chips["resolve"][1].add_theme_color_override("font_color", Palette.on_dark(Defs.BAD if st.story.resolve < 40 else UITheme.TEXT_DIM))
 	_count("ally", st.story.ally)
 	var ship := st.story.shipment_size()
 	_chips["ally"][1].text = ("+%d / wave" % ship) if ship > 0 else "no shipments"
@@ -762,7 +762,7 @@ func refresh() -> void:
 		else:
 			cost_l.text = str(cost)
 			cost_l.add_theme_font_size_override("font_size", 14)
-			cost_l.add_theme_color_override("font_color", Defs.GOLD if st.supplies >= cost else Defs.BAD)
+			cost_l.add_theme_color_override("font_color", UITheme.on_key(Defs.GOLD if st.supplies >= cost else Defs.BAD))
 		b.set_pressed_no_signal(_active_build == kind)
 		_key_down(b, _active_build == kind)
 		b.tooltip_text = _structure_tooltip(kind, locked)
@@ -790,7 +790,7 @@ func refresh() -> void:
 	var intel_cost: Label = _intel_btn.get_meta("cost")
 	intel_cost.text = "%d new" % st.story.codex_unseen if st.story.codex_unseen > 0 else ""
 	intel_cost.add_theme_font_size_override("font_size", 11)
-	intel_cost.add_theme_color_override("font_color", Palette.NEON_PINK)
+	intel_cost.add_theme_color_override("font_color", UITheme.on_key(Palette.NEON_PINK))
 	_set_ticker(st.story.news)
 	_refresh_end_button()
 	_refresh_intel()
@@ -1019,8 +1019,9 @@ func _tray(s: Dictionary) -> Control:
 	piece.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var kind: String = s["kind"]
 	var foundry: bool = s.get("foundry", false)
+	var numbers := st.counter_numbers(s)
 	piece.draw.connect(func():
-		Pieces.counter(piece, piece.size * 0.5 + Vector2(-1, 3), 40.0, Pieces.material_for(kind, foundry), kind, StructureNode.counter_numbers(kind), StructureNode.LIFT, foundry))
+		Pieces.counter(piece, piece.size * 0.5 + Vector2(-1, 3), 40.0, Pieces.material_for(kind, foundry), kind, numbers, StructureNode.LIFT, foundry))
 	tray.add_child(piece)
 	return tray
 
@@ -1273,8 +1274,8 @@ func _info_demolish(s: Dictionary) -> void:
 		b.set_meta("armed", true)
 		b.set_meta("armed_at", Time.get_ticks_msec())
 		b.text = "Click again to demolish"
-		b.add_theme_color_override("font_color", Defs.BAD)
-		b.add_theme_color_override("font_hover_color", Defs.BAD)
+		b.add_theme_color_override("font_color", UITheme.on_key(Defs.BAD))
+		b.add_theme_color_override("font_hover_color", UITheme.on_key(Defs.BAD))
 		if warn != "":
 			toast(warn)
 		get_tree().create_timer(3.0).timeout.connect(func():
@@ -1370,7 +1371,7 @@ func _show_carrier(c: Dictionary) -> void:
 
 func banner(text: String, col: Color = Palette.POSTER_WHITE, hold: float = 1.1, sub: String = "") -> void:
 	_banner_label.text = text
-	_banner_label.add_theme_color_override("font_color", col)
+	_banner_label.add_theme_color_override("font_color", Palette.on_dark(col))
 	_banner_sub.text = sub
 	_banner_sub.visible = sub != ""
 	_banner.reset_size()

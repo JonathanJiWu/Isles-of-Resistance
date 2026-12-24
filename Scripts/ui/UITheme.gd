@@ -102,7 +102,7 @@ static func init() -> void:
 		theme.set_stylebox("focus", cls, focus)
 
 	theme.set_stylebox("panel", "PopupMenu", module_box(false))
-	theme.set_stylebox("hover", "PopupMenu", box(Color(0.14, 0.3, 0.34), Color(0, 0, 0, 0), 0, 3))
+	theme.set_stylebox("hover", "PopupMenu", box(Palette.COBALT_TILE, Color(0, 0, 0, 0), 0, 3))
 	theme.set_color("font_color", "PopupMenu", TEXT)
 	theme.set_color("font_hover_color", "PopupMenu", Color.WHITE)
 
@@ -115,7 +115,7 @@ static func init() -> void:
 	theme.set_color("caret_color", "LineEdit", ACCENT)
 
 	var sb_bg := box(Color(0.03, 0.05, 0.08, 0.6), Color(0, 0, 0, 0), 0, 4)
-	var grab := box(Color(0.25, 0.45, 0.5, 0.8), Color(0, 0, 0, 0), 0, 4)
+	var grab := box(Color(Palette.KEY_TOP.lightened(0.25), 0.9), Color(0, 0, 0, 0), 0, 4)
 	var grab_hi := box(ACCENT, Color(0, 0, 0, 0), 0, 4)
 	for cls in ["VScrollBar", "HScrollBar"]:
 		theme.set_stylebox("scroll", cls, sb_bg)
@@ -220,6 +220,11 @@ static func count_time(skip: bool, speed: float) -> float:
 
 
 ## A speaker's line in their faction's colour, lightened just enough to read on a module.
+## A role colour as text on a key (a cost, a warning): keys are the lightest surface on the console.
+static func on_key(c: Color) -> Color:
+	return Palette.on_dark(c, ConsoleStyle.lightest("key"))
+
+
 static func speaker_color(c: Color) -> Color:
 	return Palette.on_dark(c, ConsoleStyle.lightest("module"))
 

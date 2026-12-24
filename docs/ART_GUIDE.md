@@ -41,7 +41,7 @@ The war is studied, not celebrated. Everything on the table is restrained, preci
 - **Everything is made of something:** printed stock, laminated tiles, machined metal, glass, lamps, all lit by one lamp.
 - **Flat colour, real depth.** Depth comes from edges, layers and shadows, never from gradients over information.
 - **The wafer.** Tessera makes the world's chips. The spectrum on a silicon wafer is the player's signature: their trails, the foundry's foil strip, the nameplate and the title.
-- **Beginners are welcome.** A printed player aid sits on the console and explains every piece.
+- **Beginners are welcome.** A printed player aid sits on the console and explains the pieces and marks.
 
 The pictures share that restraint. Site photographs are documentary, recognition drawings are technical, and portraits are dossier prints. None of them is a poster or an advertisement. Satire belongs only to the in-world media (the news ticker, the documents) and is aimed at institutions, never at ordinary people or suffering (see [WORLD.md](WORLD.md)).
 
@@ -348,7 +348,7 @@ For each picture before it is accepted:
 
 ## Production plan
 
-**Scope.** 142 slots. The set the table needs is **88 pictures**: the title key art, 37 portraits, 8 mission pictures, 20 site photographs and 22 recognition drawings (seven of the drawings are not shown in the game yet; see [above](#where-each-picture-shows-and-its-fallback)). Campaign versions (up to 35) are optional on top, where the real equipment differs. The 54 glyphs and emblems are optional too: the game draws them all.
+**Scope.** 142 slots. The set the table needs is **88 pictures**: the title key art, 37 portraits, 8 mission pictures, 20 site photographs and 22 recognition drawings. Today the game shows 81 of them: seven of the drawings have no place yet (see [above](#where-each-picture-shows-and-its-fallback)), so make those last. Campaign versions (up to 35) are optional on top, where the real equipment differs. The 54 glyphs and emblems are optional too: the game draws them all.
 
 | Priority | Slots | What |
 |---|---:|---|

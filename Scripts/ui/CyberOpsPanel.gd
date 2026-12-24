@@ -16,7 +16,7 @@ func _init(p_state: GameState) -> void:
 	var t := UITheme.label("CYBER OPERATIONS", 26, Palette.LIME, UITheme.font_bold)
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(t)
-	_rp = UITheme.label("", 16, Palette.TEAL, UITheme.font_bold)
+	_rp = UITheme.label("", 16, Palette.on_dark(Palette.TEAL), UITheme.font_bold)
 	head.add_child(_rp)
 	content.add_child(head)
 	var sub := UITheme.label("Signals Directorate, basement level 3. Every operation costs research points the labs would rather spend on actual research.", 13, UITheme.TEXT_DIM)
@@ -44,7 +44,7 @@ func _init(p_state: GameState) -> void:
 		hb.add_child(vb)
 		var right := VBoxContainer.new()
 		right.alignment = BoxContainer.ALIGNMENT_CENTER
-		var cost := UITheme.label("%d RP" % int(d["cost"]), 15, Palette.TEAL, UITheme.font_bold)
+		var cost := UITheme.label("%d RP" % int(d["cost"]), 15, Palette.on_dark(Palette.TEAL), UITheme.font_bold)
 		cost.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		right.add_child(cost)
 		var b := UITheme.button("Run", 90, 36)

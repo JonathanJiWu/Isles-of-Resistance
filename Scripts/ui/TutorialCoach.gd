@@ -67,7 +67,7 @@ func _build() -> void:
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 10)
 	vb.add_child(head)
-	head.add_child(UITheme.label("FIELD TRAINING", 13, Palette.NEON_PINK, UITheme.font_bold))
+	head.add_child(UITheme.label("FIELD TRAINING", 13, Palette.on_dark(Palette.NEON_PINK), UITheme.font_bold))
 	_counter = UITheme.label("", 12, UITheme.TEXT_DIM)
 	_counter.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(_counter)

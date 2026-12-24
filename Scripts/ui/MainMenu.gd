@@ -322,7 +322,7 @@ func _build_scores() -> void:
 		grid.add_child(UITheme.label("%d." % i, 13, UITheme.TEXT_DIM))
 		grid.add_child(UITheme.label(str(s["score"]), 13, UITheme.TEXT, UITheme.font_bold))
 		grid.add_child(UITheme.label(Defs.DIFFICULTY.get(s["difficulty"], {"name": "?"})["name"], 13, UITheme.TEXT_DIM))
-		var res := UITheme.label("Victory" if s["result"] == "victory" else "Defeat · wave %s" % s["waves"], 13, Defs.GOOD if s["result"] == "victory" else Defs.BAD)
+		var res := UITheme.label("Victory" if s["result"] == "victory" else "Defeat · wave %s" % s["waves"], 13, Palette.on_dark(Defs.GOOD if s["result"] == "victory" else Defs.BAD))
 		grid.add_child(res)
 		i += 1
 

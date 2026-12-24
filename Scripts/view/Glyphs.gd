@@ -45,7 +45,8 @@ static func art_key(mode: String, kind: String) -> String:
 static func draw(ci, mode: String, kind: String, c: Vector2, size: float, col: Color, rot := 0.0) -> void:
 	var key := art_key(mode, kind)
 	if key != "":
-		Art.draw(ci, key, c, rot, size / 32.0, col)
+		# A supplied glyph's 24-unit box (its 32-unit canvas less the margin) fills `size`.
+		Art.draw(ci, key, c, rot, size / 24.0, col)
 		return
 	var k := size / 24.0
 	var g := _Pen.new(ci, Transform2D(rot, Vector2(k, k), 0.0, c), k, col)

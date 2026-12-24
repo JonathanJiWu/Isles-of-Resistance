@@ -14,7 +14,7 @@ func _init(st: GameState, rank: int) -> void:
 	var win := st.result == "victory"
 	var ending: Dictionary = st.story.ending(st)
 	panel.add_theme_stylebox_override("panel", UITheme.module_box(true, Vector4(30, 20, 30, 22 + ConsoleStyle.THICK)))
-	var t := UITheme.label("VICTORY" if win else "DEFEAT", 40, Defs.GOLD if win else Defs.ENEMY_COLOR, UITheme.font_bold)
+	var t := UITheme.label("VICTORY" if win else "DEFEAT", 40, Palette.on_dark(Defs.GOLD if win else Defs.ENEMY_COLOR), UITheme.font_bold)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	content.add_child(t)
 	var et := UITheme.label(ending["title"].to_upper(), 20, UITheme.TEXT, UITheme.font_bold)

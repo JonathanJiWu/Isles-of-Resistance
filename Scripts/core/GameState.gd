@@ -1242,6 +1242,26 @@ func recon_flight(h: Vector2i) -> Array:
 	return events
 
 
+## What a site's counter prints: its strength, then its yield ("+" per turn: supplies, with the
+## foundry's share, or a lab's research) or its reach ("R" and hexes: how far it strikes, fires or
+## sees, with terrain and research counted), the same figures its panel gives.
+func counter_numbers(s: Dictionary) -> PackedStringArray:
+	var d: Dictionary = Defs.STRUCTURES.get(s.get("kind", ""), {})
+	var right := ""
+	if int(d.get("income", 0)) > 0:
+		var extra := story.foundry_income(self) if s.get("foundry", false) and story != null else 0
+		right = "+%d" % (int(d["income"]) + extra)
+	elif s["kind"] in ["airbase", "missile"]:
+		right = "R%d" % strike_range(s)
+	elif d.has("range"):
+		right = "R%d" % s_range(s)
+	elif int(d.get("rp", 0)) > 0:
+		right = "+%d" % int(d["rp"])
+	else:
+		right = "R%d" % s_vision(s)
+	return PackedStringArray([str(int(s.get("max_hp", d.get("hp", 0)))), right])
+
+
 func strike_range(s: Dictionary) -> int:
 	return Defs.AIR_STRIKE_RANGE if s["kind"] == "airbase" else Defs.MISSILE_RANGE
 

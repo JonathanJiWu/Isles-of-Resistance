@@ -63,7 +63,7 @@ func _miniature(what: String, c: Vector2) -> void:
 			for k in range(0, 6, 2):
 				draw_arc(c + Vector2(0, 10), 13.0, -PI * 0.85 + k * 0.23, -PI * 0.85 + (k + 1) * 0.23, 4, Palette.TEAL, 1.6, true)
 			var font: Font = UITheme.font_bold if UITheme.font_bold != null else ThemeDB.fallback_font
-			draw_string(font, c + Vector2(-4, 6), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Palette.TEAL)
+			draw_string(font, c + Vector2(-4, 6), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Palette.on_paper(Palette.TEAL))
 		"marker":
 			Pieces.counter(self, c, s, "military", "flak")
 			Pieces.chit(self, c + Vector2(s * 0.42, -s * 0.42), s * 0.42, "damaged")

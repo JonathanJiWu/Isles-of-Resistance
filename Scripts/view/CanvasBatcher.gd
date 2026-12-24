@@ -6,7 +6,8 @@ extends RefCounted
 ## layer built from thousands of small shapes (the terrain, the installations, the fog) cost
 ## thousands of draw calls a frame. Static layers draw into a CanvasBatcher instead, which mirrors
 ## the subset of CanvasItem's drawing API they use, and then submit everything with one
-## draw_mesh(). Antialiased lines get a one-unit alpha feather, which is what Godot does too.
+## draw_mesh(). Antialiased lines fade over one unit at each edge and keep the ink of their width,
+## which is what Godot does too.
 ## Text and textures cannot go into the mesh; they are replayed on top, in order.
 
 var _pts := PackedVector2Array()
@@ -149,18 +150,27 @@ func draw_line(from: Vector2, to: Vector2, color: Color, width: float = -1.0, an
 	var l := d.length()
 	if l <= 0.0001:
 		return
-	var w := maxf(width, 1.0 / maxf(_scale, 0.01)) * 0.5
 	var n := Vector2(-d.y, d.x) / l
-	var a0 := from + n * w
-	var b0 := to + n * w
-	var a1 := from - n * w
-	var b1 := to - n * w
-	_quad(a0, b0, b1, a1, color, color, color, color)
-	if antialiased:
-		var clear := Color(color, 0.0)
-		var f := n * FEATHER
-		_quad(a0 + f, b0 + f, b0, a0, clear, clear, color, color)
-		_quad(a1, b1, b1 - f, a1 - f, color, color, clear, clear)
+	var unit := 1.0 / maxf(_scale, 0.01)   # one unit of the finished drawing, in local units
+	if not antialiased:
+		var h := maxf(width, unit) * 0.5
+		_quad(from + n * h, to + n * h, to - n * h, from - n * h, color, color, color, color)
+		return
+	# Antialiased, the line keeps the ink of its width, as Godot's own lines do: its edges fade over
+	# one unit centred on them, and a line thinner than that is one unit wide at a lighter alpha.
+	var w := unit if width <= 0.0 else width   # no width: a hairline, as Godot draws it
+	var f := FEATHER * unit
+	if w <= f:
+		var thin := Color(color, color.a * w / f)
+		var h := f * 0.5
+		_quad(from + n * h, to + n * h, to - n * h, from - n * h, thin, thin, thin, thin)
+		return
+	var core := (w - f) * 0.5
+	var outer := (w + f) * 0.5
+	var clear := Color(color, 0.0)
+	_quad(from + n * core, to + n * core, to - n * core, from - n * core, color, color, color, color)
+	_quad(from + n * outer, to + n * outer, to + n * core, from + n * core, clear, clear, color, color)
+	_quad(from - n * core, to - n * core, to - n * outer, from - n * outer, color, color, clear, clear)
 
 
 func draw_polyline(points: PackedVector2Array, color: Color, width: float = -1.0, antialiased: bool = false) -> void:

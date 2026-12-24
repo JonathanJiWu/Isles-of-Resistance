@@ -274,6 +274,7 @@ func sync_view() -> void:
 			s_nodes[s["id"]] = n
 		n.position = _struct_pos(s["pos"])
 		n.set_hp(s["hp"], s["max_hp"])
+		n.numbers = state.counter_numbers(s)
 		n.targeted = targeted.has(s["id"]) and Settings.show_intents
 		n.order_ready = _structure_ready(s)
 		n.marker = StructureNode.marker_for(s["hp"], s["max_hp"], s.get("redeploying", false), s["kind"] == "sam" and state.interceptors <= 0)
