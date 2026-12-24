@@ -233,6 +233,21 @@ jobs:
         working-directory: dist
         run: sha256sum -c SHA256SUMS.txt
 
+      # TEMPORARY: diagnoses the Godot 4.8 windowed hang; remove with tests/windows_probe.ps1.
+      - name: Probe windowed start-up
+        shell: pwsh
+        continue-on-error: true
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: tests/windows_probe.ps1 -Zip "dist/IslesOfResistance-Windows-$env:ARCH.zip" -Out probe
+
+      - name: Upload the probe results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: probe-${{ matrix.arch }}
+          path: probe
+
       - name: Install, start, play and uninstall
         shell: pwsh
         env:
