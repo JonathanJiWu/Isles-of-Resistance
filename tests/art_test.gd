@@ -72,12 +72,21 @@ func _init() -> void:
 		if _count(game, img, p, [Vector2(-9, -5), Vector2(9, -5), Vector2(0, 9), Vector2(-9, 6), Vector2(9, 6)], MapView.lamp(Palette.INKS["plains"]), 0.08) >= 3:
 			inked += 1
 	_check(inked * 2 >= plains.size(), "plains hexes show the plains ink, not the supplied tile (%d of %d)" % [inked, plains.size()])
+	# The selected-site panel: the counter in its tray and, supplied, the site's photograph.
+	game._select(game.state.capital()["pos"])
+	await _wait(0.3)
+	_check(_find_texture(game.hud, Art.tex("structures/capital")), "selecting the capital shows its photograph")
+	await _shot("art_selected_site")
 
 	# Take the art away as F6 would: everything falls back to the procedural drawing.
 	Art.extra_dirs = []
 	game.reload_art()
 	await _wait(0.4)
 	img = await _shot("art_map_procedural")
+	game._select(game.state.capital()["pos"])
+	await _wait(0.3)
+	_check(not _has_texture_rect(game.hud._info_box) and game.hud._info_box.get_child_count() > 0, "without art the panel shows the counter in its tray and no photograph")
+	await _shot("art_selected_site_procedural")
 	_check(_count(game, img, cap.global_position, face, Palette.MEDAL_GOLD, 0.15) >= 3, "without art the capital is still a gold counter")
 	Art.extra_dirs = [dir]
 	Art.rescan()
@@ -199,6 +208,15 @@ func _find_texture(node: Node, tex: Texture2D) -> bool:
 		return true
 	for ch in node.get_children():
 		if _find_texture(ch, tex):
+			return true
+	return false
+
+
+func _has_texture_rect(node: Node) -> bool:
+	if node is TextureRect and node.texture != null and node.is_visible_in_tree():
+		return true
+	for ch in node.get_children():
+		if _has_texture_rect(ch):
 			return true
 	return false
 

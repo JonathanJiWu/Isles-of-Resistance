@@ -24,7 +24,7 @@ func _init(st: GameState) -> void:
 	else:
 		hv.add_child(UITheme.label("DIRECTIVE · %s" % Lore.ACTS[maxi(st.story.act, 0)]["title"], 12, Defs.GOLD, UITheme.font_semibold))
 	hv.add_child(UITheme.label(d["title"], 26, UITheme.TEXT, UITheme.font_bold))
-	hv.add_child(UITheme.label("%s · %s" % [p["name"], p["title"]], 13, f["color"]))
+	hv.add_child(UITheme.label("%s · %s" % [p["name"], p["title"]], 13, UITheme.speaker_color(f["color"])))
 	head.add_child(hv)
 	content.add_child(head)
 	var body := RichTextLabel.new()

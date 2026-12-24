@@ -71,6 +71,8 @@ var _scope: ThreatScope
 var _threat_count: RichTextLabel
 var _count_tweens := {}
 var _end_primary := -1   # which keycap the end-turn button wears: 1 primary, 0 plain
+var _aid: PlayerAid
+var _aid_btn: Button
 
 
 func _init() -> void:
@@ -85,6 +87,7 @@ func build(p_state: GameState) -> void:
 	_build_left_panel()
 	_build_right_panel()
 	_build_log()
+	_build_aid()
 	_build_end_turn()
 	_build_overlays()
 	refresh()
@@ -168,6 +171,11 @@ func _build_top_bar() -> void:
 	row.add_child(rb)
 	rb.visible = st.mission.is_empty()
 	_research_btn = rb
+	_aid_btn = UITheme.button("AID", 0, 36)
+	_aid_btn.toggle_mode = true
+	_aid_btn.tooltip_text = "The player aid: how to read the pieces and marks on the board."
+	_aid_btn.pressed.connect(func(): Audio.play("click"); toggle_aid())
+	row.add_child(_aid_btn)
 	_cov_btn = UITheme.button("Coverage [V]", 0, 36)
 	_cov_btn.toggle_mode = true
 	_cov_btn.tooltip_text = "Show the combined reach of your air defenses."
@@ -176,7 +184,7 @@ func _build_top_bar() -> void:
 	var mb := UITheme.button("Menu [Esc]", 0, 36)
 	mb.pressed.connect(func(): Audio.play("click"); menu_pressed.emit())
 	row.add_child(mb)
-	for b in [rb, _cov_btn, mb]:
+	for b in [rb, _aid_btn, _cov_btn, mb]:
 		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
 
@@ -348,6 +356,27 @@ func _build_log() -> void:
 	_log.add_theme_font_size_override("italics_font_size", 13)
 	_log.mouse_filter = Control.MOUSE_FILTER_PASS
 	p.add_child(_log)
+
+
+## The player aid, on the console's lower left beside the log.
+func _build_aid() -> void:
+	_aid = PlayerAid.new()
+	_aid.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_aid.offset_left = 490
+	_aid.offset_right = 490 + _aid.custom_minimum_size.x
+	_aid.offset_top = -10 - _aid.custom_minimum_size.y
+	_aid.offset_bottom = -10
+	add_child(_aid)
+	_aid.visible = PlayerAid.shown(Settings.show_aid, st.difficulty, int(st.mission.get("num", 0)))
+	_aid_btn.set_pressed_no_signal(_aid.visible)
+
+
+## Shows or hides the player aid; the choice is remembered.
+func toggle_aid() -> void:
+	_aid.visible = not _aid.visible
+	_aid_btn.set_pressed_no_signal(_aid.visible)
+	Settings.show_aid = 1 if _aid.visible else 0
+	Settings.save_settings()
 
 
 func _build_end_turn() -> void:
@@ -959,7 +988,7 @@ func _info_clear() -> void:
 		c.queue_free()
 
 
-func _info_title(text: String, sub: String = "", icon: IconRect = null) -> void:
+func _info_title(text: String, sub: String = "", icon: Control = null) -> void:
 	var hb := HBoxContainer.new()
 	hb.add_theme_constant_override("separation", 10)
 	if icon != null:
@@ -977,6 +1006,51 @@ func _info_title(text: String, sub: String = "", icon: IconRect = null) -> void:
 		vb.add_child(sl)
 	hb.add_child(vb)
 	_info_box.add_child(hb)
+
+
+## The selected site's counter, lifted in a recessed tray.
+func _tray(s: Dictionary) -> Control:
+	var tray := PanelContainer.new()
+	tray.add_theme_stylebox_override("panel", UITheme.readout_box(Vector4(4, 4, 4, 4)))
+	tray.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tray.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var piece := Control.new()
+	piece.custom_minimum_size = Vector2(56, 56)
+	piece.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var kind: String = s["kind"]
+	var foundry: bool = s.get("foundry", false)
+	piece.draw.connect(func():
+		Pieces.counter(piece, piece.size * 0.5 + Vector2(-1, 3), 40.0, Pieces.material_for(kind, foundry), kind, StructureNode.counter_numbers(kind), StructureNode.LIFT, foundry))
+	tray.add_child(piece)
+	return tray
+
+
+## A site's photograph as a print: a bone border and a soft shadow.
+func _print(t: Texture2D) -> Control:
+	var frame := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Palette.BONE
+	sb.set_content_margin_all(4)
+	sb.shadow_color = Color(Palette.SHADOW_INK, 0.45)
+	sb.shadow_size = 3
+	sb.shadow_offset = Vector2(2, 3)
+	frame.add_theme_stylebox_override("panel", sb)
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var pic := TextureRect.new()
+	pic.texture = t
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	pic.custom_minimum_size = Vector2(0, 150)
+	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_child(pic)
+	return frame
+
+
+## The inspected token's recognition card, its numbers set by the game.
+func _card(mode: String, kind: String, title: String, role: String, rows: Array) -> void:
+	var card := RecognitionCard.new()
+	card.setup(mode, kind, title, role, rows)
+	_info_box.add_child(card)
 
 
 func _info_hp(hp: int, max_hp: int, col: Color) -> void:
@@ -1096,7 +1170,10 @@ func _show_structure(s: Dictionary) -> void:
 		sub = "Enemy believes this is a Research Lab"
 	var known: bool = st.ai.known.has(s["id"])
 	sub += ("  ·  " if sub != "" else "") + ("[spotted by enemy]" if known else "[unknown to enemy]")
-	_info_title(title, sub, IconRect.new(s["kind"], "structure", 44, 1.15))
+	_info_title(title, sub, _tray(s))
+	var photo := Art.site_photo(s["kind"])
+	if photo != null:
+		_info_box.add_child(_print(photo))
 	_info_hp(s["hp"], s["max_hp"], Defs.GOOD)
 	var rows: Array = []
 	if def.has("weapon"):
@@ -1225,8 +1302,6 @@ func _show_unit(u: Dictionary) -> void:
 		status = "Just deployed · moves next turn"
 	elif u["moved"]:
 		status = "Moved"
-	_info_title(Defs.unit_name(u["kind"]), status, IconRect.new(u["kind"], "unit", 44, 1.4))
-	_info_hp(u["hp"], u["max_hp"], Defs.PLAYER_COLOR)
 	var rows: Array = [["Move", "%d hexes" % st.u_move(u)], ["Vision", st.u_vision(u)]]
 	if u["kind"] == "interceptor":
 		rows.append(["Cannon damage", st.u_dmg(u)])
@@ -1237,7 +1312,8 @@ func _show_unit(u: Dictionary) -> void:
 	else:
 		rows.append(["AA range", st.u_range(u)])
 		rows.append(["Shots / enemy phase", st.u_shots(u)])
-	_info_stats(rows)
+	_card("unit", u["kind"], Defs.unit_name(u["kind"]), status, rows)
+	_info_hp(u["hp"], u["max_hp"], Defs.PLAYER_COLOR)
 	if u["kind"] == "droneboat":
 		_info_text(Palette.bb(Palette.TEXT_DIM, "Click a %s to sail, or a %s next to you to attack. The flotilla is spent in the attack; escorts stop about one in five." % [Palette.bb(Palette.COBALT, "highlighted hex"), Palette.bb(Palette.SIGNAL_RED, "ringed carrier or landing group")]), 12)
 	elif u["kind"] == "interceptor":
@@ -1251,8 +1327,6 @@ func _show_enemy(e: Dictionary) -> void:
 	var sub := "%s altitude" % ("High" if def["alt"] == "high" else "Low")
 	if e["state"] == "rtb":
 		sub += " · returning to base"
-	_info_title(Defs.enemy_name(e["kind"]), sub, IconRect.new(e["kind"], "aircraft", 44, 1.3))
-	_info_hp(e["hp"], e["max_hp"], Defs.ENEMY_COLOR)
 	var tgt := "—"
 	var t: Dictionary = e["target"]
 	match t.get("type", ""):
@@ -1268,20 +1342,21 @@ func _show_enemy(e: Dictionary) -> void:
 			tgt = "scouting your islands"
 		"exit":
 			tgt = "leaving the area"
-	_info_stats([["Speed", "%d hexes / turn" % def["speed"]], ["Payload", def["dmg"] if def["dmg"] > 0 else "none"], ["Intent", tgt]])
+	_card("enemy", e["kind"], Defs.enemy_name(e["kind"]), sub, [["Speed", "%d hexes / turn" % def["speed"]], ["Payload", def["dmg"] if def["dmg"] > 0 else "none"], ["Intent", tgt]])
+	_info_hp(e["hp"], e["max_hp"], Defs.ENEMY_COLOR)
 	_info_text(Palette.bb(Palette.TEXT_DIM, Defs.enemy_desc(e["kind"])), 12)
 
 
 func _show_landing(lg: Dictionary) -> void:
 	var eta := st.landing_eta(lg)
-	_info_title(lg["name"], "Amphibious group (Type 075 / 071)" if Defs.real else "Amphibious landing group", IconRect.new("landing", "glyph", 44, 1.3))
+	_card("ship", "landing", lg["name"], "Amphibious group (Type 075 / 071)" if Defs.real else "Amphibious landing group",
+		[["Heading for", lg["target_name"]], ["Arrives", "in %d turn%s" % [eta, "" if eta == 1 else "s"]], ["Speed", "%d hex%s / turn" % [st.landing_speed(), "" if st.landing_speed() == 1 else "es"]]])
 	_info_hp(lg["hp"], lg["max_hp"], Defs.ENEMY_COLOR)
-	_info_stats([["Heading for", lg["target_name"]], ["Arrives", "in %d turn%s" % [eta, "" if eta == 1 else "s"]], ["Speed", "%d hex%s / turn" % [st.landing_speed(), "" if st.landing_speed() == 1 else "es"]]])
 	_info_text(Palette.bb(Palette.TEXT_DIM, ("An assault ship, landing docks, escorts and requisitioned ferries." if Defs.real else "An assault ship, two tank landing ships and an escort.") + " If it reaches the beach, %s falls. Hit it with air strikes, cruise missiles and drone boats; its escorts launch attack helicopters as it closes." % lg["target_name"]), 12)
 
 
 func _show_carrier(c: Dictionary) -> void:
-	_info_title(c.get("name", Defs.CARRIER["name"]), Defs.CARRIER["name"], IconRect.new("carrier", "carrier", 52, 1.0))
+	_card("ship", "carrier", c.get("name", Defs.CARRIER["name"]), Defs.CARRIER["name"], [["Repairs", "3 HP / turn"]])
 	_info_hp(c["hp"], c["max_hp"], Defs.ENEMY_COLOR)
 	_info_text(Palette.bb(Palette.TEXT_DIM, "%s Repairs 3 HP per turn." % Defs.CARRIER["desc"]), 12)
 

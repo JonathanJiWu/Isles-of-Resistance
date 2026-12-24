@@ -424,20 +424,48 @@ static func draw(ci, key: String, pos: Vector2, rot := 0.0, s := 1.0, mod := Col
 	return true
 
 
-## A portrait cropped to a circle of radius `r` with a ring in `ring`.
-static func draw_portrait(ci: CanvasItem, key: String, c: Vector2, r: float, ring: Color, alpha := 1.0) -> bool:
+## A portrait as a square print `2 r` across, centred on `c`: a soft shadow, a thin bone border and
+## the faction's colour (`ring`) as a hairline inside it, the picture cropped square from its middle.
+## Returns false (and draws nothing) when there is no picture. `ci` is a CanvasItem or a batcher.
+static func draw_portrait(ci, key: String, c: Vector2, r: float, ring: Color, alpha := 1.0) -> bool:
 	var t := tex(key)
 	if t == null:
 		return false
-	var pts := PackedVector2Array()
-	var uvs := PackedVector2Array()
-	for k in 48:
-		var d := Vector2.RIGHT.rotated(TAU * k / 48.0)
-		pts.append(c + d * r)
-		uvs.append(Vector2(0.5, 0.5) + d * 0.5)
+	var outer := Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0)
+	var border := maxf(1.5, r * 0.08)
+	ci.draw_rect(Rect2(outer.position + Vector2(2, 2), outer.size), Color(Palette.SHADOW_INK, 0.35 * alpha))
+	ci.draw_rect(outer, Color(Palette.BONE, alpha))
+	var inner := outer.grow(-border)
+	var ts := t.get_size()
+	var side := minf(ts.x, ts.y)
+	var uv0 := (ts - Vector2(side, side)) * 0.5 / ts
+	var uv1 := Vector2.ONE - uv0
+	var pts := PackedVector2Array([inner.position, Vector2(inner.end.x, inner.position.y), inner.end, Vector2(inner.position.x, inner.end.y)])
+	var uvs := PackedVector2Array([uv0, Vector2(uv1.x, uv0.y), uv1, Vector2(uv0.x, uv1.y)])
 	ci.draw_colored_polygon(pts, Color(1, 1, 1, alpha), uvs, t)
-	ci.draw_arc(c, r, 0, TAU, 48, ring, 2.0, true)
+	ci.draw_rect(inner.grow(-0.5), Color(ring, ring.a * alpha), false, 1.0)
 	return true
+
+
+## A site's photograph (structures/<kind>, or its real/ version in the campaign), or null when none
+## is installed or the file cannot be read: the selected-site panel then shows only the counter.
+static func site_photo(kind: String) -> Texture2D:
+	return tex("structures/" + kind)
+
+
+## The drawing on a recognition card: "aircraft/<kind>" for an enemy (and the interceptor),
+## "ships/<kind>" for a ship (and the frigate and drone boat); "" when none is installed, so the
+## card shows the glyph instead.
+static func card_key(mode: String, kind: String) -> String:
+	var k := ""
+	match mode:
+		"enemy":
+			k = "aircraft/" + kind
+		"ship":
+			k = "ships/" + kind
+		"unit":
+			k = ("aircraft/" if kind == "interceptor" else "ships/") + kind
+	return k if k != "" and has(k) else ""
 
 
 ## A UI icon for an IconRect mode and kind ("structure", "radar"), or "" if none is installed.

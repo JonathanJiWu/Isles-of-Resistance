@@ -24,7 +24,7 @@ func _init(st: GameState, reopened := false) -> void:
 	hv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hv.add_child(UITheme.label("MISSION %d · %s · %s" % [int(m.get("num", 0)), String(m.get("date", "")).to_upper(), String(m.get("place", "")).to_upper()], 12, Defs.GOLD, UITheme.font_semibold))
 	hv.add_child(UITheme.label(m.get("title", ""), 28, UITheme.TEXT, UITheme.font_bold))
-	hv.add_child(UITheme.label("%s · %s" % [p["name"], p["title"]], 13, f["color"]))
+	hv.add_child(UITheme.label("%s · %s" % [p["name"], p["title"]], 13, UITheme.speaker_color(f["color"])))
 	head.add_child(hv)
 	content.add_child(head)
 	var body := RichTextLabel.new()

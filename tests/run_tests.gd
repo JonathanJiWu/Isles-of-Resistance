@@ -44,6 +44,7 @@ func _init() -> void:
 	test_board()
 	test_sheets()
 	test_theme_contrast()
+	test_reference_pictures()
 	test_full_campaigns()
 	if OS.get_cmdline_user_args().has("--balance"):
 		balance_report()
@@ -2349,9 +2350,62 @@ func test_theme_contrast() -> void:
 		if FileAccess.get_file_as_string(path).contains("UITheme.ACCENT, UITheme.font"):
 			accented.append(path.get_file())
 	check(accented.is_empty(), "no label is set in cobalt (%s)" % ", ".join(accented))
+	var dim: Array = []
+	for fs in [Lore.FACTIONS, Missions.FACTIONS]:
+		for fid in fs:
+			if Palette.contrast(UITheme.speaker_color(fs[fid]["color"]), ConsoleStyle.lightest("module")) < 4.5:
+				dim.append(fid)
+	check(dim.is_empty(), "every speaker's line reads on a module in their faction's colour (%s)" % ", ".join(dim))
 	# The HUD needs the autoloads, which this runner lacks: the input playtest checks a live chip.
 	check(UITheme.count_time(true, 1.5) == 0.0, "with animations off a chip shows its new value at once")
 	check(is_equal_approx(UITheme.count_time(false, 1.5), 0.2) and is_equal_approx(UITheme.count_time(false, 3.0), 0.1), "chips count up over 0.3 s at normal speed, faster when animations are faster")
+
+
+## Reference pictures: a site's photograph and a recognition card's drawing when supplied, and when
+## not (or when the file cannot be read) the counter and the glyph; the player aid; portraits as
+## square prints.
+func test_reference_pictures() -> void:
+	section("reference pictures")
+	var keep_dirs: Array = Art.extra_dirs
+	var keep_std := Art.standard_dirs
+	Art.extra_dirs = []
+	Art.standard_dirs = false
+	Art.rescan()
+	check(Art.site_photo("radar") == null and Art.card_key("enemy", "bomber") == "", "with no art there is no photograph and no card drawing")
+	var dir := OS.get_user_data_dir().path_join("test_reference_pictures")
+	_rm_tree(dir)
+	_art_png(dir, "structures/radar", Vector2i(1024, 576), Rect2i(0, 0, 1024, 576), Color.DARK_SLATE_GRAY)
+	_art_png(dir, "aircraft/bomber", Vector2i(768, 432), Rect2i(100, 120, 560, 180), Color.WHITE)
+	_art_png(dir, "portraits/haldane", Vector2i(256, 256), Rect2i(0, 0, 256, 256), Color.BROWN)
+	var junk := PackedByteArray()
+	for i in 600:
+		junk.append((i * 73 + 41) % 256)
+	var f := FileAccess.open(dir.path_join("structures/flak.png"), FileAccess.WRITE)
+	f.store_buffer(junk)
+	f.close()
+	Art.extra_dirs = [dir]
+	Art.rescan()
+	check(Art.site_photo("radar") != null, "a supplied site photograph is found")
+	check(Art.card_key("enemy", "bomber") == "aircraft/bomber", "a supplied recognition drawing is found")
+	check(Art.card_key("ship", "carrier") == "" and Art.card_key("unit", "frigate") == "", "a kind without a drawing has none")
+	check(Art.site_photo("flak") == null, "an unreadable photograph is no photograph")
+	var b := CanvasBatcher.new()
+	check(Art.draw_portrait(b, "portraits/haldane", Vector2(40, 40), 20.0, Palette.TEAL), "a portrait with a picture is drawn")
+	var r := b.bounds()
+	check(r.size.x > 0.0 and absf(r.size.x - r.size.y) <= 1.0, "a portrait is a square print (%s)" % r.size)
+	_rm_tree(dir)
+	Art.extra_dirs = keep_dirs
+	Art.standard_dirs = keep_std
+	Art.rescan()
+	check(PlayerAid.ROWS.size() == 9, "the player aid reads nine kinds of mark")
+	check(PlayerAid.shown(-1, "recruit", 0) and PlayerAid.shown(-1, "regular", 1) and not PlayerAid.shown(-1, "veteran", 0), "the aid shows itself on Recruit and in the first mission")
+	check(not PlayerAid.shown(0, "recruit", 1) and PlayerAid.shown(1, "commander", 4), "once toggled, the player's choice holds")
+	var card := RecognitionCard.new()
+	card.setup("enemy", "bomber", "Monsoon Missile Bomber", "High altitude", [["Speed", "2 hexes / turn"]])
+	var cb := CanvasBatcher.new()
+	card.draw_picture(cb, Rect2(0, 0, 160, 90))
+	check(card.picture == "" and cb.vertex_count() > 0 and cb._passthrough.is_empty(), "a card with no drawing shows the glyph")
+	card.free()
 
 
 ## Every .gd file under `dir`, recursively.

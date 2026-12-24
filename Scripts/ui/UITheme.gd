@@ -218,6 +218,11 @@ static func count_time(skip: bool, speed: float) -> float:
 	return 0.0 if skip else 0.3 / maxf(speed, 0.01)
 
 
+## A speaker's line in their faction's colour, lightened just enough to read on a module.
+static func speaker_color(c: Color) -> Color:
+	return Palette.on_dark(c, ConsoleStyle.lightest("module"))
+
+
 ## A heading: poster white, Barlow Condensed, letterspaced capitals.
 static func heading(text: String, size: int) -> Label:
 	if _heading_font == null and font_bold != null:
