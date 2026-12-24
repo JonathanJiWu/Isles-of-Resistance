@@ -1,29 +1,57 @@
 class_name WeatherLayer
 extends Node2D
-## Weather over the battlefield: rain streaks, storm darkness and lightning, drifting fog banks,
-## dusty haze or grey overcast. Drawn above the action at low opacity so it never hides it.
-## Only redraws while there is weather to show.
+## The weather, printed on an acetate sheet over the board: fine diagonal hatching for rain
+## (heavier for a storm, with its lightning), a stipple for fog, a flat tint for haze and overcast.
+## The patterns are small tiling textures anchored to the board and drawn only over the visible
+## part of it; the sheet redraws only when the view, the weather or a lightning flash changes.
 
 var weather := "clear":
 	set(v):
 		weather = v
 		queue_redraw()
-var t := 0.0
 var _flash := 0.0
 var _next_flash := 4.0
+var _last_view := Rect2()
+
+const _PERIOD := 32   # texels in a pattern tile: one world unit each
+static var _tiles := {}
+
+
+func _ready() -> void:
+	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+
+
+## How each weather prints: "hatch" (rain), "storm", "stipple" (fog), "tint" (haze, overcast), or
+## nothing.
+static func pattern(w: String) -> String:
+	match w:
+		"rain":
+			return "hatch"
+		"storm":
+			return "storm"
+		"fog":
+			return "stipple"
+		"haze", "overcast":
+			return "tint"
+	return ""
 
 
 func _process(delta: float) -> void:
-	if weather == "clear":
+	if pattern(weather) == "":
 		return
-	t += delta
+	var vr := _visible_rect()
+	if vr != _last_view:
+		_last_view = vr
+		queue_redraw()
 	if weather == "storm":
 		_next_flash -= delta
 		if _next_flash <= 0.0:
 			_flash = 0.0 if Effects.reduce_flashing else 1.0
 			_next_flash = randf_range(3.5, 9.0)
-	_flash = maxf(0.0, _flash - delta * 3.0)
-	queue_redraw()
+	if _flash > 0.0:
+		_flash = maxf(0.0, _flash - delta * 3.0)
+		queue_redraw()
 
 
 func _visible_rect() -> Rect2:
@@ -35,33 +63,46 @@ func _visible_rect() -> Rect2:
 
 
 func _draw() -> void:
-	if weather == "clear":
+	var pat := pattern(weather)
+	if pat == "":
 		return
 	var vr := _visible_rect()
-	var zoom := maxf(0.3, get_canvas_transform().get_scale().x)
-	match weather:
-		"rain", "storm":
-			draw_rect(vr, Color(0.02, 0.04, 0.08, 0.16 if weather == "storm" else 0.08))
-			var n := 220 if weather == "storm" else 140
-			var slant := Vector2(-4.0, 13.0) / zoom
-			for i in n:
-				var hx := fposmod(sin(i * 12.9898) * 43758.5453, 1.0)
-				var hy := fposmod(sin(i * 78.233) * 12345.678, 1.0)
-				var x := vr.position.x + fposmod(hx * vr.size.x - t * 60.0 / zoom, vr.size.x)
-				var y := vr.position.y + fposmod(hy * vr.size.y + t * 420.0 / zoom, vr.size.y)
-				var p := Vector2(x, y)
-				draw_line(p, p + slant, Color(0.7, 0.85, 1.0, 0.22), 1.0 / zoom)
-		"fog":
-			draw_rect(vr, Color(0.55, 0.62, 0.7, 0.07))
-			for i in 9:
-				var hx := fposmod(sin(i * 3.17) * 9137.0, 1.0)
-				var hy := fposmod(sin(i * 7.41) * 3517.0, 1.0)
-				var c := vr.position + Vector2(fposmod(hx * vr.size.x + t * 6.0, vr.size.x), hy * vr.size.y)
-				for j in 3:
-					draw_circle(c + Vector2(j * 60.0, sin(i + j) * 20.0) / zoom, (120.0 - j * 25.0) / zoom, Color(0.7, 0.76, 0.82, 0.045))
-		"haze":
-			draw_rect(vr, Color(0.75, 0.62, 0.4, 0.06))
-		"overcast":
-			draw_rect(vr, Color(0.25, 0.28, 0.32, 0.08))
+	if pat == "tint":
+		draw_rect(vr, Color(Palette.ACETATE, 0.06))
+	else:
+		# Snapped to the tile so the pattern stays put on the board while the view moves.
+		var p := (vr.position / _PERIOD).floor() * _PERIOD
+		var r := Rect2(p, vr.end - p + Vector2(_PERIOD, _PERIOD))
+		var alpha: float = {"hatch": 0.1, "storm": 0.16, "stipple": 0.08}[pat]
+		draw_texture_rect(_tile(pat), r, true, Color(Palette.BONE, alpha))
 	if _flash > 0.0:
-		draw_rect(vr, Color(0.8, 0.88, 1.0, _flash * 0.3))
+		draw_rect(vr, Color(Palette.BONE, _flash * 0.3))
+
+
+## A pattern's tile: white marks on clear, tinted when drawn.
+static func _tile(pat: String) -> Texture2D:
+	if _tiles.has(pat):
+		return _tiles[pat]
+	var n := _PERIOD
+	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	img.fill(Color(1, 1, 1, 0))
+	match pat:
+		"hatch", "storm":
+			# Diagonal lines, down to the left, 8 texels apart (4 and wider for a storm).
+			var gap := 8 if pat == "hatch" else 4
+			var width := 1.0 if pat == "hatch" else 1.4
+			for y in n:
+				for x in n:
+					var d := fposmod(float(x + y), float(gap))
+					var cover := clampf(width - minf(d, gap - d) + 0.5, 0.0, 1.0)
+					if cover > 0.0:
+						img.set_pixel(x, y, Color(1, 1, 1, cover))
+		"stipple":
+			var rng := RandomNumberGenerator.new()
+			rng.seed = 23
+			for k in 14:
+				img.set_pixel(rng.randi_range(0, n - 1), rng.randi_range(0, n - 1), Color(1, 1, 1, 1))
+	img.generate_mipmaps()
+	var tex := ImageTexture.create_from_image(img)
+	_tiles[pat] = tex
+	return tex

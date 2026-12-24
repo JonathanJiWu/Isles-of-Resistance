@@ -359,6 +359,7 @@ func sync_view() -> void:
 		occ[s["pos"]] = true
 	map_view.set_occupied(occ)
 	ambient.set_state(state.story.escalation, state.weather)
+	ambient.set_estimate(String(state.forecast.get("sector", "")) if state.phase == "player" else "")
 	weather_fx.weather = state.weather
 	fog.update_fog(state.explored, state.visible_hexes)
 	overlay_low.queue_redraw()

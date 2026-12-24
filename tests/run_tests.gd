@@ -42,6 +42,7 @@ func _init() -> void:
 	test_tokens()
 	test_token_cost()
 	test_board()
+	test_sheets()
 	test_full_campaigns()
 	if OS.get_cmdline_user_args().has("--balance"):
 		balance_report()
@@ -2305,6 +2306,28 @@ func test_board() -> void:
 	mv.free()
 	MapView.dark = old_dark
 	MapView.tint = old_tint
+
+
+## The sheets over the board: smoked-glass fog, the weather printed on acetate, and the ambient
+## layer's civilian traffic, lights and the raid forecast's estimate.
+func test_sheets() -> void:
+	section("sheets")
+	var fog: Dictionary = load("res://Scripts/view/FogView.gd").get_script_constant_map()
+	check(fog.get("UNSEEN", 0.0) > fog.get("REMEMBERED", 0.0) and fog.get("REMEMBERED", 0.0) > 0.0, "unseen hexes are fogged deeper than remembered ones")
+	var want := {"clear": "", "overcast": "tint", "haze": "tint", "rain": "hatch", "fog": "stipple", "storm": "storm"}
+	for w in EnvGen.WEATHER:
+		check(want.has(w) and WeatherLayer.pattern(w) == want[w], "%s weather prints as %s" % [w, want.get(w, "?")])
+	var amb := AmbientLayer.new()
+	check(not amb.has_method("draw_boat"), "civilian traffic is drawn as tokens, not boats")
+	amb.free()
+	check(AmbientLayer.estimate_angle("south-east") == PI / 4 and AmbientLayer.estimate_angle("north") == -PI / 2 and AmbientLayer.estimate_angle("West") == PI, "an approach sector points the estimate")
+	check(AmbientLayer.estimate_angle("unknown vector") == INF and AmbientLayer.estimate_angle("") == INF, "no sector, no estimate")
+	var st := GameState.create(901, "regular", {"map": "taiwan"})
+	var fogged: Array = []
+	for s2 in st.structures.values():
+		if not st.visible_hexes.has(s2["pos"]):
+			fogged.append(s2["name"])
+	check(fogged.is_empty(), "no piece of the player's sits under fog (%s)" % ", ".join(fogged))
 
 
 ## Every .gd file under `dir`, recursively.

@@ -1,10 +1,12 @@
 class_name AmbientLayer
 extends Node2D
-## The living world around the battle: merchant shipping on the sea lanes, ferries between the
-## islands, fishing fleets and coast guard cutters (their mix follows the escalation: shipping
-## thins out under a blockade while cutters and "fishing" fleets multiply), offshore wind
-## turbines, the lighthouse beam, beacon lights and drifting cloud shadows.
-## Purely visual; drawn under the fog of war so unexplored waters stay hidden.
+## The world around the battle, on the board: civilian traffic as small bone tokens (merchant
+## shipping on the sea lanes, ferries between the islands, fishing fleets and coast guard cutters,
+## their mix following the escalation: shipping thins out under a blockade while cutters and
+## "fishing" fleets multiply); after dark, the lighthouse's turning beam and the red lights on
+## masts and wind turbines (the board prints the lighthouse, the masts and the turbines); and the
+## raid forecast's likely approach, printed in teal at the board's edge. Purely visual, and drawn
+## under the fog of war, except the estimate, which is intelligence and sits over it.
 
 var env := {}
 var tiles := {}
@@ -16,6 +18,25 @@ var _ferries: Array = []      # [Vector2 a, Vector2 b]
 var _ships: Array = []
 var _bounds := Rect2()
 var _rng := RandomNumberGenerator.new()
+var _estimate := ""
+var _estimate_layer: DrawLayer
+
+## The kinds of civilian traffic (each one a civilian token on the board).
+const BOATS := ["container", "tanker", "cutter", "ferry", "fishing"]
+const _SECTORS := {"east": 0.0, "south-east": PI / 4, "south": PI / 2, "south-west": 3 * PI / 4,
+	"west": PI, "north-west": -3 * PI / 4, "north": -PI / 2, "north-east": -PI / 4}
+## A civilian token, recorded once: its tile (lit from the lamp, so never turned) and its glyph
+## (turned to each boat's heading). The same drawing as Pieces.token(..., "civil", ...), without
+## the grain, which does not show on so small a tile.
+static var _tile_mesh: ArrayMesh
+static var _glyph_mesh: ArrayMesh
+
+
+func _init() -> void:
+	_estimate_layer = DrawLayer.new()
+	_estimate_layer.z_index = 1
+	_estimate_layer.draw_fn = _draw_estimate
+	add_child(_estimate_layer)
 
 
 func setup(p_env: Dictionary, p_tiles: Dictionary) -> void:
@@ -105,150 +126,109 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
+## The raid forecast's likely approach ("North-East", "West" ...), or "" for none.
+func set_estimate(sector: String) -> void:
+	if sector == _estimate:
+		return
+	_estimate = sector
+	_estimate_layer.queue_redraw()
+
+
+## Where an approach sector lies from the board's centre: east 0, south PI / 2 (y points down),
+## west PI, north -PI / 2; INF for anything else.
+static func estimate_angle(sector: String) -> float:
+	return _SECTORS.get(sector.to_lower(), INF)
+
+
 func _draw() -> void:
-	_draw_cloud_shadows()
+	if _tile_mesh == null:
+		var span := Pieces.HEX_W * Pieces.CIVIL
+		var m: Dictionary = Palette.MATERIALS["civil"]
+		var a := CanvasBatcher.new()
+		Pieces.tile(a, Pieces.Shape.SQUARE, Vector2.ZERO, span, m["face"])
+		_tile_mesh = a.build()
+		var b := CanvasBatcher.new()
+		Glyphs.draw(b, "ship", "civil", Vector2.ZERO, span * 0.66, m["ink"])
+		_glyph_mesh = b.build()
 	for sh in _ships:
 		match sh["type"]:
 			"fishing":
 				var p: Vector2 = sh["center"] + Vector2(cos(t * 0.05 + sh["phase"]), sin(t * 0.04 + sh["phase"])) * sh["r"]
-				_boat(p, sh["phase"] + t * 0.05, "fishing")
+				_boat(p, sh["phase"] + t * 0.05)
 			"ferry":
 				var fr: Array = _ferries[sh["ferry"]]
 				var k := 0.5 - 0.5 * cos(t * 0.06 + sh["phase"] * TAU)
 				var dirv: Vector2 = (fr[1] - fr[0]).normalized()
 				var going := sin(t * 0.06 + sh["phase"] * TAU) >= 0.0
-				_boat((fr[0] as Vector2).lerp(fr[1], k), (dirv if going else -dirv).angle(), "ferry")
+				_boat((fr[0] as Vector2).lerp(fr[1], k), (dirv if going else -dirv).angle())
 			_:
 				var lp := _lane_pos(sh["lane"], sh["s"], sh.get("offset", 0.0))
 				var dir: Vector2 = lp[1] * sh["dir"]
-				_boat(lp[0], dir.angle(), sh["type"])
-	_draw_windfarm()
-	_draw_lighthouse()
-	for h in env.get("masts", []):
-		var top: Vector2 = MapView.top_center(tiles, h) + Vector2(10, 2) - Vector2(0, 18)
-		if Installations.blink(t, 1.6, 0.35, float(h.x)):
-			Installations.glow(self, top, Installations.RED_LIGHT, 0.9)
+				_boat(lp[0], dir.angle())
+	_draw_lights()
 
 
-## Length, width and hull colour of each kind of boat.
-const BOATS := {
-	"container": [26.0, 5.5, Color(0.35, 0.16, 0.16)],
-	"tanker": [28.0, 6.0, Color(0.2, 0.24, 0.3)],
-	"cutter": [15.0, 3.6, Color(0.85, 0.87, 0.9)],
-	"ferry": [14.0, 4.2, Color(0.86, 0.88, 0.9)],
-	"fishing": [8.0, 2.6, Color(0.3, 0.32, 0.36)],
-}
+func _boat(p: Vector2, heading: float) -> void:
+	draw_mesh(_tile_mesh, null, Transform2D(0.0, p))
+	draw_mesh(_glyph_mesh, null, Transform2D(heading + PI * 0.5, p))
 
 
-func _boat(p: Vector2, rot: float, kind: String) -> void:
-	var b: Array = BOATS.get(kind, BOATS["fishing"])
-	var length: float = b[0]
-	var width: float = b[1]
-	var ax := Vector2.RIGHT.rotated(rot)
-	var nv := ax.orthogonal()
-	# Wake.
-	for k in 3:
-		var w := p - ax * (length * 0.5 + k * 6.0)
-		draw_line(w + nv * (width * 0.4 + k * 2.0), w - ax * 5.0 + nv * (width * 0.6 + k * 3.0), Color(0.8, 0.95, 1.0, 0.18 - k * 0.05), 1.0, true)
-		draw_line(w - nv * (width * 0.4 + k * 2.0), w - ax * 5.0 - nv * (width * 0.6 + k * 3.0), Color(0.8, 0.95, 1.0, 0.18 - k * 0.05), 1.0, true)
-	draw_boat(self, p, rot, kind, t)
-
-
-## Draws one boat (hull, deck detail and running lights, no wake) centered on `p`.
-static func draw_boat(ci: CanvasItem, p: Vector2, rot: float, kind: String, t := 0.0) -> void:
-	if Art.draw(ci, "ships/ambient_" + kind, p, rot):
+## After dark: the lighthouse's turning beam, and the red lights blinking on masts and turbines.
+func _draw_lights() -> void:
+	if MapView.dark <= 0.0:
 		return
-	var b: Array = BOATS.get(kind, BOATS["fishing"])
-	var length: float = b[0]
-	var width: float = b[1]
-	var hull: Color = b[2]
-	var ax := Vector2.RIGHT.rotated(rot)
-	var nv := ax.orthogonal()
-	var pts := PackedVector2Array([p - ax * length * 0.5 - nv * width * 0.5, p + ax * length * 0.32 - nv * width * 0.5, p + ax * length * 0.5,
-		p + ax * length * 0.32 + nv * width * 0.5, p - ax * length * 0.5 + nv * width * 0.5])
-	var sh := PackedVector2Array()
-	for q in pts:
-		sh.append(q + Vector2(1.5, 1.5))
-	ci.draw_colored_polygon(sh, Color(0, 0, 0, 0.3))
-	ci.draw_colored_polygon(pts, hull)
-	match kind:
-		"container":
-			var cols := [Color(0.55, 0.25, 0.2), Color(0.2, 0.35, 0.55), Color(0.6, 0.5, 0.2), Color(0.25, 0.45, 0.35)]
-			for k in 5:
-				var c := p + ax * (-6.0 + k * 3.6)
-				ci.draw_colored_polygon(Icons.xform(PackedVector2Array([Vector2(-1.5, -2), Vector2(1.5, -2), Vector2(1.5, 2), Vector2(-1.5, 2)]), c, rot, 1.0), cols[k % 4])
-			ci.draw_colored_polygon(Icons.xform(PackedVector2Array([Vector2(-2, -2.2), Vector2(2, -2.2), Vector2(2, 2.2), Vector2(-2, 2.2)]), p - ax * 10.0, rot, 1.0), Color(0.88, 0.9, 0.92))
-		"tanker":
-			ci.draw_line(p - ax * 8.0, p + ax * 10.0, Color(0.6, 0.55, 0.45), 1.0)
-			ci.draw_colored_polygon(Icons.xform(PackedVector2Array([Vector2(-2, -2.4), Vector2(2, -2.4), Vector2(2, 2.4), Vector2(-2, 2.4)]), p - ax * 11.0, rot, 1.0), Color(0.88, 0.9, 0.92))
-		"cutter":
-			ci.draw_line(p - ax * 1.0 - nv * 1.9, p + ax * 3.0 + nv * 1.9, Defs.ENEMY_COLOR, 1.4)
-			ci.draw_colored_polygon(Icons.xform(PackedVector2Array([Vector2(-2, -1.4), Vector2(2, -1.4), Vector2(2, 1.4), Vector2(-2, 1.4)]), p - ax * 2.0, rot, 1.0), Color(0.7, 0.72, 0.76))
-			if Installations.blink(t, 0.8, 0.5, p.x * 0.01):
-				ci.draw_circle(p - ax * 2.0, 1.2, Color(1.0, 0.3, 0.3, 0.9))
-		"fishing":
-			var on := 0.75 + 0.25 * sin(t * 1.3 + p.x)
-			ci.draw_circle(p, 5.0, Color(0.9, 1.0, 0.85, 0.08 * on))
-			ci.draw_circle(p + nv * 1.5, 0.9, Color(0.95, 1.0, 0.9, on))
-			ci.draw_circle(p - nv * 1.5, 0.9, Color(0.95, 1.0, 0.9, on))
-		"ferry":
-			for k in 4:
-				ci.draw_circle(p + ax * (-4.5 + k * 3.0), 0.6, Color(1.0, 0.85, 0.5, 0.9))
-	# Running lights.
-	ci.draw_circle(p + ax * length * 0.45, 0.7, Color(1, 1, 1, 0.85))
-	ci.draw_circle(p - nv * width * 0.45, 0.6, Color(1.0, 0.3, 0.3, 0.8))
-	ci.draw_circle(p + nv * width * 0.45, 0.6, Color(0.3, 1.0, 0.4, 0.8))
-
-
-func _draw_windfarm() -> void:
-	var k := 0
+	var k := clampf(MapView.dark / 0.25, 0.0, 1.0)
+	var lh: Vector2i = env.get("lighthouse", Hex.INVALID)
+	if lh != Hex.INVALID:
+		var lamp := MapView.lighthouse_point(tiles, lh) + Vector2(0, -17.5)
+		for j in 2:
+			var dir := Vector2.RIGHT.rotated(t * 0.8 + j * PI)
+			var side := dir.orthogonal() * 10.0
+			var tip := dir * 170.0
+			draw_colored_polygon(PackedVector2Array([lamp, lamp + tip + side, lamp + tip - side]), Color(Palette.BONE, 0.05 * k))
+			draw_colored_polygon(PackedVector2Array([lamp, lamp + tip * 0.5 + side * 0.35, lamp + tip * 0.5 - side * 0.35]), Color(Palette.BONE, 0.06 * k))
+		_glow(lamp, Palette.BONE, k)
+	for h in env.get("masts", []):
+		if _blink(1.6, 0.35, float(h.x)):
+			_glow(MapView.top_center(tiles, h) + Vector2(10, -16), Palette.SIGNAL_RED, 0.9 * k)
+	var n := 0
 	for h in env.get("windfarm", []):
 		for p in MapView.turbine_spots(h):
-			var hub: Vector2 = p + Vector2(0, -11)
-			var a0 := t * 1.6 + k * 1.3
-			for b in 3:
-				var dir := Vector2.RIGHT.rotated(a0 + b * TAU / 3.0)
-				draw_line(hub, hub + dir * 5.0, Color(0.78, 0.82, 0.86, 0.5), 0.8, true)
-			draw_circle(hub, 0.8, Color(0.9, 0.92, 0.95, 0.7))
-			if Installations.blink(t, 2.0, 0.25, k * 0.37):
-				Installations.glow(self, hub + Vector2(0, -1), Installations.RED_LIGHT, 0.7, 0.8)
-			k += 1
+			if _blink(2.0, 0.25, n * 0.37):
+				_glow(p + Vector2(0, -12), Palette.SIGNAL_RED, 0.8 * k)
+			n += 1
 
 
-func _draw_lighthouse() -> void:
-	var lh: Vector2i = env.get("lighthouse", Hex.INVALID)
-	if lh == Hex.INVALID:
+func _blink(period: float, on: float, phase: float) -> bool:
+	return fposmod(t / period + phase, 1.0) < on
+
+
+func _glow(p: Vector2, col: Color, k: float) -> void:
+	draw_circle(p, 4.0, Color(col, 0.18 * k))
+	draw_circle(p, 1.2, Color(col, 0.95 * k))
+
+
+## The forecast's estimate: a dashed teal arc across the likely approach at the board's edge, an
+## arrow pointing in and a "?".
+func _draw_estimate(l: DrawLayer) -> void:
+	var a := estimate_angle(_estimate)
+	if is_inf(a) or _bounds.size == Vector2.ZERO:
 		return
-	var lamp := MapView.lighthouse_point(tiles, lh) + Vector2(0, -19)
-	for k in 2:
-		var a := t * 0.8 + k * PI
-		var dir := Vector2.RIGHT.rotated(a)
-		var side := dir.orthogonal() * 10.0
-		var tip := dir * 170.0
-		draw_colored_polygon(PackedVector2Array([lamp, lamp + tip + side, lamp + tip - side]), Color(1.0, 0.95, 0.7, 0.05))
-		draw_colored_polygon(PackedVector2Array([lamp, lamp + tip * 0.5 + side * 0.35, lamp + tip * 0.5 - side * 0.35]), Color(1.0, 0.95, 0.75, 0.06))
-	Installations.glow(self, lamp, Color(1.0, 0.95, 0.7), 1.6, 1.0)
-
-
-func _draw_cloud_shadows() -> void:
-	if _bounds.size == Vector2.ZERO:
-		return
-	var n := 2
-	var alpha := 0.06
-	match weather:
-		"overcast", "rain":
-			n = 6
-			alpha = 0.12
-		"storm":
-			n = 7
-			alpha = 0.18
-		"fog":
-			n = 4
-			alpha = 0.08
-	for k in n:
-		var span := _bounds.size + Vector2(600, 0)
-		var x := _bounds.position.x - 300 + fposmod(k * 397.0 + t * (9.0 + k), span.x)
-		var y := _bounds.position.y + fposmod(k * 233.0, _bounds.size.y)
-		var c := Vector2(x, y)
-		for j in 3:
-			draw_circle(c + Vector2(j * 38.0 - 38.0, sin(k + j) * 14.0), 70.0 - j * 8.0, Color(0.0, 0.01, 0.03, alpha * 0.6))
+	var c := _bounds.get_center()
+	var d := Vector2.RIGHT.rotated(a)
+	var half := _bounds.size * 0.5
+	var r := minf(half.x / maxf(absf(d.x), 0.001), half.y / maxf(absf(d.y), 0.001)) * 0.94
+	var col := Color(Palette.TEAL, 0.85)
+	var span := 0.22
+	var steps := 14
+	for i in range(0, steps, 2):
+		var a0 := a - span + 2.0 * span * i / steps
+		var a1 := a - span + 2.0 * span * (i + 1) / steps
+		l.draw_line(c + Vector2.RIGHT.rotated(a0) * r, c + Vector2.RIGHT.rotated(a1) * r, col, 2.0, true)
+	var p := c + d * r
+	var tip := p - d * 26.0
+	l.draw_line(p, tip, col, 2.0, true)
+	l.draw_colored_polygon(PackedVector2Array([tip - d * 7.0, tip + d.orthogonal() * 5.0, tip - d.orthogonal() * 5.0]), col)
+	var font: Font = UITheme.font_bold if UITheme.font_bold != null else ThemeDB.fallback_font
+	var w := font.get_string_size("?", HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
+	l.draw_string(font, p + d * 16.0 + Vector2(-w * 0.5, 7.0), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(Palette.TEAL, 0.95))

@@ -480,8 +480,7 @@ func _fields(h: Vector2i, c: Vector2, ink: Color) -> void:
 			_c.draw_colored_polygon(q, shades[(gx + gy + h.x) % 2])
 
 
-## Works standing in the water: fish farms (net pens) and the wind farm's towers (the ambient
-## layer turns their blades).
+## Works standing in the water: fish farms (net pens) and the wind farm's turbines.
 func _waterworks() -> void:
 	var pen := lamp(Color(Palette.BONE, 0.55))
 	var walk := lamp(Color(Palette.BONE, 0.4))
@@ -500,6 +499,9 @@ func _waterworks() -> void:
 		for p in turbine_spots(h):
 			_blob(p, 1.3, tower, 6)
 			_c.draw_line(p, p + Vector2(0, -11), tower, 0.8, true)
+			for b in 3:
+				var hub: Vector2 = p + Vector2(0, -11)
+				_c.draw_line(hub, hub + Vector2.RIGHT.rotated(-PI / 2 + b * TAU / 3.0) * 5.0, tower, 0.8, true)
 
 
 static func turbine_spots(h: Vector2i) -> Array:

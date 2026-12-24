@@ -1213,7 +1213,7 @@ static func ship(ci: CanvasItem, key: String, rot: float) -> void:
 			if key.begins_with("landing_"):
 				LandingNode.draw_ship(ci, Vector2.ZERO, rot, key.substr(8))
 			elif key.begins_with("ambient_"):
-				AmbientLayer.draw_boat(ci, Vector2.ZERO, rot, key.substr(8))
+				Pieces.token(ci, Vector2.ZERO, Pieces.HEX_W * Pieces.CIVIL, "civil", "ship", "civil", rot)
 
 
 ## A small map of one terrain (two rings of hexes) whose centre hex is at the origin.
