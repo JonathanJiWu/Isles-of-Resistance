@@ -36,6 +36,7 @@ func _init() -> void:
 	test_palette_single_source()
 	test_fonts()
 	test_glyphs()
+	test_pieces()
 	test_full_campaigns()
 	if OS.get_cmdline_user_args().has("--balance"):
 		balance_report()
@@ -2144,6 +2145,43 @@ func test_glyphs() -> void:
 	Art.standard_dirs = keep_std
 	Art.rescan()
 	check(Glyphs.art_key("structure", "flak") == "", "once it is removed the drawn glyph returns")
+
+
+func test_pieces() -> void:
+	section("pieces")
+	check(Pieces.COUNTER == 0.58 and Pieces.CAPITAL == 0.65 and Pieces.FOUNDRY == 0.6 and Pieces.DISC == 0.36, "site and unit sizes match the spec")
+	check(Pieces.DIAMOND_LARGE == 0.43 and Pieces.DIAMOND_SMALL == 0.28 and Pieces.CIVIL == 0.25 and absf(Pieces.HEX_W - 58.89) < 0.01, "hostile and civilian sizes match the spec")
+	check(absf(Pieces.edge(46.0) - 3.91) < 0.01 and Pieces.edge(10.0) == 1.2, "a tile's edge is 8.5 % of its span, at least 1.2")
+	for span in [12.0, 120.0]:
+		var c := Vector2(200, 200)
+		var b0 := CanvasBatcher.new()
+		Pieces.tile(b0, Pieces.Shape.SQUARE, c, span, Palette.COBALT_TILE)
+		var r0 := b0.bounds()
+		check(r0.position.x >= c.x - span / 2 - 1 and r0.position.y >= c.y - span / 2 - 1, "nothing of a %d tile falls toward the lamp (%s)" % [span, r0])
+		check(r0.end.x - (c.x + span / 2) <= span * 0.2 and r0.end.y - (c.y + span / 2) <= span * 0.3, "a %d tile's edge and shadow scale with it (%s)" % [span, r0])
+		var b6 := CanvasBatcher.new()
+		Pieces.tile(b6, Pieces.Shape.SQUARE, c, span, Palette.COBALT_TILE, 6.0)
+		check(absf(b6.bounds().position.y - (r0.position.y - 6.0)) < 0.01, "a lifted %d tile rises 6" % span)
+	check(Pieces.pip_count(30, 30) == 5 and Pieces.pip_count(29, 30) == 5 and Pieces.pip_count(1, 30) == 1 and Pieces.pip_count(0, 30) == 0, "health shows as up to five pips")
+	check(Pieces.pip_color(18, 30) == Palette.BONE and Pieces.pip_color(17, 30) == Palette.AMBER and Pieces.pip_color(9, 30) == Palette.AMBER and Pieces.pip_color(8, 30) == Palette.SIGNAL_RED, "pips turn amber below 60 % and red below 30 %")
+	var civil := ["city", "power", "cable", "harbor", "lab", "bunker"]
+	for k in Defs.STRUCTURES:
+		var want := "capital" if k == "capital" else ("civil" if civil.has(k) else "military")
+		check(Pieces.material_for(k) == want, "the %s counter is %s" % [k, want])
+	check(Pieces.material_for("city", true) == "foundry", "the foundry city is magenta")
+	var g1 := Pieces.grain_texture()
+	check(g1 != null and g1 == Pieces.grain_texture(), "the grain texture is made once")
+	if g1 != null:
+		var img := g1.get_image()
+		var light := false
+		var dark := false
+		for y in img.get_height():
+			for x in img.get_width():
+				var px := img.get_pixel(x, y)
+				if px.a > 0.0:
+					light = light or px.r > 0.5
+					dark = dark or px.r < 0.5
+		check(light and dark, "the grain has light and dark specks")
 
 
 ## Every .gd file under `dir`, recursively.

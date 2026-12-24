@@ -1,14 +1,20 @@
 class_name IconRect
 extends Control
-## Draws an icon inside a UI control. Sites, units, enemy aircraft and carriers show the same glyph as
-## their piece on the board (see Glyphs); interface glyphs, faction emblems and portraits use plug-in
-## art when installed (see Art), otherwise the procedural drawing.
+## Draws an icon inside a UI control. Sites, units, enemy aircraft and carriers show their piece's
+## printed face and glyph, exactly as on the board (see Pieces.legend and Glyphs); interface glyphs,
+## faction emblems and portraits use plug-in art when installed (see Art), otherwise the procedural
+## drawing.
 
 var kind := ""
 var mode := "structure"   # structure | unit | aircraft | glyph | carrier | emblem | portrait
 var color := UITheme.ACCENT
 var icon_scale := 1.0
-var dimmed := false
+## Dimmed icons (locked or unaffordable) draw at 45 %.
+var dimmed := false:
+	set(v):
+		dimmed = v
+		self_modulate.a = 0.45 if v else 1.0
+		queue_redraw()
 
 
 func _init(p_kind: String = "", p_mode: String = "structure", p_size: float = 34.0, p_scale: float = 1.0) -> void:
@@ -25,12 +31,12 @@ const GLYPH_MODE := {"structure": "structure", "unit": "unit", "aircraft": "enem
 
 func _draw() -> void:
 	var c := size * 0.5
-	var a := 0.45 if dimmed else 1.0
+	var a := 1.0   # dimming is applied as self_modulate (see dimmed)
 	if mode == "portrait":
 		Art.draw_portrait(self, "portraits/" + kind, c, minf(size.x, size.y) * 0.5 - 1.5, Color(color, a), a)
 		return
 	if GLYPH_MODE.has(mode):
-		Glyphs.draw(self, GLYPH_MODE[mode], kind, c, minf(size.x, size.y) * 0.8, Color(color, a))
+		Pieces.legend(self, GLYPH_MODE[mode], kind, c, minf(size.x, size.y) * 0.9)
 		return
 	var art := Art.icon_key(mode, kind)
 	if art != "":
