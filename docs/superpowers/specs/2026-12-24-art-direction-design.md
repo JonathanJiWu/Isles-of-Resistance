@@ -1,298 +1,319 @@
-# Art direction: Airshow Optimism (design)
+# Art direction: the Command Table (design)
 
-Date: 2026-12-24. Status: waiting for the owner's approval.
+Date: 2026-12-24. Status: direction approved by the owner (the v4 mockups); one open question below.
 
 ## Intent
 
-Isles of Resistance moves from its teal-on-navy night look to a bright, confident 80s–90s future: cobalt skies, poster white and signal red, prismatic light trails and cassette-era stripe graphics. The owner assembled the reference board (aviation with rainbow contrails, radar scopes and neon fog, red-white-blue sportswear, home-front posters, VHS and computer packaging) and described the mood as "very overly optimistic 90s, red, white and blue, some propaganda". The working name is **Airshow Optimism**: a crowd looking up at a display team on a clear evening, without naming a country.
+Isles of Resistance looks like a serious, study-level board war game laid out on a command table: a relief board of the strait built in layers, physical pieces whose glyphs say what each thing does, and a machined console around it. It is mature and technical, readable from across a room, and still welcoming to a beginner. Colour stays flat and carries the meaning; depth and material come from the objects themselves: printed stock, laminated tiles, brushed metal, glass and lamps. The title screen is a single conceptual image in the manner of the classic album-cover studios: a silicon wafer setting like a sun over the strait.
 
-Why now: every one of the 158 art slots is still procedural (`Assets/art` holds only a README), the art is going to be produced anyway, and the Godot 4.8 upgrade is waiting on `main` without a version bump. The new look and the engine upgrade ship together as one release.
+Why now: every one of the 158 art slots is still procedural (`Assets/art` holds only a README), the old teal night look is being replaced anyway, and the Godot 4.8 upgrade waits on `main` without a version bump. The new look and the engine upgrade ship together as one release.
 
 ## Decisions
 
-Made by the owner:
+Made by the owner, in order (later decisions replace earlier ones where they conflict):
 
-- **Approach C, Layered** (see Approaches): a bright map, cassette-sleeve interface, propaganda only in the world's own media.
-- **More optimism, colours that pop, iconic objects** (after the first mockups): objects are abstracted to their essence in one design language (see Design language), and the whole look is brighter and more saturated.
-- **Tone:** a sincere, hopeful look. Satire appears only in in-world media (ads, news, recruiting posters) and only aimed up, at institutions, PR language and corporate absurdity, never at ordinary people or suffering (WORLD.md tone rule 4).
+1. **A sincere look; satire only in in-world media,** aimed up at institutions, PR language and corporate absurdity, never at ordinary people or suffering (WORLD.md tone rule 4). Still in force.
+2. *(Replaced by 3)* A bright "Airshow Optimism" map with cassette-sleeve panels, then brighter iconic objects.
+3. **A serious board war game** (after the second mockups were "too juvenile"): polished and mature, every icon neatly capturing what an object does, readable on a big board from afar, still interesting for a beginner; conceptual imagery in the spirit of the classic album-cover studios.
+4. **Keep the wafer and the identical icons** (after the third mockups): the title's silicon wafer setting like a sun, and one icon system shared by everything.
+5. **Make every item tactile** (after the third mockups): material and depth while staying flat, modular rather than flat; texture and dimension on the board, the ocean and the interface.
+6. **"Go with this direction"** (the fourth mockups, 2026-12-24): this document.
 
-Proposed defaults, adopted unless the owner changes them:
+Calls made while writing this spec; the owner can overrule any:
 
-- **Campaign (Defend Taiwan):** the same interface, light and palette. In-world media there is limited to civil-defence notices and plain news imagery; faction propaganda and satirical ads stay in Skirmish. Campaign `real/` aircraft and ships keep realistic low-visibility grey.
-- **Time of day:** sunset hour, the sun on the horizon: bright, warm and saturated. It replaced blue hour after the owner asked for more optimism.
-- **Enemy colour:** signal red. Red is never decoration on the map.
-- **Tessera's colours:** cobalt and gold (WORLD.md currently says teal and gold).
+- **Pieces are physical; events are light; the land is print.** Sites, units and markers are tiles that rest on the board. Everything that happens this turn (shots, trails, reticles, ranges, track history, alerts on the board) is projected light. Terrain, names and the hex grid are printed on the board's layers.
+- **Confirmed is a tile; unconfirmed is printed.** A known enemy at a stale position (a carrier or landing group last seen some turns ago) is printed as a dashed outline of its piece, in red with its glyph and "last seen N turns ago". Intelligence estimates (the raid forecast's likely approach) are printed in teal. No new detection rules: the "suspected stealth contact" in the mockup was illustrative, and the threat module's count of unspotted enemies keeps its teal "?".
+- **The key is a printed player-aid card** set on the console, the one cream object on screen, so a beginner finds it. It can become a dark console module instead.
+- **One lamp, every hour.** The table is lit from the north-west at every mission time. Night missions dim the lamp a little and light the console's backlights and the board's printed lights; the clock on the console gives the time.
+- **Destroyed sites flip.** A destroyed site's counter turns to its grey back with the glyph struck through, as on a real board, instead of drawing ruins.
+- **Portraits are dossier photographs:** painted realism, soft north-west light, film grain, shown as a print in a frame.
+- **The title menu uses the console's keys and plates;** the title image is the approved wafer concept.
+- **Icons are glyph slots.** The 54 icon slots stay: a supplied glyph (one colour, tinted by the game) replaces the drawn one everywhere its kind appears, on the board's pieces as well as the keys, panels and player aid, so the icons stay identical. Faction emblems and interface glyphs stay as one-colour slots.
+- **The board and the title type are drawn by the game.** The 8 terrain tiles, the ocean texture and `ui/logo` (an image of lettering) are retired; the art test's checks of them give way to checks of the drawn board and title.
+- **Text may sit on the console's metal and keycaps.** Their texture is subtle, and text contrast is measured against the lightest point of the texture (the dim text colour reads at about 6:1 there).
+- **Weather and fog are sheets laid over the board:** fog of war is smoked glass over the unseen hexes; rain, fog, haze and storms are printed acetate overlays.
+- Carried over and still valid: blue means only the player (intel and research are teal, Hesperia and its support steel silver); status red (low health, alerts) and conventional point lights are the only red besides the attacker; map labels use Barlow Condensed SemiBold; cream paper only where no game information is colour-coded, plus the player aid; Tessera's colours are cobalt and gold; enemy colour is signal red.
 
-Calls made while writing this spec, after a scan of the code and a review; the owner can overrule any:
+Open questions for the owner:
 
-- Blue means only the player: intel and research move to teal, Hesperia and its support to steel silver.
-- Small red point lights that follow real conventions and status red (low health, alerts) stay; all other red leaves the map.
-- Night missions get a darker version of the same palette, set by the time in the mission's date.
-- Map labels and site signs use Barlow Condensed SemiBold.
-- Cream paper is used only where no game information is colour-coded: the story pages and the Intel Archive's documents. Briefings and directives stay on navy panels.
-- In the campaign, procedural aircraft and ships use a low-visibility grey livery; procedural structures keep the shared look without decorative stripes.
-- The title background is sunset key art, not a poster.
-- Until poster pictures exist (see Open question), in-world media styles the surfaces that exist today.
-
-Open question for the owner: **poster pictures in Skirmish.** Nothing in Skirmish can show a picture today except the title background (mission art is campaign-only). Showing faction posters and satirical ads as pictures needs new poster slots, a place on screen for them (for example the Intel Archive and the wave report), and slogans in both modes. That adds art beyond the ~239 images and reverses the "no new slots" non-goal, so it waits for the owner's decision; the groundwork does not depend on it.
+1. **What happens to the illustrated art on the map** (the question that changes the most). Today the game draws illustrated buildings, aircraft, ships, ground marks and explosions on the map, and 48 of the 158 art slots are for them (structures 20, aircraft 11, ships 11, decals 2, effects 4). In this direction the map shows counters and tokens instead. The options:
+   - **Reference pictures (recommended):** counters and tokens on the map; the illustrations become reference material a player looks at: a photograph of the real site in the selected-site panel, and an aircraft or ship recognition card when a token is inspected. Damage marks and explosion images are retired (markers, flipped counters and projected bursts replace them). A missing picture falls back to the piece itself, which the panel already shows, so the game's own illustrated drawings (`Installations.gd` and the aircraft and ship drawings, all in the old night look) are retired. Keeps the art pipeline useful and gives a beginner a picture of what each counter stands for.
+   - **Board only:** counters and tokens replace the illustrations everywhere; the 48 slots and the game's illustrated drawings are retired. The smallest art budget and the least code to keep.
+   - **Two views:** a board view and an illustrated view, switched with a key. Keeps everything, but the game's illustrated drawings must be relit and recoloured to match, and there are two looks to build, test and keep consistent.
+2. **Poster pictures in Skirmish** (carried over). Faction posters and satirical ads as pictures need new slots, a place on screen (for example the Intel Archive and the wave report) and slogans in both modes. Waits for the owner; nothing in the groundwork depends on it.
 
 ## Goals
 
-1. The game reads as Airshow Optimism on every screen: map, interface, vehicles, sites, portraits and in-world media.
-2. Colour carries meaning first: blue is the player, red is the attacker, white is information, gold is reward.
-3. The map stays as readable as today at the sizes the game shows (sites 50–200 px tall, aircraft 25–90 px, icons 24–52 px, portraits 44–56 px).
-4. A half-finished art set still looks whole: the procedural fallbacks are recoloured to the new palette, so any mix of supplied and procedural images matches.
-5. The art guide, slot briefs and art kit describe the new style precisely enough that images from generators or different artists stay consistent across about 239 images.
+1. Every screen reads as the Command Table: board, pieces, console, documents and the title.
+2. Readable from across the room: each piece's kind and side can be named at play size from its shape, colour and glyph, including by colour-blind players.
+3. A beginner can read the board from the player aid, without the manual.
+4. Colour carries meaning first: blue is the player, red is the attacker, white is information, gold is reward.
+5. Material without clutter: every object gets the same physical treatment (grain, edge, bevel, shadow), and flat colour stays the main signal.
+6. Cheap to draw: the board, pieces and console stay within what GL Compatibility and the Direct3D software renderer handle smoothly.
 
 ## Non-goals
 
-- No gameplay, balance or rules changes.
-- No new art slots, sizes, anchors or camera changes.
+- No gameplay, balance or rules changes. Markers show states the game already has.
 - No new audio, music or localisation work.
-- No change to which elements the game draws itself (labels, signs, health bars, rings, shadows, contrails, wakes).
+- No change to the camera, the projection or the hex map's geometry.
 
 ## Anti-goals (failure even if everything technically works)
 
-- The war looks cheerful, or the map looks like a toy.
-- Friend and foe become harder to tell apart, for anyone, including colour-blind players.
+- The board looks like a toy or a family game: bright plastic, cartoon shapes, cute pieces.
+- Skeuomorphic kitsch: fake wood, leather, rivets everywhere, heavy gloss, lens flares, texture that fights the information.
+- Pieces that cannot be told apart at a glance, friend and foe confused, or meaning carried by colour alone.
+- The war looks cheerful.
 - Propaganda that mocks ordinary people, victims or suffering, or any side's poster presented as the truth.
 - Real flags, national insignia, unit markings, landmarks, brand logos or real people in any image.
-- A release that mixes the old teal look and the new look.
-- A HUD that competes with the map for attention.
+- A release that mixes the old night look and the new look.
+- A console that competes with the board for attention.
 
 ## Constraints
 
-- **Content rules** (docs/ART_GUIDE.md, docs/WORLD.md): no text in images; no flags, insignia or real markings; no identifiable real buildings; invented people only; grounded and serious, not gory; no faction simply good or evil; enemy art menacing through shape and red light, never caricature.
-- **Avoid the flag shapes:** no stars-and-stripes arrangements, and no white sun with twelve rays on blue (the emblem on Taiwan's flag). Poster sunbursts are fine in other colours or with a different ray count and shape.
-- **Fixed technical contract:** camera and projection, every slot's size and anchor, 4 px per unit, what the game draws, the art kit's checks (docs/ART_GUIDE.md "Requirements" sections).
-- **Renderer:** GL Compatibility, which also runs through Direct3D's software renderer on machines without a graphics card; effects must stay cheap.
-- **Fonts:** SIL Open Font License only, shipped with their licence text (as `Assets/fonts/OFL.txt` does now) and listed in THIRD-PARTY-NOTICES.
+- **Content rules** (docs/ART_GUIDE.md, docs/WORLD.md): no text in images; no flags, insignia or real markings; no identifiable real buildings; invented people only; grounded and serious, not gory; no faction simply good or evil.
+- **Avoid the flag shapes:** no stars-and-stripes arrangements, and no white sun with twelve rays on blue (the emblem on Taiwan's flag).
+- **Renderer:** GL Compatibility, which also runs through Direct3D's software renderer on machines without a graphics card. Textures are small tiling images, drawn once per layer; no per-pixel effects over the whole screen.
+- **Fonts:** SIL Open Font License only, shipped with their licence text and listed in THIRD-PARTY-NOTICES (done: Barlow, Barlow Condensed, Chakra Petch, Noto Sans Symbols 2).
 - **Releases:** the version in `project.godot` changes only when the owner says so; a version change on `main` publishes a release.
-- **Tests:** every existing check stays green (script check, unit tests, the input playtest, the art kit check and the art test, the Windows smoke test). Tests are updated where they assert the old colours, never weakened.
+- **Tests:** every existing check stays green (script check, unit tests, the input playtest, the art kit check and the art test, the Windows smoke test). Tests are updated where they assert the old look, never weakened. A check goes away only with the feature it checks (for example shop signs, which the board no longer draws).
 
 ## Approaches
 
-| Approach | Map | Interface | Propaganda | Trade-off |
-| --- | --- | --- | --- | --- |
-| A. Poster Day | Daylight, flat screenprint, two or three inks, halftone | Poster paper everywhere | Everywhere, the map included | Most striking; loses the lights, signs and glow the game draws; damage and threats hard to read in flat ink; the largest code change |
-| B. Blue Hour Airshow | Painterly airbrush, prismatic light on everything | Glossy chrome and gradients | Menus and documents | Closest to the board's photos; hardest to keep consistent across many images; rainbow everywhere stops meaning "the player" |
-| **C. Layered (chosen)** | Sunset hour, flat iconic objects; prismatic light only on the player's trails and the foundry | Cassette-sleeve panels and stripe bands | Only the world's own media | Keeps the map readable and the story grounded; semi-flat art is the easiest to keep consistent; a moderate code change |
+Four rounds of mockups, each judged by the owner:
 
-C was chosen because it puts each part of the board where it works best: the map gets the airshow light, the interface gets the stripes and data blocks, and the propaganda can be loud without making the war itself look cheerful.
+| Round | Look | Outcome |
+| --- | --- | --- |
+| 1. Airshow Optimism | Sunset map, painted objects, cassette-sleeve interface, prismatic trails | Asked for more optimism, more pop, more iconic objects |
+| 2. Iconic pop | Bright flat objects with a navy contour, saturated sunset palette | "Too juvenile" |
+| 3. Board war game | A flat printed board, counters with glyphs, aircraft as NATO-style tokens, a key for beginners; the wafer title | Kept the wafer and the identical icons; asked for texture and depth |
+| **4. Command Table (chosen)** | Round 3 made physical: layered relief board, laminated pieces, machined console, printed player aid | "Go with this direction" |
+
+Round 4 keeps everything that made round 3 readable (the symbol language, the muted board, the colour roles) and adds the material that makes it feel like real equipment, without returning to painted, glossy or bright looks.
 
 ## Design
 
 ### Pillars
 
-1. **Look up.** The sky is cobalt and the mood is hopeful: an airshow crowd, not a bunker.
-2. **Light is the hero.** Trails, glints and stripes carry the colour; surfaces stay simple. The prismatic light is Tessera's own: the island makes the world's chips, and a silicon wafer shines in these colours.
-3. **Red, white and blue each have one job.** Blue is the player, red is the attacker, white is information.
-4. **The posters promise; the story tells the truth.** The loudest optimism belongs to in-world media.
-5. **Readable at a glance.** Bold silhouettes and clear light-dark contrast at the sizes the game shows.
+1. **A serious table.** The war is studied, not celebrated: muted inks, precise type, nothing cute.
+2. **Read it from across the room.** Shape says what a piece is (square: a site; disc: your unit; diamond: a hostile), colour says whose it is, the glyph says what it does, the numbers say how strong and how far.
+3. **Everything is made of something.** Printed stock, laminated tile, machined metal, glass, lamps; one light for all of it.
+4. **Flat colour, real depth.** Depth comes from edges, layers and shadows, never from gradients over information.
+5. **The wafer.** Tessera makes the world's chips. The spectrum of light on a silicon wafer is the player's signature: their trails, the foundry's foil, the nameplate and the title.
+6. **Beginners are welcome.** The player aid sits on the table; nothing needs the manual to read.
 
-### Design language
+### Light
 
-Every object is built the same way, so a radar, a jet and a skyline read as one family.
+- **One lamp above the table, from the north-west.** Every object is lit the same way: highlights on its upper-left edges, its edge visible on its south side (the view is tilted a few degrees from the south), its shadow falling down and to the right.
+- **Shadows are soft and cool:** a tight contact shadow where a piece touches the board and a softer one falling away, in near-black navy (`#01030A`), never pure black.
+- **Projected light** (events) is unaffected by the lamp and stays bright at night.
+- **Night missions** dim the lamp by about a quarter and cool it slightly; the console's backlights and the board's printed lights (town lamps, the lighthouse) glow. The mission clock on the console gives the time.
 
-- **One kit of shapes:** circles, rounded boxes, triangles and capsules, with corners rounded to about a fifth of the short side.
-- **Two flat tones per surface,** lit from the upper left. No gradients on objects; gradients belong to light, glows, the sky and the trails.
-- **A crisp navy contour** (`#121B57`, 1.5 px at map scale) on objects: sites, vehicles and icons. Terrain features (trees, hills, mountains, fields) have no contour, so objects stand out from the land.
-- **Flat shadows,** offset down and right, night navy at 32 %.
-- **The five-band stripe** (red, orange, gold, white, cobalt) appears once on every player object: a wall, a fin, a hangar door.
-- **Essence over detail:** no window grids, rivets or panel lines. A tower is a box with lit floor bands; a radar is a dome and a mast.
-- **Iconic silhouettes:** every site and aircraft reads from its outline alone at its smallest size.
+### Materials
 
-Object tones, taken from the 2026-12-24 mockups:
-
-| Surface | Lit | Shade |
+| Material | Where | Treatment |
 | --- | --- | --- |
-| White: player sites and aircraft | `#FFFFFF` | `#C8D3F4` |
-| Cobalt | `#4B7BFF` | `#2147DA` |
-| Ivory: enemy aircraft and ships | `#FFF4DC` | `#E8CDA8` |
-| Crimson: enemy accents | `#E0333F` | `#A8182C` |
-| Gold: the capital | `#FFD95E` | `#EFA42A` |
-| Pink: EW, the foundry, signs | `#FF7EC8` | `#E2449F` |
-| Peach: roofs | `#FFD5B4` | `#F2A886` |
-| Lavender: mountains | `#FBDCEE` | `#868DE8` |
-| Plains, forest, hills | `#42BF94`, `#33AE86`, `#4BBC93` | `#37B189`, `#2BA27D`, `#41AF89` |
-| Sand | `#F6CBAB` | `#EDBB9B` |
+| Printed stock | The board's surfaces, the player aid, documents | Fine grain (overlay about 10 % on the board, 50 % on paper) and short fibres (about 34 %) |
+| Laminated tile | Counters, tokens, marker chits | See Pieces |
+| Machined metal | Console modules, the rail, trays | Brushed graphite (`#1C2544` at the top to `#10172D` at the foot) under brushed-and-grain texture at about 26 %; a lit top lip (white 14 %), a dark seam (`#060A17`), a visible 5 px thickness and a soft drop shadow; hex-socket screws in the corners; engraved grooves between sections |
+| Glass | Readouts, the threat scope | A recessed window: inner shadow, a 1 px light lower lip, a faint diagonal reflection (white 7.5 %) |
+| Keycaps | Build keys, buttons, the end-turn key | A top face (`#2E375A` to `#1D243F`, grain 12 %), a 4 px wall, 3 px of travel; the primary action is a cobalt key |
+| Lamps | Alerts, LEDs, LIVE | A backlit diffuser with a soft glow; with projected light, the only things that glow |
+| Foil | The foundry's strip, the wafer | The prismatic ramp under a sheen |
+
+Materials never cost legibility: a glyph keeps 4.5:1 contrast against its face, grain on pieces stays at or under 25 %, and text on any textured surface (metal, keycaps, paper) meets its contrast rule against the lightest point of the texture.
+
+### The board
+
+- **Layers, bottom to top:** deep sea; two shelves (shallows); the island; hills one step higher; mountains two steps. Each layer shows an edge on its south side (shelves 2.5 px, the island 7 px in a dark earth `#1E2A23`, hills 3 px, mountains 6 px, at the reference zoom) and casts a soft shadow to the south-east.
+- **The sea** is navy ink (`#10204C` in the north-west to `#0A1636` in the south-east) with an engraved swell (fine wave lines, about 7 %) in the deep, dotted soundings that follow the coast at two distances, and broad low-frequency variation in the ink. Shelves are `#0F2152` and `#152F68` with lit rims (`#3A58A2`, `#5174C4`). The sea is still or very slow; no animated foam.
+- **The land** is printed in muted inks: beach `#958B70`, plains `#4C6B58`, forest `#3F5E4C`, hills `#646F5B`, mountains `#797B73`, towns `#596161`, with a small random variation per hex. A bone coastline (`#ECE6D6`, about 2.6 px) rims the island.
+- **Cartographic symbols** instead of painted terrain: forests as rows of small round crowns with a lit edge; hills as arcs with a lit side; mountains as hatched peaks with a shaded face; villages as small bone squares; towns as roof blocks; shaded relief (lit north-west, shaded south-east) on high ground.
+- **Printed on top:** rivers, roads, the hex grid, four-digit hex numbers, region and sea names in letterspaced Barlow Condensed, the Lantern Line.
+
+### Pieces
+
+Every piece is the same object: a printed face on a laminated tile.
+
+- **Face:** the affiliation colour, lit 13 % toward the top-left and shaded 12 % toward the bottom-right, under grain at about 24 %; a printed frame line inset by about 7 % of the side (white 38 % on dark faces, ink 30 % on light ones).
+- **Edge:** the face colour darkened by half, about 8.5 % of the piece's span thick (4 px on a 46 px counter), darkening further at its foot, with a hairline of reflected light along the bottom.
+- **Bevel:** a thin line on the face edge running from white (about 60 %) at the top-left to black (about 34 %) at the bottom-right.
+- **Shadows:** contact (about 60 %, very tight) and soft (about 40 %, falling to the lower right).
+- **Printed glyph:** stands a hair proud of the face; a light glyph gets a faint dark lower edge, a dark glyph a faint light one.
+
+| Piece | Shape and face | Glyph | Notes |
+| --- | --- | --- | --- |
+| Military site (radar, flak, SAM, missile battery, airbase, EW, laser, decoy) | Square, cobalt `#2450E6` | White | Numbers band: strength left, reach right (R and hexes) |
+| Civil site (city, power, harbor, lab, cable landing, shelter network) | Square, bone `#ECE6D6` | Ink | Numbers band: strength left, yield right (+ per turn) |
+| The capital (objective) | Larger square, gold `#F5C84C` | Ink | In a dashed gold ring on the board |
+| The foundry | Square, magenta `#C93A88` | White | A foil strip along its top edge |
+| Your units and flights | Disc, cobalt, white inner ring | White, turned to the heading | Interceptors, frigates, drone boats, recon flights, strikes |
+| Hostile aircraft and missiles | Diamond (the NATO hostile frame), signal red, white inner frame | White, turned to the heading | Drones and missiles smaller |
+| Hostile ships (carriers, landing groups) | Larger diamond | Ship glyph | |
+| Civilian traffic | Small bone square | Ink | |
+| Known enemy, position stale | Printed dashed outline of its piece, red | Its glyph | "last seen N turns ago"; never a tile |
+| Intelligence estimate | Printed teal (an approach sector, a "?") | | The forecast; never a tile |
+| Marker chit | Small amber square stacked on a piece's upper-right corner | Ink | One state at a time, most urgent first: damaged, setting up, out of interceptors |
+
+- **Sizes** scale with the hex (reference: a hex 80 px wide): counters about 0.58 of the hex width (46 px), the capital 0.65, the foundry 0.6; discs about 0.36 across; large diamonds 0.43 corner to corner, small 0.28; civilian traffic 0.25.
+- **The numbers band** is pressed into the face (a dark top lip, a light lower lip) and set in Chakra Petch.
+- **Health** shows as five pips in a groove under the piece: bone when healthy, amber when damaged, red when critical.
+- **Selection** lifts the piece 6 px, so its shadow falls further and softer, inside white corner brackets.
+- **Destroyed** sites flip to a grey back with the glyph struck through.
+- **Names** are printed on the board under each site (Barlow Condensed SemiBold, bone with a navy keyline); the capital and the foundry carry a second line saying what they are.
+
+### Glyphs
+
+One family of drawn symbols in a 24-unit box, one colour each, strokes of about 2 units with round caps, readable at 16 px. Every kind the board shows has one: the 15 site kinds and the foundry, the player's three units and two flights, the ten enemy aircraft types, carriers, landing groups, civilian ships, the unknown ("?") and the marker states. The build bar, the info panel, the threat list, the briefings and the player aid use exactly the same glyphs as the board (the owner's "identical icons").
+
+### On the board: projected light
+
+- **Your aircraft** leave spectral trails: six hairlines in the prismatic ramp, fading behind them.
+- **Hostile tracks** show a speed leader (heading and speed) and a trail of history dots; hostile fire is red line work.
+- **Shots and bursts** are brief lines, rings and reticles: a SAM engagement is a white line with spectral fringes and a reticle on the target; a downed aircraft leaves a white circled cross for the turn.
+- **Ranges and coverage** are drawn in the scope style: dotted rings with tick marks in cobalt for the player, red for threats.
+- **Pairing lines** (who is engaging whom) are dashed white.
 
 ### Palette
 
-Values were sampled from the reference board and tuned for the dark map. They may be fine-tuned once after the style test; the roles may not change.
+The role colours from the groundwork stay; the round-2 object tones, contour and sea are replaced by the board's inks and the pieces' materials.
 
-| Role | Name | Hex | Replaces |
-| --- | --- | --- | --- |
-| The player: Tessera's sites, units, buttons, friendly UI accents | Cobalt | `#2A5BFF` (outlined in white on the map) | Teal `#4FD1C4` |
-| Text, information, light panels, poster paper | Poster white | `#F4EEDC` | Pale blue-white text |
-| The attackers, threats, alerts | Signal red | `#E8352E` | Red `#FF595E` |
-| Enemy shading | Crimson | `#9E1B2A` | `#8C1C2B` |
-| Map and panel ground | Night navy | `#0B1430` | Dark blue-grey panels |
-| Blue-hour sky and sea | Ultramarine | `#1C2A9C` | Night navy and slate |
-| The capital, rewards, scores, mission headings | Medal gold | `#F5C84C` | Gold `#FFD166` |
-| Electronic warfare, the foundry, city signs | Neon pink | `#FF66BF` | Unchanged |
-| Warning and work lights, fires | Amber | `#FFB340` | Unchanged |
-| The player's trails and shots, the foundry, stripe bands | Prismatic ramp | `#E23A3A` `#F08A2B` `#F5D44A` `#4FCB8E` `#38B6E0` `#6A5CE6` | White contrails |
-| Intel and research | Teal | `#4FD1C4` (kept on purpose) | Blue (`Defs.INTEL`) |
-| Hesperia and its support (on-screen key colour) | Steel silver | `#B9C6DB` | Blue |
+| Role | Hex | Notes |
+| --- | --- | --- |
+| The player: keys, selection, rings, discs | Cobalt `#2A5BFF`; tile face `#2450E6`; filled keys `#1F48D8` to `#3D6BFF` | Cobalt text is drawn lightened until it reads at 4.5:1 |
+| Text, information, the player aid and documents | Poster white `#F4EEDC` | Headings are poster white, not cobalt |
+| The attackers, threats, alerts | Signal red `#E8352E`; alert lamp `#E1301F` core | |
+| Panels and screen covers | Night navy `#0B1430`; console graphite (see Materials) | |
+| The capital, rewards, costs, mission headings | Medal gold `#F5C84C` | |
+| Electronic warfare, the foundry | Neon pink `#FF66BF`; foundry face `#C93A88` | |
+| Warnings, damage, marker chits | Amber `#FFB340` | |
+| Intel, research, unconfirmed contacts | Teal `#4FD1C4` | |
+| Hesperia and its support | Steel silver `#B9C6DB` | |
+| The player's trails, the foundry's foil, the wafer | Prismatic ramp `#E23A3A` `#F08A2B` `#F5D44A` `#4FCB8E` `#38B6E0` `#6A5CE6` | Always seen whole |
+| The board | Sea, shelves, land inks and coastline as in The board | |
+| Civil and objective faces | Bone `#ECE6D6`, gold as above | |
 
-Rules:
-
-- **Blue means the player and nothing else.** Intel and research move from blue to teal; Hesperia, its arms shipments and other "allies" chips move from blue to steel silver. Radar coverage drawn for the player stays cobalt.
-- **Red is never decoration on the map.** No red surfaces, stripes or accents on the player's sites or scenery (the lighthouse's band becomes white and cobalt). Two kinds of red stay because they read as lights, not as a side: small point lights that follow real conventions (aviation warning lights on masts, port navigation lights on aircraft and ships), and status red (low health, alerts). Decorative red appears only inside multi-colour stripe bands and in in-world posters.
-- The prismatic ramp is always seen whole (as bands or a gradient, or a white core with spectral fringes), never one hue alone.
-- Body text meets WCAG AA contrast (4.5:1) against its panel; large headings at least 3:1.
-- Friend and foe also differ by shape and ring, not colour alone.
-- Navigation lights (`#FF4D4D` / `#66FF80`) stay as they are.
-- Every role colour comes from one source in code; no role colour is typed as a literal anywhere else (including BBCode `[color]` tags).
+Rules (unchanged from the groundwork): blue means the player and nothing else; red is never decoration; the ramp is always seen whole; body text meets WCAG AA (4.5:1) against its background and large headings 3:1; friend and foe differ by shape as well as colour; every role colour comes from the one palette source (`Scripts/core/Palette.gd`), never typed elsewhere.
 
 ### Faction and category colours (on-screen keys)
 
-These drive emblems, portrait rims, panel borders and chips. In-world art may use a faction's full colour pair (see In-world media).
+Done in the groundwork (Task 2) and unchanged:
 
-| Faction (Skirmish / campaign) | Key colour | In-world colours |
-| --- | --- | --- |
-| Tessera / Taiwan (the player) | Cobalt `#2A5BFF` | Cobalt and gold |
-| Celestine Commonwealth / PRC (the attacker) | Signal red `#E8352E` | Crimson and ivory |
-| Hesperian Federation / US | Steel silver `#B9C6DB` | Navy and white |
-| Littoral Compact | Sea green, as now | Sea green |
-| Japan (campaign), Harmony Grid | Pink, as now | As now |
-| Civilians, TLW | Gold, as now | As now |
-| Null Collective, Halberd Dynamics | Lime and grey, as now | As now |
-
-### Light and time of day
-
-- The map is at **sunset hour**: the sun sits on the western horizon, the light is bright, warm and saturated, and the strait is cobalt. It is the most hopeful hour that still has lights coming on.
-- **Key light:** low, warm sunlight from the upper left (north-west), so cast shadows still fall to the lower right and the current templates hold.
-- **Shadows:** flat and cool, night navy (`#0E1A6A`) at 32 %; never black, never blurred on objects.
-- **Sea:** bright cobalt, `#3A6CFF` where the light falls, `#2449E8`, `#1932BE` in the deep, with white swells and pink-gold glints; shallows lighter.
-- **Lights:** windows, beacons and the glow overlays still show, as accents rather than the main event.
-- **Terrain tiles** are still painted in even daylight; the game's grade warms and saturates them instead of darkening them.
-- **The grade stays per element**, as the night grade is now: no screen-wide tint, filter or post-process. Supplied structure images are drawn as painted, and the art test checks their pixels.
-- **The clock still matters.** Many missions are set at night (02:05, 21:15, 23:00). Dusk, dawn and day missions get full sunset light; night missions a darker version of the same palette, so a briefing's time never contradicts the map.
-- The menu background and mission art use the same light.
+| Faction (Skirmish / campaign) | Key colour |
+| --- | --- |
+| Tessera / Taiwan (the player) | Cobalt `#2A5BFF` |
+| Celestine Commonwealth / PRC (the attacker) | Signal red `#E8352E` |
+| Hesperian Federation / US | Steel silver `#B9C6DB` |
+| Littoral Compact | Sea green |
+| Japan (campaign), Harmony Grid | Pink |
+| Civilians, TLW | Gold |
+| Null Collective, Halberd Dynamics | Lime, grey |
 
 ### Typography
 
-| Role | Font | Notes |
-| --- | --- | --- |
-| Headings, buttons, the logo | Barlow Condensed, Bold and ExtraBold; italic where it should feel fast | Capitals with wide letter spacing |
-| Body text, briefings, dialogue | Barlow, Regular and SemiBold | Sentence case |
-| Numbers, the HUD, radar tags | Chakra Petch (already bundled) | Kept for continuity |
-| Map labels and site signs | Barlow Condensed SemiBold | Narrow, so names collide less on a crowded map |
+Done in the groundwork (Task 4): Barlow for body text, Barlow Condensed for headings, buttons, map labels and signs, Chakra Petch for numbers and readouts, with Chakra Petch and Noto Sans Symbols 2 as fallbacks so every character renders on every system. Headings and labels on the console are capitals with wide letter spacing; silkscreened labels sit above recessed readouts.
 
-All three are SIL OFL. Exact sizes and spacing are left to the builder, within the readability rules above; the label and sign overlap tests must keep passing without loosening them.
+### The console (interface)
 
-Barlow lacks some symbols the game's text uses (→ ← ◆ ▶), and no bundled font has ▸ ◂ ★ ☆ ✓ ✗ ✔ today (they depend on the player's system fonts). Every font therefore falls back to Chakra Petch and then to Noto Sans Symbols 2 (SIL OFL), so every character in the game renders on every system.
+- **Modules** of machined metal with corner screws and a small inlay of the five-band stripe (red, orange, gold, white, cobalt) at the top-left; sections are split by engraved grooves.
+- **The rail** across the top: a nameplate with the wafer emblem, the readouts (wave, funds, research, public resolve, allied support, phase), each a silkscreened label over a recessed window, and the end-turn key (cobalt, with its shortcut printed small on the cap).
+- **Threats:** a round scope behind glass in a machined bezel, the count in a small red readout, and rows with miniature tokens and their ETA in small windows.
+- **The selected site:** the piece lifted into a recessed tray, its data in three readouts, effects as lines that keep a symbol (+, −, !) as well as their colour, a primary cobalt key and secondary graphite keys.
+- **The build tray:** keycaps with the counter face and glyph printed on top, an engraved hotkey number, the cost in gold; an LED above the key in use; unavailable keys dimmed.
+- **Alerts** are annunciator lamps. Nothing else on the console is solid red.
+- **The news ticker** sits in a recessed slot; LIVE is a red lamp; each outlet's tag keeps its colour.
+- **Dialogs** are modules of the same metal; their headings are poster white.
+- **Motion:** keys travel, lamps fade on, numbers count up; nothing bounces. The existing "skip animations" and animation-speed settings keep working.
 
-### Interface
+### Documents and the player aid
 
-- **Panels** are cassette sleeves: night navy, square corners or one clipped corner, with a thin stripe band (red, orange, gold, white, cobalt) along the top or across a corner.
-- **Buttons:** solid cobalt with poster-white capitals; on hover, white with cobalt text; disabled, navy with grey text. Keyboard focus stays a gold ring.
-- **Data blocks:** small capital labels over large numbers, split by hairline rules.
-- **Radar look:** the threat list and the map's rings, lines and tags take the vector style of an air-traffic scope, in cobalt and white with red for threats.
-- **Alerts:** a signal-red band with white text. Nothing else in the interface is solid red.
-- **Paper documents:** the story pages and the Intel Archive's documents sit on cream poster paper (`#F4EEDC`) inked in navy. Any role or faction colour shown on paper uses its paper ink: the same hue darkened until it reaches 4.5:1 on the paper, derived in code from the one palette source, never typed separately.
-- **Briefings and directives** stay on navy panels, because their colours carry game information (effects marked good, bad or warning; the speaker's faction). They get a cream header strip naming the sender for the document feel, and effect lines keep a symbol (+, −, !) as well as their colour.
-- **HUD:** the same components, kept dark and quiet over the map.
-- **Motion:** stripes slide in and numbers count up; nothing bounces. Existing "skip animations" and animation-speed settings keep working.
+- **The player aid** is a laminated cream card (`#ECE5D2` to `#DDD4BD`) printed in navy ink, showing every piece with one line each; its pieces are real miniatures with their shadows.
+- **Story pages and the Intel Archive** are printed stock, inked in navy; role and faction colours on paper use their paper ink (the same hue darkened to 4.5:1, from the palette source).
+- **Briefings and directives** stay on dark modules, because their colours carry game information; they get a cream header strip naming the sender.
 
-### Vehicles (aircraft and ships)
+### Title screen
 
-- Display-team machines: clean, glossy silhouettes, large flat colour areas, a few crisp panel lines, one sharp highlight along the spine, soot only near engines. Plan view, nose or bow to the right, as now.
-- **Player aircraft:** white with cobalt blocks and one thin prismatic cheat line. **Enemy aircraft and warships:** gunmetal and ivory with crimson blocks. **Civilian ships:** faded cream, teal and rust, dimmer and simpler than warships.
-- **Drawn by the game:** the player's contrails and missile trails use the prismatic ramp; enemy trails are white smoke with a red engine glow; wakes as now.
-- No roundels, numbers, flags or unit badges; colour blocks are shapes, never emblems.
-- Campaign `real/` versions keep each real type's shape in realistic low-visibility grey, and so does the procedural drawing of aircraft and ships during the campaign (a grey livery from the palette source), so supplied and procedural vehicles match. Friend and foe still read from the game's rings, trails and lights.
+The approved round-3 concept: a dark dusk sky over a still sea, a large silicon wafer (notch, die grid, thin-film colours, a bright rim) setting like a sun, which also reads as the island's Glass Shield; island silhouettes (a radar dome, the lighthouse, towers, the foundry's prism roof); a small formation of four jets drawing one spectral line, reflected in the water; film grain. Restrained type ("ISLES OF" letterspaced over "RESISTANCE" in Barlow Condensed). The menu uses the console's plates and keys. The picture is a plug-in image (`ui/menu_background`) with a simpler fallback the game draws itself: the wafer, horizon, sea and formation.
 
-### Platforms (sites and terrain)
+### Portraits
 
-- A world's-fair air base in sunset light: white concrete, cobalt panels, striped hangars, glowing glass, drawn in the design language.
-- Military sites (radar, flak, SAM, airbase, missile battery, EW site): white radomes and dishes, cobalt roofs, ramp-coloured stripes on aprons and blast walls.
-- Capital and cities: neon towers in light haze, lit tops and warm streets; never a real skyline.
-- The foundry: iridescent glass halls, the brightest prismatic object on the map.
-- Power station, cable landing, harbor: clean industrial shapes with colour-block bands.
-- Damage and ruins: soot, fire, twisted steel, still lit; never casualties.
-- Terrain: calm, slightly simplified ground (green ridges, terraced hills, pale beaches), low detail so sites stand out.
-- Every site reads as itself at 50 px tall from silhouette alone; sign spots stay clear.
-- Campaign: procedural structures keep this look without the decorative stripes. `real/` structure images show the real equipment's own colours (olive, concrete) under the same light, with cobalt lights as the only role colour.
-
-### Characters (37 portraits)
-
-- 80s airbrush advertising: smooth gradients, glossy highlights, a saturated rim light in the speaker's faction colour.
-- Pilots and crews: colour-block flight jackets and helmets; mirrored visors reflecting sky, radar or a prismatic trail.
-- Officials and executives: 90s tailoring with one colour-block accent in their faction's colours.
-- Ordinary people: 90s casual wear in sun-faded colours, drawn with the same warmth as officials.
-- At 44–56 px: big shapes, one rim light, one highlight. Fine airbrush detail only in large art.
-- No flags or insignia on clothing or helmets. Invented people only.
+Thirty-seven invented people, shown as dossier photographs: painted realism with documentary restraint, soft key light from the north-west, a subtle rim in the speaker's faction colour, film grain, no glamour. The game frames them as prints (a thin border and a soft shadow) at 44–56 px. No flags or insignia on clothing.
 
 ### In-world media
 
-| Voice (WORLD.md) | Look |
+The voices are unchanged (owner's decision 1), now as printed matter:
+
+| Voice (WORLD.md) | Print |
 | --- | --- |
-| Hesperia: HNN and Halberd Dynamics ads | Full Airshow Optimism in navy, white and red: jets, sunbursts, gloss, breathless cheer |
-| Tessera: LPB and civil defence | Earnest public-information posters in cobalt, cream and gold: shelters, water, checking on neighbours |
-| The Commonwealth: CCB | Calm, heroic and gentle in crimson and ivory: soft sunrise light, smiling crowds |
+| Hesperia: HNN and Halberd Dynamics ads | Glossy ad stock: jets, sunbursts, breathless cheer |
+| Tessera: LPB and civil defence | Earnest offset posters in cobalt, cream and gold |
+| The Commonwealth: CCB | Calm, heroic, gentle, in crimson and ivory |
 | Strait Talk, the Null Collective | Photocopied, hand-cut, off-register |
 
-- **Where it shows today:** the news ticker (each outlet's items carry its own tag colour and type), the Intel Archive's documents (on paper, with each voice's letterhead treatment), the story pages, and the campaign's mission art (news photographs and civil-defence posters).
-- **Any poster picture is painted wordless**; the game sets slogans in its own type, so each mode can change them. Poster pictures in Skirmish are the open question above.
-- Campaign: civil-defence notices and plain news imagery only.
+They show today in the ticker, the Intel Archive's documents, the story pages and the campaign's mission art. Picture posters wait for open question 2. In the campaign: civil-defence notices and plain news imagery only.
+
+### Campaign (Defend Taiwan)
+
+The same table, console and pieces. Real aircraft and ship types are named in tags, panels and the player aid; their tokens use the category glyph. In-world media is limited as above.
 
 ### World bible
 
-- Tessera: teal and gold becomes **cobalt and gold** in WORLD.md; the campaign's Taiwan faction uses the same cobalt.
-- Hesperia keeps navy and white in the world bible; its on-screen key colour is steel silver, because navy disappears on the night-navy interface.
-- The player guide's "neon night look" (docs/GAME_GUIDE.md) is rewritten for the new look.
+Tessera's colours become cobalt and gold in WORLD.md; the player guide's description of the look (docs/GAME_GUIDE.md) is rewritten.
 
 ## What stays fixed
 
-Camera and projection; all 158 slots' sizes, anchors and scale; what the game draws itself; every slot optional with procedural fallbacks; the content rules; readability checks (icons at 24 px, portraits at 44 px).
+The camera, projection and hex geometry; the rules; the content rules; every plug-in slot optional with a fallback the game draws; portraits readable at 44 px; the keyboard, mouse and accessibility behaviour of the interface.
 
 ## Work breakdown
 
-### 1. Code groundwork (needs no art)
+### Done in the groundwork (2026-12-24, on the development branch)
 
-From a scan of the codebase on 2026-12-24; line numbers are where things stood then and counts are approximate.
+1. One palette source (`Scripts/core/Palette.gd`) with contrast helpers.
+2. Faction and category colours; blue only for the player.
+3. Every role colour taken from the palette, including BBCode tags (`Palette.bb`, `Palette.tags`, `Palette.hexes`).
+4. Barlow fonts with symbol fallbacks; the installer's notices list all three typefaces.
 
-1. **One palette source.** Role colours are copied today: teal in 6 places (`Defs.gd:31`, `UITheme.gd:8`, `Lore.gd:7`, `Missions.gd:15`, `MainMenu.gd:245`, `tools/art_kit.gd:775`), gold in 7, red in 3. Pink has no constant and is typed at about 25 sites (Installations, UITheme, HUD, MainMenu, TutorialCoach, Game). 112 BBCode `[color=#…]` tags hold hex values (HUD 49, HowToPlayPanel 23, Game 17, DebriefPanel 12, others), and two are built at runtime (`HUD.gd:817`, `DirectivePanel.gd:65`). All role colours move to one source that every use refers to. Material colours in procedural drawing (concrete, asphalt, foliage, rust) stay local.
-2. **Interface theme and fonts.** `UITheme.gd` (constants 5–10, `init()` 18–113 with about 25 literals) becomes the new theme: panels, stripe band, buttons, focus ring, sliders, tooltips, scrollbars, progress bars. The 43 `UITheme.box(Color(…))` calls with literal backgrounds (HUD 24, MainMenu 5, others) and the copied primary-button styles (`HUD.gd:353-355, 673-679`, `MainMenu.gd:371-372`) move onto theme styles; the end-turn button's red and gold states (`HUD.gd:356, 660-666`) follow the alert and reward roles. Fonts: add Barlow and Barlow Condensed under `Assets/fonts` with their licence; `UITheme.gd:21-26` loads them; the 86 `font_bold`/`font_semibold` uses in 22 files map onto the new roles; map labels (`MapView.gd:220`, `Installations.gd:241`, `StructureNode.gd:49, 101, 135`) use Barlow Condensed; Chakra Petch stays for numbers.
-3. **Title screen.** `MainMenu.gd`: the text title (240–247: "RESISTANCE" in teal with a glow) takes the new logotype treatment; the pink kicker line (222) and the news ticker (169–188, and the HUD's at 168–189) take the theme; the live archipelago background (34–121) and its vignette shader (135–152) take the sunset grade.
-4. **Map grade.** `MapView.gd` `night()` (43–46: darken by 0.4, then 24 % toward navy) becomes the sunset grade behind its 27 call sites, with a darkness parameter driven by the mission clock (mission times in `Missions.gd`). Overlays that are not graded today (coast glow 138–139, rim light 166–167, grid 216, labels 222–239, mainland lights 269, lamps 380–381, villages 397–417, lighthouse 190–192) are retuned to match. Season tints (`EnvGen.gd:16-22`) stay as a secondary tint. The plug-in tile path (99–102, art.json `"grade"`) keeps working.
-5. **Sea.** `Shaders/ocean.gdshader`: the `deep_color`/`light_color` uniforms (navy defaults that code never sets) and the baked cyan crests and magenta/cyan reflections (36–39) move to ultramarine with pink glints. The shader is created in `Game.gd:83-95` and `MainMenu.gd:59-67`; `tools/art_kit.gd`'s `OCEAN_BG` copies the deep colour.
-6. **Lights, fog and covers.** Searchlights, halos and the `_lights` overlay (`StructureNode.gd:192-193, 245-248, 302-309`), beacons, lighthouse beam and cloud shadows (`AmbientLayer.gd:127-130, 218-254`), and `Installations.gd` `glow()`/`perimeter()` are retuned for the bluer ground. Navy fog of war (`FogView.gd:35, 47`), screen covers (`Transition.gd:12`, `Modal.gd:26`, `StoryPanel.gd:40`), the clear colour and boot splash (`project.godot:18, 54`) move to night navy `#0B1430`.
-7. **Trails and shots.** `AircraftNode.gd:100-105` (white contrail at alpha 0.12): player aircraft get prismatic trails, enemy aircraft white smoke with a red engine glow. `Game.gd` battle effects (1357–1455: flak 1383, laser cyan 1389, EW pink 1393–1394, cannon cyan 1403, enemy guns 1407/1433) and floating text (1473–1569): the player's shots use the ramp. `Effects.gd:121` (dust ring) follows the player colour. Wakes stay.
-8. **Procedural fallbacks.** `Installations.gd` (about 197 literals: teal perimeter lights 398–790, `RED_LIGHT` 18 uses, pink, the gold dome 1069), `Icons.gd` (player fill 99, enemy constants 5–9, structure icons 229–390), `AmbientLayer.gd`, `LandingNode.gd`, `CarrierNode.gd`, `DecalLayer.gd` and the terrain in `MapView.gd`: role colours come from the palette source, player sites become white and cobalt, and red follows the red rule above.
-9. **Faction and category colours.** `Lore.gd:6-15` and `Missions.gd:14-20` per the faction table (`Lore.faction()` 652–655 falls back to Missions); `UITheme.kind_color()` (162–174), `UITheme.person_emblem()` (189–198), `Defs.ESCALATION` (231–241), the HUD's resource chips (120–127), `DebriefPanel.gd:61`, `StructureNode.name_color` (80–85), and faction-coloured panel borders (`BriefingPanel.gd:15`, `DirectivePanel.gd:15`, `HUD.gd:1359`). Blue for intel and research (`Defs.INTEL`, `HUD.gd:121, 127`, `ResearchPanel.gd:24, 72`, `CyberOpsPanel.gd:19, 47`) becomes teal; Hesperian support becomes steel silver.
-10. **Art pipeline text.** `ArtSlots.gd`: `VIEWS` (18–20: moonlight, tiles graded to night), briefs that name teal (96, 100, 104, 143, 148, 213) or night and moonlight (177, 212, 219–224), portrait looks (349–381) and rim colours (385–388). `tools/art_kit.gd`: `STYLE` (48), `FRAMING` (55, 60), `FINISH` (66, 68), accent strings (116–121), the grade check (577–578), template colours (775–782), the moonlight arrow and sign boxes on templates (1109–1113), the portrait reference (1427–1428). Then regenerate `docs/art/SLOTS.md` and `docs/art/slots.csv` with `--docs`.
-11. **Docs.** `docs/ART_GUIDE.md`: what the game draws (73–86), Light (123–128), Palette (130–143), Content rules (145–154, adding the flag-shape rule), category notes, the image-generator style prefix (325–365), the review checklist (376–378), fonts (408). `docs/WORLD.md` line 58 (Tessera's colours). `docs/GAME_GUIDE.md` lines 83 and 132.
-12. **Outside the game.** `icon.svg` (navy, teal, gold, red); the installer artwork (`installer/windows/make_assets.py`: navy, cyan, pink, Chakra Petch); `installer/windows/notices.gd` and THIRD-PARTY-NOTICES for the new fonts; the README and docs screenshots (14 in `docs/readme`, 5 in `docs/screenshots`, made by `tests/screenshots.gd`) once the look is final.
-13. **Tests, updated and never loosened.** `tests/run_tests.gd` 1143–1161 (every slot's prompt, and the generated SLOTS.md and slots.csv match the catalogue), 1304–1305 (the grade option), 1724–1768 (label and sign overlap, which depend on font metrics). `tests/art_test.gd` 54–55 (ocean uniforms) and its pixel sampling (65–81), which relies on structures being drawn unmodulated. Nothing asserts the theme today; add checks that every palette role exists in the one source and that body-text styles meet the contrast rule.
+### Code work
 
-### 2. Style test
+1. **The palette for the table.** `Palette.gd` loses the round-2 constants (`TONES`, `OUTLINE`, `SHADOW`, `SHADOW_ALPHA`, `SEA_*`) and gains the board's inks, the sea and shelves, the piece materials and the shadow colour; their tests change with them.
+2. **The console.** `UITheme.gd` becomes machined modules, recessed readouts, keycaps, LEDs, lamps and the player-aid card; the HUD, the title menu, `Modal.gd` and the panels move onto its helpers; headings become poster white; a contrast test covers every text style.
+3. **The board.** `MapView.gd` draws the layered board (sea, soundings, shelves, the island's edge and shadow, raised high ground, printed inks, cartographic symbols, grid, hex numbers, relief, grain); the night grade (`night()`) becomes the lamp, dimmed by the mission clock; season tints stay as a secondary tint.
+4. **The sea.** `Shaders/ocean.gdshader` becomes the printed sea (navy ink, engraved swell, still or very slow); `tools/art_kit.gd`'s ocean colour follows.
+5. **Pieces.** A shared tile renderer; `StructureNode.gd` draws counters (glyph, numbers band, pips, marker chits, lift, flip); `UnitNode.gd`, `AircraftNode.gd`, `CarrierNode.gd` and `LandingNode.gd` draw tokens with leaders and history dots; names keep their collision-free layout below the counters.
+6. **Glyphs.** One vector glyph set for every kind, drawn by the game; `Icons.gd`'s build-bar and panel icons switch to it.
+7. **Events as light.** `Effects.gd`, the trails in `AircraftNode.gd` and the battle effects in `Game.gd` become projected line work; `DecalLayer.gd`'s ground marks give way to markers and flipped counters (subject to open question 1).
+8. **Sheets over the board.** `FogView.gd` (smoked glass), `WeatherLayer.gd` (acetate overlays) and `AmbientLayer.gd` (printed lighthouse and lamps, civilian tokens).
+9. **The title screen.** `MainMenu.gd`: the wafer image or its drawn fallback, the restrained logotype, the menu on plates and keys.
+10. **Documents.** Story pages, the Intel Archive, briefings and directives, portraits framed as prints.
+11. **The art pipeline** (shaped by open question 1): the slot catalogue and briefs in `ArtSlots.gd` (icon slots become glyph slots that reach the pieces; terrain tiles, the ocean texture and `ui/logo` retired), the style prefix, templates and checks in `tools/art_kit.gd`, the art test's checks (`tests/art_test.gd`: the plains tile, ocean texture and logo checks give way to checks of the drawn board and title; the flak icon check becomes a glyph check on a piece), and the generated `docs/art/SLOTS.md` and `slots.csv`.
+12. **Docs:** `docs/ART_GUIDE.md` rewritten for this direction; `docs/WORLD.md` (Tessera's colours); `docs/GAME_GUIDE.md` (the look).
+13. **Outside the game:** `icon.svg` (the wafer emblem), the installer artwork (`installer/windows/make_assets.py`), README and docs screenshots once the look is final.
+14. **Tests, updated and never loosened:** piece shape by affiliation, a glyph for every kind, glyph contrast on every face, text contrast on every style, the name-layout tests on the new board, the art test's pixel checks.
 
-Six images, judged together in the running game: `structures/radar`, `structures/flak`, `terrain/plains` (with variants), `aircraft/drone`, `ui/menu_background`, and one portrait. **Gate:** the owner settles the look in the game before any batch starts.
+### Style test
 
-### 3. Production
+Judged in the running game before any batch: the title image, one portrait, one mission picture, and (if open question 1 keeps them) one site photograph and one recognition card. **Gate:** the owner settles the look in the game first.
 
-- Priority 1: 28 slots, 88 images (with structure damage states).
-- Priority 2: 114 slots, 132 images, in batches by category.
-- Priority 3: 16 slots, 19 images, then the optional extras (facing variants, lights overlays, campaign versions).
-- Every batch passes `tools/art_kit.gd --check` and is reviewed in the game before the next starts.
-- Images are made outside the codebase, by the owner with image generators or by artists, following the updated art guide; this work supplies the guide, the briefs, the kit and the checks.
+### Production
 
-### 4. Release
+Made outside the codebase by the owner with image generators or by artists, following the rewritten art guide. The title image, 37 portraits and 8 mission pictures in every case; plus the reference pictures if open question 1 keeps them (20 site photographs, 22 recognition cards). Supplied glyphs and emblems are optional: the game draws them all. Every batch passes `tools/art_kit.gd --check` and is reviewed in the game.
 
-The Godot 4.8 upgrade reaches `main` first without a version bump. The release that ships the new look is cut only when the owner says so, and it is the first version built on Godot 4.8.
+### Release
+
+The release that ships the new look is cut only when the owner says so; it is the first version built on Godot 4.8.
 
 ## Verification
 
 - All automated checks pass (script check, unit tests, input playtest, art kit check and art test, Windows smoke test on x64 and ARM64).
-- Contrast of every text style against its panel measured and recorded (WCAG AA as above).
-- Screenshots of the map, HUD, a dialog and the title screen reviewed with simulated protanopia, deuteranopia and tritanopia: friend and foe stay distinct.
-- No teal from the old palette remains in code, briefs or docs, except where a civilian or terrain colour uses it on purpose.
+- **Across the room:** a screenshot of a busy turn viewed at half size; every piece's kind and side can be named.
+- Screenshots of the board, the console, a dialog and the title viewed with simulated protanopia, deuteranopia and tritanopia: friend and foe stay distinct.
+- Contrast of every text style against its background measured and recorded.
+- No teal from the old look remains in code, briefs or docs except as the intel colour.
 - The owner reviews the style test in the game (gate) and the finished set before the release.
 
 ## Left to the builder
 
-Exact font sizes, spacing and letter spacing; stripe-band geometry and where bands appear; the grade and sea-shader maths; trail rendering technique, within the cost limits of the renderer; how the theme code is structured; the order of code tasks; small hex adjustments after the style test that keep every role and contrast rule.
+Exact sizes within the proportions above; which statistic each counter's numbers show; the full marker set; the grade, sea and shadow maths; how textures, shadows and pieces are batched for speed; the glyph drawings within the family rules; the console's exact layout; small hex adjustments that keep every role and contrast rule.
+
+## Reference images
+
+The approved mockups, in `docs/superpowers/specs/2026-12-24-art-direction/`: `board-v4.jpg` (a turn in play), `materials-v4.jpg` (close-ups of the pieces, board, console and keys) and `title-v3.jpg` (the title concept).
