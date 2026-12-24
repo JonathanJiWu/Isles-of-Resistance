@@ -33,6 +33,17 @@ func draw_set_transform_matrix(m: Transform2D) -> void:
 	_scale = m.get_scale().x
 
 
+## The box around every vertex recorded so far (text and textures replayed on top are not
+## counted), or an empty Rect2 when nothing has been recorded.
+func bounds() -> Rect2:
+	if _pts.is_empty():
+		return Rect2()
+	var r := Rect2(_pts[0], Vector2.ZERO)
+	for p in _pts:
+		r = r.expand(p)
+	return r
+
+
 func vertex_count() -> int:
 	return _pts.size()
 

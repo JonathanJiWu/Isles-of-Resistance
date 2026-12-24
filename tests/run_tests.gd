@@ -35,6 +35,7 @@ func _init() -> void:
 	test_faction_colours()
 	test_palette_single_source()
 	test_fonts()
+	test_glyphs()
 	test_full_campaigns()
 	if OS.get_cmdline_user_args().has("--balance"):
 		balance_report()
@@ -2109,6 +2110,40 @@ func test_fonts() -> void:
 	var notices := FileAccess.get_file_as_string(out)
 	check(notices.contains("Chakra Petch") and notices.contains("Barlow") and notices.contains("Noto Sans Symbols 2") and notices.count("SIL OPEN FONT LICENSE") >= 3, "the notices name all three typefaces with their licences")
 	DirAccess.remove_absolute(out)
+
+
+func test_glyphs() -> void:
+	section("glyphs")
+	for mode in Glyphs.KINDS:
+		for kind in Glyphs.KINDS[mode]:
+			var b := CanvasBatcher.new()
+			Glyphs.draw(b, mode, kind, Vector2(100, 100), 48.0, Color.WHITE)
+			check(b.vertex_count() > 0, "the %s %s glyph draws something" % [mode, kind])
+			check(Rect2(76, 76, 48, 48).grow(1.5).encloses(b.bounds()), "the %s %s glyph stays in its box (%s)" % [mode, kind, b.bounds()])
+	check(Glyphs.has("structure", "flak") and not Glyphs.has("structure", "nope") and not Glyphs.has("nope", "flak"), "has() knows the kinds")
+	for k in Defs.STRUCTURES:
+		check(Glyphs.has("structure", k), "the %s site has a glyph" % k)
+	for k in Defs.UNITS:
+		check(Glyphs.has("unit", k), "the %s unit has a glyph" % k)
+	for k in Defs.ENEMIES:
+		check(Glyphs.has("enemy", k), "the %s enemy has a glyph" % k)
+	check(CanvasBatcher.new().bounds() == Rect2(), "an empty batch has no bounds")
+	# A supplied glyph replaces the drawn one.
+	var dir := OS.get_user_data_dir().path_join("test_glyph_art")
+	_rm_tree(dir)
+	_art_png(dir, "icons/structures/flak", Vector2i(128, 128), Rect2i(16, 16, 96, 96), Color.WHITE)
+	var keep_dirs: Array = Art.extra_dirs
+	var keep_std := Art.standard_dirs
+	Art.extra_dirs = [dir]
+	Art.standard_dirs = false
+	Art.rescan()
+	check(Glyphs.art_key("structure", "flak") == "icons/structures/flak", "a supplied glyph is found")
+	check(Glyphs.art_key("structure", "radar") == "", "a kind without a supplied glyph has none")
+	_rm_tree(dir)
+	Art.extra_dirs = keep_dirs
+	Art.standard_dirs = keep_std
+	Art.rescan()
+	check(Glyphs.art_key("structure", "flak") == "", "once it is removed the drawn glyph returns")
 
 
 ## Every .gd file under `dir`, recursively.
