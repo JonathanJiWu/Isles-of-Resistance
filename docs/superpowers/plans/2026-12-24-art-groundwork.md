@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Move the game's code-drawn look from teal-on-navy night to Airshow Optimism (cobalt, poster white, signal red, blue hour, prismatic trails, cassette-sleeve interface) so the new art can drop in, with no art files needed.
+**Goal:** Move the game's code-drawn look from teal-on-navy night to Airshow Optimism (cobalt, poster white, signal red, bright sunset light, iconic two-tone objects, prismatic trails, cassette-sleeve interface) so the new art can drop in, with no art files needed.
 
 **Architecture:** One palette source (`Scripts/core/Palette.gd`) holds every role colour and the colour maths (contrast, readable variants, the prismatic ramp, liveries); everything else refers to it. The interface theme, fonts, map grade, sea, trails, procedural fallbacks and the art pipeline's text are then switched over task by task, each guarded by headless tests in `tests/run_tests.gd`.
 
@@ -17,6 +17,7 @@
 - Blue means only the player. Red on the map only as status (low health, alerts) or small real-convention point lights (aviation warning lights, navigation lights).
 - Every role colour comes from `Palette.gd`; no role colour literal elsewhere, BBCode included.
 - The grade is per element: no `CanvasModulate`, `WorldEnvironment` or post-process; supplied structure images are drawn unmodulated.
+- Design language for everything drawn in code: two flat tones per surface lit from the upper left, a `#121B57` contour on objects only (never on terrain features), flat shadows `#0E1A6A` at 32 % offset down-right, the five-band stripe once on every player object, no window grids or fine detail.
 - Fonts: SIL OFL only, from google/fonts commit `ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9`; fallback chain Barlow → Chakra Petch → Noto Sans Symbols 2.
 - `application/config/version` in `project.godot` stays `1.4.0`.
 - Content rules: no text, flags, insignia, real markings, real buildings or real people in art or art briefs; no white twelve-ray sun on blue.
@@ -37,7 +38,7 @@
 1. **A character with no glyph** (→ ← ◆ ▶ ▸ ◂ ★ ☆ ✓ ✗ ✔ in mission stars, buttons and logs) shows as a box once the fonts change. Pinned by `test_fonts` (Task 4): every non-ASCII character in `Scripts/**/*.gd` exists somewhere in the fallback chain.
 2. **Unreadable text** after the theme change, especially cobalt text on navy and white text on red. Pinned by `test_theme_contrast` (Task 5) over every text/background pair the theme defines.
 3. **Colour-blind players** losing friend versus foe. Pinned in `test_palette` (Task 1): cobalt and signal red stay far apart under simulated protanopia, deuteranopia and tritanopia.
-4. **Mission dates** that are missing, ranges ("03:51 to 04:40") or malformed, giving the wrong darkness. Pinned in `test_blue_hour` (Task 6).
+4. **Mission dates** that are missing, ranges ("03:51 to 04:40") or malformed, giving the wrong darkness. Pinned in `test_sunset_grade` (Task 6).
 5. **Supplied images tinted** by the new grade (a player's art no longer looks as painted). Pinned by `tests/art_test.gd`'s pixel samples (they must pass unchanged) and the existing grade-option test (`run_tests.gd` 1304–1305).
 
 ---
@@ -53,6 +54,8 @@
 - Produces (`class_name Palette`):
   - Role constants (`Color`): `COBALT`, `COBALT_FILL` `#1F48D8` (filled controls under poster-white text), `POSTER_WHITE`, `SIGNAL_RED`, `ALERT_FILL` `#C8231F` (filled alert bands under poster-white text), `CRIMSON`, `NIGHT_NAVY`, `ULTRAMARINE`, `MEDAL_GOLD`, `NEON_PINK`, `AMBER`, `TEAL`, `STEEL_SILVER`, `TEXT := POSTER_WHITE`, `TEXT_DIM` `#A9B3C9`, `PAPER := POSTER_WHITE`, `INK := NIGHT_NAVY`, `GOOD` (today's `Defs.GOOD` value).
   - `const RAMP: PackedColorArray` (the six ramp colours in order) and `const BAND: PackedColorArray = [SIGNAL_RED, RAMP[1], MEDAL_GOLD, POSTER_WHITE, COBALT]` (written out as literals).
+  - Design language: `OUTLINE` `#121B57`, `SHADOW` `#0E1A6A`, `const SHADOW_ALPHA := 0.32`, and `const TONES := {"white": [#FFFFFF, #C8D3F4], "cobalt": [#4B7BFF, #2147DA], "ivory": [#FFF4DC, #E8CDA8], "crimson": [#E0333F, #A8182C], "gold": [#FFD95E, #EFA42A], "pink": [#FF7EC8, #E2449F], "peach": [#FFD5B4, #F2A886], "lavender": [#FBDCEE, #868DE8], "plains": [#42BF94, #37B189], "forest": [#33AE86, #2BA27D], "hills": [#4BBC93, #41AF89], "sand": [#F6CBAB, #EDBB9B]}` (lit, shade; the spec's Design language table).
+  - Sea: `SEA_LIT` `#3A6CFF`, `SEA` `#2449E8`, `SEA_DEEP` `#1932BE`.
   - `static func luminance(c: Color) -> float` (WCAG relative luminance of an sRGB colour).
   - `static func contrast(a: Color, b: Color) -> float` (WCAG ratio, 1..21).
   - `static func on_dark(c: Color, bg: Color = NIGHT_NAVY) -> Color`: `c` lightened toward white in small steps until `contrast(result, bg) >= 4.5`; `c` itself when it already passes.
@@ -70,6 +73,11 @@ func test_palette() -> void:
 	check(Palette.CRIMSON == Color("#9E1B2A") and Palette.NIGHT_NAVY == Color("#0B1430") and Palette.ULTRAMARINE == Color("#1C2A9C"), "shade and ground colours match the spec")
 	check(Palette.MEDAL_GOLD == Color("#F5C84C") and Palette.NEON_PINK == Color("#FF66BF") and Palette.AMBER == Color("#FFB340"), "accents match the spec")
 	check(Palette.TEAL == Color("#4FD1C4") and Palette.STEEL_SILVER == Color("#B9C6DB"), "intel teal and Hesperian silver match the spec")
+	check(Palette.OUTLINE == Color("#121B57") and Palette.SHADOW == Color("#0E1A6A") and is_equal_approx(Palette.SHADOW_ALPHA, 0.32), "the contour and shadow match the spec")
+	check(Palette.TONES["white"] == [Color("#FFFFFF"), Color("#C8D3F4")] and Palette.TONES["ivory"] == [Color("#FFF4DC"), Color("#E8CDA8")] and Palette.TONES.size() == 12, "object tones match the spec")
+	for k in Palette.TONES:
+		check(Palette.luminance(Palette.TONES[k][0]) > Palette.luminance(Palette.TONES[k][1]), "the lit tone of %s is lighter than its shade" % k)
+	check(Palette.SEA_LIT == Color("#3A6CFF") and Palette.SEA == Color("#2449E8") and Palette.SEA_DEEP == Color("#1932BE"), "sea colours match the spec")
 	check(Palette.RAMP == PackedColorArray([Color("#E23A3A"), Color("#F08A2B"), Color("#F5D44A"), Color("#4FCB8E"), Color("#38B6E0"), Color("#6A5CE6")]), "the ramp has the six spec colours in order")
 	check(Defs.PLAYER_COLOR == Palette.COBALT and Defs.ENEMY_COLOR == Palette.SIGNAL_RED and Defs.GOLD == Palette.MEDAL_GOLD and Defs.INTEL == Palette.TEAL, "Defs refers to the palette")
 	check(absf(Palette.contrast(Color.WHITE, Color.BLACK) - 21.0) < 0.05, "contrast of white on black is 21")
@@ -164,33 +172,33 @@ func test_palette() -> void:
 - [ ] **Step 7: Run the unit tests, the script check and the playtest; take screenshots and look at the title, HUD, a dialog, a directive, a story page and the Intel Archive.**
 - [ ] **Step 8: Commit** `Rebuild the interface as cassette sleeves`.
 
-### Task 6: Blue-hour grade with the mission clock
+### Task 6: Sunset grade with the mission clock
 
 **Files:**
 - Modify: `Scripts/view/MapView.gd` (13–20 `setup`, 43–46 `night`, ungraded overlays 138–139, 166–167, 190–192, 216, 222–239, 269, 380–381, 397–417), `Scripts/Game.gd` (77)
-- Test: `tests/run_tests.gd` (new `test_blue_hour()`)
+- Test: `tests/run_tests.gd` (new `test_sunset_grade()`)
 
 **Interfaces:**
-- Produces (`MapView`): `static var depth := 0.0`; `static func depth_for_date(date: String) -> float`; `static func blue_hour(c: Color, p_tint: Color, p_depth: float) -> Color` (pure); `night(c)` returns `blue_hour(c, tint, depth)`; `setup(p_tiles, p_cells, p_env := {}, p_date := "")` sets `depth = depth_for_date(p_date)`.
+- Produces (`MapView`): `static var depth := 0.0`; `static func depth_for_date(date: String) -> float`; `static func sunset(c: Color, p_tint: Color, p_depth: float) -> Color` (pure); `night(c)` returns `sunset(c, tint, depth)`; `setup(p_tiles, p_cells, p_env := {}, p_date := "")` sets `depth = depth_for_date(p_date)`.
 - `depth_for_date` reads the first `H:MM` or `HH:MM` in the string; no valid time gives 0. Hours `h` (with minutes as a fraction): `h >= 21` or `h < 3` → 1.0; `19.5 <= h < 21` → `(h - 19.5) / 1.5`; `3 <= h < 4.5` → `1 - (h - 3) / 1.5`; otherwise 0.0.
 
-- [ ] **Step 1: Write `test_blue_hour()`**:
+- [ ] **Step 1: Write `test_sunset_grade()`**:
 
 ```gdscript
-	check(MapView.depth_for_date("") == 0.0 and MapView.depth_for_date("Day 41") == 0.0, "no time means full blue hour")
+	check(MapView.depth_for_date("") == 0.0 and MapView.depth_for_date("Day 41") == 0.0, "no time means full sunset light")
 	check(MapView.depth_for_date("Day 6 · 02:05") == 1.0 and MapView.depth_for_date("Day 13 · 23:00") == 1.0 and MapView.depth_for_date("Day 4 · 21:15") == 1.0, "night missions are deep")
-	check(MapView.depth_for_date("Day 0 · 04:40") == 0.0 and MapView.depth_for_date("Day 2 · 06:10") == 0.0 and MapView.depth_for_date("Day 10 · 05:30") == 0.0, "dawn missions are blue hour")
+	check(MapView.depth_for_date("Day 0 · 04:40") == 0.0 and MapView.depth_for_date("Day 2 · 06:10") == 0.0 and MapView.depth_for_date("Day 10 · 05:30") == 0.0, "dawn missions get full light")
 	check(MapView.depth_for_date("Day 0 · 03:51 to 04:40") > 0.0, "a range uses its first time")
 	check(MapView.depth_for_date("25:99") == 0.0 and MapView.depth_for_date("Day 1 · 7:3") == 0.0, "malformed times are ignored")
 	check(absf(MapView.depth_for_date("20:15") - 0.5) < 0.01, "dusk deepens gradually")
 ```
 
-plus, for every `Defs.TERRAIN` colour `c` (and `side`): `blue_hour(c, WHITE, 0)` has `b > r` and `b > g`; its luminance is between 1.0× and 1.6× the luminance of today's night grade of `c` (compute today's formula in the test: darkened 0.4, then 24 % toward `Color(0.04, 0.06, 0.16)`); `blue_hour(c, WHITE, 1)` is between 0.8× and 1.1× of it; and `blue_hour(c, WHITE, 1)` is darker than `blue_hour(c, WHITE, 0)`.
+plus, for every `Defs.TERRAIN` colour `c` (and `side`): `sunset(c, WHITE, 0)` keeps at least 90 % of the saturation of `c`; its luminance is at least 2× today's night grade of `c` (compute today's formula in the test: darkened 0.4, then 24 % toward `Color(0.04, 0.06, 0.16)`) and at most 1.05× the luminance of `c` itself; `sunset(c, WHITE, 1)` is between 0.8× and 1.1× of today's night grade; and `sunset(c, WHITE, 1)` is darker than `sunset(c, WHITE, 0)`.
 - [ ] **Step 2: Run the unit tests and confirm the new checks fail.**
-- [ ] **Step 3: Implement the three functions and the `setup` parameter; `Game.gd` passes `state.mission.get("date", "")`.** The grade leans toward `Palette.ULTRAMARINE` at depth 0 and `Palette.NIGHT_NAVY` at depth 1; the season tint stays a multiplier.
+- [ ] **Step 3: Implement the three functions and the `setup` parameter; `Game.gd` passes `state.mission.get("date", "")`.** At depth 0 the grade warms and saturates (a touch toward peach on lit colours, toward cobalt in shadow); at depth 1 it reaches today's night darkness toward `Palette.NIGHT_NAVY`; the season tint stays a multiplier.
 - [ ] **Step 4: Retune the ungraded overlays and lights**: the rim light becomes a warm afterglow (`#FF9E6B`) on upper-left edges that fades with `depth`; the lighthouse band becomes white and cobalt; coast glow, grid, labels, lamps and villages, and the searchlights, halos and beacons (`StructureNode.gd` 192–193, 245–248, 302–309; `AmbientLayer.gd` 127–130, 218–254; `Installations.gd` `glow()` and `perimeter()`) are adjusted until they read on the bluer ground in the screenshots.
 - [ ] **Step 5: Run the unit tests (the grade-option test at 1304–1305 unchanged), the art test (pixel checks unchanged) and the playtest; screenshots of a Skirmish map and of missions 1 and 4.**
-- [ ] **Step 6: Commit** `Grade the map to blue hour, deeper for night missions`.
+- [ ] **Step 6: Commit** `Grade the map to sunset light, darker for night missions`.
 
 ### Task 7: Sea, fog and screen covers
 
@@ -199,11 +207,12 @@ plus, for every `Defs.TERRAIN` colour `c` (and `side`): `blue_hour(c, WHITE, 0)`
 - Test: `tests/art_test.gd`, `tests/run_tests.gd`
 
 **Interfaces:**
-- Produces: `Palette.SEA_DEEP` `#0E1A5C`, `Palette.SEA_LIGHT` `#2B3FB0`, `Palette.GLINT` `#FF8FC7`.
+- Consumes: `Palette.SEA_LIT`, `Palette.SEA_DEEP` (Task 1).
+- Produces: `Palette.GLINT` `#FFB6D8`.
 
-- [ ] **Step 1: Extend the tests**: in `art_test.gd`, the ocean material's `deep_color` is `Palette.SEA_DEEP` and `light_color` is `Palette.SEA_LIGHT`; in `run_tests.gd`, `ProjectSettings.get_setting("rendering/environment/defaults/default_clear_color")` equals `Palette.NIGHT_NAVY` and `Transition`, `Modal` and `StoryPanel` covers use it.
+- [ ] **Step 1: Extend the tests**: in `art_test.gd`, the ocean material's `deep_color` is `Palette.SEA_DEEP` and `light_color` is `Palette.SEA_LIT`; in `run_tests.gd`, `ProjectSettings.get_setting("rendering/environment/defaults/default_clear_color")` equals `Palette.NIGHT_NAVY` and `Transition`, `Modal` and `StoryPanel` covers use it.
 - [ ] **Step 2: Run both and confirm the new checks fail.**
-- [ ] **Step 3: The shader's defaults and the code that creates it use the sea colours; crests become pale lavender and the reflections pink glints (`GLINT`); fog, covers, the clear colour, the boot splash background and the menu vignette move to night navy; `OCEAN_BG` uses `SEA_DEEP`.**
+- [ ] **Step 3: The shader's defaults and the code that creates it use the sea colours; crests become white swells and the reflections pink-gold glints (`GLINT`); fog, covers, the clear colour, the boot splash background and the menu vignette move to night navy; `OCEAN_BG` uses `SEA_DEEP`.**
 - [ ] **Step 4: Run the unit tests, the art test and the playtest.**
 - [ ] **Step 5: Commit** `Move the sea, fog and screen covers to the new palette`.
 
@@ -230,11 +239,11 @@ plus, for every `Defs.TERRAIN` colour `c` (and `side`): `blue_hour(c, WHITE, 0)`
 - Test: `tests/run_tests.gd` (new `test_livery()`)
 
 **Interfaces:**
-- Produces: `static func Palette.livery(side: String, campaign: bool) -> Dictionary` with keys `"fill"`, `"line"`, `"accent"`. Skirmish: player `{fill #EEF1F4, line #5E646C, accent COBALT}`, enemy `{fill #3A3F4B, line #E9E2CF, accent CRIMSON}`, civil `{fill #D9CBB0, line #6B5E4E, accent TEAL}`. Campaign (`Defs.real`): player and enemy `{fill #8A9099, line #5E646C, accent #8A9099}`, civil unchanged.
+- Produces: `static func Palette.livery(side: String, campaign: bool) -> Dictionary` with keys `"fill"` and `"accent"` (each a `[lit, shade]` pair from `TONES` or literal greys) and `"line"` (`OUTLINE`). Skirmish: player `{fill TONES.white, accent TONES.cobalt}`, enemy `{fill TONES.ivory, accent TONES.crimson}`, civil `{fill TONES.ivory, accent [#7FE3D6, #2FA99C]}`. Campaign (`Defs.real`): player and enemy `{fill [#A4ACB8, #808894], accent [#A4ACB8, #808894]}`, civil unchanged.
 
-- [ ] **Step 1: Write `test_livery()`**: the Skirmish values above; in the campaign neither the player's nor the enemy's livery contains `COBALT`, `SIGNAL_RED` or `CRIMSON`; every livery's `line` has contrast ≥ 1.5 against its `fill`.
+- [ ] **Step 1: Write `test_livery()`**: the Skirmish values above; in the campaign neither the player's nor the enemy's livery contains a cobalt, crimson or signal-red tone; every livery's `line` has contrast ≥ 3.0 against both tones of its `fill`.
 - [ ] **Step 2: Run the unit tests and confirm it fails.**
-- [ ] **Step 3: Implement `livery()`; procedural aircraft, ships and the drone-boat swarm take their colours from it (campaign by `Defs.real`); player sites become white concrete with cobalt roofs and cobalt perimeter lights; `RED_LIGHT` stays only on masts and towers; decorative ramp stripes on aprons and blast walls appear only when `not Defs.real`.**
+- [ ] **Step 3: Implement `livery()` and redraw the procedural art in the design language**: aircraft, ships and the drone-boat swarm take their colours from `livery()` (campaign by `Defs.real`); every object gets two flat tones, the `OUTLINE` contour and a flat `SHADOW`; terrain features (trees, hills, mountains, fields) keep no contour; player sites become white with cobalt roofs and cobalt perimeter lights, with the five-band stripe once each (left out when `Defs.real`); towers lose window grids for lit floor bands; `RED_LIGHT` stays only on masts and towers.
 - [ ] **Step 4: Run the unit tests (single-source test included), the art test and the playtest; screenshots of a Skirmish base and of mission 1.**
 - [ ] **Step 5: Commit** `Recolour the procedural art; grey liveries in the campaign`.
 
@@ -245,9 +254,9 @@ plus, for every `Defs.TERRAIN` colour `c` (and `side`): `blue_hour(c, WHITE, 0)`
 - Regenerate: `docs/art/SLOTS.md`, `docs/art/slots.csv` (`godot --headless --path . -s tools/art_kit.gd -- --docs`)
 - Test: `tests/run_tests.gd` (new `test_art_text()`; existing 1143–1161)
 
-- [ ] **Step 1: Write `test_art_text()`**: `art_kit`'s `STYLE` mentions "blue hour" and contains none of "moonlight", "at night", "teal"; no `ArtSlots` brief or view contains "#4FD1C4", "moonlight" or "graded to night"; the player interceptor's brief contains "#2A5BFF"; every `real/` brief contains no "stripe"; `docs/art/SLOTS.md` contains "#2A5BFF" and not "#4FD1C4".
+- [ ] **Step 1: Write `test_art_text()`**: `art_kit`'s `STYLE` mentions "sunset", "two flat tones" and "contour" and contains none of "moonlight", "at night", "teal", "miniature diorama"; no `ArtSlots` brief or view contains "#4FD1C4", "moonlight" or "graded to night"; the player interceptor's brief contains "#2A5BFF"; every `real/` brief contains no "stripe"; `docs/art/SLOTS.md` contains "#2A5BFF" and not "#4FD1C4".
 - [ ] **Step 2: Run the unit tests and confirm it fails.**
-- [ ] **Step 3: Rewrite the views, briefs and prompt text to the spec's Light, Vehicles, Platforms and Characters sections** (afterglow from the upper left, blue-violet shadows, cobalt and white for the player, gunmetal, ivory and crimson for the enemy, iridescent glass for the foundry, 80s airbrush portraits, `real/` equipment in its own colours under blue-hour light); then regenerate SLOTS.md and slots.csv.
+- [ ] **Step 3: Rewrite the views, briefs and prompt text to the spec's Design language, Light, Vehicles, Platforms and Characters sections** (iconic flat art in two tones with a navy contour, sunset light from the upper left, flat cool shadows, white and cobalt for the player, ivory and crimson for the enemy, prismatic glass for the foundry, 80s airbrush portraits, `real/` equipment in its own colours under the same light); then regenerate SLOTS.md and slots.csv.
 - [ ] **Step 4: Run the unit tests (1143–1161 included), the art kit check and a render** (`godot --path . -s tools/art_kit.gd -- --render` under Xvfb); look at two templates and the contact sheet.
 - [ ] **Step 5: Commit** `Rewrite the art briefs and kit prompts for the new look`.
 
@@ -257,7 +266,7 @@ plus, for every `Defs.TERRAIN` colour `c` (and `side`): `blue_hour(c, WHITE, 0)`
 - Modify: `docs/ART_GUIDE.md` (73–86, 123–128, 130–143, 145–154, category notes, 325–365, 376–378, 408), `docs/WORLD.md` (58), `docs/GAME_GUIDE.md` (83, 132), `CHANGELOG.md` (the Unreleased section)
 - Test: `tests/run_tests.gd` (new `test_docs_palette()`)
 
-- [ ] **Step 1: Write `test_docs_palette()`**: `ART_GUIDE.md` contains the hex of every role in `Palette` (case-insensitive), the phrase "blue hour", and the flag-shape rule ("twelve rays"); it no longer contains "#4FD1C4" in its palette table nor "The game is set **at night**"; `WORLD.md` says Tessera's colours are cobalt and gold.
+- [ ] **Step 1: Write `test_docs_palette()`**: `ART_GUIDE.md` contains the hex of every role in `Palette` and of every `TONES` pair (case-insensitive), the phrases "sunset" and "two flat tones", and the flag-shape rule ("twelve rays"); it no longer contains "#4FD1C4" in its palette table nor "The game is set **at night**"; `WORLD.md` says Tessera's colours are cobalt and gold.
 - [ ] **Step 2: Run the unit tests and confirm it fails.**
 - [ ] **Step 3: Rewrite the sections from the spec**; the CHANGELOG's Unreleased section gains a "Look" heading summarising the new palette, fonts, blue-hour map, trails and interface.
 - [ ] **Step 4: Run the unit tests.**

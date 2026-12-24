@@ -12,13 +12,14 @@ Why now: every one of the 158 art slots is still procedural (`Assets/art` holds 
 
 Made by the owner:
 
-- **Approach C, Layered** (see Approaches): blue-hour map, cassette-sleeve interface, propaganda only in the world's own media.
+- **Approach C, Layered** (see Approaches): a bright map, cassette-sleeve interface, propaganda only in the world's own media.
+- **More optimism, colours that pop, iconic objects** (after the first mockups): objects are abstracted to their essence in one design language (see Design language), and the whole look is brighter and more saturated.
 - **Tone:** a sincere, hopeful look. Satire appears only in in-world media (ads, news, recruiting posters) and only aimed up, at institutions, PR language and corporate absurdity, never at ordinary people or suffering (WORLD.md tone rule 4).
 
 Proposed defaults, adopted unless the owner changes them:
 
 - **Campaign (Defend Taiwan):** the same interface, light and palette. In-world media there is limited to civil-defence notices and plain news imagery; faction propaganda and satirical ads stay in Skirmish. Campaign `real/` aircraft and ships keep realistic low-visibility grey.
-- **Time of day:** blue hour.
+- **Time of day:** sunset hour, the sun on the horizon: bright, warm and saturated. It replaced blue hour after the owner asked for more optimism.
 - **Enemy colour:** signal red. Red is never decoration on the map.
 - **Tessera's colours:** cobalt and gold (WORLD.md currently says teal and gold).
 
@@ -26,11 +27,11 @@ Calls made while writing this spec, after a scan of the code and a review; the o
 
 - Blue means only the player: intel and research move to teal, Hesperia and its support to steel silver.
 - Small red point lights that follow real conventions and status red (low health, alerts) stay; all other red leaves the map.
-- Night missions get a deeper version of blue hour, set by the time in the mission's date.
+- Night missions get a darker version of the same palette, set by the time in the mission's date.
 - Map labels and site signs use Barlow Condensed SemiBold.
 - Cream paper is used only where no game information is colour-coded: the story pages and the Intel Archive's documents. Briefings and directives stay on navy panels.
 - In the campaign, procedural aircraft and ships use a low-visibility grey livery; procedural structures keep the shared look without decorative stripes.
-- The title background is blue-hour key art, not a poster.
+- The title background is sunset key art, not a poster.
 - Until poster pictures exist (see Open question), in-world media styles the surfaces that exist today.
 
 Open question for the owner: **poster pictures in Skirmish.** Nothing in Skirmish can show a picture today except the title background (mission art is campaign-only). Showing faction posters and satirical ads as pictures needs new poster slots, a place on screen for them (for example the Intel Archive and the wave report), and slogans in both modes. That adds art beyond the ~239 images and reverses the "no new slots" non-goal, so it waits for the owner's decision; the groundwork does not depend on it.
@@ -75,7 +76,7 @@ Open question for the owner: **poster pictures in Skirmish.** Nothing in Skirmis
 | --- | --- | --- | --- | --- |
 | A. Poster Day | Daylight, flat screenprint, two or three inks, halftone | Poster paper everywhere | Everywhere, the map included | Most striking; loses the lights, signs and glow the game draws; damage and threats hard to read in flat ink; the largest code change |
 | B. Blue Hour Airshow | Painterly airbrush, prismatic light on everything | Glossy chrome and gradients | Menus and documents | Closest to the board's photos; hardest to keep consistent across many images; rainbow everywhere stops meaning "the player" |
-| **C. Layered (chosen)** | Blue hour, semi-flat and readable; prismatic light only on the player's trails and the foundry | Cassette-sleeve panels and stripe bands | Only the world's own media | Keeps the map readable and the story grounded; semi-flat art is the easiest to keep consistent; a moderate code change |
+| **C. Layered (chosen)** | Sunset hour, flat iconic objects; prismatic light only on the player's trails and the foundry | Cassette-sleeve panels and stripe bands | Only the world's own media | Keeps the map readable and the story grounded; semi-flat art is the easiest to keep consistent; a moderate code change |
 
 C was chosen because it puts each part of the board where it works best: the map gets the airshow light, the interface gets the stripes and data blocks, and the propaganda can be loud without making the war itself look cheerful.
 
@@ -88,6 +89,33 @@ C was chosen because it puts each part of the board where it works best: the map
 3. **Red, white and blue each have one job.** Blue is the player, red is the attacker, white is information.
 4. **The posters promise; the story tells the truth.** The loudest optimism belongs to in-world media.
 5. **Readable at a glance.** Bold silhouettes and clear light-dark contrast at the sizes the game shows.
+
+### Design language
+
+Every object is built the same way, so a radar, a jet and a skyline read as one family.
+
+- **One kit of shapes:** circles, rounded boxes, triangles and capsules, with corners rounded to about a fifth of the short side.
+- **Two flat tones per surface,** lit from the upper left. No gradients on objects; gradients belong to light, glows, the sky and the trails.
+- **A crisp navy contour** (`#121B57`, 1.5 px at map scale) on objects: sites, vehicles and icons. Terrain features (trees, hills, mountains, fields) have no contour, so objects stand out from the land.
+- **Flat shadows,** offset down and right, night navy at 32 %.
+- **The five-band stripe** (red, orange, gold, white, cobalt) appears once on every player object: a wall, a fin, a hangar door.
+- **Essence over detail:** no window grids, rivets or panel lines. A tower is a box with lit floor bands; a radar is a dome and a mast.
+- **Iconic silhouettes:** every site and aircraft reads from its outline alone at its smallest size.
+
+Object tones, taken from the 2026-12-24 mockups:
+
+| Surface | Lit | Shade |
+| --- | --- | --- |
+| White: player sites and aircraft | `#FFFFFF` | `#C8D3F4` |
+| Cobalt | `#4B7BFF` | `#2147DA` |
+| Ivory: enemy aircraft and ships | `#FFF4DC` | `#E8CDA8` |
+| Crimson: enemy accents | `#E0333F` | `#A8182C` |
+| Gold: the capital | `#FFD95E` | `#EFA42A` |
+| Pink: EW, the foundry, signs | `#FF7EC8` | `#E2449F` |
+| Peach: roofs | `#FFD5B4` | `#F2A886` |
+| Lavender: mountains | `#FBDCEE` | `#868DE8` |
+| Plains, forest, hills | `#42BF94`, `#33AE86`, `#4BBC93` | `#37B189`, `#2BA27D`, `#41AF89` |
+| Sand | `#F6CBAB` | `#EDBB9B` |
 
 ### Palette
 
@@ -134,14 +162,14 @@ These drive emblems, portrait rims, panel borders and chips. In-world art may us
 
 ### Light and time of day
 
-- The map is at **blue hour**, the short spell after sunset: sky from cobalt to ultramarine with a pink-orange band at the horizon; lights already on.
-- **Key light:** a low, warm afterglow from the upper left (north-west), so cast shadows still fall to the lower right and the current structure templates and shadow offsets hold.
-- **Fill:** cool blue from the sky; shadows are blue-violet, never black.
-- **Lights:** windows, beacons and screens in warm white and amber, through the existing `_lights` overlays.
-- **Terrain tiles** are still painted in even daylight with no cast shadows; the game's grade changes from night to blue hour. The sea becomes deep ultramarine with pink glints.
+- The map is at **sunset hour**: the sun sits on the western horizon, the light is bright, warm and saturated, and the strait is cobalt. It is the most hopeful hour that still has lights coming on.
+- **Key light:** low, warm sunlight from the upper left (north-west), so cast shadows still fall to the lower right and the current templates hold.
+- **Shadows:** flat and cool, night navy (`#0E1A6A`) at 32 %; never black, never blurred on objects.
+- **Sea:** bright cobalt, `#3A6CFF` where the light falls, `#2449E8`, `#1932BE` in the deep, with white swells and pink-gold glints; shallows lighter.
+- **Lights:** windows, beacons and the glow overlays still show, as accents rather than the main event.
+- **Terrain tiles** are still painted in even daylight; the game's grade warms and saturates them instead of darkening them.
 - **The grade stays per element**, as the night grade is now: no screen-wide tint, filter or post-process. Supplied structure images are drawn as painted, and the art test checks their pixels.
-- **Blue hour is a re-tint, not a floodlight.** The map stays dark enough for the game's additive lights, glows, faint trails and labels to read; the change is mostly hue (navy-slate to ultramarine-violet) plus the warm afterglow on upper-left edges.
-- **The clock still matters.** Many missions are set at night (02:05 to 06:10, 21:15, 23:00). One palette serves them all: dusk and dawn missions get full blue hour, night missions a deeper version of the same hues, so a briefing's time never contradicts the map.
+- **The clock still matters.** Many missions are set at night (02:05, 21:15, 23:00). Dusk, dawn and day missions get full sunset light; night missions a darker version of the same palette, so a briefing's time never contradicts the map.
 - The menu background and mission art use the same light.
 
 ### Typography
@@ -179,7 +207,7 @@ Barlow lacks some symbols the game's text uses (→ ← ◆ ▶), and no bundled
 
 ### Platforms (sites and terrain)
 
-- A world's-fair air base at blue hour: white concrete, cobalt panels, striped hangars, glowing glass.
+- A world's-fair air base in sunset light: white concrete, cobalt panels, striped hangars, glowing glass, drawn in the design language.
 - Military sites (radar, flak, SAM, airbase, missile battery, EW site): white radomes and dishes, cobalt roofs, ramp-coloured stripes on aprons and blast walls.
 - Capital and cities: neon towers in light haze, lit tops and warm streets; never a real skyline.
 - The foundry: iridescent glass halls, the brightest prismatic object on the map.
@@ -187,7 +215,7 @@ Barlow lacks some symbols the game's text uses (→ ← ◆ ▶), and no bundled
 - Damage and ruins: soot, fire, twisted steel, still lit; never casualties.
 - Terrain: calm, slightly simplified ground (green ridges, terraced hills, pale beaches), low detail so sites stand out.
 - Every site reads as itself at 50 px tall from silhouette alone; sign spots stay clear.
-- Campaign: procedural structures keep this look without the decorative stripes. `real/` structure images show the real equipment's own colours (olive, concrete) under the blue-hour light, with cobalt lights as the only role colour.
+- Campaign: procedural structures keep this look without the decorative stripes. `real/` structure images show the real equipment's own colours (olive, concrete) under the same light, with cobalt lights as the only role colour.
 
 ### Characters (37 portraits)
 
@@ -229,8 +257,8 @@ From a scan of the codebase on 2026-12-24; line numbers are where things stood t
 
 1. **One palette source.** Role colours are copied today: teal in 6 places (`Defs.gd:31`, `UITheme.gd:8`, `Lore.gd:7`, `Missions.gd:15`, `MainMenu.gd:245`, `tools/art_kit.gd:775`), gold in 7, red in 3. Pink has no constant and is typed at about 25 sites (Installations, UITheme, HUD, MainMenu, TutorialCoach, Game). 112 BBCode `[color=#…]` tags hold hex values (HUD 49, HowToPlayPanel 23, Game 17, DebriefPanel 12, others), and two are built at runtime (`HUD.gd:817`, `DirectivePanel.gd:65`). All role colours move to one source that every use refers to. Material colours in procedural drawing (concrete, asphalt, foliage, rust) stay local.
 2. **Interface theme and fonts.** `UITheme.gd` (constants 5–10, `init()` 18–113 with about 25 literals) becomes the new theme: panels, stripe band, buttons, focus ring, sliders, tooltips, scrollbars, progress bars. The 43 `UITheme.box(Color(…))` calls with literal backgrounds (HUD 24, MainMenu 5, others) and the copied primary-button styles (`HUD.gd:353-355, 673-679`, `MainMenu.gd:371-372`) move onto theme styles; the end-turn button's red and gold states (`HUD.gd:356, 660-666`) follow the alert and reward roles. Fonts: add Barlow and Barlow Condensed under `Assets/fonts` with their licence; `UITheme.gd:21-26` loads them; the 86 `font_bold`/`font_semibold` uses in 22 files map onto the new roles; map labels (`MapView.gd:220`, `Installations.gd:241`, `StructureNode.gd:49, 101, 135`) use Barlow Condensed; Chakra Petch stays for numbers.
-3. **Title screen.** `MainMenu.gd`: the text title (240–247: "RESISTANCE" in teal with a glow) takes the new logotype treatment; the pink kicker line (222) and the news ticker (169–188, and the HUD's at 168–189) take the theme; the live archipelago background (34–121) and its vignette shader (135–152) take the blue-hour grade.
-4. **Map grade.** `MapView.gd` `night()` (43–46: darken by 0.4, then 24 % toward navy) becomes the blue-hour grade behind its 27 call sites, with a darkness parameter driven by the mission clock (mission times in `Missions.gd`). Overlays that are not graded today (coast glow 138–139, rim light 166–167, grid 216, labels 222–239, mainland lights 269, lamps 380–381, villages 397–417, lighthouse 190–192) are retuned to match. Season tints (`EnvGen.gd:16-22`) stay as a secondary tint. The plug-in tile path (99–102, art.json `"grade"`) keeps working.
+3. **Title screen.** `MainMenu.gd`: the text title (240–247: "RESISTANCE" in teal with a glow) takes the new logotype treatment; the pink kicker line (222) and the news ticker (169–188, and the HUD's at 168–189) take the theme; the live archipelago background (34–121) and its vignette shader (135–152) take the sunset grade.
+4. **Map grade.** `MapView.gd` `night()` (43–46: darken by 0.4, then 24 % toward navy) becomes the sunset grade behind its 27 call sites, with a darkness parameter driven by the mission clock (mission times in `Missions.gd`). Overlays that are not graded today (coast glow 138–139, rim light 166–167, grid 216, labels 222–239, mainland lights 269, lamps 380–381, villages 397–417, lighthouse 190–192) are retuned to match. Season tints (`EnvGen.gd:16-22`) stay as a secondary tint. The plug-in tile path (99–102, art.json `"grade"`) keeps working.
 5. **Sea.** `Shaders/ocean.gdshader`: the `deep_color`/`light_color` uniforms (navy defaults that code never sets) and the baked cyan crests and magenta/cyan reflections (36–39) move to ultramarine with pink glints. The shader is created in `Game.gd:83-95` and `MainMenu.gd:59-67`; `tools/art_kit.gd`'s `OCEAN_BG` copies the deep colour.
 6. **Lights, fog and covers.** Searchlights, halos and the `_lights` overlay (`StructureNode.gd:192-193, 245-248, 302-309`), beacons, lighthouse beam and cloud shadows (`AmbientLayer.gd:127-130, 218-254`), and `Installations.gd` `glow()`/`perimeter()` are retuned for the bluer ground. Navy fog of war (`FogView.gd:35, 47`), screen covers (`Transition.gd:12`, `Modal.gd:26`, `StoryPanel.gd:40`), the clear colour and boot splash (`project.godot:18, 54`) move to night navy `#0B1430`.
 7. **Trails and shots.** `AircraftNode.gd:100-105` (white contrail at alpha 0.12): player aircraft get prismatic trails, enemy aircraft white smoke with a red engine glow. `Game.gd` battle effects (1357–1455: flak 1383, laser cyan 1389, EW pink 1393–1394, cannon cyan 1403, enemy guns 1407/1433) and floating text (1473–1569): the player's shots use the ramp. `Effects.gd:121` (dust ring) follows the player colour. Wakes stay.
