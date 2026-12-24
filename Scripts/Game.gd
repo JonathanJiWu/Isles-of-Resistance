@@ -279,6 +279,8 @@ func sync_view() -> void:
 		n.set_hp(s["hp"], s["max_hp"])
 		n.targeted = targeted.has(s["id"]) and Settings.show_intents
 		n.order_ready = _structure_ready(s)
+		n.marker = StructureNode.marker_for(s["hp"], s["max_hp"], s.get("redeploying", false), s["kind"] == "sam" and state.interceptors <= 0)
+		n.selected = s["pos"] == selected
 		n.queue_redraw()
 	_layout_labels()
 	for id in u_nodes.keys():
@@ -744,6 +746,9 @@ func _set_mode(m: Mode) -> void:
 
 func _select(h: Vector2i) -> void:
 	selected = h
+	for n in s_nodes.values():
+		if is_instance_valid(n) and state.structures.has(n.id):
+			n.selected = state.structures[n.id]["pos"] == h
 	_set_mode(Mode.IDLE)
 	if h != Hex.INVALID and mode != Mode.OVER:
 		var u := state.unit_at(h)

@@ -47,13 +47,6 @@ const CITY_NAMES := [
 const CARRIER_NAMES := ["CCS Patient Tide", "CCS Unbroken Promise", "CCS Recompletion"]
 const POWER_NAMES := ["Tidewater Power Station", "Kestrel Bay Power Station", "Saltmere LNG Power Station"]
 const CABLE_NAMES := ["Lantern-1 Cable Landing", "Seabright Cable Landing", "Old Customs Cable Landing"]
-## Neon signage on Tesseran cities (environmental storytelling).
-const SIGNS := ["NOODLES", "KARAOKE", "7G FREE", "BRIGHTLINE", "PHARMACY", "SHELTER →", "OPEN 24H", "HARMONY",
-	"TESSAR FX", "LANTERN", "HALBERD", "DUMPLINGS", "CYBER CAFE", "REPAIRS", "HOTEL", "FERRY", "STRAIT TALK", "VOTE"]
-## Street signs in the campaign: ordinary Taiwanese city life, no brands.
-const SIGNS_REAL := ["NOODLES", "KARAOKE", "BUBBLE TEA", "PHARMACY", "SHELTER →", "OPEN 24H", "NIGHT MARKET", "DUMPLINGS",
-	"BETEL NUT", "HOTEL", "CLINIC", "TEMPLE", "FERRY", "BLOOD DRIVE", "RICE", "LOTTERY", "KTV", "BAKERY"]
-const SIGN_COLORS := [Palette.NEON_PINK, Palette.TEAL, Palette.MEDAL_GOLD, Palette.LIME]
 
 # --------------------------------------------------------------------------------------------
 # Acts

@@ -37,6 +37,8 @@ func _init() -> void:
 	test_fonts()
 	test_glyphs()
 	test_pieces()
+	test_site_counters()
+	test_saved_board()
 	test_full_campaigns()
 	if OS.get_cmdline_user_args().has("--balance"):
 		balance_report()
@@ -1704,17 +1706,6 @@ func test_label_layout() -> void:
 	for st in maps:
 		worst = maxi(worst, _tag_overlaps(st, true))
 	check(worst == 0, "no two structure names overlap on the Taiwan map or on %d generated maps" % (maps.size() - 1))
-	# Shop signs: one of Taoyuan's sat on Taipei's name. A sign that would cover a name is left out.
-	var nodes := _structure_nodes(taiwan)
-	check(_covered_names(nodes, false) > 0, "without the layout, a shop sign covers a name on the Taiwan map (so this test can see it)")
-	StructureNode.layout_names(nodes)
-	check(_covered_names(nodes, true) == 0, "with it, no shop sign covers another structure's name on the Taiwan map")
-	var hidden := 0
-	for n in nodes:
-		hidden += n.hidden_signs.size()
-	check(hidden > 0 and hidden <= 3, "only the few signs in the way are left out (%d)" % hidden)
-	for n in nodes:
-		n.free()
 
 
 func _structure_nodes(st: GameState) -> Array:
@@ -1725,31 +1716,6 @@ func _structure_nodes(st: GameState) -> Array:
 		n.position = MapView.top_center(st.tiles, s["pos"])
 		out.append(n)
 	return out
-
-
-## How many times another structure's shop sign lands on a structure's name: as laid out, or with
-## every name on its usual line and every sign shown.
-func _covered_names(nodes: Array, laid_out: bool) -> int:
-	var font := StructureNode.label_font()   # measured in the font the game draws names with
-	var count := 0
-	for i in nodes.size():
-		var a: StructureNode = nodes[i]
-		var fs := StructureNode.label_size(a.kind)
-		if fs == 0 or a.label == "":
-			continue
-		var name_box := StructureNode.label_rect(a.position, StructureNode.label_width(font, a.label, fs), fs, a.label_dy if laid_out else 0.0)
-		for j in nodes.size():
-			var b: StructureNode = nodes[j]
-			if j == i:
-				continue
-			for k in b._signs.size():
-				if laid_out and b.hidden_signs.has(k):
-					continue
-				var r := StructureNode.sign_rect(String(b._signs[k][0]), b._signs[k][1])
-				r.position += b.position
-				if r.intersects(name_box):
-					count += 1
-	return count
 
 
 ## How many pairs of structure names overlap on a map, laid out as the game does (or all on their
@@ -2182,6 +2148,66 @@ func test_pieces() -> void:
 					light = light or px.r > 0.5
 					dark = dark or px.r < 0.5
 		check(light and dark, "the grain has light and dark specks")
+
+
+func test_site_counters() -> void:
+	section("site counters")
+	check(StructureNode.counter_numbers("flak") == PackedStringArray(["40", "R1"]), "a flak counter reads 40 · R1 (%s)" % [StructureNode.counter_numbers("flak")])
+	check(StructureNode.counter_numbers("radar") == PackedStringArray(["30", "R4"]), "a radar counter reads 30 · R4 (its vision)")
+	check(StructureNode.counter_numbers("city") == PackedStringArray(["80", "+5"]), "a city counter reads 80 · +5 (its yield)")
+	check(StructureNode.counter_numbers("capital") == PackedStringArray(["150", "+12"]), "the capital's counter reads 150 · +12")
+	for k in Defs.STRUCTURES:
+		var nums := StructureNode.counter_numbers(k)
+		check(nums.size() == 2 and nums[0] != "" and nums[1] != "", "the %s counter has both numbers" % k)
+	check(StructureNode.marker_for(10, 40, false, false) == "damaged", "a site below 60 % health is marked damaged")
+	check(StructureNode.marker_for(10, 40, true, false) == "setup", "setting up outranks damage")
+	check(StructureNode.marker_for(40, 40, true, true) == "empty", "running out of interceptors outranks everything")
+	check(StructureNode.marker_for(40, 40, false, false) == "", "a healthy site carries no marker")
+	check(StructureNode.LIFT == 6.0, "a selected counter lifts 6")
+	var n := StructureNode.new()
+	n.setup({"id": 1, "kind": "capital", "name": "Lumen", "hp": 150, "max_hp": 150, "pos": Vector2i(3, 3)})
+	check(absf(n.span() - Pieces.HEX_W * 0.65) < 0.001, "the capital's counter is 0.65 of a hex wide")
+	var props: Array = n.get_property_list().map(func(p): return String(p["name"]))
+	check(not props.has("_signs") and not props.has("hidden_signs"), "sites carry no shop signs")
+	n.free()
+	var f := StructureNode.new()
+	f.setup({"id": 2, "kind": "city", "name": "Silica Point", "hp": 80, "max_hp": 80, "pos": Vector2i(4, 4), "foundry": true})
+	check(absf(f.span() - Pieces.HEX_W * 0.6) < 0.001, "the foundry's counter is 0.6 of a hex wide")
+	f.free()
+
+
+## A save from 1.4.0 with a ruin and a damaged site still builds the board and its counters.
+func test_saved_board() -> void:
+	section("saved board")
+	var st := GameState.create(901, "regular", {"map": "taiwan"})
+	var victim: Dictionary = {}
+	var hurt: Dictionary = {}
+	for s in st.structures.values():
+		if s["kind"] != "capital" and victim.is_empty():
+			victim = s
+		elif s["kind"] != "capital" and hurt.is_empty():
+			hurt = s
+	st.ruins[victim["pos"]] = victim["kind"]
+	st.structures.erase(victim["id"])
+	hurt["hp"] = int(hurt["max_hp"] * 0.4)
+	var mv := MapView.new()
+	mv.setup(st.tiles, st.cells, st.env)
+	mv.set_ruins(st.ruins)
+	mv._c = CanvasBatcher.new()
+	mv._paint()
+	check(mv._c.vertex_count() > 1000, "the board with a ruin still draws (%d vertices)" % mv._c.vertex_count())
+	mv._c = null
+	mv.free()
+	var nodes := _structure_nodes(st)
+	var damaged := 0
+	for nd in nodes:
+		var s: Dictionary = st.structures[nd.id]
+		nd.marker = StructureNode.marker_for(s["hp"], s["max_hp"], s.get("redeploying", false), false)
+		if nd.marker == "damaged":
+			damaged += 1
+	check(damaged == 1, "the damaged site carries its marker (%d)" % damaged)
+	for nd in nodes:
+		nd.free()
 
 
 ## Every .gd file under `dir`, recursively.

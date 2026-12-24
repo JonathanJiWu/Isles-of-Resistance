@@ -193,10 +193,9 @@ func _paint() -> void:
 	for h in env.get("masts", []):
 		if not occupied.has(h):
 			Installations.lattice(_c, top_center(tiles, h) + Vector2(10, 2), 18.0, 3.0, 1.0, Color(0.55, 0.6, 0.64))
-	# Pass 5: ruins.
+	# Pass 5: destroyed sites, their counters flipped to the grey back.
 	for h in ruins:
-		if not Art.draw_ruin(_c, String(ruins[h]), top_center(tiles, h)):
-			Installations.ruin(_c, String(ruins[h]), top_center(tiles, h), h.x * 31 + h.y * 17)
+		Pieces.back(_c, top_center(tiles, h), Pieces.HEX_W * Pieces.COUNTER, String(ruins[h]))
 	# Pass 6: the campaign map's median line and labels.
 	var median: Array = env.get("median", [])
 	if median.size() == 2:

@@ -49,7 +49,7 @@ func _init() -> void:
 	for n in game.s_nodes.values():
 		if n.kind == "capital":
 			cap = n
-	_check(cap != null and not cap._art.is_empty(), "the capital uses its image")
+	_check(cap != null, "the capital's counter is on the board")
 	_check(not Art.terrain_atlas().is_empty(), "the terrain tiles are packed into the atlas")
 	_check(game._ocean_mat != null and game._ocean_mat.get_shader_parameter("detail") == Art.tex("terrain/ocean")
 		and float(game._ocean_mat.get_shader_parameter("detail_mix")) > 0.0, "the sea shader gets the ocean texture")
@@ -62,7 +62,9 @@ func _init() -> void:
 	await _wait(0.6)
 	var img := await _shot("art_map")
 	var spots: Array = [Vector2(0, -12), Vector2(-8, -4), Vector2(6, -34), Vector2(-12, -20)]
-	_check(_count(game, img, cap.global_position, spots, MAGENTA) >= 3, "the capital is drawn from its image")
+	_check(_count(game, img, cap.global_position, spots, MAGENTA) == 0, "no supplied image is drawn on the map: sites are counters")
+	var face: Array = [Vector2(-13, -13), Vector2(13, -13), Vector2(-13, 2), Vector2(13, 2), Vector2(-14, -5), Vector2(14, -5)]
+	_check(_count(game, img, cap.global_position, face, Palette.MEDAL_GOLD, 0.15) >= 3, "the capital is a gold counter")
 	var plains := _plains_near(game, cap)
 	_check(plains.size() >= 2, "there are open plains near the capital to look at (%d)" % plains.size())
 	var yellow := 0
@@ -75,10 +77,9 @@ func _init() -> void:
 	Art.extra_dirs = []
 	game.reload_art()
 	await _wait(0.4)
-	_check(cap._art.is_empty(), "without the image the capital is procedural again")
 	_check(Art.terrain_atlas().is_empty(), "without tiles the terrain is procedural again")
 	img = await _shot("art_map_procedural")
-	_check(_count(game, img, cap.global_position, spots, MAGENTA) == 0, "no trace of the image after reloading")
+	_check(_count(game, img, cap.global_position, face, Palette.MEDAL_GOLD, 0.15) >= 3, "without art the capital is still a gold counter")
 	Art.extra_dirs = [dir]
 	Art.rescan()
 
@@ -179,7 +180,7 @@ func _plains_near(game, cap: StructureNode) -> Array:
 
 
 ## How many of the `offsets` (world units from `world`) show colour `col` on screen.
-func _count(game, img: Image, world: Vector2, offsets: Array, col: Color) -> int:
+func _count(game, img: Image, world: Vector2, offsets: Array, col: Color, tol := 0.25) -> int:
 	var xf: Transform2D = game.get_viewport().get_canvas_transform()
 	var n := 0
 	for o in offsets:
@@ -187,7 +188,7 @@ func _count(game, img: Image, world: Vector2, offsets: Array, col: Color) -> int
 		if p.x < 0 or p.y < 0 or p.x >= img.get_width() or p.y >= img.get_height():
 			continue
 		var c := img.get_pixel(int(p.x), int(p.y))
-		if absf(c.r - col.r) < 0.25 and absf(c.g - col.g) < 0.25 and absf(c.b - col.b) < 0.25:
+		if absf(c.r - col.r) < tol and absf(c.g - col.g) < tol and absf(c.b - col.b) < tol:
 			n += 1
 	return n
 
