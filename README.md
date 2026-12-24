@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/readme/raid.gif" alt="A night raid on northern Taiwan: a missile streaks in, interceptors climb to meet it, and explosions light up the coast" width="100%">
+  <img src="docs/readme/raid.gif" alt="Missile Night over northern Taiwan: ballistic missiles streak in and the Patriot batteries intercept them" width="100%">
 </p>
 
 ## What kind of game is it?
@@ -28,21 +28,21 @@ There are two ways to play: a six-mission **campaign** set in Taiwan that teache
 
 <table>
 <tr>
-<td width="56%"><img src="docs/readme/build.png" alt="Placing a Patriot battery near Hsinchu, with the area your defenses cover shaded"></td>
+<td width="56%"><img src="docs/readme/build.png" alt="Placing a Patriot battery near Hsinchu, with the area your defenses cover outlined"></td>
 <td>
 <h3>1. Build</h3>
 Pick a defense and place it on the map. Guns are best against planes flying low, missiles against those flying high, and radar helps everything aim. Press <kbd>V</kbd> to see what your defenses cover.
 </td>
 </tr>
 <tr>
-<td width="56%"><img src="docs/readme/raid.png" alt="An explosion near Hsinchu during a missile raid, with an interceptor trail rising from Taipei"></td>
+<td width="56%"><img src="docs/readme/raid.png" alt="A Patriot battery near Hsinchu fires at a ballistic missile, after another was intercepted over Taipei"></td>
 <td>
 <h3>2. Watch the raid</h3>
 End your turn and the enemy flies in. Your defenses fire on their own, so you see every hit and miss. Afterwards a summary shows what you shot down and what you lost.
 </td>
 </tr>
 <tr>
-<td width="56%"><img src="docs/readme/decide.png" alt="A decision card with three options, each showing its costs"></td>
+<td width="56%"><img src="docs/readme/decide.png" alt="A decision card with two options, each showing its costs"></td>
 <td>
 <h3>3. Make the call</h3>
 Between raids, problems land on your desk: a tanker stopped at sea, an undersea cable cut, an offer to pause the fighting. Every option shows its price up front, and none of them is free.
@@ -55,7 +55,7 @@ Between raids, problems land on your desk: a tanker stopped at sea, an undersea 
 Six short missions on a map of Taiwan, from the first drone flights over the north coast to a landing fleet crossing the strait. Each mission adds a few new things to learn, so this is the place to start.
 
 <p align="center">
-  <img src="docs/readme/campaign-map.png" alt="Mission 5 on the map of Taiwan: an alert warns of incoming aircraft while landing ships cross the strait" width="100%">
+  <img src="docs/readme/campaign-map.png" alt="Mission 5 on the map of Taiwan: an alert warns of incoming aircraft as the landing groups cross the strait" width="100%">
 </p>
 
 | | Mission | What you learn |
@@ -93,11 +93,11 @@ A made-up island nation, the Republic of Tessera, makes nearly all of the world'
 <table>
 <tr>
 <td width="50%"><img src="docs/readme/skirmish-strike.png" alt="Hunting an enemy aircraft carrier"></td>
-<td width="50%"><img src="docs/readme/skirmish-assault.png" alt="Missiles inbound while a landing fleet sails"></td>
+<td width="50%"><img src="docs/readme/skirmish-assault.png" alt="Late in the war: a raid crosses the islands, and destroyed sites have flipped to their grey backs"></td>
 </tr>
 <tr>
 <td align="center"><sub>Hunting an enemy carrier</sub></td>
-<td align="center"><sub>Missiles inbound while a landing fleet sails</sub></td>
+<td align="center"><sub>Late in the war: wave 8 of 10</sub></td>
 </tr>
 <tr>
 <td width="50%"><img src="docs/readme/skirmish-research.png" alt="The research screen"></td>
