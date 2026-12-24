@@ -29,6 +29,10 @@ const FACTION_PINK := Color(1.0, 0.45, 0.75)   # the Harmony Grid, and Japan in 
 const LIME := Color(0.75, 1.0, 0.45)           # the Null Collective and cyber operations
 const HALBERD_GREY := Color(0.7, 0.75, 0.85)   # Halberd Dynamics
 
+## Roles by the names texts use for them (see tags() and hexes()).
+const NAMED := {"cobalt": COBALT, "red": SIGNAL_RED, "gold": MEDAL_GOLD, "pink": NEON_PINK, "amber": AMBER, "teal": TEAL,
+	"silver": STEEL_SILVER, "good": GOOD, "white": POSTER_WHITE, "navy": NIGHT_NAVY, "text": TEXT, "dim": TEXT_DIM}
+
 ## The prismatic ramp ("wafer light"): the player's trails and shots, the foundry. Always seen whole.
 const RAMP := [Color("#E23A3A"), Color("#F08A2B"), Color("#F5D44A"), Color("#4FCB8E"), Color("#38B6E0"), Color("#6A5CE6")]
 ## The interface's stripe band and the signature on every player object: red, orange, gold, white, cobalt.
@@ -103,6 +107,24 @@ static func ramp_at(t: float) -> Color:
 		return RAMP[RAMP.size() - 1]
 	var w := f - i
 	return RAMP[i] if w == 0.0 else RAMP[i].lerp(RAMP[i + 1], w)
+
+
+## Role colours by name, as "#rrggbb" readable on the dark panels (or on paper when paper is true), for
+## BBCode held in constants: write [color={gold}]...[/color] there and show text.format(Palette.tags()).
+static func tags(paper := false) -> Dictionary:
+	var out := {}
+	for k in NAMED:
+		out[k] = "#" + (on_paper(NAMED[k]) if paper else on_dark(NAMED[k])).to_html(false)
+	return out
+
+
+## Role colours by name as "#RRGGBB", exactly, for text that quotes them (art briefs and prompts write
+## "teal ({teal})" and fill it with text.format(Palette.hexes())).
+static func hexes() -> Dictionary:
+	var out := {}
+	for k in NAMED:
+		out[k] = "#" + NAMED[k].to_html(false).to_upper()
+	return out
 
 
 ## A BBCode colour tag around text, readable on the dark panels (or on paper when paper is true).

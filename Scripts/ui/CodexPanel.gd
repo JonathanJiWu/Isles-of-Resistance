@@ -62,7 +62,7 @@ func _init(entries: Array, total: int) -> void:
 
 
 func _show(e: Dictionary) -> void:
-	_detail.text = "[color=#ffd166]%s[/color]\n[b]%s[/b]\n\n%s" % [e["cat"].to_upper(), e["title"], e["text"]]
+	_detail.text = "%s\n[b]%s[/b]\n\n%s" % [Palette.bb(Palette.MEDAL_GOLD, e["cat"].to_upper()), e["title"], e["text"]]
 
 
 func _input(event: InputEvent) -> void:

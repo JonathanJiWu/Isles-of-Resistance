@@ -45,7 +45,12 @@ const PRIORITY_SLOTS := {
 }
 
 ## The look every prompt starts from.
-const STYLE := "Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal #4FD1C4 for the defenders, red #FF595E for the attackers). Subtle painterly texture, no photographic noise."
+const STYLE := "Game art for a strategy game about defending an island at night. Stylized realism with clean, readable shapes and crisp silhouettes, like a finely detailed miniature diorama: matte materials, cool blue-grey shadows, small glowing accent lights (teal {teal} for the defenders, red {red} for the attackers). Subtle painterly texture, no photographic noise."
+
+## The style prefix with the palette's colours filled in.
+static func style() -> String:
+	return STYLE.format(Palette.hexes())
+
 
 ## What each category's prompt says about the camera and the frame.
 const FRAMING := {
@@ -114,17 +119,17 @@ static func prompt(s: Dictionary, real := false) -> String:
 				framing = "Flat monochrome UI glyph, centered with a small margin, bold and simple, readable at 16 pixels."
 				finish = "A pure white shape on a plain black background, no shading, no gradients."
 			elif s["mode"] == "structure":
-				subject += " Teal (#4FD1C4) accents."
+				subject += " Teal (%s) accents." % Palette.hexes()["teal"]
 			elif s["mode"] == "unit":
-				subject += " Seen from above, teal (#4FD1C4) accents."
+				subject += " Seen from above, teal (%s) accents." % Palette.hexes()["teal"]
 			else:
-				subject += " Seen from directly above, red (#FF595E) accents."
+				subject += " Seen from directly above, red (%s) accents." % Palette.hexes()["red"]
 		"ui":
 			if s["key"] == "logo":
 				return "Game logo on a transparent background: %s Clean vector look, crisp edges, no background, no scene." % subject
 	var parts: Array = []
 	if cat in ["structures", "aircraft", "ships", "decals", "fx", "portraits"]:
-		parts.append(STYLE)
+		parts.append(style())
 	parts.append(framing)
 	parts.append(subject)
 	if finish != "":
@@ -139,7 +144,7 @@ static func state_prompt(s: Dictionary, state: String) -> String:
 	var own: String = s.get("damage", "")
 	if own != "" and state != "ruin":
 		text += " " + own
-	return "%s %s Keep the camera, the plot and the light exactly as in the intact image. Isolated on a plain flat mid-grey background." % [STYLE, text]
+	return "%s %s Keep the camera, the plot and the light exactly as in the intact image. Isolated on a plain flat mid-grey background." % [style(), text]
 
 
 ## Where the game blinks an aircraft's navigation lights: half the wingspan in units (0: none;
@@ -315,7 +320,7 @@ static func slots_md() -> String:
 	L.append("**Style prefix** (the start of every prompt for map art and portraits):")
 	L.append("")
 	L.append("```text")
-	L.append(STYLE)
+	L.append(style())
 	L.append("```")
 	for cat in ArtSlots.CATEGORIES:
 		var list := _cat_slots(cat)
@@ -772,10 +777,10 @@ class Painter extends Node2D:
 			fn.call(self)
 
 
-const GUIDE := Color(0.31, 0.82, 0.77, 0.95)
-const GUIDE_FILL := Color(0.31, 0.82, 0.77, 0.1)
-const ANCHOR := Color(1.0, 0.22, 0.3, 1.0)
-const NOTE := Color(1.0, 0.82, 0.4, 0.95)
+const GUIDE := Color(Palette.TEAL, 0.95)
+const GUIDE_FILL := Color(Palette.TEAL, 0.1)
+const ANCHOR := Palette.SIGNAL_RED
+const NOTE := Color(Palette.MEDAL_GOLD, 0.95)
 const GRID := Color(0.6, 0.7, 0.8, 0.14)
 const SHADE := Color(0.0, 0.0, 0.0, 0.45)
 const OCEAN_BG := Color(0.012, 0.035, 0.08, 1.0)
@@ -1106,8 +1111,8 @@ func _tpl_structure(ci: CanvasItem, s: Dictionary, size: Vector2, ppu: float, a:
 		signs = [Vector2(-25, -30), Vector2(27, -7)]
 	for p in signs:
 		var rr := Rect2(a + (p - Vector2(13, 4)) * ppu, Vector2(26, 8) * ppu)
-		ci.draw_rect(rr, Color(1.0, 0.4, 0.75, 0.9), false, 2.0)
-		_text(ci, rr.position + Vector2(4, rr.size.y - 6), "sign", int(fs * 0.8), Color(1.0, 0.55, 0.85))
+		ci.draw_rect(rr, Color(Palette.NEON_PINK, 0.9), false, 2.0)
+		_text(ci, rr.position + Vector2(4, rr.size.y - 6), "sign", int(fs * 0.8), Palette.NEON_PINK)
 	# Light and water.
 	_arrow(ci, Vector2(size.x - 70, 14), Vector2(size.x - 40, 40), NOTE, 3.0)
 	_text(ci, Vector2(size.x - 6, 14 + fs), "moonlight", int(fs * 0.8), NOTE, true)

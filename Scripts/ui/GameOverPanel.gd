@@ -38,15 +38,15 @@ func _init(st: GameState, rank: int) -> void:
 	story.add_theme_font_size_override("italics_font_size", 15)
 	var parts: Array = [ending["text"]]
 	if not ending["lines"].is_empty():
-		parts.append("[color=#c8d3de]" + " ".join(ending["lines"]) + "[/color]")
+		parts.append(Palette.bb(Palette.TEXT, " ".join(ending["lines"])))
 	var outlets: Array = []
 	for o in ending["outlets"]:
-		outlets.append("[color=#ff8fc7]◆[/color] [i]%s[/i]" % o)
-	parts.append("[color=#ffd166][b]THE NEXT MORNING'S HEADLINES[/b][/color]\n" + "\n".join(outlets))
+		outlets.append("%s [i]%s[/i]" % [Palette.bb(Palette.NEON_PINK, "◆"), o])
+	parts.append(Palette.bb(Palette.MEDAL_GOLD, "[b]THE NEXT MORNING'S HEADLINES[/b]") + "\n" + "\n".join(outlets))
 	var codas: Array = []
 	for c in ending["codas"]:
-		codas.append("[color=#4fd1c5][b]%s.[/b][/color] %s" % [Lore.person(c["speaker"])["name"], c["text"]])
-	parts.append("[color=#ffd166][b]AFTERWARDS[/b][/color]\n" + "\n\n".join(codas))
+		codas.append("%s %s" % [Palette.bb(Palette.COBALT, "[b]%s.[/b]" % Lore.person(c["speaker"])["name"]), c["text"]])
+	parts.append(Palette.bb(Palette.MEDAL_GOLD, "[b]AFTERWARDS[/b]") + "\n" + "\n\n".join(codas))
 	story.text = "\n\n".join(parts)
 	scroll.add_child(story)
 	content.add_child(HSeparator.new())

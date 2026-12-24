@@ -33,6 +33,7 @@ func _init() -> void:
 	test_civilian_story()
 	test_palette()
 	test_faction_colours()
+	test_palette_single_source()
 	test_full_campaigns()
 	if OS.get_cmdline_user_args().has("--balance"):
 		balance_report()
@@ -2008,6 +2009,43 @@ func test_faction_colours() -> void:
 			if src.contains(old):
 				offenders.append("%s: %s)" % [path.get_file(), old])
 	check(offenders.is_empty(), "no script keeps an old blue or a copied faction colour: %s" % ", ".join(offenders))
+
+
+func test_palette_single_source() -> void:
+	section("one source for role colours")
+	var banned := ["4fd1c4", "4fd1c5", "ff595e", "ffd166", "ff66bf", "ffb340", "2a5bff", "e8352e", "f5c84c", "f4eedc", "0b1430"]
+	var paths := _gd_sources("res://Scripts")
+	paths.append_array(_gd_sources("res://tools"))
+	for path in paths:
+		if path.get_file() == "Palette.gd":
+			continue
+		var src := FileAccess.get_file_as_string(path)
+		var low := src.to_lower()
+		var found: Array = []
+		if src.contains("[color=#"):
+			found.append("[color=#")
+		for h in banned:
+			if low.contains(h):
+				found.append(h)
+		if src.contains("Color(0.31, 0.82, 0.77"):
+			found.append("Color(0.31, 0.82, 0.77")
+		check(found.is_empty(), "%s takes its role colours from the palette (found %s)" % [path.trim_prefix("res://"), ", ".join(found)])
+		# Texts held in constants name a role instead: [color={gold}], filled from Palette.tags().
+		var named := RegEx.create_from_string("\\[color=\\{(\\w+)\\}\\]")
+		for m in named.search_all(src):
+			check(Palette.tags().has(m.get_string(1)), "%s names a palette role that exists: {%s}" % [path.get_file(), m.get_string(1)])
+	var hx := Palette.hexes()
+	var dark := Palette.tags()
+	var paper := Palette.tags(true)
+	check(hx.size() == Palette.NAMED.size() and dark.size() == Palette.NAMED.size() and paper.size() == Palette.NAMED.size(), "every named role has a hex and a readable tag colour")
+	for k in Palette.NAMED:
+		var q := Color(hx[k])
+		var c: Color = Palette.NAMED[k]
+		var off := maxf(absf(q.r - c.r), maxf(absf(q.g - c.g), absf(q.b - c.b)))
+		check(String(hx[k]).length() == 7 and hx[k] == String(hx[k]).to_upper() and off <= 0.5 / 255.0 + 0.00001, "hexes() quotes %s to the nearest 8-bit value" % k)
+		check(Palette.contrast(Color(dark[k]), Palette.NIGHT_NAVY) >= 4.5 and Palette.contrast(Color(paper[k]), Palette.PAPER) >= 4.5, "tags() gives %s readable on navy and on paper" % k)
+	for s in ArtSlots.all():
+		check(not String(s["brief"]).contains("{"), "%s: the brief's colour names are filled in" % s["id"])
 
 
 ## Every .gd file under `dir`, recursively.

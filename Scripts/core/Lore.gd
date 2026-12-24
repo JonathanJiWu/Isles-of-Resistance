@@ -53,7 +53,7 @@ const SIGNS := ["NOODLES", "KARAOKE", "7G FREE", "BRIGHTLINE", "PHARMACY", "SHEL
 ## Street signs in the campaign: ordinary Taiwanese city life, no brands.
 const SIGNS_REAL := ["NOODLES", "KARAOKE", "BUBBLE TEA", "PHARMACY", "SHELTER →", "OPEN 24H", "NIGHT MARKET", "DUMPLINGS",
 	"BETEL NUT", "HOTEL", "CLINIC", "TEMPLE", "FERRY", "BLOOD DRIVE", "RICE", "LOTTERY", "KTV", "BAKERY"]
-const SIGN_COLORS := [Color(1.0, 0.35, 0.75), Color(0.35, 0.95, 1.0), Color(1.0, 0.82, 0.4), Color(0.6, 1.0, 0.5)]
+const SIGN_COLORS := [Palette.NEON_PINK, Palette.TEAL, Palette.MEDAL_GOLD, Palette.LIME]
 
 # --------------------------------------------------------------------------------------------
 # Acts

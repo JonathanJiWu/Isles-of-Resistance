@@ -62,7 +62,7 @@ func _option(st: GameState, idx: int, opt: Dictionary) -> Control:
 	fx.add_theme_font_size_override("normal_font_size", 13)
 	var parts: Array = []
 	for line in Campaign.effect_lines(st.story.effective_effects(st, opt["effects"])):
-		parts.append("[color=#%s]%s[/color]" % [_tone(line).to_html(false), line])
+		parts.append(Palette.bb(_tone(line), line))
 	fx.text = "  ·  ".join(parts)
 	vb.add_child(fx)
 	var note := UITheme.label(st.story.fill_text(opt.get("note", "")), 12, UITheme.TEXT_DIM)

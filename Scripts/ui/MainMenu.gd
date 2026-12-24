@@ -168,7 +168,7 @@ func _spawn_flyer(initial: bool) -> void:
 
 func _build_ticker() -> void:
 	var strip := PanelContainer.new()
-	strip.add_theme_stylebox_override("panel", UITheme.box(Color(0.02, 0.03, 0.06, 0.85), Color(1.0, 0.45, 0.75, 0.35), 0, 0, Vector4(0, 2, 0, 2)))
+	strip.add_theme_stylebox_override("panel", UITheme.box(Color(0.02, 0.03, 0.06, 0.85), Color(Palette.NEON_PINK, 0.35), 0, 0, Vector4(0, 2, 0, 2)))
 	strip.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	strip.offset_bottom = 24
 	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -219,7 +219,7 @@ func _build_ui() -> void:
 	col.add_theme_constant_override("separation", 6)
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(col)
-	var kicker := UITheme.label("THE LANTERN STRAIT · A TURN-BASED AIR DEFENSE GAME", 15, Color(1.0, 0.45, 0.75, 0.9), UITheme.font_semibold)
+	var kicker := UITheme.label("THE LANTERN STRAIT · A TURN-BASED AIR DEFENSE GAME", 15, Color(Palette.NEON_PINK, 0.9), UITheme.font_semibold)
 	col.add_child(kicker)
 	var title_box := VBoxContainer.new()
 	title_box.add_theme_constant_override("separation", -26)
@@ -242,7 +242,7 @@ func _build_ui() -> void:
 		t1.add_theme_constant_override("outline_size", 10)
 		t1.add_theme_color_override("font_outline_color", Color(0.01, 0.03, 0.06, 0.8))
 		t2.add_theme_constant_override("outline_size", 14)
-		t2.add_theme_color_override("font_outline_color", Color(0.31, 0.82, 0.77, 0.22))
+		t2.add_theme_color_override("font_outline_color", Color(Palette.COBALT, 0.22))
 		title_box.add_child(t1)
 		title_box.add_child(t2)
 	var sub := UITheme.label("The old order is buffering. A rising power wants its turn. Tessera wants a vote.", 18, UITheme.TEXT)

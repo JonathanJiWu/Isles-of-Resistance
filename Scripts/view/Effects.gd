@@ -255,7 +255,7 @@ func _draw() -> void:
 			"missile", "rocket":
 				var tail := _shot_pos(s, maxf(k - 0.06, 0.0))
 				draw_line(tail, pos, Color(0.95, 0.95, 0.95), 2.4, true)
-				draw_circle(pos, 2.6, Color(1.0, 0.75, 0.3))
+				draw_circle(pos, 2.6, Palette.AMBER)
 				draw_circle(pos, 5.0, Color(1.0, 0.6, 0.2, 0.25))
 			"ballistic":
 				var tail := _shot_pos(s, maxf(k - 0.18, 0.0))

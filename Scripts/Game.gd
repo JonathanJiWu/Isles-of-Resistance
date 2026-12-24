@@ -108,7 +108,7 @@ func _ready() -> void:
 	_save_now()
 	Audio.music("planning")
 	if not state.mission.is_empty():
-		hud.banner(("%s · %s" % [state.mission.get("date", ""), state.mission.get("title", "")]).to_upper(), Color(1.0, 0.55, 0.8), 2.2)
+		hud.banner(("%s · %s" % [state.mission.get("date", ""), state.mission.get("title", "")]).to_upper(), Palette.NEON_PINK, 2.2)
 		if p.get("mode", "new") == "new" and state.turn == 1:
 			if _wants_prologue():
 				_open_prologue()
@@ -117,7 +117,7 @@ func _ready() -> void:
 		else:
 			_present_story()
 		return
-	hud.banner(EnvGen.theater_title(state.env).to_upper(), Color(1.0, 0.55, 0.8), 2.2)
+	hud.banner(EnvGen.theater_title(state.env).to_upper(), Palette.NEON_PINK, 2.2)
 	if p.get("mode", "new") == "new" and state.turn == 1 and (p.get("tutorial", false) or not Settings.tutorial_done):
 		_start_tutorial()
 	else:
@@ -551,11 +551,11 @@ func _hover_text(h: Vector2i) -> String:
 	var s := state.structure_at(h)
 	if not s.is_empty():
 		var nm: String = s["name"] if s["name"] != "" else Defs.structure_name(s["kind"])
-		head = "[b]%s[/b]  [color=#9fb0c2]%d/%d HP · %s[/color]" % [nm, s["hp"], s["max_hp"], tdef["name"]]
+		head = "[b]%s[/b]  %s" % [nm, Palette.bb(Palette.TEXT_DIM, "%d/%d HP · %s" % [s["hp"], s["max_hp"], tdef["name"]])]
 	lines.append(head)
 	var u := state.unit_at(h)
 	if not u.is_empty():
-		lines.append("[color=#4fd1c5]%s[/color]  %d/%d HP" % [Defs.unit_name(u["kind"]), u["hp"], u["max_hp"]])
+		lines.append("%s  %d/%d HP" % [Palette.bb(Palette.COBALT, Defs.unit_name(u["kind"])), u["hp"], u["max_hp"]])
 	for e in state.visible_enemies_at(h):
 		var tgt := ""
 		var th := state.ai.target_hex(state, e)
@@ -565,27 +565,27 @@ func _hover_text(h: Vector2i) -> String:
 			var ts := state.structure_at(th)
 			if not ts.is_empty() and e["target"].get("type", "") == "structure":
 				tgt = " → %s" % (ts["name"] if ts["name"] != "" else Defs.structure_name(ts["kind"]))
-		lines.append("[color=#ff7a7a]%s[/color]  %d/%d HP%s" % [Defs.enemy_name(e["kind"]), e["hp"], e["max_hp"], tgt])
+		lines.append("%s  %d/%d HP%s" % [Palette.bb(Palette.SIGNAL_RED, Defs.enemy_name(e["kind"])), e["hp"], e["max_hp"], tgt])
 	var c := state.carrier_at(h)
 	if not c.is_empty() and state.carrier_visible(c):
-		lines.append("[color=#ff7a7a]%s[/color]  %d/%d HP" % [c.get("name", "Enemy Carrier"), c["hp"], c["max_hp"]])
+		lines.append("%s  %d/%d HP" % [Palette.bb(Palette.SIGNAL_RED, c.get("name", "Enemy Carrier")), c["hp"], c["max_hp"]])
 	match mode:
 		Mode.BUILD:
 			var err := state.build_check(build_kind, h)
 			if err == "":
-				lines.append("[color=#7de389]Build %s (%d)[/color]" % [Defs.structure_name(build_kind), state.build_cost(build_kind)])
+				lines.append(Palette.bb(Palette.GOOD, "Build %s (%d)" % [Defs.structure_name(build_kind), state.build_cost(build_kind)]))
 			else:
-				lines.append("[color=#ff6b6b]%s[/color]" % err)
+				lines.append(Palette.bb(Palette.SIGNAL_RED, err))
 		Mode.RECON:
 			var err2 := state.recon_check(h)
-			lines.append("[color=#7de389]Fly recon here (%d)[/color]" % Defs.RECON_COST if err2 == "" else "[color=#ff6b6b]%s[/color]" % err2)
+			lines.append(Palette.bb(Palette.GOOD, "Fly recon here (%d)" % Defs.RECON_COST) if err2 == "" else Palette.bb(Palette.SIGNAL_RED, err2))
 		Mode.UNIT:
 			for eid in _targets:
 				if state.enemies.has(eid) and state.enemies[eid]["pos"] == h:
-					lines.append("[color=#ffd166]Click to attack[/color]")
+					lines.append(Palette.bb(Palette.MEDAL_GOLD, "Click to attack"))
 					break
 			if _reach.has(h):
-				lines.append("[color=#4fd1c5]Move here[/color]")
+				lines.append(Palette.bb(Palette.COBALT, "Move here"))
 	return "\n".join(lines) + _hover_naval_order(h)
 
 
@@ -597,12 +597,12 @@ func _hover_naval_order(h: Vector2i) -> String:
 		return ""
 	if mode == Mode.STRIKE and strike_sid >= 0:
 		if state.strike_targets(strike_sid).has(tid):
-			return "\n[color=#ffd166]Click to strike[/color]"
-		return "\n[color=#ff6b6b]Out of strike range[/color]"
+			return "\n" + Palette.bb(Palette.MEDAL_GOLD, "Click to strike")
+		return "\n" + Palette.bb(Palette.SIGNAL_RED, "Out of strike range")
 	if mode == Mode.UNIT and state.units.get(selected_unit, {}).get("kind", "") == "droneboat":
 		if _targets.has(tid):
-			return "\n[color=#ffd166]Click to attack[/color]"
-		return "\n[color=#ff6b6b]Out of reach[/color]"
+			return "\n" + Palette.bb(Palette.MEDAL_GOLD, "Click to attack")
+		return "\n" + Palette.bb(Palette.SIGNAL_RED, "Out of reach")
 	return ""
 
 
@@ -1354,7 +1354,7 @@ func _launch(ev: Dictionary, follow: Array, delay: float, sp: float, token: int)
 				var bp := bn.position if bn != null else _top(ev["from"])
 				if ev.get("vis", false):
 					Audio.play("rockets", -6.0)
-					effects.ring(bp, 4.0, 22.0, 0.35, Color(1.0, 0.7, 0.3, 0.8))
+					effects.ring(bp, 4.0, 22.0, 0.35, Color(Palette.AMBER, 0.8))
 				on_hit.call()
 				return
 			"ballistic":
@@ -1726,9 +1726,9 @@ func _draw_top(l: DrawLayer) -> void:
 		for h in tutorial.highlight_hexes:
 			var c := _top(h)
 			var pulse := 0.5 + 0.5 * sin(t * 5.0)
-			l.hex_outline(c, Color(1.0, 0.45, 0.75, 0.55 + 0.4 * pulse), 3.0, 3.0 - pulse * 2.0)
+			l.hex_outline(c, Color(Palette.NEON_PINK, 0.55 + 0.4 * pulse), 3.0, 3.0 - pulse * 2.0)
 			var tip := c + Vector2(0, -44 - pulse * 6.0)
-			l.draw_colored_polygon(PackedVector2Array([tip + Vector2(-8, -10), tip + Vector2(8, -10), tip]), Color(1.0, 0.45, 0.75, 0.9))
+			l.draw_colored_polygon(PackedVector2Array([tip + Vector2(-8, -10), tip + Vector2(8, -10), tip]), Color(Palette.NEON_PINK, 0.9))
 	# Landing groups: their route to the beach, and the town they are sailing for.
 	for lg in state.landings.values():
 		if not state.landing_known(lg):
@@ -2046,12 +2046,12 @@ func _maybe_hint() -> void:
 	# In order: the first hint whose moment has come and that this game hasn't shown yet (kept in
 	# the save, so loading doesn't repeat them). A shown hint never blocks the ones after it.
 	var hints := [
-		["start", state.turn == 1, "[b]Welcome, Commander.[/b] Pick a structure in [color=#4fd1c5]CONSTRUCT[/color] (or press 1-0) and click a hex to build. [b]Flak[/b] guards against low flyers, [b]Research Labs[/b] speed up research. Hover anything for details, then press [b]SPACE[/b] to end your turn."],
+		["start", state.turn == 1, "[b]Welcome, Commander.[/b] Pick a structure in " + Palette.bb(Palette.COBALT, "CONSTRUCT") + " (or press 1-0) and click a hex to build. [b]Flak[/b] guards against low flyers, [b]Research Labs[/b] speed up research. Hover anything for details, then press [b]SPACE[/b] to end your turn."],
 		["research", state.rp >= 20, "You have research points. Press [b]R[/b] to open the tree. [b]Guided Missiles[/b] unlocks Longbow SAM Sites, the answer to the Monsoon bombers that flak can barely touch."],
-		["intent", spotted and state.wave >= 1, "[color=#ff7a7a]Enemy aircraft spotted![/color] Dashed red lines show their [b]intended targets[/b]. Your defenses fire automatically during the enemy phase. Press [b]V[/b] to see your coverage."],
+		["intent", spotted and state.wave >= 1, Palette.bb(Palette.SIGNAL_RED, "Enemy aircraft spotted!") + " Dashed red lines show their [b]intended targets[/b]. Your defenses fire automatically during the enemy phase. Press [b]V[/b] to see your coverage."],
 		["airbase", has_airbase and not has_units, "Select your [b]Airbase[/b] to train Interceptors. Fly them next to enemy aircraft and attack, or leave them idle to [b]patrol[/b]."],
 		["units", has_units and state.wave >= 1, "Select a squadron (or press [b]Tab[/b]) to see where it can fly. Ringed enemies can be attacked right away."],
-		["adapt", state.wave >= 2 and state.turn >= 6, "The enemy [b]adapts[/b]: it remembers where it took losses and counters your favorite weapons. Read the [color=#8cb8ff]HQ Intelligence[/color] report (bottom right) and diversify your defenses."],
+		["adapt", state.wave >= 2 and state.turn >= 6, "The enemy [b]adapts[/b]: it remembers where it took losses and counters your favorite weapons. Read the " + Palette.bb(Palette.TEAL, "HQ Intelligence") + " report (bottom right) and diversify your defenses."],
 		["carriers", state.turn >= 9, "Enemy [b]carriers[/b] hide in the eastern sea. Find one with a [b]Recon Flight[/b], then strike it from an Airbase or Missile Battery. Sinking them all wins the war."],
 	]
 	for h in hints:

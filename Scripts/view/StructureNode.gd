@@ -243,7 +243,7 @@ func _process(delta: float) -> void:
 
 func _draw_base(l) -> void:
 	if kind == "capital" or kind == "city":
-		var warm := Color(1.0, 0.45, 0.75) if foundry else Color(1.0, 0.6, 0.3)
+		var warm := Palette.NEON_PINK if foundry else Palette.AMBER
 		for r in [48.0, 36.0, 25.0]:
 			l.draw_circle(Vector2(0, 4), r, Color(warm, 0.04))
 	if not _art.is_empty():

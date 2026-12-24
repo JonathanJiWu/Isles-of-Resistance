@@ -2,12 +2,12 @@ class_name UITheme
 extends RefCounted
 ## Builds the shared UI theme (fonts, panels, buttons, sliders...) in code.
 
-const PANEL := Color(0.05, 0.09, 0.14, 0.93)
-const PANEL_LIGHT := Color(0.08, 0.14, 0.21, 0.97)
-const BORDER := Color(0.27, 0.6, 0.64, 0.5)
-const ACCENT := Color(0.31, 0.82, 0.77)
-const TEXT := Color(0.9, 0.94, 0.97)
-const TEXT_DIM := Color(0.6, 0.68, 0.77)
+const PANEL := Color(Palette.NIGHT_NAVY, 0.93)
+const PANEL_LIGHT := Color(Palette.NIGHT_NAVY, 0.97)
+const BORDER := Color(Palette.COBALT, 0.5)
+const ACCENT := Palette.COBALT
+const TEXT := Palette.TEXT
+const TEXT_DIM := Palette.TEXT_DIM
 
 static var font_regular: Font
 static var font_semibold: Font
@@ -30,7 +30,7 @@ static func init() -> void:
 	var btn_pressed := box(Color(0.12, 0.33, 0.36, 1.0), ACCENT, 2, 5, Vector4(12, 6, 12, 6))
 	var btn_disabled := box(Color(0.06, 0.09, 0.13, 0.85), Color(0.2, 0.26, 0.32, 0.5), 1, 5, Vector4(12, 6, 12, 6))
 	# Keyboard focus (KeyNav): a 2 px gold ring just outside the control, distinct from the teal hover.
-	var focus := box(Color(0, 0, 0, 0), Color(1.0, 0.82, 0.4), 2, 7, Vector4.ZERO)
+	var focus := box(Color(0, 0, 0, 0), Palette.MEDAL_GOLD, 2, 7, Vector4.ZERO)
 	focus.draw_center = false
 	focus.set_expand_margin_all(3)
 	for cls in ["Button", "OptionButton", "MenuButton"]:

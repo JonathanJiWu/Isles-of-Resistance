@@ -45,25 +45,25 @@ func _init(st: GameState) -> void:
 	var parts: Array = []
 	parts.append("[font_size=15]%s[/font_size]" % m.get("debrief_win" if win else "debrief_loss", ""))
 	if not win:
-		parts.append("[color=#ff8a8a]%s[/color]" % st.result_reason)
+		parts.append(Palette.bb(Palette.SIGNAL_RED, st.result_reason))
 	var home := MissionRules.home_note(st)
 	if String(home.get("text", "")) != "":
 		var who: Dictionary = Lore.person(home["speaker"])
-		parts.append("[b][color=#ffd166]ON THE ISLAND[/color][/b]  [color=#9fb0c2]%s · %s[/color]\n[font_size=15]%s[/font_size]" % [who["name"], who["title"], home["text"]])
+		parts.append("[b]%s[/b]  %s\n[font_size=15]%s[/font_size]" % [Palette.bb(Palette.MEDAL_GOLD, "ON THE ISLAND"), Palette.bb(Palette.TEXT_DIM, "%s · %s" % [who["name"], who["title"]]), home["text"]])
 	var goals: Array = []
 	for g in m.get("goals", []):
 		goals.append(_line(st, g, false))
 	for g in m.get("bonus", []):
 		goals.append(_line(st, g, true))
-	parts.append("[b][color=#4fd1c5]OBJECTIVES[/color][/b]\n" + "\n".join(goals))
+	parts.append("[b]%s[/b]\n" % Palette.bb(Palette.COBALT, "OBJECTIVES") + "\n".join(goals))
 	var notes: Array = []
 	for r in m.get("reality", []):
-		var col: String = "#" + (Missions.REALITY_COLORS.get(r["label"], Palette.TEXT_DIM) as Color).to_html(false)
+		var col: Color = Missions.REALITY_COLORS.get(r["label"], Palette.TEXT_DIM)
 		var src: String = r["source"]
 		if String(r.get("url", "")) != "":
 			src = "[url=%s]%s[/url]" % [r["url"], src]
-		notes.append("[color=%s][b][%s][/b][/color] %s\n[color=#9fb0c2][i]%s[/i][/color]" % [col, r["label"], r["text"], src])
-	parts.append("[b][color=#4fd1c5]IN THE REAL WORLD[/color][/b]  [color=#9fb0c2](open sources, labeled as fact, assessment or contested; the game is fiction)[/color]\n" + "\n\n".join(notes))
+		notes.append("%s %s\n%s" % [Palette.bb(col, "[b][%s][/b]" % r["label"]), r["text"], Palette.bb(Palette.TEXT_DIM, "[i]%s[/i]" % src)])
+	parts.append("[b]%s[/b]  %s\n" % [Palette.bb(Palette.COBALT, "IN THE REAL WORLD"), Palette.bb(Palette.TEXT_DIM, "(open sources, labeled as fact, assessment or contested; the game is fiction)")] + "\n\n".join(notes))
 	body.text = "\n\n".join(parts)
 	scroll.add_child(body)
 	var foot := HBoxContainer.new()
@@ -106,7 +106,7 @@ static func _line(st: GameState, g: Dictionary, bonus: bool) -> String:
 	var s := MissionRules.goal_status(st, g)
 	if st.result == "victory" and s == "" and not bonus:
 		s = "done"
-	var mark: String = {"done": "[color=#7ee2b8]✓[/color]", "failed": "[color=#ff6b6b]✗[/color]"}.get(s, "[color=#9fb0c2]–[/color]")
+	var mark: String = {"done": Palette.bb(Palette.GOOD, "✓"), "failed": Palette.bb(Palette.SIGNAL_RED, "✗")}.get(s, Palette.bb(Palette.TEXT_DIM, "–"))
 	if bonus:
-		mark = "[color=#ffd166]★[/color]" if s == "done" else "[color=#9fb0c2]☆[/color]"
+		mark = Palette.bb(Palette.MEDAL_GOLD, "★") if s == "done" else Palette.bb(Palette.TEXT_DIM, "☆")
 	return "%s %s" % [mark, g.get("text", "")]

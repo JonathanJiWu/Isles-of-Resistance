@@ -159,7 +159,7 @@ static func _exhaust(ci, c: Vector2, rot: float, s: float, t: float, alpha: floa
 	var flick := 0.7 + 0.3 * sin(t * 40.0)
 	var back := c + Vector2.RIGHT.rotated(rot) * -9.5 * s
 	var flame := PackedVector2Array([back + Vector2.UP.rotated(rot) * 1.5 * s, back - Vector2.UP.rotated(rot) * 1.5 * s, back - Vector2.RIGHT.rotated(rot) * 7.0 * s * flick])
-	ci.draw_colored_polygon(flame, Color(1.0, 0.7, 0.2, 0.9 * alpha))
+	ci.draw_colored_polygon(flame, Color(Palette.AMBER, 0.9 * alpha))
 
 
 static func shadow(ci: CanvasItem, kind: String, c: Vector2, rot: float, s: float, alpha: float = 1.0) -> void:

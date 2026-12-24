@@ -76,7 +76,7 @@ const FACING := ["flak", "sam", "harbor", "missile", "power", "cable", "city_por
 # --------------------------------------------------------------------------------------------
 
 const STRUCTURES := [
-	{"id": "capital", "brief": "The seat of government in a dense downtown block: a low civic hall with a gold-roofed central pavilion or dome on a plaza, two or three office towers behind it, lit windows, street lights along the avenues. The grandest site on the map, with gold (#FFD166) accent lights.",
+	{"id": "capital", "brief": "The seat of government in a dense downtown block: a low civic hall with a gold-roofed central pavilion or dome on a plaza, two or three office towers behind it, lit windows, street lights along the avenues. The grandest site on the map, with gold ({gold}) accent lights.",
 		"damage": "Damaged: fires in a few windows, a scorched plaza, one tower broken. Critical: towers collapsed, rubble and fires.",
 		"real": "Taipei: a generic composite of a dense East Asian capital, with glass towers, a civic hall with a traditional hip roof and a broad boulevard. No identifiable real building."},
 	{"id": "city", "name": "City (any style)", "brief": "A city district on a street grid: a mix of residential towers and lower blocks, lit windows, street lights and a couple of neon signs. Used for every city that has no style-specific image below.",
@@ -87,13 +87,13 @@ const STRUCTURES := [
 		"real": "A Taiwanese old street: an ornate temple roof with dragon ridge decorations, arcaded shophouses (ting-a-kha) and red lanterns. Generic, no identifiable temple."},
 	{"id": "city_port", "name": "City: port town", "brief": "A port town on the waterfront: concrete quays with two container cranes and stacked containers on the water side (right of the image), warehouses and a few towers inland, harbor lights.",
 		"real": "A Taiwanese port city waterfront: gantry cranes, container stacks without company names, fishing boats in a basin."},
-	{"id": "foundry", "name": "Chip foundry", "brief": "A semiconductor fab campus: two long, windowless white cleanroom buildings with rows of rooftop air handlers and exhaust stacks, a glass office block, chillers and a gas yard, a soft magenta (#FF66BF) glow at night. Reads as high-tech and precious. In Skirmish this is TLW Fab 18 (Tessera Lithographic Works).",
+	{"id": "foundry", "name": "Chip foundry", "brief": "A semiconductor fab campus: two long, windowless white cleanroom buildings with rows of rooftop air handlers and exhaust stacks, a glass office block, chillers and a gas yard, a soft magenta ({pink}) glow at night. Reads as high-tech and precious. In Skirmish this is TLW Fab 18 (Tessera Lithographic Works).",
 		"real": "Hsinchu Science Park: a generic fab campus. No company names or logos."},
 	{"id": "power", "brief": "A gas-fired power station on the coast: a turbine hall, two tall stacks with red aviation lights, two white LNG storage tanks and a jetty reaching toward the water (right of the image). Amber security lights.",
 		"real": "West Coast LNG Power Station: a generic combined-cycle gas plant with an LNG receiving terminal."},
 	{"id": "cable", "brief": "A cable landing station: a small fenced, windowless equipment building, a relay mast, and a cable trench or beach manhole running into the surf on the water side (right of the image). Deliberately unremarkable; amber lights.",
 		"real": "North-east Cable Landing: Taiwan's landing stations are plain buildings near beaches. Keep it generic."},
-	{"id": "flak", "brief": "Two sandbagged circular gun pits, each with a twin-barrelled anti-aircraft gun angled up toward the water side (right), a fire-control radar trailer and an ammunition bunker on a gravel pad. Teal (#4FD1C4) perimeter lights.",
+	{"id": "flak", "brief": "Two sandbagged circular gun pits, each with a twin-barrelled anti-aircraft gun angled up toward the water side (right), a fire-control radar trailer and an ammunition bunker on a gravel pad. Teal ({teal}) perimeter lights.",
 		"real": "Twin 35 mm towed anti-aircraft guns of the GDF type with a Skyguard-type fire-control radar unit, in army green."},
 	{"id": "radar", "brief": "A tall steel lattice tower carrying a rectangular rotating antenna (the tallest element of the site), a white radome on a concrete plinth, an operations hut with green-lit windows, and a hexagonal chain-link fence. Optional _anim: the antenna turning, 8–16 frames of one rotation. Optional _lights: the red aviation beacon on the tower.",
 		"real": "An air-defense radar site: a radome and a rotating long-range array. Generic, not a specific site."},
@@ -120,7 +120,7 @@ const STRUCTURES := [
 ]
 
 const AIRCRAFT := [
-	{"id": "drone", "brief": "A slow, high-flying surveillance drone: a slender fuselage with a bulbous sensor nose, very long thin wings and a twin tail, no cockpit. Grey with red (#FF595E) accents on the wingtips.",
+	{"id": "drone", "brief": "A slow, high-flying surveillance drone: a slender fuselage with a bulbous sensor nose, very long thin wings and a twin tail, no cockpit. Grey with red ({red}) accents on the wingtips.",
 		"real": "WZ-7 Soaring Dragon: its distinctive joined wings forming a diamond in plan view, twin vertical tails, a rear engine intake on top."},
 	{"id": "decoy", "brief": "A cheap jet decoy built from a retired fighter: small, swept wings, a nose intake, crude repainting with red accents. It should look like a fighter that has seen better days.",
 		"real": "A J-6 converted into a drone: the MiG-19-type swept wing, side-by-side twin engines in the tail, a nose intake."},
@@ -140,7 +140,7 @@ const AIRCRAFT := [
 		"real": "J-20: long fuselage, canards, delta wing and canted twin tails."},
 	{"id": "gunship", "brief": "An attack helicopter from above: a narrow tandem-seat fuselage, stub wings with rocket pods, a long tail boom with a tail rotor. Leave the main rotor out: the game spins a rotor blur over it, unless you supply gunship_anim with the rotor (4–8 frames).",
 		"real": "Z-10: narrow tandem fuselage, stub wings with rocket and missile pods."},
-	{"id": "interceptor", "name": "Player interceptor squadron", "brief": "The player's lightweight interceptor: a single engine and single tail, cropped delta or trapezoid wings, a bubble canopy and missiles on the wingtips. Light grey with teal (#4FD1C4) accents. Also used for the plane parked at airbases and the strike flights.",
+	{"id": "interceptor", "name": "Player interceptor squadron", "brief": "The player's lightweight interceptor: a single engine and single tail, cropped delta or trapezoid wings, a bubble canopy and missiles on the wingtips. Light grey with teal ({teal}) accents. Also used for the plane parked at airbases and the strike flights.",
 		"real": "F-16V: the F-16 planform (single fin, cropped delta wing, belly intake) in Taiwan's grey camouflage, without roundels."},
 ]
 
@@ -210,7 +210,7 @@ const ICON_EMBLEMS := {
 
 const UI := [
 	{"id": "menu_background", "name": "Title screen background", "size": Vector2(1920, 1080), "anchor": Vector2(960, 540), "brief": "Key art behind the title menu: a moonlit archipelago at night seen from high above at a slant, a lit capital on the coast, searchlights and radar sweeps, distant contrails over a dark sea. Keep the left half darker and calm: the title, story text and menu sit there. The fictional world (the Lantern Strait), not a real coastline. 16:9; 3840×2160 is welcome."},
-	{"id": "logo", "name": "Title logo", "size": Vector2(1200, 360), "anchor": Vector2(600, 180), "brief": "The ISLES OF RESISTANCE logotype on a transparent background: bold geometric letters in the spirit of the game's font (Chakra Petch), white with RESISTANCE in teal (#4FD1C4) and a faint neon glow. It replaces the two lines of title text."},
+	{"id": "logo", "name": "Title logo", "size": Vector2(1200, 360), "anchor": Vector2(600, 180), "brief": "The ISLES OF RESISTANCE logotype on a transparent background: bold geometric letters in the spirit of the game's font (Chakra Petch), white with RESISTANCE in teal ({teal}) and a faint neon glow. It replaces the two lines of title text."},
 ]
 
 const MISSIONS := [
@@ -259,7 +259,7 @@ static func _add(cat: String, e: Dictionary, name := "", real_name := "") -> voi
 	var c: Dictionary = CATEGORIES[cat]
 	var s := {"id": cat + "/" + String(e["id"]), "key": String(e["id"]), "cat": cat,
 		"name": String(e.get("name", name if name != "" else String(e["id"]).capitalize())),
-		"real_name": real_name, "brief": String(e.get("brief", "")), "real": String(e.get("real", "")),
+		"real_name": real_name, "brief": String(e.get("brief", "")).format(Palette.hexes()), "real": String(e.get("real", "")),
 		"size": e.get("size", c.get("size", Vector2(32, 32))), "anchor": e.get("anchor", c.get("anchor", Vector2(16, 16))),
 		"ppu": float(e.get("ppu", c.get("ppu", 4))), "view": c["view"], "shown": String(c.get("shown", "")),
 		"states": e.get("states", c.get("states", [])), "extras": e.get("extras", c.get("extras", [])),

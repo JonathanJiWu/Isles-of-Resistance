@@ -29,8 +29,8 @@ const WINDOW := Color(1.0, 0.84, 0.5)
 const GLASS := Color(0.3, 0.7, 0.78)
 const RED_LIGHT := Color(1.0, 0.22, 0.22)
 const GREEN_LIGHT := Color(0.35, 1.0, 0.55)
-const AMBER := Color(1.0, 0.7, 0.25)
-const NEON_PINK := Color(1.0, 0.4, 0.75)
+const AMBER := Palette.AMBER
+const NEON_PINK := Palette.NEON_PINK
 
 ## How far above the structure's centre the art reaches (for HP bars and labels).
 const HEIGHTS := {"radar": 40.0, "power": 38.0, "capital": 50.0, "city": 32.0, "cable": 30.0, "foundry": 30.0, "ewar": 26.0}

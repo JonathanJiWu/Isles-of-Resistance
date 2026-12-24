@@ -7,7 +7,7 @@ extends Modal
 
 signal finished
 
-const CIVIL := Color(1.0, 0.82, 0.4)
+const CIVIL := Palette.MEDAL_GOLD
 const SHEET := Vector2(772, 470)
 
 var story: Dictionary

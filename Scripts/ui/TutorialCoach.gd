@@ -15,7 +15,6 @@ const STEPS := [
 	{"id": "coverage", "secs": 9.0},
 	{"id": "objective", "secs": 12.0},
 ]
-const KEY := "[color=#ffd166][b]%s[/b][/color]"
 
 var game                       # the Game controller (untyped to avoid a cyclic class reference)
 var step := -1
@@ -68,7 +67,7 @@ func _build() -> void:
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 10)
 	vb.add_child(head)
-	head.add_child(UITheme.label("FIELD TRAINING", 13, Color(1.0, 0.45, 0.75), UITheme.font_bold))
+	head.add_child(UITheme.label("FIELD TRAINING", 13, Palette.NEON_PINK, UITheme.font_bold))
 	_counter = UITheme.label("", 12, UITheme.TEXT_DIM)
 	_counter.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(_counter)
@@ -137,42 +136,42 @@ func _enter(i: int) -> void:
 	var st: GameState = game.state
 	var cap: Dictionary = st.capital()
 	for k in _segments.size():
-		(_segments[k] as ColorRect).color = UITheme.ACCENT if k < i else (Color(1.0, 0.45, 0.75) if k == i else Color(1, 1, 1, 0.12))
+		(_segments[k] as ColorRect).color = UITheme.ACCENT if k < i else (Palette.NEON_PINK if k == i else Color(1, 1, 1, 0.12))
 	for c in _tasks.get_children():
 		c.queue_free()
 	var tasks: Array = []
 	match STEPS[i]["id"]:
 		"situation":
 			_title.text = "Quarantine declared"
-			_body.text = ("[color=#ff8fc7]%s[/color]\nThe Celestine Commonwealth has declared a quarantine of the Lantern Strait. You command Tessera's [b]Air Defense Command[/b]. Keep [color=#ffd166][b]%s[/b][/color], the gold-ringed capital, standing: if it falls, the war is lost. Raids come in from the east."
-				% [EnvGen.theater_title(st.env), cap.get("name", "Lumen")])
-			tasks = [["capital", "Find the capital: press %s, or click %s on the map" % [KEY % "H", KEY % cap.get("name", "Lumen")]]]
+			_body.text = ("%s\nThe Celestine Commonwealth has declared a quarantine of the Lantern Strait. You command Tessera's [b]Air Defense Command[/b]. Keep %s, the gold-ringed capital, standing: if it falls, the war is lost. Raids come in from the east."
+				% [Palette.bb(Palette.NEON_PINK, EnvGen.theater_title(st.env)), _key(cap.get("name", "Lumen"))])
+			tasks = [["capital", "Find the capital: press %s, or click %s on the map" % [_key("H"), _key(cap.get("name", "Lumen"))]]]
 			if not cap.is_empty():
 				highlight_hexes = [cap["pos"]]
 		"camera":
 			_title.text = "Look around"
 			_body.text = "Scan the islands before the first raid. Radars and cities light up what you can see; the dark is unexplored."
-			tasks = [["pan", "Pan: %s or the arrow keys, or drag with the %s" % [KEY % "W A S D", KEY % "right mouse button"]],
-				["zoom", "Zoom: %s or %s / %s" % [KEY % "mouse wheel", KEY % "Q", KEY % "E"]]]
+			tasks = [["pan", "Pan: %s or the arrow keys, or drag with the %s" % [_key("W A S D"), _key("right mouse button")]],
+				["zoom", "Zoom: %s or %s / %s" % [_key("mouse wheel"), _key("Q"), _key("E")]]]
 			_cam_start = game.cam.position
 			_zoom_start = game.cam.target_zoom
 		"build":
 			_title.text = "Build a defense"
 			_body.text = "Your defenses fire on their own whenever raiders come in range. A [b]Flak Battery[/b] shreds low flyers: drones, helicopters and sea-skimming missiles."
-			tasks = [["build", "Press %s or click %s in CONSTRUCT, then click a highlighted hex" % [KEY % "1", KEY % "Flak Battery"]]]
+			tasks = [["build", "Press %s or click %s in CONSTRUCT, then click a highlighted hex" % [_key("1"), _key("Flak Battery")]]]
 			highlight_hexes = _suggest_sites(st)
 			_built_start = int(st.stats.get("built", 0))
 			_ui_target = game.hud.build_button("flak")
 		"coverage":
 			_title.text = "Check your coverage"
 			_body.text = "Know where your guns reach before the raid arrives. Once enemies are spotted, red dashed lines show where they are heading. Hover or click anything for details."
-			tasks = [["coverage", "Press %s or click %s at the top" % [KEY % "V", KEY % "Coverage"]]]
+			tasks = [["coverage", "Press %s or click %s at the top" % [_key("V"), _key("Coverage")]]]
 			_ui_target = game.hud.coverage_button()
 		"objective":
 			_title.text = "Your objective"
 			_body.text = ("Hold out for [b]%d waves[/b], or find and sink every enemy carrier in the eastern sea. The [b]Wave[/b] counter at the top shows when the next raid launches. Raids grow, and they adapt to the defenses they have seen."
 				% st.waves_total)
-			tasks = [["end", "End your turn: press %s or click %s" % [KEY % "SPACE", KEY % "END TURN"]]]
+			tasks = [["end", "End your turn: press %s or click %s" % [_key("SPACE"), _key("END TURN")]]]
 			_ui_target = game.hud.end_turn_button()
 	for tk in tasks:
 		var l := RichTextLabel.new()
@@ -195,7 +194,7 @@ func _refresh_tasks() -> void:
 		if not l.has_meta("task"):
 			continue
 		var tid: String = l.get_meta("task")
-		var mark := "[color=#7ee28a]✔[/color]" if done_tasks.has(tid) else "[color=#4fd1c5]▸[/color]"
+		var mark := Palette.bb(Palette.GOOD, "✔") if done_tasks.has(tid) else Palette.bb(Palette.COBALT, "▸")
 		l.text = "%s %s" % [mark, l.get_meta("text")]
 
 
@@ -294,6 +293,11 @@ func _draw() -> void:
 	var r := _ui_target.get_global_rect()
 	var inv := get_global_transform_with_canvas().affine_inverse()
 	var rect := Rect2(inv * r.position, r.size).grow(4.0 + 2.0 * sin(_t * 5.0))
-	var col := Color(1.0, 0.45, 0.75, 0.55 + 0.35 * sin(_t * 5.0))
+	var col := Color(Palette.NEON_PINK, 0.55 + 0.35 * sin(_t * 5.0))
 	draw_rect(rect, col, false, 3.0)
 	draw_rect(rect.grow(4.0), Color(col, 0.18), false, 4.0)
+
+
+## A key or control name, picked out in gold.
+static func _key(name: String) -> String:
+	return Palette.bb(Palette.MEDAL_GOLD, "[b]%s[/b]" % name)
