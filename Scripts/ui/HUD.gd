@@ -134,7 +134,7 @@ func _build_top_bar() -> void:
 		chip.add_child(icon)
 		var vb := VBoxContainer.new()
 		vb.add_theme_constant_override("separation", -4)
-		var v := UITheme.label("0", 18, UITheme.TEXT, UITheme.font_bold)
+		var v := UITheme.label("0", 18, UITheme.TEXT, UITheme.font_numbers)
 		var s := UITheme.label("", 11, UITheme.TEXT_DIM)
 		vb.add_child(v)
 		vb.add_child(s)

@@ -63,8 +63,10 @@ fi
 
 say "Writing license notices"
 "$GODOT" --headless --path "$ROOT" -s "$WIN/notices.gd" -- \
-	"$BUILD/THIRD-PARTY-NOTICES.txt" "$ROOT/Assets/fonts/OFL.txt" >"$BUILD/notices.log" 2>&1 || true
-for part in "Godot Engine" "Third-party components of the Godot Engine" "Mesa 3D Graphics Library" "SIL Open Font License"; do
+	"$BUILD/THIRD-PARTY-NOTICES.txt" "$ROOT/Assets/fonts/OFL.txt" "$ROOT/Assets/fonts/OFL-Barlow.txt" \
+	"$ROOT/Assets/fonts/OFL-NotoSansSymbols2.txt" >"$BUILD/notices.log" 2>&1 || true
+for part in "Godot Engine" "Third-party components of the Godot Engine" "Mesa 3D Graphics Library" "SIL Open Font License" \
+		"Chakra Petch typeface" "Barlow typeface" "Noto Sans Symbols 2 typeface"; do
 	grep -q "$part" "$BUILD/THIRD-PARTY-NOTICES.txt" 2>/dev/null || { cat "$BUILD/notices.log"; die "the license notices have no \"$part\" section"; }
 done
 

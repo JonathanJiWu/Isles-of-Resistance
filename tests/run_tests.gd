@@ -34,6 +34,7 @@ func _init() -> void:
 	test_palette()
 	test_faction_colours()
 	test_palette_single_source()
+	test_fonts()
 	test_full_campaigns()
 	if OS.get_cmdline_user_args().has("--balance"):
 		balance_report()
@@ -1727,7 +1728,7 @@ func _structure_nodes(st: GameState) -> Array:
 ## How many times another structure's shop sign lands on a structure's name: as laid out, or with
 ## every name on its usual line and every sign shown.
 func _covered_names(nodes: Array, laid_out: bool) -> int:
-	var font: Font = UITheme.font_semibold if UITheme.font_semibold != null else load("res://Assets/fonts/ChakraPetch-SemiBold.ttf")
+	var font := StructureNode.label_font()   # measured in the font the game draws names with
 	var count := 0
 	for i in nodes.size():
 		var a: StructureNode = nodes[i]
@@ -1752,7 +1753,7 @@ func _covered_names(nodes: Array, laid_out: bool) -> int:
 ## How many pairs of structure names overlap on a map, laid out as the game does (or all on their
 ## usual line, without the layout).
 func _tag_overlaps(st: GameState, use_layout: bool) -> int:
-	var font: Font = UITheme.font_semibold if UITheme.font_semibold != null else load("res://Assets/fonts/ChakraPetch-SemiBold.ttf")
+	var font := StructureNode.label_font()   # measured in the font the game draws names with
 	var tags: Array = []
 	for s in st.structures.values():
 		var fs := StructureNode.label_size(s["kind"])
@@ -2046,6 +2047,42 @@ func test_palette_single_source() -> void:
 		check(Palette.contrast(Color(dark[k]), Palette.NIGHT_NAVY) >= 4.5 and Palette.contrast(Color(paper[k]), Palette.PAPER) >= 4.5, "tags() gives %s readable on navy and on paper" % k)
 	for s in ArtSlots.all():
 		check(not String(s["brief"]).contains("{"), "%s: the brief's colour names are filled in" % s["id"])
+
+
+func test_fonts() -> void:
+	section("fonts")
+	UITheme.init()
+	var ui: Script = load("res://Scripts/ui/UITheme.gd")
+	var fonts := {}
+	for k in ["regular", "semibold", "bold", "heading", "heading_italic", "label", "numbers"]:
+		fonts[k] = ui.get("font_" + k)
+	for k in fonts:
+		check(fonts[k] is Font, "the %s font is loaded" % k)
+	check(fonts["regular"] is Font and String((fonts["regular"] as Font).get_font_name()).begins_with("Barlow"), "body text is set in Barlow")
+	check(fonts["label"] is Font and String((fonts["label"] as Font).get_font_name()).contains("Condensed"), "map labels are set in Barlow Condensed")
+	# Every character any script can show is in each main font or its fallbacks.
+	var chars := {}
+	for path in _gd_sources("res://Scripts"):
+		for ch in FileAccess.get_file_as_string(path):
+			if ch.unicode_at(0) > 127:
+				chars[ch] = true
+	for k in ["regular", "label", "heading"]:
+		if not fonts[k] is Font:
+			continue
+		var missing: Array = []
+		for ch in chars:
+			if not (fonts[k] as Font).has_char(ch.unicode_at(0)):
+				missing.append("%s (U+%04X)" % [ch, ch.unicode_at(0)])
+		check(missing.is_empty(), "the %s font and its fallbacks have every character the scripts use (missing %s)" % [k, ", ".join(missing)])
+	# The installer's notices name every typeface the game ships, with its licence.
+	var out := ProjectSettings.globalize_path("user://test_notices.txt")
+	var args := ["--headless", "--path", ProjectSettings.globalize_path("res://"), "-s", "res://installer/windows/notices.gd", "--", out]
+	for f in ["OFL.txt", "OFL-Barlow.txt", "OFL-NotoSansSymbols2.txt"]:
+		args.append(ProjectSettings.globalize_path("res://Assets/fonts/" + f))
+	OS.execute(OS.get_executable_path(), args)
+	var notices := FileAccess.get_file_as_string(out)
+	check(notices.contains("Chakra Petch") and notices.contains("Barlow") and notices.contains("Noto Sans Symbols 2") and notices.count("SIL OPEN FONT LICENSE") >= 3, "the notices name all three typefaces with their licences")
+	DirAccess.remove_absolute(out)
 
 
 ## Every .gd file under `dir`, recursively.

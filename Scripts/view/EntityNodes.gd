@@ -17,7 +17,7 @@ static func hp_bar(ci: CanvasItem, center: Vector2, width: float, ratio: float, 
 
 static func outlined_text(ci: CanvasItem, pos: Vector2, text: String, size: int, col: Color, font: Font = null) -> void:
 	if font == null:
-		font = UITheme.font_semibold
+		font = UITheme.font_label
 	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 	var p := pos - Vector2(w * 0.5, 0)
 	ci.draw_string_outline(font, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 4, Color(0, 0, 0, 0.75 * col.a))

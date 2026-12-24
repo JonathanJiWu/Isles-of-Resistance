@@ -157,6 +157,6 @@ Every picture in the game is drawn by the game itself, and any of them can be sw
 
 ## License
 
-Free and open source under the [MIT License](LICENSE). The Chakra Petch font is under the [SIL Open Font License](Assets/fonts/OFL.txt). Everything else, including the art, music and sound, is made by the game's own code.
+Free and open source under the [MIT License](LICENSE). The fonts are under the SIL Open Font License: Barlow and Barlow Condensed ([license](Assets/fonts/OFL-Barlow.txt)), Chakra Petch ([license](Assets/fonts/OFL.txt)) and Noto Sans Symbols 2 ([license](Assets/fonts/OFL-NotoSansSymbols2.txt)). Everything else, including the art, music and sound, is made by the game's own code.
 
 Questions or bugs? [Open an issue](https://github.com/JonathanJiWu/Isles-of-Resistance/issues). Found a security problem? See [SECURITY.md](SECURITY.md).

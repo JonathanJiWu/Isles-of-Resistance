@@ -44,9 +44,7 @@ static func label_size(p_kind: String) -> int:
 ## then cities, then the power station and cable landing; a name that would overlap one already
 ## placed drops a line at a time.
 static func layout_labels(tags: Array) -> Dictionary:
-	var font: Font = UITheme.font_semibold
-	if font == null:
-		font = load("res://Assets/fonts/ChakraPetch-SemiBold.ttf")
+	var font := label_font()
 	var order := tags.duplicate()
 	order.sort_custom(func(a, b): return int(a["size"]) > int(b["size"]) if int(a["size"]) != int(b["size"]) else int(a["id"]) < int(b["id"]))
 	var placed: Array = []
@@ -64,6 +62,11 @@ static func layout_labels(tags: Array) -> Dictionary:
 		placed.append(r)
 		out[t["id"]] = dy
 	return out
+
+
+## The font of names and signs on the map (loaded directly where the interface theme isn't set up).
+static func label_font() -> Font:
+	return UITheme.font_label if UITheme.font_label != null else load("res://Assets/fonts/BarlowCondensed-SemiBold.ttf")
 
 
 ## How wide a name is on the map, including its outline.
@@ -96,9 +99,7 @@ static func draw_names(ci: CanvasItem, nodes: Array) -> void:
 ## Lays out the names of these structure nodes (see layout_labels), then leaves out any shop sign
 ## that would cover another structure's name: names are information, signs are decoration.
 static func layout_names(nodes: Array) -> void:
-	var font: Font = UITheme.font_semibold
-	if font == null:
-		font = load("res://Assets/fonts/ChakraPetch-SemiBold.ttf")
+	var font := label_font()
 	var tags: Array = []
 	for i in nodes.size():
 		var n: StructureNode = nodes[i]
@@ -130,10 +131,7 @@ static func layout_names(nodes: Array) -> void:
 
 ## The box a shop sign covers, glow included, around its offset from the structure.
 static func sign_rect(text: String, offset: Vector2) -> Rect2:
-	var font: Font = UITheme.font_bold
-	if font == null:
-		font = load("res://Assets/fonts/ChakraPetch-Bold.ttf")
-	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
+	var w := label_font().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
 	return Rect2(offset - Vector2(w * 0.5 + 4.0, 8.0), Vector2(w + 8.0, 11.0)).grow(2.0)
 
 
@@ -310,7 +308,7 @@ func _draw_searchlights() -> void:
 
 
 func _draw_sign(text: String, pos: Vector2, col: Color) -> void:
-	var font: Font = UITheme.font_bold
+	var font := label_font()
 	var fs := 8
 	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	var flick := 0.88 + 0.12 * sin(_t * 3.1 + pos.x)

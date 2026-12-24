@@ -238,7 +238,7 @@ static func camo_net(ci, c: Vector2, r: float, seed_value: int) -> void:
 
 
 static func tiny_text(ci, p: Vector2, text: String, size: int, col: Color) -> void:
-	var font: Font = UITheme.font_bold if UITheme.font_bold != null else ThemeDB.fallback_font
+	var font: Font = UITheme.font_label if UITheme.font_label != null else ThemeDB.fallback_font
 	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 	ci.draw_string(font, p - Vector2(w * 0.5, 0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)
 

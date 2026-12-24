@@ -217,7 +217,7 @@ func _paint() -> void:
 
 
 func _label(text: String, p: Vector2, kind: String) -> void:
-	var font: Font = UITheme.font_semibold if UITheme.font_semibold != null else ThemeDB.fallback_font
+	var font: Font = UITheme.font_label if UITheme.font_label != null else ThemeDB.fallback_font
 	var size := 13
 	var col := Color(0.75, 0.85, 0.9, 0.55)
 	match kind:

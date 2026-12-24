@@ -9,18 +9,30 @@ const ACCENT := Palette.COBALT
 const TEXT := Palette.TEXT
 const TEXT_DIM := Palette.TEXT_DIM
 
-static var font_regular: Font
+static var font_regular: Font          # body text: Barlow
 static var font_semibold: Font
-static var font_bold: Font
+static var font_bold: Font             # bold labels and buttons: Barlow Condensed
+static var font_heading: Font
+static var font_heading_italic: Font
+static var font_label: Font            # map labels and signs: narrow, so names collide less
+static var font_numbers: Font          # HUD numbers: Chakra Petch
 static var theme: Theme
 
 
 static func init() -> void:
 	if theme != null:
 		return
-	font_regular = load("res://Assets/fonts/ChakraPetch-Regular.ttf")
-	font_semibold = load("res://Assets/fonts/ChakraPetch-SemiBold.ttf")
-	font_bold = load("res://Assets/fonts/ChakraPetch-Bold.ttf")
+	# Barlow lacks a few symbols the game's text uses (arrows, stars, ticks): every font falls back
+	# to Chakra Petch, then to Noto Sans Symbols 2.
+	var symbols: Font = load("res://Assets/fonts/NotoSansSymbols2-Regular.ttf")
+	var chain: Array[Font] = [_font("ChakraPetch-Regular", [symbols]), symbols]
+	font_regular = _font("Barlow-Regular", chain)
+	font_semibold = _font("Barlow-SemiBold", chain)
+	font_bold = _font("BarlowCondensed-Bold", chain)
+	font_heading = _font("BarlowCondensed-ExtraBold", chain)
+	font_heading_italic = _font("BarlowCondensed-ExtraBoldItalic", chain)
+	font_label = _font("BarlowCondensed-SemiBold", chain)
+	font_numbers = _font("ChakraPetch-SemiBold", [symbols])
 	theme = Theme.new()
 	theme.default_font = font_regular
 	theme.default_font_size = 16
@@ -157,6 +169,13 @@ static func button(text: String, min_w: float = 0.0, min_h: float = 38.0) -> But
 	b.focus_mode = Control.FOCUS_NONE
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	return b
+
+
+## A bundled font, falling back on `fallbacks` for the characters it lacks.
+static func _font(file: String, fallbacks: Array[Font]) -> Font:
+	var f: Font = load("res://Assets/fonts/%s.ttf" % file)
+	f.fallbacks = fallbacks
+	return f
 
 
 static func kind_color(kind: String) -> Color:
