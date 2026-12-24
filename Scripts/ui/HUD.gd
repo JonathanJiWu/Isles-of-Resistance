@@ -67,6 +67,10 @@ var _intercept_label: RichTextLabel
 var _intercept_tween: Tween
 var _subtitle: Label
 var _procure_btn: Button
+var _scope: ThreatScope
+var _threat_count: RichTextLabel
+var _count_tweens := {}
+var _end_primary := -1   # which keycap the end-turn button wears: 1 primary, 0 plain
 
 
 func _init() -> void:
@@ -90,16 +94,17 @@ func build(p_state: GameState) -> void:
 # Construction
 # --------------------------------------------------------------------------------------------
 
-func _panel(bg: Color = UITheme.PANEL) -> PanelContainer:
+## A machined metal module.
+func _panel(_bg: Color = UITheme.PANEL) -> PanelContainer:
 	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", UITheme.box(bg, UITheme.BORDER, 1, 7, Vector4(12, 10, 12, 10)))
+	p.add_theme_stylebox_override("panel", UITheme.module_box())
 	p.mouse_filter = Control.MOUSE_FILTER_STOP
 	return p
 
 
 func _build_top_bar() -> void:
 	var bar := PanelContainer.new()
-	bar.add_theme_stylebox_override("panel", UITheme.box(Color(0.03, 0.06, 0.1, 0.94), Color(UITheme.BORDER, 0.35), 0, 0, Vector4(16, 4, 12, 4)))
+	bar.add_theme_stylebox_override("panel", UITheme.rail_box())
 	bar.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	bar.custom_minimum_size.y = 52
 	bar.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -110,9 +115,15 @@ func _build_top_bar() -> void:
 	var tb := VBoxContainer.new()
 	tb.add_theme_constant_override("separation", -5)
 	tb.alignment = BoxContainer.ALIGNMENT_CENTER
-	tb.add_child(UITheme.label("ISLES OF RESISTANCE", 18, UITheme.ACCENT, UITheme.font_bold))
+	tb.add_child(UITheme.heading("Isles of Resistance", 17))
 	_subtitle = UITheme.label("%s · SCORE 0" % Defs.DIFFICULTY[st.difficulty]["name"].to_upper(), 11, UITheme.TEXT_DIM, UITheme.font_semibold)
 	tb.add_child(_subtitle)
+	var wafer := Control.new()
+	wafer.custom_minimum_size = Vector2(30, 30)
+	wafer.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	wafer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	wafer.draw.connect(func(): draw_wafer(wafer, wafer.size * 0.5, 13.0))
+	row.add_child(wafer)
 	row.add_child(tb)
 	var sp := Control.new()
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -134,10 +145,16 @@ func _build_top_bar() -> void:
 		chip.add_child(icon)
 		var vb := VBoxContainer.new()
 		vb.add_theme_constant_override("separation", -4)
-		var v := UITheme.label("0", 18, UITheme.TEXT, UITheme.font_numbers)
+		var v := UITheme.label("0", 17, UITheme.TEXT, UITheme.font_numbers)
 		var s := UITheme.label("", 11, UITheme.TEXT_DIM)
-		vb.add_child(v)
+		# The reading sits in a recessed glass window.
+		var win := PanelContainer.new()
+		win.add_theme_stylebox_override("panel", UITheme.readout_box())
+		win.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		win.add_child(v)
+		vb.add_child(win)
 		vb.add_child(s)
+		_backlight(v, UITheme.TEXT)
 		chip.add_child(vb)
 		row.add_child(chip)
 		_chips[k[0]] = [v, s, icon, chip]
@@ -165,7 +182,7 @@ func _build_top_bar() -> void:
 
 func _build_ticker() -> void:
 	var strip := PanelContainer.new()
-	strip.add_theme_stylebox_override("panel", UITheme.box(Color(0.02, 0.03, 0.06, 0.92), Color(Palette.NEON_PINK, 0.35), 0, 0, Vector4(0, 2, 0, 2)))
+	strip.add_theme_stylebox_override("panel", UITheme.slot_box())
 	strip.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	strip.offset_top = 52
 	strip.offset_bottom = 76
@@ -176,8 +193,8 @@ func _build_ticker() -> void:
 	hb.add_theme_constant_override("separation", 0)
 	strip.add_child(hb)
 	var tag := PanelContainer.new()
-	tag.add_theme_stylebox_override("panel", UITheme.box(Color(1.0, 0.3, 0.6, 0.9), Color(0, 0, 0, 0), 0, 0, Vector4(10, 0, 10, 0)))
-	var tl := UITheme.label("LIVE", 12, Color.WHITE, UITheme.font_bold)
+	tag.add_theme_stylebox_override("panel", UITheme.lamp_box())
+	var tl := UITheme.label("LIVE", 12, Palette.POSTER_WHITE, UITheme.font_bold)
 	tl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	tag.add_child(tl)
 	hb.add_child(tag)
@@ -186,7 +203,7 @@ func _build_ticker() -> void:
 	_ticker_clip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_ticker_clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hb.add_child(_ticker_clip)
-	_ticker_label = UITheme.label("", 13, Color(0.95, 0.85, 0.95), UITheme.font_semibold)
+	_ticker_label = UITheme.label("", 13, UITheme.TEXT, UITheme.font_semibold)
 	_ticker_label.position = Vector2(1600, 1)
 	_ticker_clip.add_child(_ticker_label)
 
@@ -199,7 +216,7 @@ func _build_left_panel() -> void:
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 4)
 	p.add_child(vb)
-	vb.add_child(UITheme.label("CONSTRUCT", 15, UITheme.ACCENT, UITheme.font_bold))
+	vb.add_child(UITheme.heading("Construct", 14))
 	var keys := ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-"]
 	var i := 0
 	for kind in st.build_list():
@@ -208,7 +225,7 @@ func _build_left_panel() -> void:
 		_build_buttons[kind] = b
 		i += 1
 	vb.add_child(HSeparator.new())
-	vb.add_child(UITheme.label("OPERATIONS", 15, UITheme.ACCENT, UITheme.font_bold))
+	vb.add_child(UITheme.heading("Operations", 14))
 	_recon_btn = _make_row_button("recon", "glyph", "Recon Flight", str(Defs.RECON_COST))
 	_recon_btn.tooltip_text = "Fly a reconnaissance sortie: reveal a radius-%d area within %d hexes of your Capital or an Airbase until your next turn. Use it to find enemy carriers. Once per turn." % [Defs.RECON_RADIUS, Defs.RECON_RANGE]
 	_recon_btn.pressed.connect(func(): Audio.play("click"); recon_selected.emit())
@@ -245,6 +262,7 @@ func _make_row_button(kind: String, mode: String, text: String, cost: String) ->
 	hb.set_anchors_preset(Control.PRESET_FULL_RECT)
 	hb.offset_left = 6
 	hb.offset_right = -10
+	hb.offset_bottom = -ConsoleStyle.WALL
 	hb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hb.add_theme_constant_override("separation", 8)
 	b.add_child(hb)
@@ -263,6 +281,8 @@ func _make_row_button(kind: String, mode: String, text: String, cost: String) ->
 	b.set_meta("icon", icon)
 	b.set_meta("name", name_l)
 	b.set_meta("cost", cost_l)
+	b.set_meta("legend", hb)
+	_backlight(name_l, UITheme.TEXT)
 	return b
 
 
@@ -272,13 +292,22 @@ func _make_build_button(kind: String, hotkey: String) -> Button:
 	b.toggle_mode = true
 	b.set_meta("hotkey", hotkey)
 	if hotkey != "":
-		# The quick-build key, as a small badge on the icon's corner.
-		var key := UITheme.label(hotkey, 11, Color(0.8, 0.88, 0.95), UITheme.font_bold)
-		key.position = Vector2(4, 16)
-		key.add_theme_constant_override("outline_size", 4)
-		key.add_theme_color_override("font_outline_color", Color(0.02, 0.04, 0.07))
+		# The quick-build key, engraved in the cap's corner (a light edge below the cut).
+		var key := UITheme.label(hotkey, 11, UITheme.TEXT_DIM, UITheme.font_bold)
+		key.position = Vector2(4, 13)
+		key.add_theme_color_override("font_shadow_color", Color(1, 1, 1, 0.16))
+		key.add_theme_constant_override("shadow_offset_x", 0)
+		key.add_theme_constant_override("shadow_offset_y", 1)
 		key.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		b.add_child(key)
+	# An LED that lights on the active key.
+	var led := ColorRect.new()
+	led.size = Vector2(4, 4)
+	led.position = Vector2(LEFT_W - 24 - 7, 3)
+	led.color = Palette.SEAM
+	led.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(led)
+	b.set_meta("led", led)
 	b.pressed.connect(func():
 		Audio.play("click")
 		build_selected.emit(kind))
@@ -333,8 +362,32 @@ func _build_end_turn() -> void:
 	box.add_theme_constant_override("separation", 6)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(box)
-	var intel := _panel(Color(0.08, 0.05, 0.07, 0.85))
-	intel.add_theme_stylebox_override("panel", UITheme.box(Color(0.09, 0.05, 0.07, 0.88), Color(Defs.ENEMY_COLOR, 0.45), 1, 7, Vector4(12, 8, 12, 8)))
+	var intel := _panel()
+	var iv := VBoxContainer.new()
+	iv.add_theme_constant_override("separation", 4)
+	iv.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	intel.add_child(iv)
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 10)
+	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_scope = ThreatScope.new()
+	_scope.custom_minimum_size = Vector2(58, 58)
+	head.add_child(_scope)
+	var hv := VBoxContainer.new()
+	hv.add_theme_constant_override("separation", 0)
+	hv.alignment = BoxContainer.ALIGNMENT_CENTER
+	hv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hv.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hv.add_child(UITheme.heading("Threats", 13))
+	_threat_count = RichTextLabel.new()
+	_threat_count.bbcode_enabled = true
+	_threat_count.fit_content = true
+	_threat_count.add_theme_font_size_override("normal_font_size", 12)
+	_threat_count.add_theme_font_size_override("bold_font_size", 12)
+	_threat_count.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hv.add_child(_threat_count)
+	head.add_child(hv)
+	iv.add_child(head)
 	_intel_label = RichTextLabel.new()
 	_intel_label.bbcode_enabled = true
 	_intel_label.fit_content = true
@@ -342,7 +395,7 @@ func _build_end_turn() -> void:
 	_intel_label.add_theme_font_size_override("bold_font_size", 12)
 	_intel_label.add_theme_font_size_override("italics_font_size", 12)
 	_intel_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	intel.add_child(_intel_label)
+	iv.add_child(_intel_label)
 	box.add_child(intel)
 	_end_btn = Button.new()
 	_end_btn.custom_minimum_size = Vector2(RIGHT_W, 66)
@@ -350,10 +403,16 @@ func _build_end_turn() -> void:
 	_end_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	_end_btn.add_theme_font_override("font", UITheme.font_bold)
 	_end_btn.add_theme_font_size_override("font_size", 24)
-	_end_btn.add_theme_stylebox_override("normal", UITheme.box(Color(0.1, 0.36, 0.38, 0.97), UITheme.ACCENT, 2, 7))
-	_end_btn.add_theme_stylebox_override("hover", UITheme.box(Color(0.14, 0.46, 0.47, 1.0), Color.WHITE, 2, 7))
-	_end_btn.add_theme_stylebox_override("pressed", UITheme.box(Color(0.08, 0.28, 0.3, 1.0), UITheme.ACCENT, 2, 7))
-	_end_btn.add_theme_stylebox_override("disabled", UITheme.box(Color(0.12, 0.08, 0.1, 0.95), Color(Defs.ENEMY_COLOR, 0.6), 2, 7))
+	_set_end_key(true)
+	# "SPACE", printed small on the cap.
+	var cap := UITheme.label("SPACE", 10, Color(1, 1, 1, 0.72), UITheme.font_bold)
+	cap.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	cap.offset_left = -70
+	cap.offset_right = -12
+	cap.offset_top = 7
+	cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	cap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_end_btn.add_child(cap)
 	_end_btn.pressed.connect(func():
 		Audio.play("click")
 		if _busy:
@@ -370,7 +429,7 @@ func _build_end_turn() -> void:
 
 func _build_overlays() -> void:
 	_banner = PanelContainer.new()
-	_banner.add_theme_stylebox_override("panel", UITheme.box(Color(0.03, 0.06, 0.1, 0.9), UITheme.ACCENT, 1, 6, Vector4(28, 8, 28, 8)))
+	_banner.add_theme_stylebox_override("panel", UITheme.module_box(false, Vector4(28, 10, 28, 12 + ConsoleStyle.THICK)))
 	_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_banner.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_banner.offset_top = 92
@@ -380,7 +439,7 @@ func _build_overlays() -> void:
 	bv.add_theme_constant_override("separation", 0)
 	bv.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_banner.add_child(bv)
-	_banner_label = UITheme.label("", 26, UITheme.ACCENT, UITheme.font_bold)
+	_banner_label = UITheme.heading("", 26)
 	_banner_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	bv.add_child(_banner_label)
 	_banner_sub = UITheme.label("", 14, UITheme.TEXT)
@@ -390,7 +449,7 @@ func _build_overlays() -> void:
 	add_child(_banner)
 
 	_hint = PanelContainer.new()
-	_hint.add_theme_stylebox_override("panel", UITheme.box(Color(0.05, 0.12, 0.16, 0.95), UITheme.ACCENT, 1, 7, Vector4(14, 10, 14, 10)))
+	_hint.add_theme_stylebox_override("panel", UITheme.module_box(false))
 	_hint.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_hint.offset_top = 172
 	_hint.custom_minimum_size = Vector2(560, 0)
@@ -455,7 +514,7 @@ func _build_overlays() -> void:
 	add_child(_comms)
 
 	_intercept = PanelContainer.new()
-	_intercept.add_theme_stylebox_override("panel", UITheme.box(Color(0.09, 0.02, 0.07, 0.92), Color(Palette.NEON_PINK, 0.8), 1, 5, Vector4(14, 7, 14, 7)))
+	_intercept.add_theme_stylebox_override("panel", UITheme.readout_box(Vector4(14, 7, 14, 7)))
 	_intercept.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_intercept.custom_minimum_size = Vector2(600, 0)
 	_intercept.offset_left = -300
@@ -475,7 +534,7 @@ func _build_overlays() -> void:
 	add_child(_intercept)
 
 	_wave_panel = PanelContainer.new()
-	_wave_panel.add_theme_stylebox_override("panel", UITheme.box(Color(0.1, 0.03, 0.05, 0.95), Defs.ENEMY_COLOR, 2, 8, Vector4(26, 16, 26, 18)))
+	_wave_panel.add_theme_stylebox_override("panel", UITheme.module_box(true, Vector4(26, 16, 26, 18 + ConsoleStyle.THICK)))
 	_wave_panel.set_anchors_preset(Control.PRESET_CENTER)
 	_wave_panel.custom_minimum_size = Vector2(560, 0)
 	_wave_panel.offset_left = -280
@@ -490,7 +549,7 @@ func _build_overlays() -> void:
 	add_child(_wave_panel)
 
 	_toast = PanelContainer.new()
-	_toast.add_theme_stylebox_override("panel", UITheme.box(Color(0.12, 0.05, 0.06, 0.95), Defs.ENEMY_COLOR, 1, 6, Vector4(16, 8, 16, 8)))
+	_toast.add_theme_stylebox_override("panel", UITheme.readout_box(Vector4(16, 8, 16, 8)))
 	_toast.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_toast.offset_top = -120
 	_toast.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -501,7 +560,7 @@ func _build_overlays() -> void:
 	add_child(_toast)
 
 	_tooltip = PanelContainer.new()
-	_tooltip.add_theme_stylebox_override("panel", UITheme.box(Color(0.03, 0.07, 0.11, 0.95), Color(UITheme.ACCENT, 0.6), 1, 5, Vector4(10, 7, 10, 7)))
+	_tooltip.add_theme_stylebox_override("panel", UITheme.readout_box(Vector4(10, 7, 10, 7)))
 	_tooltip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_tooltip.visible = false
 	_tooltip_label = RichTextLabel.new()
@@ -514,6 +573,76 @@ func _build_overlays() -> void:
 	_tooltip_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_tooltip.add_child(_tooltip_label)
 	add_child(_tooltip)
+
+
+## The end-turn button's keycap: the cobalt primary key, or a plain one (skipping, a directive).
+func _set_end_key(primary: bool) -> void:
+	if _end_primary == int(primary):
+		return
+	_end_primary = int(primary)
+	UITheme.style_key(_end_btn, primary)
+
+
+## A keycap's legend sits on its face, and goes down with the key while it is held (the active build).
+func _key_down(b: Button, down: bool) -> void:
+	var hb: Control = b.get_meta("legend")
+	hb.offset_top = ConsoleStyle.TRAVEL if down else 0.0
+	hb.offset_bottom = -ConsoleStyle.WALL + (ConsoleStyle.TRAVEL if down else 0.0)
+	var led: ColorRect = b.get_meta("led", null)
+	if led != null:
+		led.color = Palette.AMBER if down else Palette.SEAM
+		led.position.y = 3.0 + (ConsoleStyle.TRAVEL if down else 0.0)
+
+
+## After dark, readouts and key legends are backlit: a faint glow in their own colour.
+func _backlight(l: Label, col: Color) -> void:
+	if MapView.dark <= 0.0:
+		return
+	l.add_theme_constant_override("outline_size", 5)
+	l.add_theme_color_override("font_outline_color", Color(col, 0.16))
+
+
+## Counts a chip up (or down) to `value` over UITheme.count_time(), or shows it at once.
+func _count(k: String, value: int) -> void:
+	var l: Label = _chips[k][0]
+	var from: int = l.get_meta("value", value)
+	l.set_meta("value", value)
+	if _count_tweens.has(k):
+		_count_tweens[k].kill()
+		_count_tweens.erase(k)
+	var dur := UITheme.count_time(Settings.skip_animations, Settings.anim_speed)
+	if dur <= 0.0 or from == value or not is_inside_tree():
+		l.text = str(value)
+		return
+	var tw := create_tween()
+	tw.tween_method(func(x: float): l.text = str(int(round(x))), float(from), float(value), dur)
+	_count_tweens[k] = tw
+
+
+## The game's emblem, drawn in code: a silicon wafer, its dies lit in the prismatic ramp.
+static func draw_wafer(ci: CanvasItem, c: Vector2, r: float) -> void:
+	ci.draw_circle(c + Vector2(0.8, 1.2), r, Color(Palette.SHADOW_INK, 0.5))
+	var n: int = Palette.RAMP.size()
+	for i in n:
+		var y0 := -r + 2.0 * r * i / n
+		var y1 := -r + 2.0 * r * (i + 1) / n
+		var pts := PackedVector2Array()
+		for k in 7:
+			var y := lerpf(y0, y1, k / 6.0)
+			pts.append(c + Vector2(sqrt(maxf(r * r - y * y, 0.0)), y))
+		for k in 7:
+			var y := lerpf(y1, y0, k / 6.0)
+			pts.append(c + Vector2(-sqrt(maxf(r * r - y * y, 0.0)), y))
+		ci.draw_colored_polygon(pts, Palette.RAMP[i])
+	var grid := Color(Palette.NIGHT_NAVY, 0.35)
+	var step := r * 0.42
+	for k in range(-2, 3):
+		var o := k * step
+		var h := sqrt(maxf(r * r - o * o, 0.0))
+		ci.draw_line(c + Vector2(o, -h), c + Vector2(o, h), grid, 1.0, true)
+		ci.draw_line(c + Vector2(-h, o), c + Vector2(h, o), grid, 1.0, true)
+	ci.draw_arc(c, r, 0.0, TAU, 40, Color(Palette.BONE, 0.85), 1.2, true)
+	ci.draw_line(c + Vector2(-r * 0.4, r * 0.92), c + Vector2(r * 0.4, r * 0.92), Color(Palette.NIGHT_NAVY, 0.9), 2.0)
 
 
 # --------------------------------------------------------------------------------------------
@@ -536,9 +665,9 @@ func end_turn_button() -> Control:
 func refresh() -> void:
 	if st == null:
 		return
-	_chips["supplies"][0].text = str(st.supplies)
+	_count("supplies", st.supplies)
 	_chips["supplies"][1].text = "+%d / turn" % st.income()
-	_chips["research"][0].text = str(st.rp)
+	_count("research", st.rp)
 	_chips["research"][1].text = "+%d / turn" % st.rp_income()
 	if st.mission.is_empty():
 		_subtitle.text = "%s · SCORE %d" % [Defs.DIFFICULTY[st.difficulty]["name"].to_upper(), st.score]
@@ -581,10 +710,10 @@ func refresh() -> void:
 	for i in Defs.ESCALATION.size():
 		ladder.append(("▶ " if i == esc else "   ") + Defs.ESCALATION[i]["name"])
 	_chips["alert"][3].tooltip_text = "ESCALATION: %s (pressure %d/100)\n%s\n\n%s\n\nPressure rises with every raid and with provocative choices; restraint, pauses and diplomacy lower it." % [ed["name"], st.story.pressure, ed["desc"], "\n".join(ladder)]
-	_chips["resolve"][0].text = str(st.story.resolve)
+	_count("resolve", st.story.resolve)
 	_chips["resolve"][1].text = "%s · x%.2f" % [st.story.resolve_label(), st.story.resolve_mult()]
 	_chips["resolve"][1].add_theme_color_override("font_color", Defs.BAD if st.story.resolve < 40 else UITheme.TEXT_DIM)
-	_chips["ally"][0].text = str(st.story.ally)
+	_count("ally", st.story.ally)
 	var ship := st.story.shipment_size()
 	_chips["ally"][1].text = ("+%d / wave" % ship) if ship > 0 else "no shipments"
 	for kind in _build_buttons:
@@ -606,6 +735,7 @@ func refresh() -> void:
 			cost_l.add_theme_font_size_override("font_size", 14)
 			cost_l.add_theme_color_override("font_color", Defs.GOLD if st.supplies >= cost else Defs.BAD)
 		b.set_pressed_no_signal(_active_build == kind)
+		_key_down(b, _active_build == kind)
 		b.tooltip_text = _structure_tooltip(kind, locked)
 	_recon_btn.disabled = _busy or st.result != "" or st.recon_used_turn == st.turn or st.supplies < Defs.RECON_COST
 	if not _recon_btn.has_meta("tip"):
@@ -657,26 +787,24 @@ func _structure_tooltip(kind: String, locked: String) -> String:
 func _refresh_end_button() -> void:
 	if _busy:
 		_end_btn.text = "SKIP  ▸▸"
-		_end_btn.add_theme_stylebox_override("normal", UITheme.box(Color(0.3, 0.08, 0.1, 0.97), Defs.ENEMY_COLOR, 2, 7))
-		_end_btn.add_theme_stylebox_override("hover", UITheme.box(Color(0.4, 0.1, 0.13, 1.0), Color.WHITE, 2, 7))
+		_set_end_key(false)
+		_end_btn.add_theme_color_override("font_color", UITheme.TEXT)
 		_end_sub.text = "Enemy phase in progress  ·  SPACE to skip animations"
 	elif st.story.pending != "" and st.result == "":
 		_end_btn.text = "DIRECTIVE  ▸"
-		_end_btn.add_theme_stylebox_override("normal", UITheme.box(Color(0.3, 0.22, 0.06, 0.97), Defs.GOLD, 2, 7))
-		_end_btn.add_theme_stylebox_override("hover", UITheme.box(Color(0.4, 0.3, 0.08, 1.0), Color.WHITE, 2, 7))
+		_set_end_key(false)
+		_end_btn.add_theme_color_override("font_color", Defs.GOLD)
 		_end_sub.text = "A decision awaits before you can end the turn"
 	elif st.result != "":
 		if st.mission.is_empty():
 			_end_btn.text = "VICTORY  ·  SUMMARY" if st.result == "victory" else "DEFEAT  ·  SUMMARY"
 		else:
 			_end_btn.text = "COMPLETE  ·  DEBRIEF" if st.result == "victory" else "FAILED  ·  DEBRIEF"
-		_end_btn.add_theme_stylebox_override("normal", UITheme.box(Color(0.1, 0.36, 0.38, 0.97), UITheme.ACCENT, 2, 7))
-		_end_btn.add_theme_stylebox_override("hover", UITheme.box(Color(0.14, 0.46, 0.47, 1.0), Color.WHITE, 2, 7))
+		_set_end_key(true)
 		_end_sub.text = "The war is over  ·  SPACE to view the summary" if st.mission.is_empty() else "The mission is over  ·  SPACE to view the debrief"
 	else:
 		_end_btn.text = "END TURN  ▸"
-		_end_btn.add_theme_stylebox_override("normal", UITheme.box(Color(0.1, 0.36, 0.38, 0.97), UITheme.ACCENT, 2, 7))
-		_end_btn.add_theme_stylebox_override("hover", UITheme.box(Color(0.14, 0.46, 0.47, 1.0), Color.WHITE, 2, 7))
+		_set_end_key(true)
 		var cd := st.countdown()
 		var eta := wave_window()
 		if st.wave < st.waves_total and eta[0] != eta[1] and eta[0] <= st.turn:
@@ -705,6 +833,9 @@ func _refresh_intel() -> void:
 	var conf := st.intel_confidence()
 	var conf_col: Color = [Palette.SIGNAL_RED, Palette.MEDAL_GOLD, Palette.GOOD][conf]
 	lines.append("[b]%s[/b]  %s%s" % [Palette.bb(Palette.SIGNAL_RED, "ENEMY INTEL"), Palette.bb(Palette.TEXT_DIM, "%d airborne, %d spotted · confidence " % [st.enemies.size(), spotted]), Palette.bb(conf_col, GameState.confidence_label(conf))])
+	var unseen := st.enemies.size() - spotted
+	_threat_count.text = "%s%s" % [Palette.bb(Palette.SIGNAL_RED if spotted > 0 else Palette.TEXT_DIM, "[b]%d[/b] spotted" % spotted), ("  " + Palette.bb(Palette.TEAL, "[b]?%d[/b] unseen" % unseen)) if unseen > 0 else ""]
+	_scope.set_contacts(st)
 	var fc: Dictionary = st.forecast
 	if not fc.is_empty() and st.wave < st.waves_total:
 		var eta: Array = fc["eta"]
@@ -783,6 +914,7 @@ func set_active_build(kind: String) -> void:
 	_active_build = kind
 	for k in _build_buttons:
 		_build_buttons[k].set_pressed_no_signal(k == kind)
+		_key_down(_build_buttons[k], k == kind)
 
 
 func set_coverage(on: bool) -> void:
@@ -942,7 +1074,7 @@ func show_selection(h: Vector2i) -> void:
 	if s.is_empty() and u.is_empty() and es.is_empty():
 		_info_title(tdef["name"], "Hex %d,%d · %s" % [o.x, o.y, vis])
 	else:
-		_info_box.add_child(UITheme.label("%s  ·  %s" % [tdef["name"], vis], 13, UITheme.ACCENT, UITheme.font_semibold))
+		_info_box.add_child(UITheme.label("%s  ·  %s" % [tdef["name"], vis], 13, Palette.POSTER_WHITE, UITheme.font_semibold))
 	_info_text(Palette.bb(Palette.TEXT_DIM, tdef["desc"]))
 	if st.ruins.has(h) and s.is_empty():
 		_info_text(Palette.bb(Palette.CRIMSON, "Ruins of a destroyed %s." % Defs.structure_name(st.ruins[h]).to_lower()))
@@ -1158,12 +1290,11 @@ func _show_carrier(c: Dictionary) -> void:
 # Transient UI
 # --------------------------------------------------------------------------------------------
 
-func banner(text: String, col: Color = UITheme.ACCENT, hold: float = 1.1, sub: String = "") -> void:
+func banner(text: String, col: Color = Palette.POSTER_WHITE, hold: float = 1.1, sub: String = "") -> void:
 	_banner_label.text = text
 	_banner_label.add_theme_color_override("font_color", col)
 	_banner_sub.text = sub
 	_banner_sub.visible = sub != ""
-	_banner.add_theme_stylebox_override("panel", UITheme.box(Color(0.03, 0.06, 0.1, 0.9), col, 1, 6, Vector4(28, 8, 28, 8)))
 	_banner.reset_size()
 	_banner.offset_left = -_banner.size.x * 0.5
 	_banner.offset_right = _banner.size.x * 0.5
@@ -1218,9 +1349,13 @@ func wave_alert(r: Dictionary, auto_hide: float = 4.0) -> void:
 		var at := UITheme.label(kicker, 12, Defs.GOLD, UITheme.font_semibold)
 		at.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_wave_box.add_child(at)
-	var t := UITheme.label("WAVE %d / %d INBOUND" % [r["wave"], r["total"]], 30, Defs.ENEMY_COLOR, UITheme.font_bold)
+	var lamp := PanelContainer.new()
+	lamp.add_theme_stylebox_override("panel", UITheme.lamp_box())
+	lamp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var t := UITheme.label("WAVE %d / %d INBOUND" % [r["wave"], r["total"]], 28, Palette.POSTER_WHITE, UITheme.font_bold)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_wave_box.add_child(t)
+	lamp.add_child(t)
+	_wave_box.add_child(lamp)
 	var sector: String = ("Approach vector: %s" % r["sector"]) if r["sector"] != "" else ("Approach vector unknown. Extend radar coverage." if _in_mission() else "Approach vector unknown. Extend radar coverage or research Coastwatchers.")
 	var s := UITheme.label("%d aircraft  ·  %s" % [r["count"], sector], 15, UITheme.TEXT, UITheme.font_semibold)
 	s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1355,7 +1490,7 @@ func show_comms(beat: Dictionary) -> void:
 	_comms_name.add_theme_color_override("font_color", Defs.GOLD if beat.get("act", false) else UITheme.TEXT)
 	_comms_title.text = ("%s · %s" % [p["name"], p["title"]]) if beat.get("act", false) else p["title"]
 	_comms_text.text = beat["text"]
-	_comms.add_theme_stylebox_override("panel", UITheme.box(Color(0.03, 0.07, 0.11, 0.96), Color(f["color"], 0.85), 1, 7, Vector4(16, 12, 16, 14)))
+	_comms.add_theme_stylebox_override("panel", UITheme.module_box(false, Vector4(16, 12, 16, 14 + ConsoleStyle.THICK)))
 	_comms.visible = true
 	_comms.modulate.a = 0.0
 	create_tween().tween_property(_comms, "modulate:a", 1.0, 0.25)

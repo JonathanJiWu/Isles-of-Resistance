@@ -18,7 +18,7 @@ func _init(p_state: GameState) -> void:
 	st = p_state
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 18)
-	var t := UITheme.label("RESEARCH & DEVELOPMENT", 26, UITheme.ACCENT, UITheme.font_bold)
+	var t := UITheme.heading("Research & Development", 26)
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(t)
 	_rp_label = UITheme.label("", 18, Palette.TEAL, UITheme.font_bold)
@@ -91,13 +91,16 @@ func refresh() -> void:
 		var b: Button = c["button"]
 		match status:
 			"done":
-				p.add_theme_stylebox_override("panel", UITheme.box(Color(0.07, 0.24, 0.25, 0.97), UITheme.ACCENT, 2, 7, Vector4(12, 8, 10, 8)))
+				# Researched: a module with the foil strip of the ramp along its top.
+				var done := UITheme.module_box(false, Vector4(12, 9, 10, 8 + ConsoleStyle.THICK))
+				done.inlay = true
+				p.add_theme_stylebox_override("panel", done)
 				b.text = "Done"
 				b.disabled = true
-				c["name"].add_theme_color_override("font_color", UITheme.ACCENT)
+				c["name"].add_theme_color_override("font_color", Palette.POSTER_WHITE)
 			"available":
 				var ok: bool = st.rp >= Defs.TECHS[id]["cost"]
-				p.add_theme_stylebox_override("panel", UITheme.box(Color(0.07, 0.11, 0.17, 0.97), UITheme.ACCENT if ok else UITheme.BORDER, 1, 7, Vector4(12, 8, 10, 8)))
+				p.add_theme_stylebox_override("panel", UITheme.module_box(false, Vector4(12, 8, 10, 8 + ConsoleStyle.THICK)))
 				b.text = "Research"
 				b.disabled = not ok
 				if ok and default_focus == null:
@@ -105,7 +108,7 @@ func refresh() -> void:
 				b.tooltip_text = "" if ok else "Not enough research points"
 				c["name"].add_theme_color_override("font_color", UITheme.TEXT)
 			"locked":
-				p.add_theme_stylebox_override("panel", UITheme.box(Color(0.04, 0.06, 0.09, 0.9), Color(0.2, 0.25, 0.3, 0.6), 1, 7, Vector4(12, 8, 10, 8)))
+				p.add_theme_stylebox_override("panel", UITheme.readout_box(Vector4(12, 8, 10, 8)))
 				b.text = "Locked"
 				b.disabled = true
 				b.tooltip_text = st.research_check(id)

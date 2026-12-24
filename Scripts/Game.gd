@@ -103,7 +103,7 @@ func _ready() -> void:
 	if focus.size() == 2:
 		cam.center_on(Hex.to_pixel(state.mission_cell(focus)), true)
 	hud.show_selection(Hex.INVALID)
-	hud.banner("TURN %d" % state.turn, UITheme.ACCENT, 1.2)
+	hud.banner("TURN %d" % state.turn, Palette.POSTER_WHITE, 1.2)
 	_save_now()
 	Audio.music("planning")
 	if not state.mission.is_empty():
@@ -973,7 +973,7 @@ func end_turn() -> void:
 	hud.show_selection(Hex.INVALID)
 	Audio.play("turn")
 	var summary := _raid_summary(events)
-	hud.banner("TURN %d" % state.turn, UITheme.ACCENT, 1.0 if summary == "" else 2.6, summary)
+	hud.banner("TURN %d" % state.turn, Palette.POSTER_WHITE, 1.0 if summary == "" else 2.6, summary)
 	_save_now()
 	sync_view()
 	_directive_deferred = false

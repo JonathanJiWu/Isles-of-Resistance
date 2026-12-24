@@ -11,7 +11,7 @@ func _init() -> void:
 	var hv := VBoxContainer.new()
 	hv.add_theme_constant_override("separation", -2)
 	hv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hv.add_child(UITheme.label("CAMPAIGN · DEFEND TAIWAN", 28, UITheme.ACCENT, UITheme.font_bold))
+	hv.add_child(UITheme.heading("Campaign · Defend Taiwan", 28))
 	hv.add_child(UITheme.label("The first two weeks of a war that starts tomorrow. Six short missions, each adding a few new tools.", 14, UITheme.TEXT))
 	head.add_child(hv)
 	content.add_child(head)
@@ -52,11 +52,11 @@ func _card(id: String, progress: Dictionary) -> Control:
 	var unlocked := Session.mission_unlocked(id)
 	var rec: Dictionary = progress.get(id, {})
 	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel", UITheme.box(Color(0.06, 0.1, 0.15, 0.95 if unlocked else 0.6), UITheme.BORDER if unlocked else Color(UITheme.BORDER, 0.35), 1, 6, Vector4(14, 9, 12, 9)))
+	card.add_theme_stylebox_override("panel", UITheme.module_box(false, Vector4(14, 9, 12, 9 + ConsoleStyle.THICK)) if unlocked else UITheme.readout_box(Vector4(14, 9, 12, 9)))
 	var hb := HBoxContainer.new()
 	hb.add_theme_constant_override("separation", 14)
 	card.add_child(hb)
-	var num := UITheme.label(str(int(m["num"])), 30, UITheme.ACCENT if unlocked else UITheme.TEXT_DIM, UITheme.font_bold)
+	var num := UITheme.label(str(int(m["num"])), 30, Palette.POSTER_WHITE if unlocked else UITheme.TEXT_DIM, UITheme.font_bold)
 	num.custom_minimum_size = Vector2(28, 0)
 	num.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	hb.add_child(num)

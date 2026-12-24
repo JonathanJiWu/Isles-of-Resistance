@@ -12,7 +12,7 @@ func _init(st: GameState) -> void:
 	var situation := st.story.pending_is_situation()
 	var p: Dictionary = Lore.person(d["speaker"])
 	var f: Dictionary = Lore.faction(p["faction"])
-	panel.add_theme_stylebox_override("panel", UITheme.box(Color(0.04, 0.07, 0.11, 0.98), f["color"], 2, 8, Vector4(26, 20, 26, 20)))
+	panel.add_theme_stylebox_override("panel", UITheme.module_box(true, Vector4(26, 20, 26, 20 + ConsoleStyle.THICK)))
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 14)
 	head.add_child(UITheme.person_emblem(d["speaker"], 56))
@@ -48,7 +48,7 @@ func _init(st: GameState) -> void:
 
 func _option(st: GameState, idx: int, opt: Dictionary) -> Control:
 	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel", UITheme.box(Color(0.06, 0.1, 0.15, 0.95), UITheme.BORDER, 1, 6, Vector4(14, 10, 12, 10)))
+	card.add_theme_stylebox_override("panel", UITheme.readout_box(Vector4(14, 10, 12, 10)))
 	var hb := HBoxContainer.new()
 	hb.add_theme_constant_override("separation", 12)
 	card.add_child(hb)

@@ -52,7 +52,7 @@ func top_edge() -> float:
 
 func _build() -> void:
 	_panel = PanelContainer.new()
-	_panel.add_theme_stylebox_override("panel", UITheme.box(Color(0.03, 0.07, 0.11, 0.96), UITheme.ACCENT, 2, 9, Vector4(18, 12, 18, 14)))
+	_panel.add_theme_stylebox_override("panel", UITheme.module_box(true, Vector4(18, 12, 18, 14 + ConsoleStyle.THICK)))
 	_panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_panel.offset_left = -330
 	_panel.offset_right = 330

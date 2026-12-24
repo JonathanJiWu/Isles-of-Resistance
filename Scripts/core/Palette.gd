@@ -19,6 +19,7 @@ const STEEL_SILVER := Color("#B9C6DB")   # Hesperia and its support
 const GOOD := Color(0.49, 0.89, 0.53)    # gains, things going right
 const TEXT := POSTER_WHITE
 const TEXT_DIM := Color("#A9B3C9")
+const TEXT_OFF := Color("#9098AB")       # a disabled key's legend: 3:1 on the key
 const PAPER := POSTER_WHITE
 const INK := NIGHT_NAVY
 
@@ -77,7 +78,7 @@ const METAL_FOOT := Color("#10172D")
 const SEAM := Color("#060A17")
 const KEY_TOP := Color("#2E375A")
 const KEY_FOOT := Color("#1D243F")
-const KEY_COBALT_TOP := Color("#3D6BFF")
+const KEY_COBALT_TOP := Color("#2F5CF0")
 const KEY_COBALT_FOOT := Color("#1E44D2")
 const LAMP_RED := Color("#CC281C")       # an annunciator's core, dark enough for poster-white text
 const PAPER_TOP := Color("#ECE5D2")

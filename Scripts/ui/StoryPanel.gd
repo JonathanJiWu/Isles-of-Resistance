@@ -38,7 +38,7 @@ func _init(p_story: Dictionary, end_label: String = "Close") -> void:
 	_end_label = end_label
 	dismiss_on_backdrop = false
 	_backdrop.color = Color(0.0, 0.01, 0.025, 0.94)
-	panel.add_theme_stylebox_override("panel", UITheme.box(Color(0.02, 0.035, 0.06, 0.98), Color(CIVIL, 0.45), 1, 8, Vector4(44, 24, 44, 22)))
+	panel.add_theme_stylebox_override("panel", UITheme.module_box(true, Vector4(44, 24, 44, 22 + ConsoleStyle.THICK)))
 	content.add_theme_constant_override("separation", 8)
 	var art := Art.tex("missions/" + String(story.get("art", "")))
 	if art != null:

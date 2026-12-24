@@ -12,7 +12,7 @@ func _init(st: GameState, reopened := false) -> void:
 	var m: Dictionary = st.mission
 	var p: Dictionary = Lore.person(m.get("speaker", "duty"))
 	var f: Dictionary = Lore.faction(p["faction"])
-	panel.add_theme_stylebox_override("panel", UITheme.box(Color(0.04, 0.07, 0.11, 0.98), f["color"], 2, 8, Vector4(26, 18, 26, 18)))
+	panel.add_theme_stylebox_override("panel", UITheme.module_box(true, Vector4(26, 18, 26, 18 + ConsoleStyle.THICK)))
 	var art := Art.tex("missions/" + String(m.get("id", "")))
 	if art != null:
 		content.add_child(UITheme.picture(art, Vector2(848, 150)))
@@ -42,7 +42,7 @@ func _init(st: GameState, reopened := false) -> void:
 	var left := VBoxContainer.new()
 	left.add_theme_constant_override("separation", 6)
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left.add_child(UITheme.label("NEW THIS MISSION", 13, UITheme.ACCENT, UITheme.font_bold))
+	left.add_child(UITheme.heading("New this mission", 13))
 	for n in m.get("new", []):
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 10)
@@ -64,7 +64,7 @@ func _init(st: GameState, reopened := false) -> void:
 	var right := VBoxContainer.new()
 	right.add_theme_constant_override("separation", 6)
 	right.custom_minimum_size = Vector2(320, 0)
-	right.add_child(UITheme.label("OBJECTIVES", 13, UITheme.ACCENT, UITheme.font_bold))
+	right.add_child(UITheme.heading("Objectives", 13))
 	for g in m.get("goals", []):
 		var l := UITheme.label("•  " + String(g.get("text", "")), 14, UITheme.TEXT)
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

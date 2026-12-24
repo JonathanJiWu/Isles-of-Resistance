@@ -43,6 +43,7 @@ func _init() -> void:
 	test_token_cost()
 	test_board()
 	test_sheets()
+	test_theme_contrast()
 	test_full_campaigns()
 	if OS.get_cmdline_user_args().has("--balance"):
 		balance_report()
@@ -1916,7 +1917,7 @@ func test_palette() -> void:
 	var want := {"SEA_NW": "#10204C", "SEA_SE": "#0A1636", "SHELF_OUTER": "#0F2152", "SHELF_INNER": "#152F68", "RIM_OUTER": "#3A58A2",
 		"RIM_INNER": "#5174C4", "SOUNDING": "#8EA9F0", "SWELL": "#B6C6F2", "BONE": "#ECE6D6", "EARTH_EDGE": "#1E2A23", "SHADOW_INK": "#01030A",
 		"COBALT_TILE": "#2450E6", "METAL_TOP": "#1C2544", "METAL_FOOT": "#10172D", "SEAM": "#060A17", "KEY_TOP": "#2E375A", "KEY_FOOT": "#1D243F",
-		"KEY_COBALT_TOP": "#3D6BFF", "KEY_COBALT_FOOT": "#1E44D2", "LAMP_RED": "#CC281C", "PAPER_TOP": "#ECE5D2", "PAPER_FOOT": "#DDD4BD"}
+		"KEY_COBALT_TOP": "#2F5CF0", "KEY_COBALT_FOOT": "#1E44D2", "LAMP_RED": "#CC281C", "PAPER_TOP": "#ECE5D2", "PAPER_FOOT": "#DDD4BD"}
 	for k in want:
 		check(pc.get(k) == Color(want[k]), "%s is %s" % [k, want[k]])
 	var inks: Dictionary = pc.get("INKS", {})
@@ -2328,6 +2329,29 @@ func test_sheets() -> void:
 		if not st.visible_hexes.has(s2["pos"]):
 			fogged.append(s2["name"])
 	check(fogged.is_empty(), "no piece of the player's sits under fog (%s)" % ", ".join(fogged))
+
+
+## The console: text on every surface keeps its contrast against the surface's lightest point,
+## buttons are keycaps, headings are never cobalt text, and chips count up unless animations are off.
+func test_theme_contrast() -> void:
+	section("console")
+	UITheme.init()
+	check(Palette.contrast(UITheme.TEXT, ConsoleStyle.lightest("module")) >= 4.5, "text reads on a module")
+	check(Palette.contrast(UITheme.TEXT_DIM, ConsoleStyle.lightest("module")) >= 4.5, "dim text reads on a module (%.2f)" % Palette.contrast(UITheme.TEXT_DIM, ConsoleStyle.lightest("module")))
+	check(Palette.contrast(UITheme.TEXT, ConsoleStyle.lightest("key")) >= 4.5, "a key's legend reads on it")
+	check(Palette.contrast(Color.WHITE, ConsoleStyle.lightest("key_primary")) >= 4.5, "the primary key's white legend reads on cobalt (%.2f)" % Palette.contrast(Color.WHITE, ConsoleStyle.lightest("key_primary")))
+	check(Palette.contrast(Palette.POSTER_WHITE, ConsoleStyle.lightest("lamp")) >= 4.5, "poster white reads on a lamp")
+	check(Palette.contrast(Palette.INK, ConsoleStyle.lightest("paper")) >= 4.5, "ink reads on paper")
+	check(Palette.contrast(UITheme.TEXT_OFF, ConsoleStyle.lightest("key")) >= 3.0, "a disabled key's legend still reads (%.2f)" % Palette.contrast(UITheme.TEXT_OFF, ConsoleStyle.lightest("key")))
+	check(UITheme.theme.get_stylebox("normal", "Button") is ConsoleStyle, "buttons are keycaps")
+	var accented: Array = []
+	for path in _gd_sources("res://Scripts/ui"):
+		if FileAccess.get_file_as_string(path).contains("UITheme.ACCENT, UITheme.font"):
+			accented.append(path.get_file())
+	check(accented.is_empty(), "no label is set in cobalt (%s)" % ", ".join(accented))
+	# The HUD needs the autoloads, which this runner lacks: the input playtest checks a live chip.
+	check(UITheme.count_time(true, 1.5) == 0.0, "with animations off a chip shows its new value at once")
+	check(is_equal_approx(UITheme.count_time(false, 1.5), 0.2) and is_equal_approx(UITheme.count_time(false, 3.0), 0.1), "chips count up over 0.3 s at normal speed, faster when animations are faster")
 
 
 ## Every .gd file under `dir`, recursively.

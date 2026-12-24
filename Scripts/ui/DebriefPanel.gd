@@ -14,7 +14,7 @@ func _init(st: GameState) -> void:
 	dismiss_on_backdrop = false
 	var m: Dictionary = st.mission
 	var win := st.result == "victory"
-	panel.add_theme_stylebox_override("panel", UITheme.box(Color(0.04, 0.08, 0.12, 0.98), UITheme.ACCENT if win else Defs.ENEMY_COLOR, 2, 8, Vector4(28, 18, 28, 20)))
+	panel.add_theme_stylebox_override("panel", UITheme.module_box(true, Vector4(28, 18, 28, 20 + ConsoleStyle.THICK)))
 	var t := UITheme.label("MISSION COMPLETE" if win else "MISSION FAILED", 34, Defs.GOLD if win else Defs.ENEMY_COLOR, UITheme.font_bold)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	content.add_child(t)

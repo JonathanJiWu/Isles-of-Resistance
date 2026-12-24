@@ -2,12 +2,14 @@ class_name UITheme
 extends RefCounted
 ## Builds the shared UI theme (fonts, panels, buttons, sliders...) in code.
 
+## The console: every panel a machined metal module, every button a keycap (see ConsoleStyle).
 const PANEL := Color(Palette.NIGHT_NAVY, 0.93)
 const PANEL_LIGHT := Color(Palette.NIGHT_NAVY, 0.97)
 const BORDER := Color(Palette.COBALT, 0.5)
 const ACCENT := Palette.COBALT
 const TEXT := Palette.TEXT
 const TEXT_DIM := Palette.TEXT_DIM
+const TEXT_OFF := Palette.TEXT_OFF
 
 static var font_regular: Font          # body text: Barlow
 static var font_semibold: Font
@@ -17,6 +19,7 @@ static var font_heading_italic: Font
 static var font_label: Font            # map labels and signs: narrow, so names collide less
 static var font_numbers: Font          # HUD numbers: Chakra Petch
 static var theme: Theme
+static var _heading_font: FontVariation
 
 
 static func init() -> void:
@@ -37,20 +40,13 @@ static func init() -> void:
 	theme.default_font = font_regular
 	theme.default_font_size = 16
 
-	var btn_normal := box(Color(0.08, 0.14, 0.21, 0.96), BORDER, 1, 5, Vector4(12, 6, 12, 6))
-	var btn_hover := box(Color(0.11, 0.21, 0.29, 0.98), ACCENT, 1, 5, Vector4(12, 6, 12, 6))
-	var btn_pressed := box(Color(0.12, 0.33, 0.36, 1.0), ACCENT, 2, 5, Vector4(12, 6, 12, 6))
-	var btn_disabled := box(Color(0.06, 0.09, 0.13, 0.85), Color(0.2, 0.26, 0.32, 0.5), 1, 5, Vector4(12, 6, 12, 6))
-	# Keyboard focus (KeyNav): a 2 px gold ring just outside the control, distinct from the teal hover.
-	var focus := box(Color(0, 0, 0, 0), Palette.MEDAL_GOLD, 2, 7, Vector4.ZERO)
-	focus.draw_center = false
-	focus.set_expand_margin_all(3)
+	var focus := focus_ring()
 	for cls in ["Button", "OptionButton", "MenuButton"]:
-		theme.set_stylebox("normal", cls, btn_normal)
-		theme.set_stylebox("hover", cls, btn_hover)
-		theme.set_stylebox("pressed", cls, btn_pressed)
-		theme.set_stylebox("hover_pressed", cls, btn_pressed)
-		theme.set_stylebox("disabled", cls, btn_disabled)
+		theme.set_stylebox("normal", cls, key_style(false, "normal"))
+		theme.set_stylebox("hover", cls, key_style(false, "hover"))
+		theme.set_stylebox("pressed", cls, key_style(false, "pressed"))
+		theme.set_stylebox("hover_pressed", cls, key_style(false, "pressed"))
+		theme.set_stylebox("disabled", cls, key_style(false, "disabled"))
 		theme.set_stylebox("focus", cls, focus)
 		theme.set_font("font", cls, font_semibold)
 		theme.set_color("font_color", cls, TEXT)
@@ -58,7 +54,7 @@ static func init() -> void:
 		theme.set_color("font_pressed_color", cls, Color.WHITE)
 		theme.set_color("font_hover_pressed_color", cls, Color.WHITE)
 		theme.set_color("font_focus_color", cls, TEXT)
-		theme.set_color("font_disabled_color", cls, Color(0.45, 0.5, 0.56))
+		theme.set_color("font_disabled_color", cls, TEXT_OFF)
 
 	theme.set_color("font_color", "Label", TEXT)
 	theme.set_color("font_shadow_color", "Label", Color(0, 0, 0, 0))
@@ -68,9 +64,14 @@ static func init() -> void:
 	for key in ["normal_font_size", "bold_font_size", "italics_font_size", "bold_italics_font_size", "mono_font_size"]:
 		theme.set_font_size(key, "RichTextLabel", 15)
 
-	theme.set_stylebox("panel", "PanelContainer", box(PANEL, BORDER, 1, 7, Vector4(12, 10, 12, 10)))
-	theme.set_stylebox("panel", "Panel", box(PANEL, BORDER, 1, 7))
-	theme.set_stylebox("panel", "TooltipPanel", box(Color(0.04, 0.08, 0.12, 0.97), ACCENT, 1, 4, Vector4(10, 6, 10, 6)))
+	theme.set_stylebox("panel", "PanelContainer", module_box(false))
+	theme.set_stylebox("panel", "Panel", module_box(false))
+	var tip := readout_box()
+	tip.content_margin_left = 10
+	tip.content_margin_right = 10
+	tip.content_margin_top = 6
+	tip.content_margin_bottom = 6
+	theme.set_stylebox("panel", "TooltipPanel", tip)
 	theme.set_color("font_color", "TooltipLabel", TEXT)
 	theme.set_font("font", "TooltipLabel", font_regular)
 	theme.set_font_size("font_size", "TooltipLabel", 14)
@@ -99,12 +100,15 @@ static func init() -> void:
 		theme.set_stylebox("hover_pressed", cls, StyleBoxEmpty.new())
 		theme.set_stylebox("focus", cls, focus)
 
-	theme.set_stylebox("panel", "PopupMenu", box(PANEL_LIGHT, ACCENT, 1, 4, Vector4(6, 6, 6, 6)))
+	theme.set_stylebox("panel", "PopupMenu", module_box(false))
 	theme.set_stylebox("hover", "PopupMenu", box(Color(0.14, 0.3, 0.34), Color(0, 0, 0, 0), 0, 3))
 	theme.set_color("font_color", "PopupMenu", TEXT)
 	theme.set_color("font_hover_color", "PopupMenu", Color.WHITE)
 
-	theme.set_stylebox("normal", "LineEdit", box(Color(0.03, 0.06, 0.1, 0.95), BORDER, 1, 4, Vector4(10, 6, 10, 6)))
+	var field := readout_box()
+	field.content_margin_top = 6
+	field.content_margin_bottom = 6
+	theme.set_stylebox("normal", "LineEdit", field)
 	theme.set_stylebox("focus", "LineEdit", focus)
 	theme.set_color("font_color", "LineEdit", TEXT)
 	theme.set_color("caret_color", "LineEdit", ACCENT)
@@ -123,6 +127,104 @@ static func init() -> void:
 	sep.thickness = 1
 	theme.set_stylebox("separator", "HSeparator", sep)
 	theme.set_constant("separation", "HSeparator", 10)
+
+
+## Keyboard focus (KeyNav): a 2 px gold ring just outside the control, distinct from the hover.
+static func focus_ring() -> StyleBoxFlat:
+	var focus := box(Color(0, 0, 0, 0), Palette.MEDAL_GOLD, 2, 7, Vector4.ZERO)
+	focus.draw_center = false
+	focus.set_expand_margin_all(3)
+	return focus
+
+
+## A machined metal module (a panel), with hex-socket screws in its corners unless `screws` is false.
+static func module_box(screws := true, margins := Vector4.ZERO) -> ConsoleStyle:
+	var s := ConsoleStyle.new()
+	s.kind = "module"
+	s.screws = screws
+	return _with_margins(s, margins)
+
+
+## The rail: the metal strip along the top of the screen.
+static func rail_box() -> ConsoleStyle:
+	var s := ConsoleStyle.new()
+	s.kind = "rail"
+	return s
+
+
+## A recessed glass window for a readout.
+static func readout_box(margins := Vector4.ZERO) -> ConsoleStyle:
+	var s := ConsoleStyle.new()
+	s.kind = "readout"
+	return _with_margins(s, margins)
+
+
+## A backlit lamp (alerts, LIVE): text on it is poster white.
+static func lamp_box() -> ConsoleStyle:
+	var s := ConsoleStyle.new()
+	s.kind = "lamp"
+	return s
+
+
+## Printed paper: documents and the player aid. Text on it is ink.
+static func paper_box(margins := Vector4.ZERO) -> ConsoleStyle:
+	var s := ConsoleStyle.new()
+	s.kind = "paper"
+	return _with_margins(s, margins)
+
+
+## Content margins (left, top, right, bottom) in place of the surface's own, unless all zero.
+static func _with_margins(s: ConsoleStyle, m: Vector4) -> ConsoleStyle:
+	if m != Vector4.ZERO:
+		s.content_margin_left = m.x
+		s.content_margin_top = m.y
+		s.content_margin_right = m.z
+		s.content_margin_bottom = m.w
+	return s
+
+
+## A recessed slot (the ticker's).
+static func slot_box() -> ConsoleStyle:
+	var s := ConsoleStyle.new()
+	s.kind = "slot"
+	return s
+
+
+## A keycap in one of its states: "normal", "hover", "pressed" or "disabled"; the primary key is cobalt.
+static func key_style(primary: bool, state: String) -> ConsoleStyle:
+	var s := ConsoleStyle.new()
+	s.kind = "key_primary" if primary else "key"
+	s.state = state
+	return s
+
+
+## Makes a button a keycap (the primary one cobalt), in all four states, keeping the gold focus ring.
+static func style_key(b: Button, primary := false) -> void:
+	b.add_theme_stylebox_override("normal", key_style(primary, "normal"))
+	b.add_theme_stylebox_override("hover", key_style(primary, "hover"))
+	b.add_theme_stylebox_override("pressed", key_style(primary, "pressed"))
+	b.add_theme_stylebox_override("hover_pressed", key_style(primary, "pressed"))
+	b.add_theme_stylebox_override("disabled", key_style(primary, "disabled"))
+	b.add_theme_stylebox_override("focus", focus_ring())
+	var legend := Color.WHITE if primary else TEXT
+	b.add_theme_color_override("font_color", legend)
+	b.add_theme_color_override("font_focus_color", legend)
+	b.add_theme_color_override("font_disabled_color", TEXT_OFF)
+
+
+## How long a chip counts up to a new value: 0.3 s at normal speed, quicker when animations run
+## faster, and not at all when they are skipped.
+static func count_time(skip: bool, speed: float) -> float:
+	return 0.0 if skip else 0.3 / maxf(speed, 0.01)
+
+
+## A heading: poster white, Barlow Condensed, letterspaced capitals.
+static func heading(text: String, size: int) -> Label:
+	if _heading_font == null and font_bold != null:
+		_heading_font = FontVariation.new()
+		_heading_font.base_font = font_bold
+		_heading_font.spacing_glyph = 2
+	return label(text.to_upper(), size, Palette.POSTER_WHITE, _heading_font)
 
 
 static func box(bg: Color, border: Color, border_w: int = 1, radius: int = 6, margins: Vector4 = Vector4(8, 6, 8, 6)) -> StyleBoxFlat:

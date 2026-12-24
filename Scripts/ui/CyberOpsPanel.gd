@@ -26,7 +26,7 @@ func _init(p_state: GameState) -> void:
 	for op in Lore.OPS:
 		var d: Dictionary = Lore.OPS[op]
 		var card := PanelContainer.new()
-		card.add_theme_stylebox_override("panel", UITheme.box(Color(0.03, 0.08, 0.05, 0.95), Color(Palette.LIME, 0.35), 1, 6, Vector4(14, 10, 12, 10)))
+		card.add_theme_stylebox_override("panel", UITheme.readout_box(Vector4(14, 10, 12, 10)))
 		var hb := HBoxContainer.new()
 		hb.add_theme_constant_override("separation", 12)
 		card.add_child(hb)

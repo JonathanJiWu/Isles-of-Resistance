@@ -13,7 +13,7 @@ func _init(st: GameState, rank: int) -> void:
 	close_on_escape = false
 	var win := st.result == "victory"
 	var ending: Dictionary = st.story.ending(st)
-	panel.add_theme_stylebox_override("panel", UITheme.box(Color(0.04, 0.08, 0.12, 0.98), UITheme.ACCENT if win else Defs.ENEMY_COLOR, 2, 8, Vector4(30, 20, 30, 22)))
+	panel.add_theme_stylebox_override("panel", UITheme.module_box(true, Vector4(30, 20, 30, 22 + ConsoleStyle.THICK)))
 	var t := UITheme.label("VICTORY" if win else "DEFEAT", 40, Defs.GOLD if win else Defs.ENEMY_COLOR, UITheme.font_bold)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	content.add_child(t)
@@ -85,7 +85,7 @@ func _init(st: GameState, rank: int) -> void:
 		fb.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		content.add_child(fb)
 	if rank >= 0:
-		var hs := UITheme.label("NEW HIGH SCORE  ·  #%d" % (rank + 1) if rank == 0 else "Hall of fame  ·  #%d" % (rank + 1), 16, UITheme.ACCENT, UITheme.font_bold)
+		var hs := UITheme.label("NEW HIGH SCORE  ·  #%d" % (rank + 1) if rank == 0 else "Hall of fame  ·  #%d" % (rank + 1), 16, Palette.MEDAL_GOLD, UITheme.font_bold)
 		hs.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		content.add_child(hs)
 	var row := HBoxContainer.new()

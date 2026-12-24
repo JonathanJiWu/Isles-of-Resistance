@@ -168,7 +168,7 @@ func _spawn_flyer(initial: bool) -> void:
 
 func _build_ticker() -> void:
 	var strip := PanelContainer.new()
-	strip.add_theme_stylebox_override("panel", UITheme.box(Color(0.02, 0.03, 0.06, 0.85), Color(Palette.NEON_PINK, 0.35), 0, 0, Vector4(0, 2, 0, 2)))
+	strip.add_theme_stylebox_override("panel", UITheme.slot_box())
 	strip.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	strip.offset_bottom = 24
 	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -183,7 +183,7 @@ func _build_ticker() -> void:
 		items.append("%s · %s" % [Lore.NEWS[outlet]["tag"], pool[randi() % pool.size()].format({"city": "Saltmere"})])
 	items.append(Lore.ADS[randi() % Lore.ADS.size()])
 	items.append(Lore.ADS[randi() % Lore.ADS.size()])
-	_ticker = UITheme.label("     ◆     ".join(items), 13, Color(0.95, 0.85, 0.95), UITheme.font_semibold)
+	_ticker = UITheme.label("     ◆     ".join(items), 13, UITheme.TEXT, UITheme.font_semibold)
 	_ticker.position = Vector2(1600, 1)
 	_ticker_clip.add_child(_ticker)
 
@@ -238,7 +238,7 @@ func _build_ui() -> void:
 		title_box.add_child(lr)
 	else:
 		var t1 := UITheme.label("ISLES OF", 64, UITheme.TEXT, UITheme.font_bold)
-		var t2 := UITheme.label("RESISTANCE", 80, UITheme.ACCENT, UITheme.font_bold)
+		var t2 := UITheme.label("RESISTANCE", 80, Palette.POSTER_WHITE, UITheme.font_bold)
 		t1.add_theme_constant_override("outline_size", 10)
 		t1.add_theme_color_override("font_outline_color", Color(0.01, 0.03, 0.06, 0.8))
 		t2.add_theme_constant_override("outline_size", 14)
@@ -324,7 +324,7 @@ func _menu_button(text: String, cb: Callable) -> Button:
 
 func _build_new_panel(row: HBoxContainer) -> void:
 	_new_panel = PanelContainer.new()
-	_new_panel.add_theme_stylebox_override("panel", UITheme.box(Color(0.04, 0.08, 0.12, 0.94), UITheme.ACCENT, 1, 8, Vector4(22, 18, 22, 18)))
+	_new_panel.add_theme_stylebox_override("panel", UITheme.module_box(true, Vector4(22, 18, 22, 18 + ConsoleStyle.THICK)))
 	_new_panel.custom_minimum_size = Vector2(500, 0)
 	_new_panel.visible = false
 	_new_panel.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
@@ -332,7 +332,7 @@ func _build_new_panel(row: HBoxContainer) -> void:
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 12)
 	_new_panel.add_child(vb)
-	vb.add_child(UITheme.label("SKIRMISH", 22, UITheme.ACCENT, UITheme.font_bold))
+	vb.add_child(UITheme.heading("Skirmish", 22))
 	vb.add_child(UITheme.label("Difficulty", 14, UITheme.TEXT_DIM))
 	var dr := HBoxContainer.new()
 	dr.add_theme_constant_override("separation", 8)
@@ -368,8 +368,7 @@ func _build_new_panel(row: HBoxContainer) -> void:
 	vb.add_child(sr)
 	var go := UITheme.button("Deploy  ▸", 0, 52)
 	go.add_theme_font_size_override("font_size", 22)
-	go.add_theme_stylebox_override("normal", UITheme.box(Color(0.1, 0.36, 0.38, 0.97), UITheme.ACCENT, 2, 7))
-	go.add_theme_stylebox_override("hover", UITheme.box(Color(0.14, 0.46, 0.47, 1.0), Color.WHITE, 2, 7))
+	UITheme.style_key(go, true)
 	go.pressed.connect(_start)
 	vb.add_child(go)
 	# First skirmish: start on Recruit. Returning commanders default to Regular.
@@ -408,7 +407,7 @@ func _build_scores() -> void:
 	if scores.is_empty():
 		return
 	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", UITheme.box(Color(0.04, 0.08, 0.12, 0.85), UITheme.BORDER, 1, 8, Vector4(18, 14, 18, 14)))
+	p.add_theme_stylebox_override("panel", UITheme.module_box(true, Vector4(18, 14, 18, 14 + ConsoleStyle.THICK)))
 	p.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	p.offset_left = -390
 	p.offset_right = -24

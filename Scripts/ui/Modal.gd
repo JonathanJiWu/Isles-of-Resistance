@@ -33,7 +33,7 @@ func _init(min_size: Vector2 = Vector2(520, 0)) -> void:
 	add_child(center)
 	panel = PanelContainer.new()
 	panel.custom_minimum_size = min_size
-	panel.add_theme_stylebox_override("panel", UITheme.box(Color(0.05, 0.09, 0.14, 0.98), UITheme.ACCENT, 1, 8, Vector4(26, 20, 26, 22)))
+	panel.add_theme_stylebox_override("panel", UITheme.module_box(true, Vector4(26, 20, 26, 22 + ConsoleStyle.THICK)))
 	center.add_child(panel)
 	content = VBoxContainer.new()
 	content.add_theme_constant_override("separation", 10)
@@ -115,7 +115,7 @@ static func replace_save_then(host: Node, start: Callable) -> void:
 
 
 func title(text: String, subtitle: String = "") -> void:
-	var l := UITheme.label(text, 28, UITheme.ACCENT, UITheme.font_bold)
+	var l := UITheme.heading(text, 28)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	content.add_child(l)
 	if subtitle != "":

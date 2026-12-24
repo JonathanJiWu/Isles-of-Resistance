@@ -397,6 +397,15 @@ func _build_flow() -> void:
 	await click(hex_screen(spot))
 	check(st.structures.size() == n0 + 1 and st.supplies == sup0 - 30, "clicking the hex builds the flak battery")
 	check(game.mode == game.Mode.IDLE, "build mode ends after placing")
+	await wait(0.25)
+	check(game.hud._chips["supplies"][0].text == str(st.supplies), "the supplies chip counts to the new total")
+	Settings.skip_animations = true
+	st.supplies += 7
+	game.hud.refresh()
+	check(game.hud._chips["supplies"][0].text == str(st.supplies), "with animations off a chip shows its new value at once")
+	st.supplies -= 7
+	game.hud.refresh()
+	Settings.skip_animations = false
 	await key(KEY_2)
 	await click(hex_screen(build_spot("radar")), MOUSE_BUTTON_RIGHT)
 	check(game.mode == game.Mode.IDLE, "right click cancels build mode")
