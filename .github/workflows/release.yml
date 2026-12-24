@@ -46,6 +46,9 @@ env:
   # From SHA512-SUMS.txt in Godot's 4.8-stable release. Change them with the version.
   GODOT_SHA512: 3b56f9fe8f0ea24c9af9ed820d6f7897664aef4aa0fba5fa8cfc2ed6022782bba1a7a1ca69b940e680b0e942b3e154c651db1609c9eb9c96f31f2fad8352193b
   TEMPLATES_SHA512: 1a9f118018565249d83751c9278940b08c1c00bf5c02951a55741a122cefed497fe7178832ec3818b3887f7adab03b0e4f07b0526080325292d2a08679f7e307
+  # The Windows editors that run the playtest in the Windows smoke test.
+  GODOT_WIN64_SHA512: 77434f7784af1cdec189904028a8ba1fe491c101d95eed480f9fe09d960eb33c06bd1115b03f5ad70a644315973b869296eb1cc9b8be45940b0acce4a0dd9b7a
+  GODOT_WINARM64_SHA512: 70659cf711e03018328042e3f615d29d7b3bdac0077c482dac47c00057eec0d2e52a5c213f0b3e53edf79223b969ae0897ead6e2d4b35585ba2ec8c74bb88afc
 
 jobs:
   # Which tag to build, and whether there is anything to release at all.
@@ -215,8 +218,10 @@ jobs:
         include:
           - arch: x64
             runner: windows-latest
+            editor: win64
           - arch: ARM64
             runner: windows-11-arm
+            editor: windows_arm64
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
     steps:
@@ -233,11 +238,29 @@ jobs:
         working-directory: dist
         run: sha256sum -c SHA256SUMS.txt
 
+      # Godot's export templates don't run command-line scripts (since 4.8), so the playtest runs
+      # the installed game data through the official editor binary of the same version.
+      - name: Download the Godot editor that runs the playtest
+        shell: pwsh
+        env:
+          EDITOR: ${{ matrix.editor }}
+          EDITOR_SHA512: ${{ matrix.arch == 'x64' && env.GODOT_WIN64_SHA512 || env.GODOT_WINARM64_SHA512 }}
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          $zip = "Godot_v$($env:GODOT_VERSION)-stable_$($env:EDITOR).exe.zip"
+          $path = Join-Path $env:RUNNER_TEMP $zip
+          Invoke-WebRequest -Uri "https://github.com/godotengine/godot/releases/download/$($env:GODOT_VERSION)-stable/$zip" -OutFile $path -MaximumRetryCount 3 -RetryIntervalSec 5
+          $hash = (Get-FileHash -Algorithm SHA512 -Path $path).Hash.ToLowerInvariant()
+          if ($hash -ne $env:EDITOR_SHA512) { throw "$zip does not match its published SHA-512 (got $hash)" }
+          $dir = Join-Path $env:RUNNER_TEMP 'godot'
+          Expand-Archive -Path $path -DestinationPath $dir
+          "GODOT_EDITOR=$(Join-Path $dir "Godot_v$($env:GODOT_VERSION)-stable_$($env:EDITOR).exe")" >> $env:GITHUB_ENV
+
       - name: Install, start, play and uninstall
         shell: pwsh
         env:
           ARCH: ${{ matrix.arch }}
-        run: tests/windows_smoke.ps1 -Setup "dist/IslesOfResistance-Setup-$env:ARCH.exe" -Zip "dist/IslesOfResistance-Windows-$env:ARCH.zip" -Playtest tests/input_playtest.gd
+        run: tests/windows_smoke.ps1 -Setup "dist/IslesOfResistance-Setup-$env:ARCH.exe" -Zip "dist/IslesOfResistance-Windows-$env:ARCH.zip" -Playtest tests/input_playtest.gd -Godot "$env:GODOT_EDITOR"
 
   publish:
     needs: [plan, windows, windows-smoke]

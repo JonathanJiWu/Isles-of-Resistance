@@ -1,13 +1,17 @@
-# Smoke test of a Windows build on Windows: installs it silently, starts the installed game and
-# lets it quit by itself, plays it with the scripted mouse-and-keyboard playtest (rendered, with
-# -Playtest), does the same start from the no-install zip, then uninstalls and checks that the
-# game files and the Settings > Apps entry are gone. The Release workflow runs it on x64 and ARM64
-# before anything is published.
-#   pwsh tests/windows_smoke.ps1 -Setup dist/IslesOfResistance-Setup-x64.exe -Zip dist/IslesOfResistance-Windows-x64.zip [-Playtest tests/input_playtest.gd]
+# Smoke test of a Windows build on Windows: installs it silently and starts the installed game,
+# which must quit by itself. With -Playtest it also starts the installed game in a window, then
+# plays the installed game data with the scripted mouse-and-keyboard playtest, rendered by Windows.
+# The playtest runs through the Godot editor binary given as -Godot, the same version the game is
+# built with, because export templates don't run command-line scripts (since Godot 4.8). Then it
+# starts the game from the no-install zip, uninstalls, and checks that the game files and the
+# Settings > Apps entry are gone. The Release workflow runs it on x64 and ARM64 before anything is
+# published.
+#   pwsh tests/windows_smoke.ps1 -Setup dist/IslesOfResistance-Setup-x64.exe -Zip dist/IslesOfResistance-Windows-x64.zip [-Playtest tests/input_playtest.gd -Godot <Godot editor .exe>]
 param(
 	[Parameter(Mandatory = $true)] [string] $Setup,
 	[Parameter(Mandatory = $true)] [string] $Zip,
-	[string] $Playtest = ''
+	[string] $Playtest = '',
+	[string] $Godot = ''
 )
 $ErrorActionPreference = 'Stop'
 $work = Join-Path ([IO.Path]::GetTempPath()) "ior-smoke-$PID"
@@ -19,14 +23,17 @@ New-Item -ItemType Directory -Force -Path $work | Out-Null
 
 function Step([string] $text) { Write-Host "== $text" }
 
-# Starts the game without a window, lets it run for about ten seconds (the main menu loads and the
-# music starts rendering in the background), then lets it quit. It must exit cleanly, in time,
-# and print no script errors.
-function Test-Game([string] $exe, [string] $name) {
+# Starts the game and lets it quit by itself. Without -Windowed it runs without a window for about
+# ten seconds (the main menu loads and the music starts rendering in the background); with
+# -Windowed it opens a window and renders 300 frames of the title screen (on a runner without a
+# graphics card, through Direct3D's software renderer). It must exit cleanly, in time, and print
+# no script errors.
+function Test-Game([string] $exe, [string] $name, [switch] $Windowed) {
 	$log = Join-Path $work "$name.log"
+	$run = if ($Windowed) { @('--resolution', '1600x900', '--quit-after', '300') } else { @('--headless', '--max-fps', '60', '--quit-after', '600') }
 	$watch = [Diagnostics.Stopwatch]::StartNew()
 	$p = Start-Process -FilePath $exe -PassThru -NoNewWindow `
-		-ArgumentList '--headless', '--max-fps', '60', '--quit-after', '600', '--log-file', "`"$log`"", '--', '--sandbox'
+		-ArgumentList ($run + @('--log-file', "`"$log`"", '--', '--sandbox'))
 	$null = $p.Handle  # keeps the exit code readable after WaitForExit
 	if (-not $p.WaitForExit(180000)) {
 		$p.Kill()
@@ -68,17 +75,24 @@ Test-Game (Join-Path $installDir 'IslesOfResistance.exe') 'installed'
 if (-not (Test-Path (Join-Path $env:APPDATA 'Isles of Resistance'))) { throw 'the game made no folder in %APPDATA%' }
 
 if ($Playtest -ne '') {
-	# The installed game, rendered by Windows (on a runner without a graphics card, through
-	# Direct3D's software renderer), driven by injected mouse and keyboard events.
-	Step 'Playing the installed game with mouse and keyboard'
+	# Export templates ignore -s (since Godot 4.8), so the installed executable gets a windowed
+	# start here and the playtest drives the installed game data (.pck) through the editor binary.
+	if ($Godot -eq '') { throw '-Playtest needs -Godot, the Godot editor binary that runs it' }
 	if (Get-Command Set-DisplayResolution -ErrorAction SilentlyContinue) {
 		Set-DisplayResolution -Width 1920 -Height 1080 -Force -ErrorAction SilentlyContinue
 	}
+	Step 'Starting the installed game in a window'
+	Test-Game (Join-Path $installDir 'IslesOfResistance.exe') 'installed-windowed' -Windowed
+
+	# The installed game data, rendered by Windows (on a runner without a graphics card, through
+	# Direct3D's software renderer), driven by injected mouse and keyboard events.
+	Step 'Playing the installed game data with mouse and keyboard'
 	$log = Join-Path $work 'playtest.log'
 	$script = (Resolve-Path $Playtest).Path
+	$pck = Join-Path $installDir 'IslesOfResistance.pck'
 	$watch = [Diagnostics.Stopwatch]::StartNew()
-	$p = Start-Process -FilePath (Join-Path $installDir 'IslesOfResistance.exe') -PassThru -NoNewWindow `
-		-ArgumentList '--resolution', '1600x900', '--log-file', "`"$log`"", '-s', "`"$script`"", '--', '--sandbox'
+	$p = Start-Process -FilePath $Godot -PassThru -NoNewWindow `
+		-ArgumentList '--main-pack', "`"$pck`"", '--resolution', '1600x900', '--log-file', "`"$log`"", '-s', "`"$script`"", '--', '--sandbox'
 	$null = $p.Handle  # keeps the exit code readable after WaitForExit
 	if (-not $p.WaitForExit(1800000)) {
 		$p.Kill()
@@ -90,7 +104,12 @@ if ($Playtest -ne '') {
 	$summary = ($text -split "`n" | Where-Object { $_ -match 'input checks' } | Select-Object -Last 1)
 	if ($p.ExitCode -ne 0 -or "$summary" -notmatch ' 0 failures') { throw "the playtest failed (exit code $($p.ExitCode)): $summary" }
 	if ($text -match 'SCRIPT ERROR') { throw 'the playtest printed script errors' }
-	Write-Host ("playtest passed in {0:n0} s: {1}" -f $watch.Elapsed.TotalSeconds, $summary.Trim())
+	# The playtest only counts if it ran on the engine build the game ships with.
+	$engineOf = { param([string] $file) (Select-String -Path $file -Pattern 'Godot Engine v\S+' | Select-Object -First 1).Matches.Value }
+	$gameEngine = & $engineOf (Join-Path $work 'installed.log')
+	$testEngine = & $engineOf $log
+	if (-not $gameEngine -or $gameEngine -ne $testEngine) { throw "the playtest ran on '$testEngine', but the game is built on '$gameEngine'" }
+	Write-Host ("playtest passed in {0:n0} s on {1}: {2}" -f $watch.Elapsed.TotalSeconds, $testEngine, $summary.Trim())
 }
 
 Step "Starting the game from $Zip"

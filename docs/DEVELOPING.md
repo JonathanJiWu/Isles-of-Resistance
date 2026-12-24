@@ -103,7 +103,7 @@ $ git push origin v1.0.1
 Or open **Actions → Release → Run workflow**, pick the branch and enter the tag name; the tag is created at that commit. Each way, the **Release** workflow:
 1. runs the test suite and the art checks;
 2. builds both architectures and runs the exported game data (.pck) through the mouse-and-keyboard playtest on Linux;
-3. on Windows x64 and Windows ARM64 runners, checks each installer's signature (unsigned or valid), installs it silently, starts the game and lets it quit, plays it with the mouse-and-keyboard playtest rendered by Windows, starts it from the zip, then uninstalls (`tests/windows_smoke.ps1`);
+3. on Windows x64 and Windows ARM64 runners, checks each installer's signature (unsigned or valid), installs it silently, starts the game without and with a window and lets it quit, plays the installed game data with the mouse-and-keyboard playtest rendered by Windows, starts it from the zip, then uninstalls (`tests/windows_smoke.ps1`). Godot's export templates don't run command-line scripts (since 4.8), so the playtest runs through the official Godot editor for Windows of the same version, checked against its published SHA-512;
 4. only then publishes the GitHub release with every file attached, creating the tag at the tested commit.
 
 A run that fails creates no tag, so fix the problem and push again (or use **Re-run failed jobs**). Release runs for the same branch queue one at a time, and the publish step refuses to replace a release whose tag points at a different commit. File names stay the same from release to release, so the download links in the [README](../README.md) always point to the newest version.
