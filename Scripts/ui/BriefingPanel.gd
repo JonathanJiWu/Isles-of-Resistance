@@ -18,6 +18,7 @@ func _init(st: GameState, reopened := false) -> void:
 		content.add_child(UITheme.picture(art, Vector2(848, 150)))
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 14)
+	content.add_child(UITheme.letterhead(f))
 	head.add_child(UITheme.person_emblem(m.get("speaker", "duty"), 56))
 	var hv := VBoxContainer.new()
 	hv.add_theme_constant_override("separation", -2)

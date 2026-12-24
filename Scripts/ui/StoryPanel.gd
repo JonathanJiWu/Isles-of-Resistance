@@ -9,6 +9,8 @@ signal finished
 
 const CIVIL := Palette.MEDAL_GOLD
 const SHEET := Vector2(772, 470)
+## Printed on paper: ink, and role colours darkened just enough to read on it.
+const INK := Palette.INK
 
 var story: Dictionary
 var pages: Array
@@ -38,18 +40,18 @@ func _init(p_story: Dictionary, end_label: String = "Close") -> void:
 	_end_label = end_label
 	dismiss_on_backdrop = false
 	_backdrop.color = Color(0.0, 0.01, 0.025, 0.94)
-	panel.add_theme_stylebox_override("panel", UITheme.module_box(true, Vector4(44, 24, 44, 22 + ConsoleStyle.THICK)))
+	panel.add_theme_stylebox_override("panel", UITheme.paper_box(Vector4(44, 24, 44, 22)))
 	content.add_theme_constant_override("separation", 8)
 	var art := Art.tex("missions/" + String(story.get("art", "")))
 	if art != null:
 		content.add_child(UITheme.picture(art, Vector2(SHEET.x, 170)))
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 14)
-	var kick := UITheme.label(("%s · %s" % [story.get("kicker", ""), story.get("title", "")]).to_upper(), 13, CIVIL, UITheme.font_semibold)
+	var kick := UITheme.label(("%s · %s" % [story.get("kicker", ""), story.get("title", "")]).to_upper(), 13, Palette.on_paper(CIVIL), UITheme.font_semibold)
 	kick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(kick)
-	head.add_child(UITheme.label(String(story.get("date", "")).to_upper(), 12, UITheme.TEXT_DIM, UITheme.font_semibold))
-	_count = UITheme.label("", 12, CIVIL, UITheme.font_semibold)
+	head.add_child(UITheme.label(String(story.get("date", "")).to_upper(), 12, Palette.on_paper(UITheme.TEXT_DIM), UITheme.font_semibold))
+	_count = UITheme.label("", 12, Palette.on_paper(CIVIL), UITheme.font_semibold)
 	head.add_child(_count)
 	content.add_child(head)
 	content.add_child(HSeparator.new())
@@ -58,9 +60,9 @@ func _init(p_story: Dictionary, end_label: String = "Close") -> void:
 	_sheet = VBoxContainer.new()
 	_sheet.custom_minimum_size = SHEET
 	_sheet.add_theme_constant_override("separation", 4)
-	_time = UITheme.label("", 46, CIVIL, UITheme.font_bold)
+	_time = UITheme.label("", 46, Palette.on_paper(CIVIL), UITheme.font_bold)
 	_sheet.add_child(_time)
-	_place = UITheme.label("", 15, UITheme.TEXT_DIM, UITheme.font_semibold)
+	_place = UITheme.label("", 15, Palette.on_paper(UITheme.TEXT_DIM), UITheme.font_semibold)
 	_sheet.add_child(_place)
 	_who = HBoxContainer.new()
 	_who.add_theme_constant_override("separation", 10)
@@ -80,13 +82,13 @@ func _init(p_story: Dictionary, end_label: String = "Close") -> void:
 	_body.add_theme_font_size_override("italics_font_size", 18)
 	_body.add_theme_font_size_override("bold_font_size", 18)
 	_body.add_theme_constant_override("line_separation", 6)
-	_body.add_theme_color_override("default_color", UITheme.TEXT)
+	_body.add_theme_color_override("default_color", INK)
 	_body.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_sheet.add_child(_body)
 	var fill := Control.new()
 	fill.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_sheet.add_child(fill)
-	_note = UITheme.label("", 14, UITheme.TEXT_DIM)
+	_note = UITheme.label("", 14, Palette.on_paper(UITheme.TEXT_DIM))
 	_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_note.custom_minimum_size = Vector2(SHEET.x, 0)
 	_sheet.add_child(_note)
@@ -99,7 +101,7 @@ func _init(p_story: Dictionary, end_label: String = "Close") -> void:
 		Audio.play("click")
 		close())
 	foot.add_child(_skip)
-	var keys := UITheme.label("→ or Space: next   ←: back   Esc: %s" % ("close" if end_label == "Close" else "skip"), 12, UITheme.TEXT_DIM)
+	var keys := UITheme.label("→ or Space: next   ←: back   Esc: %s" % ("close" if end_label == "Close" else "skip"), 12, Palette.on_paper(UITheme.TEXT_DIM))
 	keys.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	keys.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	foot.add_child(keys)
@@ -148,8 +150,8 @@ func _show(i: int) -> void:
 		_who.add_child(UITheme.person_emblem(who, 36))
 		var nv := VBoxContainer.new()
 		nv.add_theme_constant_override("separation", -2)
-		nv.add_child(UITheme.label(person["name"], 16, UITheme.TEXT, UITheme.font_semibold))
-		nv.add_child(UITheme.label(person["title"], 13, Lore.faction(person["faction"])["color"]))
+		nv.add_child(UITheme.label(person["name"], 16, INK, UITheme.font_semibold))
+		nv.add_child(UITheme.label(person["title"], 13, Palette.on_paper(Lore.faction(person["faction"])["color"])))
 		_who.add_child(nv)
 	_body.text = String(p.get("text", ""))
 	_note.text = String(p.get("note", ""))

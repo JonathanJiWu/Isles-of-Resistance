@@ -46,6 +46,7 @@ func _init() -> void:
 	test_theme_contrast()
 	test_reference_pictures()
 	test_title()
+	test_documents()
 	test_full_campaigns()
 	if OS.get_cmdline_user_args().has("--balance"):
 		balance_report()
@@ -2422,6 +2423,23 @@ func test_title() -> void:
 	var b := CanvasBatcher.new()
 	WaferScene.paint(b, Vector2(1920, 1080))
 	check(b.vertex_count() > 500, "the wafer at dusk is drawn (%d vertices)" % b.vertex_count())
+
+
+## Documents printed on paper: role colours that read on the paper, and effect lines that carry
+## their tone as a sign as well as a colour. (DirectivePanel.tone_prefix delegates to Campaign; this
+## runner cannot compile the dialogs, which need the autoloads.)
+func test_documents() -> void:
+	section("documents")
+	check(Campaign.tone_prefix("Escalation +1") == "− " and Campaign.tone_prefix("-20 supplies") == "− ", "a harmful effect starts with a minus")
+	check(Campaign.tone_prefix("New objective: hold Saltmere") == "! " and Campaign.tone_prefix("30% chance of a storm") == "! ", "an effect to watch starts with a bang")
+	check(Campaign.tone_prefix("+10 Public Resolve") == "+ ", "a helpful effect starts with a plus")
+	check(Campaign.tone_prefix("") == "" and Campaign.tone_prefix("   ") == "", "a blank line has no sign")
+	check(Campaign.signed_line("+10 Public Resolve") == "+ 10 Public Resolve" and Campaign.signed_line("-6 Public Resolve") == "− 6 Public Resolve", "a number's own sign folds into the tone's")
+	check(Campaign.signed_line("Next 2 Waves +15%") == "− Next 2 Waves +15%", "a harmful rise still reads as harm")
+	for k in Palette.NAMED:
+		var tag := Palette.bb(Palette.NAMED[k], "x", true)
+		var col := Color("#" + tag.get_slice("#", 1).substr(0, 6))
+		check(Palette.contrast(col, Palette.PAPER_FOOT) >= 4.5, "%s text reads on paper (%.2f)" % [k, Palette.contrast(col, Palette.PAPER_FOOT)])
 
 
 ## Every .gd file under `dir`, recursively.

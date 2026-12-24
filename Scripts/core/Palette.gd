@@ -127,13 +127,14 @@ static func on_dark(c: Color, bg: Color = NIGHT_NAVY) -> Color:
 	return Color(1, 1, 1, c.a)
 
 
-## The colour itself when it reads on poster paper at 4.5:1, else the least darkened version that does.
-static func on_paper(c: Color) -> Color:
-	if contrast(c, PAPER) >= 4.5:
+## The colour itself when it reads on paper at 4.5:1, else the least darkened version that does:
+## measured against the printed paper's darker end (PAPER_FOOT), so it reads across the sheet.
+static func on_paper(c: Color, bg: Color = PAPER_FOOT) -> Color:
+	if contrast(c, bg) >= 4.5:
 		return c
 	for i in range(1, 51):
 		var x := c.lerp(Color(0, 0, 0, c.a), i / 50.0)
-		if contrast(x, PAPER) >= 4.5:
+		if contrast(x, bg) >= 4.5:
 			return x
 	return Color(0, 0, 0, c.a)
 

@@ -10,7 +10,7 @@ func _init(entries: Array, total: int) -> void:
 	super(Vector2(1040, 0))
 	_entries = entries
 	var head := HBoxContainer.new()
-	var t := UITheme.label("INTEL ARCHIVE", 26, Defs.INTEL, UITheme.font_bold)
+	var t := UITheme.heading("Intel Archive", 26)
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(t)
 	head.add_child(UITheme.label("%d / %d files" % [entries.size(), total], 14, UITheme.TEXT_DIM, UITheme.font_semibold))
@@ -49,20 +49,22 @@ func _init(entries: Array, total: int) -> void:
 				first = e
 				default_focus = b
 	var dp := PanelContainer.new()
-	dp.add_theme_stylebox_override("panel", UITheme.readout_box(Vector4(20, 16, 20, 16)))
+	# The document itself, printed on paper.
+	dp.add_theme_stylebox_override("panel", UITheme.paper_box(Vector4(24, 18, 24, 18)))
 	dp.custom_minimum_size = Vector2(660, 560)
 	body.add_child(dp)
 	_detail = RichTextLabel.new()
 	_detail.bbcode_enabled = true
 	_detail.add_theme_font_size_override("normal_font_size", 16)
 	_detail.add_theme_font_size_override("bold_font_size", 22)
+	_detail.add_theme_color_override("default_color", Palette.INK)
 	dp.add_child(_detail)
 	if not first.is_empty():
 		_show(first)
 
 
 func _show(e: Dictionary) -> void:
-	_detail.text = "%s\n[b]%s[/b]\n\n%s" % [Palette.bb(Palette.MEDAL_GOLD, e["cat"].to_upper()), e["title"], e["text"]]
+	_detail.text = "%s\n[b]%s[/b]\n\n%s" % [Palette.bb(Palette.MEDAL_GOLD, e["cat"].to_upper(), true), e["title"], e["text"]]
 
 
 func _input(event: InputEvent) -> void:

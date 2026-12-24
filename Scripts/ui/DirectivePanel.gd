@@ -13,6 +13,7 @@ func _init(st: GameState) -> void:
 	var p: Dictionary = Lore.person(d["speaker"])
 	var f: Dictionary = Lore.faction(p["faction"])
 	panel.add_theme_stylebox_override("panel", UITheme.module_box(true, Vector4(26, 20, 26, 20 + ConsoleStyle.THICK)))
+	content.add_child(UITheme.letterhead(f))
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 14)
 	head.add_child(UITheme.person_emblem(d["speaker"], 56))
@@ -62,7 +63,7 @@ func _option(st: GameState, idx: int, opt: Dictionary) -> Control:
 	fx.add_theme_font_size_override("normal_font_size", 13)
 	var parts: Array = []
 	for line in Campaign.effect_lines(st.story.effective_effects(st, opt["effects"])):
-		parts.append(Palette.bb(_tone(line), line))
+		parts.append(Palette.bb(_tone(line), Campaign.signed_line(line)))
 	fx.text = "  ·  ".join(parts)
 	vb.add_child(fx)
 	var note := UITheme.label(st.story.fill_text(opt.get("note", "")), 12, UITheme.TEXT_DIM)
@@ -83,19 +84,12 @@ func _option(st: GameState, idx: int, opt: Dictionary) -> Control:
 	return card
 
 
+## An effect line's colour (see Campaign.effect_tone).
 static func _tone(line: String) -> Color:
-	var bad_markers := ["Glass Shield cracks", "Enemy learns", "No carrier strikes", "Foundry output", "Escalation +",
-		"Rolling blackouts", "sites damaged", "No repairs"]
-	for m in bad_markers:
-		if line.contains(m):
-			return Defs.BAD
-	for m in ["Comms back in", "New objective"]:
-		if line.contains(m):
-			return Defs.WARN
-	if line.to_lower().contains("wave"):
-		return Defs.BAD if line.contains("+") else Defs.GOOD
-	if line.contains("chance"):
-		return Defs.WARN
-	if line.begins_with("-"):
-		return Defs.BAD
-	return Defs.GOOD
+	return {"good": Defs.GOOD, "bad": Defs.BAD, "warn": Defs.WARN}.get(Campaign.effect_tone(line), UITheme.TEXT)
+
+
+## The sign an effect line starts with: "+ " good, "− " bad, "! " to watch, "" for a blank line.
+static func tone_prefix(line: String) -> String:
+	return Campaign.tone_prefix(line)
+

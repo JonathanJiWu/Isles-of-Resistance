@@ -237,6 +237,29 @@ static func spaced(font: Font, spacing: int) -> Font:
 	return _spaced[key]
 
 
+## A document's letterhead: a cream strip, 26 px tall, naming the sender (a faction or government),
+## with its colour as a small swatch.
+static func letterhead(faction: Dictionary) -> PanelContainer:
+	var strip := PanelContainer.new()
+	strip.add_theme_stylebox_override("panel", paper_box(Vector4(10, 3, 10, 3)))
+	strip.custom_minimum_size = Vector2(0, 26)
+	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var hb := HBoxContainer.new()
+	hb.add_theme_constant_override("separation", 8)
+	hb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	strip.add_child(hb)
+	var sw := ColorRect.new()
+	sw.color = faction.get("color", Palette.INK)
+	sw.custom_minimum_size = Vector2(10, 10)
+	sw.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	sw.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hb.add_child(sw)
+	var l := label("FROM  ·  " + String(faction.get("name", "")).to_upper(), 12, Palette.INK, spaced(font_semibold, 2))
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	hb.add_child(l)
+	return strip
+
+
 ## A heading: poster white, Barlow Condensed, letterspaced capitals.
 static func heading(text: String, size: int) -> Label:
 	if _heading_font == null and font_bold != null:

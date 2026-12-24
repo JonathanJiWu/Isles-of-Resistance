@@ -755,6 +755,41 @@ func effective_effects(st: GameState, effects: Dictionary) -> Dictionary:
 	return e
 
 
+## How an effect line reads for the player: "bad", "warn" (something to watch), "good", or "" for
+## a blank line. Directives colour the line by it and start it with tone_prefix.
+static func effect_tone(line: String) -> String:
+	if line.strip_edges() == "":
+		return ""
+	for m in ["Glass Shield cracks", "Enemy learns", "No carrier strikes", "Foundry output", "Escalation +",
+			"Rolling blackouts", "sites damaged", "No repairs"]:
+		if line.contains(m):
+			return "bad"
+	for m in ["Comms back in", "New objective"]:
+		if line.contains(m):
+			return "warn"
+	if line.to_lower().contains("wave"):
+		return "bad" if line.contains("+") else "good"
+	if line.contains("chance"):
+		return "warn"
+	if line.begins_with("-"):
+		return "bad"
+	return "good"
+
+
+## The sign an effect line starts with, so its tone never rests on colour alone.
+static func tone_prefix(line: String) -> String:
+	return {"good": "+ ", "bad": "− ", "warn": "! "}.get(effect_tone(line), "")
+
+
+## An effect line with its tone's sign in front; a number's own matching sign folds into it
+## ("+10 Public Resolve" reads "+ 10 Public Resolve", not "+ +10").
+static func signed_line(line: String) -> String:
+	var pre := tone_prefix(line)
+	if (pre == "+ " and line.begins_with("+")) or (pre == "− " and line.begins_with("-")):
+		return pre + line.substr(1)
+	return pre + line
+
+
 static func effect_lines(effects: Dictionary) -> Array:
 	var out: Array = []
 	var names := {"ally": Defs.term("ally"), "resolve": "Public Resolve", "supplies": "supplies", "rp": "research"}
