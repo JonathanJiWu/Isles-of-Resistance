@@ -14,6 +14,9 @@ const FLICK := 300.0
 ## The finger's speed is measured over its last moments, and is nothing if it rested before lifting.
 const SPEED_MS := 120
 const REST_MS := 100
+## A map or list still gliding faster than this is caught by the finger that lands on it: that touch
+## only stops it. Slower, it looks at rest, and the touch counts.
+const CATCH := 100.0
 ## Two fingers closer than this don't zoom any finer: the ratio of their distances would jump.
 const MIN_SPREAD := 20.0
 
@@ -34,6 +37,7 @@ var _state := NONE
 var _fingers := {}          # finger -> where it is now
 var _start := Vector2.ZERO  # where the first finger landed
 var _since := 0             # and when
+var _caught := false        # it landed on a map in motion: its lift is not a tap
 var _trail: Array = []      # [ms, position] of a dragging finger's last moments
 
 
@@ -46,7 +50,7 @@ func busy() -> bool:
 	return _state != NONE
 
 
-func press(id: int, pos: Vector2, ms: int) -> void:
+func press(id: int, pos: Vector2, ms: int, caught := false) -> void:
 	if _fingers.size() >= 2 or _fingers.has(id):
 		return
 	_fingers[id] = pos
@@ -57,6 +61,7 @@ func press(id: int, pos: Vector2, ms: int) -> void:
 	_state = PRESS
 	_start = pos
 	_since = ms
+	_caught = caught
 
 
 func move(id: int, pos: Vector2, ms: int) -> void:
@@ -91,7 +96,8 @@ func lift(id: int, pos: Vector2, ms: int) -> void:
 	match _state:
 		PRESS:
 			_reset()
-			tapped.emit(_start)
+			if not _caught:
+				tapped.emit(_start)
 		DRAG:
 			var v := _speed(ms)
 			_reset()

@@ -70,6 +70,11 @@ func world_at(screen: Vector2) -> Vector2:
 	return position + (screen - get_viewport_rect().size * 0.5) / zoom.x
 
 
+## Whether a flicked map is still visibly moving.
+func gliding() -> bool:
+	return _glide.length() > TouchGestures.CATCH
+
+
 ## Stops whatever still moves the view by itself: a glide, a slide to a place, an easing zoom.
 func stop() -> void:
 	_gliding = false

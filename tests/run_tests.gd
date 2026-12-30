@@ -2746,6 +2746,20 @@ func test_touch_gestures() -> void:
 	g.lift(0, Vector2(100, 100), 50)
 	check(log == [["tapped", Vector2(100, 100)]], "the next touch works (%s)" % [log])
 
+	# A finger that lands on a map in motion only stops it, but may go on to drag it.
+	log.clear()
+	g.press(0, Vector2(100, 100), 0, true)
+	g.lift(0, Vector2(100, 100), 50)
+	check(log.is_empty() and not g.busy(), "a finger that caught the moving map taps nothing (%s)" % [log])
+	g.press(0, Vector2(100, 100), 100, true)
+	g.move(0, Vector2(130, 100), 120)
+	check(log == [["dragged", Vector2(100, 100), Vector2(130, 100)]], "but it can drag on (%s)" % [log])
+	g.cancel()
+	log.clear()
+	g.press(0, Vector2(100, 100), 200)
+	g.lift(0, Vector2(100, 100), 250)
+	check(log == [["tapped", Vector2(100, 100)]], "and the tap after it counts (%s)" % [log])
+
 
 ## Text that names a click or a key carries a touch version beside it.
 func test_wording() -> void:

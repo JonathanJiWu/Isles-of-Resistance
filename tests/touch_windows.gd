@@ -104,6 +104,8 @@ func _play() -> void:
 	var key := on_screen(center_of(game.hud.build_button("flak")))
 	await inject("tap", [key.x, key.y])
 	check(game.mode == game.Mode.BUILD, "a tap on Flak Battery starts building")
+	await wait(1.2)
+	check(root.gui_get_hovered_control() == null, "and the key doesn't stay lit when Windows puts the pointer there")
 	var spot := hex_where(func(h): return st.build_check("flak", h) == "")
 	p = on_screen(hex_screen(spot))
 	await inject("tap", [p.x, p.y])

@@ -71,7 +71,7 @@ The whole game can be played with fingers alone, on a Windows tablet or a 2-in-1
 | Build / move / attack / strike / recon / relocate | Tap the hex to aim: the map shows the reach, and the **order bar** at the top says what the order would do, or why it can't be given. Tap the same hex again, or press the bar's blue key, to do it |
 | Keep building | **Keep building** on the order bar |
 | Cancel | **Cancel** on the order bar |
-| Pan | Drag with one finger; a flick glides on |
+| Pan | Drag with one finger; a flick glides on until you touch the map again |
 | Zoom | Spread or pinch two fingers, or the **+** and **−** map keys |
 | Center on Capital | The gold map key |
 | Next ready unit | The blue map key |

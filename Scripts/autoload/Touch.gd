@@ -50,6 +50,7 @@ var _since := 0
 var _at := Vector2.ZERO
 var _still := false            # it hasn't moved: it may yet become a hold
 var _taken := false            # it no longer presses what it landed on: it scrolls, or was told something
+var _caught := false           # it landed on a list in motion, and stopped it
 var _bar: ScrollBar = null     # the scroll area around it, if any
 var _scrolling := false
 var _trail: Array = []         # [ms, y] of a scrolling finger's last moments
@@ -96,8 +97,10 @@ static func above_finger(at: Vector2, box: Vector2, screen: Vector2) -> Vector2:
 # --------------------------------------------------------------------------------------------
 
 func _notification(what: int) -> void:
-	# Fingers lifted while another window is in front are never reported.
+	# Another program is in front: fingers on this one may lift without the game hearing of it.
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		if tip != null:
+			tip.visible = false
 		_down.clear()
 		_mouse_finger = -1
 		_let_go()
@@ -148,15 +151,21 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch or event is InputEventScreenDrag:
 		if reads_touch():
 			_read_finger(event)
+	elif event is InputEventKey and event.pressed:
+		tip.visible = false   # the player has gone on to something else
 	elif event is InputEventMouse:
 		if event.device == InputEvent.DEVICE_ID_EMULATION:
 			if _taken or (map != null and map.owns(_mouse_finger)):
 				_stale = true   # nothing it passes over lights up
 				get_viewport().set_input_as_handled()
 		elif reads_touch() and _made_by_windows(event as InputEventMouse):
+			# Godot has already lit up what the pointer stands on: the key just tapped.
+			_stale = _stale or _down.is_empty()
 			get_viewport().set_input_as_handled()
 		else:
 			finger = false
+			if event.is_pressed():
+				tip.visible = false
 
 
 ## A mouse event that belongs to a touch: made while a finger is down or just after, or a pointer that
@@ -196,9 +205,14 @@ func _read_finger(event: InputEvent) -> void:
 	var id: int = event.index
 	if event is InputEventScreenTouch and event.pressed:
 		tip.visible = false
+		var moving := _bar if absf(_glide) > TouchGestures.CATCH else null
 		_glide = 0.0
 		if id == _mouse_finger:
 			_land(event.position)
+			if moving != null and moving == _bar:
+				_still = false
+				_caught = true
+				_take()   # it only stops the list, or drags it on
 	elif map != null and map.owns(id):
 		if event is InputEventScreenDrag:
 			map.move(id, event.position, _last_ms)
@@ -225,12 +239,12 @@ func _land(pos: Vector2) -> void:
 
 func _slide(pos: Vector2) -> void:
 	var way := pos - _from
-	if _still and way.length() >= TouchGestures.SLOP:
+	if way.length() >= TouchGestures.SLOP:
 		_still = false
-		if _bar != null and not _taken and absf(way.y) > absf(way.x):
-			_scrolling = true
-			_take()
-			_at = _from   # so the text catches up with the finger
+	if not _scrolling and _bar != null and (not _taken or _caught) and absf(way.y) >= TouchGestures.SLOP:
+		_scrolling = true
+		_take()
+		_at = _from   # so the text catches up with the finger
 	if _scrolling and is_instance_valid(_bar):
 		_bar.value -= pos.y - _at.y
 		_trail.append([_last_ms, pos.y])
@@ -257,6 +271,7 @@ func _let_go() -> void:
 	_control = null
 	_still = false
 	_taken = false
+	_caught = false
 	_scrolling = false
 	_trail = []
 
@@ -271,8 +286,11 @@ func _process(delta: float) -> void:
 			_take()
 	if _glide != 0.0:
 		if is_instance_valid(_bar):
+			var at := _bar.value
 			_bar.value -= _glide * delta
 			_glide *= exp(-GLIDE_DRAG * delta)
+			if _bar.value == at:
+				_glide = 0.0   # at its end
 		if not is_instance_valid(_bar) or absf(_glide) < GLIDE_STOP:
 			_glide = 0.0
 	if tip.visible:

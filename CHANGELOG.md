@@ -10,6 +10,9 @@ What changed in each release of Isles of Resistance. The [release pages](https:/
 - Touch controls turn on the first time the screen is touched: larger keys, keys on the map for zoom, the capital and the next unit, lists and texts that scroll by finger, a number pad for the map seed, and texts that say "tap" instead of naming keys. **Settings → Touch controls** can force them on or off. Playing with mouse and keyboard hasn't changed.
 
 ### Fixed
+- On a 16:9 screen the campaign's mission list outgrew the screen as missions were won: after five of them the last mission's Play key was almost out of view. The list now scrolls, and opens at the next mission to play.
+- On a 16:9 screen the title's Quit key ran off the bottom when there was a saved game.
+- Demolishing a site while choosing where to move it, or what it should strike, left that order open: clicks on the map did nothing until it was cancelled.
 - On a 16:9 screen the message log covered the bottom of the Intel Archive key.
 - Clicking the player aid selected, or built on, the hex hidden under it.
 - The outline shown when placing a radar ignored fog and blackouts, and promised a hex more than the radar then saw.

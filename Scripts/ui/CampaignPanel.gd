@@ -2,6 +2,10 @@ class_name CampaignPanel
 extends Modal
 ## Mission select for the story campaign: six missions in order, each unlocked by the one before.
 
+var _scroll: ScrollContainer
+var _cards: VBoxContainer
+var _next: Control = null     # the first mission still to win
+
 
 func _init() -> void:
 	super(Vector2(900, 0))
@@ -21,8 +25,21 @@ func _init() -> void:
 	content.add_child(note)
 	content.add_child(HSeparator.new())
 	var progress := Session.campaign_progress()
+	# A won mission's card is taller, so near the end the list is taller than the screen: it scrolls.
+	_scroll = ScrollContainer.new()
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	content.add_child(_scroll)
+	_cards = VBoxContainer.new()
+	_cards.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_cards.add_theme_constant_override("separation", 10)
+	_scroll.add_child(_cards)
 	for id in Missions.ORDER:
-		content.add_child(_card(id, progress))
+		var card := _card(id, progress)
+		_cards.add_child(card)
+		if _next == null and not progress.get(id, {}).get("done", false):
+			_next = card
+	_cards.minimum_size_changed.connect(_size_list)
+	resized.connect(_size_list)   # a tablet was turned
 	var foot := HBoxContainer.new()
 	foot.alignment = BoxContainer.ALIGNMENT_END
 	var total := 0
@@ -45,6 +62,21 @@ func _init() -> void:
 	back.pressed.connect(func(): Audio.play("click"); close())
 	foot.add_child(back)
 	content.add_child(foot)
+
+
+func fit() -> void:
+	super()
+	_size_list.call_deferred()
+
+
+## As tall as its cards, or as the screen has room for, and showing the next mission to play.
+func _size_list() -> void:
+	if not is_inside_tree():
+		return
+	var rest := panel.get_combined_minimum_size().y - _scroll.custom_minimum_size.y
+	_scroll.custom_minimum_size.y = minf(_cards.get_combined_minimum_size().y, get_viewport_rect().size.y - rest - 16.0)
+	if _next != null:
+		_scroll.ensure_control_visible.call_deferred(_next)
 
 
 func _card(id: String, progress: Dictionary) -> Control:

@@ -9,7 +9,7 @@ extends SceneTree
 ## Godot turns the first finger into a mouse as well, exactly as it does for a real touch, so keys
 ## and sliders are pressed the way a player presses them.
 
-const FLOWS := ["title", "camera", "map", "orders", "console", "panels", "dialogs", "training", "turns", "mission"]
+const FLOWS := ["title", "camera", "map", "orders", "console", "panels", "dialogs", "training", "turns", "mission", "finished"]
 
 var failures := 0
 var checks := 0
@@ -118,15 +118,17 @@ func swipe(from: Vector2, to: Vector2) -> void:
 	await touch(0, to, false)
 
 
-## One finger from a to b, lifted in motion: the lift comes in the same instant as the last move.
-func flick(from: Vector2, to: Vector2) -> void:
+## One finger from a to b, lifted in motion: the lift comes in the same instant as the last move. To
+## catch the glide, land the next finger in that instant too (settle 0): a glide slows by the second,
+## so after a frame or two a slow machine has none left to catch.
+func flick(from: Vector2, to: Vector2, settle: int = 2) -> void:
 	_send_touch(0, from, true)
 	await slide(0, from, from.lerp(to, 0.7), 3)
 	var ev := InputEventScreenDrag.new()
 	ev.position = root.get_final_transform() * to
 	Input.parse_input_event(ev)
 	_send_touch(0, to, false)
-	await frames(2)
+	await frames(settle)
 
 
 func pinch(centre: Vector2, r0: float, r1: float, steps: int = 8) -> void:
@@ -150,6 +152,16 @@ func real_click(pos: Vector2, button: MouseButton = MOUSE_BUTTON_LEFT) -> void:
 	await frames(2)
 	for down in [true, false]:
 		_send_mouse(pos, button, down)
+		await frames(2)
+
+
+func press_key(code: Key) -> void:
+	for down in [true, false]:
+		var ev := InputEventKey.new()
+		ev.keycode = code
+		ev.physical_keycode = code
+		ev.pressed = down
+		Input.parse_input_event(ev)
 		await frames(2)
 
 
@@ -313,6 +325,22 @@ func hex_where(ok: Callable, skip: int = 0) -> Vector2i:
 	return Hex.INVALID
 
 
+## Demolishes the selected site with its key: two taps, as it asks.
+func demolish() -> void:
+	for i in 2:
+		var key: Button = null
+		for b in game.hud._info_box.find_children("*", "Button", true, false):
+			if b.text.to_lower().contains("demolish"):
+				key = b
+		check(key != null, "the panel offers to demolish it")
+		if key == null:
+			return
+		game.hud._info_scroll.ensure_control_visible(key)
+		await frames(3)
+		await tap(center_of(key))
+		await wait(0.5)
+
+
 ## Closes radio calls and hints, by touch.
 func quiet() -> void:
 	await until(func(): return not game._animating, 15.0)
@@ -416,6 +444,8 @@ func _title_flow() -> void:
 		_send_mouse_move(wp + off)
 		await frames(2)
 	check(Touch.finger, "a pointer that only stands where the finger was is not the mouse")
+	await frames(2)
+	check(root.gui_get_hovered_control() == null, "and lights up nothing there")
 	_send_mouse_move(wp + Vector2(60, 0))
 	await frames(2)
 	check(not Touch.finger, "one that moves away is")
@@ -531,6 +561,12 @@ func _map_flow() -> void:
 	check(cam.position == moving, "a finger that lands stops it")
 	await wait(0.4)
 	await touch(0, a, false)
+	await flick(a, a + Vector2(-220, 0), 0)
+	await tap(b)
+	check(game.selected == Hex.INVALID, "a tap that stops it selects nothing")
+	await tap(b)
+	check(game.selected != Hex.INVALID, "the next one does")
+	game.cancel()
 	# A tap selects, when the finger lifts.
 	cam.center_on(Hex.to_pixel(cap), true)
 	await frames(3)
@@ -622,6 +658,26 @@ func _map_flow() -> void:
 	await swipe(a, b)
 	check(cam.position == at, "and a finger drags nothing, like the left mouse button")
 	Settings.set_and_save("touch_controls", -1)
+	# Another program comes to the front, or the game changes, with a finger on the map.
+	_send_touch(0, a, true)
+	await slide(0, a, a + Vector2(-60, 0), 3)
+	Touch.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	at = cam.position
+	await slide(0, a + Vector2(-60, 0), a + Vector2(-160, 0))
+	check(cam.position == at and Touch._down.is_empty(), "losing the focus ends the gesture")
+	await touch(0, a + Vector2(-160, 0), false)
+	_send_touch(0, a, true)
+	await slide(0, a, a + Vector2(-60, 0), 3)
+	Session.start_new(777, "recruit")
+	await until(func(): return current_scene != null and current_scene.has_method("end_turn") and current_scene.state != null and current_scene.state.seed_value == 777)
+	await wait(0.9)
+	game = current_scene
+	st = game.state
+	await touch(0, a, false)
+	await quiet()
+	await swipe(a, b)
+	await tap(hex_screen(st.capital()["pos"]))
+	check(game.selected == st.capital()["pos"] and Touch._down.is_empty(), "a finger held through a change of game leaves the next one working")
 
 
 func _orders_flow() -> void:
@@ -635,6 +691,12 @@ func _orders_flow() -> void:
 	var bar = game.hud.order_bar
 	var free := func(h): return st.build_check("flak", h) == ""
 	check(not bar.visible, "with nothing to order there is no order bar")
+	game.hud.banner("TURN 3", Palette.POSTER_WHITE, 3.0, "4 aircraft downed")
+	await wait(0.3)
+	await tap(center_of(game.hud.build_button("flak")))
+	await wait(0.3)
+	check(bar.visible and game.hud._banner.modulate.a < 0.05, "choosing an order clears the turn's banner off the bar")
+	await tap(center_of(bar.cancel_key))
 	# Look, then build.
 	var n: int = st.structures.size()
 	await tap(center_of(game.hud.build_button("flak")))
@@ -722,6 +784,19 @@ func _orders_flow() -> void:
 	await tap(center_of(bar.go))
 	await wait(0.6)
 	check(sam["pos"] == to and not bar.visible, "the bar's key moves it")
+	# Demolishing what an order is for ends the order.
+	await tap(hex_screen(to))
+	st.turn += 1
+	sam["acted"] = false
+	sam["redeploying"] = false
+	game.hud.show_selection(to)
+	await frames(3)
+	await tap(center_of(find_button(game.hud._info_box, "Relocate")))
+	check(game.mode == game.Mode.RELOCATE and bar.visible, "the battery can move again")
+	await demolish()
+	check(st.structure_at(to).is_empty() and game.mode == game.Mode.IDLE and not bar.visible, "demolishing it ends the order to move it")
+	await tap(hex_screen(cap))
+	check(game.selected == cap, "and the map still answers taps")
 	# A strike with two targets to choose from.
 	var base := hex_where(func(h): return st.build_check("airbase", h) == "")
 	var ab := st.build("airbase", base)
@@ -792,6 +867,36 @@ func _orders_flow() -> void:
 	if away != Hex.INVALID:
 		await tap(hex_screen(away))
 		check(game.selected == away and not bar.visible, "so does a tap on a hex it has no business with")
+	# Its airbase demolished, a squadron has no orders left to offer.
+	game.cancel()
+	game.cancel()
+	await tap(hex_screen(base))
+	check(game.mode == game.Mode.UNIT and bar.visible, "the squadron has orders")
+	await demolish()
+	check(st.structure_at(base).is_empty() and not bar.visible, "until its airbase is demolished")
+	# Zoomed out, an aircraft doesn't take the taps meant for the hex above it.
+	game.cancel()
+	game.cam.pinch(Vector2(760, 420), Vector2(760, 420), 0.01)
+	game.cam.center_on(Hex.to_pixel(cap), true)
+	await frames(4)
+	var up := Vector2i(0, -1)
+	var under := hex_where(func(h): return st.build_check("flak", h + up) == "" and st.unit_at(h).is_empty() and st.unit_at(h + up).is_empty())
+	var plane2 := st._add_enemy("bomber", under, "East")
+	st.compute_visibility()
+	game.sync_view()
+	await frames(3)
+	await tap(hex_screen(under + up))
+	check(game.selected == under + up, "zoomed out, a tap on the hex above an aircraft selects that hex")
+	await tap(game.get_viewport().get_canvas_transform() * game.e_nodes[plane2["id"]].position)
+	check(game.selected == under, "and a tap on the aircraft its own")
+	await tap(center_of(game.hud.build_button("flak")))
+	await tap(hex_screen(under + up) + Vector2(0, 14) * game.cam.zoom.x)
+	check(game.aim == under + up, "while building, anywhere on the free hex aims at it")
+	await tap(center_of(bar.cancel_key))
+	st.enemies.erase(plane2["id"])
+	game.sync_view()
+	game.cam.pinch(Vector2(760, 420), Vector2(760, 420), 1.8)
+	await frames(4)
 	# The mouse, on the same PC, gives orders in one click as ever.
 	await wait(0.5)
 	n = st.structures.size()
@@ -897,6 +1002,16 @@ func _panels_flow() -> void:
 	check(absf(bar.value - 200.0) < 12.0, "a finger dragged up a long text scrolls it as far as the finger went (%d)" % bar.value)
 	await swipe(mid - Vector2(0, 100), mid + Vector2(0, 40))
 	check(absf(bar.value - 60.0) < 14.0, "and back down (%d)" % bar.value)
+	bar.value = 0
+	_send_touch(0, mid, true)
+	await slide(0, mid, mid + Vector2(10, -8), 1)
+	await slide(0, mid + Vector2(10, -8), mid + Vector2(14, -200))
+	await wait(0.15)
+	await touch(0, mid + Vector2(14, -200), false)
+	check(absf(bar.value - 200.0) < 14.0, "a drag that starts a little sideways scrolls too (%d)" % bar.value)
+	bar.value = 0
+	await swipe(mid, mid + Vector2(200, -6))
+	check(bar.value == 0.0, "one that goes across doesn't")
 	await flick(mid + Vector2(0, 120), mid - Vector2(0, 120))
 	var at := bar.value
 	await wait(0.15)
@@ -930,11 +1045,25 @@ func _panels_flow() -> void:
 	if entry != null:
 		await tap(center_of(entry))
 		check(codex._detail.text.contains(entry.text), "a tap opens it (%s)" % entry.text)
-	await tap(center_of(find_button(codex, "Close")))
-	await wait(0.3)
-	# Holding a key explains it and does not press it.
+	list.scroll_vertical = 0
+	await frames(2)
+	shown = codex._detail.text
+	await flick(mid + Vector2(0, 90), mid - Vector2(0, 90), 0)
+	await tap(mid)
+	at = list.get_v_scroll_bar().value
+	check(at > 100.0 and at < list.get_v_scroll_bar().max_value - list.size.y - 5.0 and codex._detail.text == shown, "a tap that stops a gliding list opens nothing")
+	# The dialog goes away with its list still gliding, and a finger lands the very next moment.
 	var radar: Button = hud.build_button("radar")
 	var tip: Control = Touch.tip
+	list.scroll_vertical = 0
+	await flick(mid + Vector2(0, 90), mid - Vector2(0, 90), 1)
+	game._modal = null
+	codex.queue_free()
+	await touch(0, center_of(radar), true)
+	await wait(0.6)
+	check(tip.visible, "a finger that lands as a gliding list goes away is read like any other")
+	await touch(0, center_of(radar), false)
+	# Holding a key explains it and does not press it.
 	await touch(0, center_of(radar), true)
 	await wait(0.6)
 	check(tip.visible and Touch.tip_text().contains(Defs.structure_name("radar")), "holding Radar Station explains it")
@@ -962,6 +1091,20 @@ func _panels_flow() -> void:
 	await touch(0, Vector2(800, 420), false)
 	await frames(2)
 	check(root.gui_get_hovered_control() == null, "nothing stays lit after a finger lifts")
+	for what in ["a click", "a key", "another program in front"]:
+		await tap(center_of(gauge))
+		check(tip.visible, "explained again")
+		if what == "a click":
+			await wait(0.5)
+			await real_click(Vector2(800, 420))
+		elif what == "a key":
+			await press_key(KEY_G)
+			await press_key(KEY_G)
+		else:
+			Touch.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+		await frames(2)
+		check(not tip.visible, "%s takes it away" % what)
+	game.cancel()
 	# A slow press on a key with nothing to explain is still a press.
 	var turn: int = st.turn
 	Settings.skip_animations = true
@@ -1167,6 +1310,7 @@ func _turns_flow() -> void:
 	await tap(center_of(hud._wave_panel))
 	check(not hud.wave_alert_visible(), "a tap takes it away")
 	check(game._animating and hud._end_btn.text.begins_with("SKIP"), "the enemy phase is playing")
+	check(not hud._end_sub.text.contains("tap"), "and nothing says to tap where a tap does nothing (%s)" % hud._end_sub.text)
 	var from: Vector2 = game.cam.position
 	_send_touch(0, Vector2(900, 420), true)
 	await slide(0, Vector2(900, 420), Vector2(700, 340), 4)
@@ -1200,6 +1344,20 @@ func _turns_flow() -> void:
 			await wait(0.4)
 			await tap(center_of(find_button(game._modal, "Decide later")))
 			await wait(0.4)
+	# A raid whose make-up is known shows what is coming; its pictures explain themselves.
+	hud.wave_alert({"wave": 2, "total": 8, "count": 2, "sector": "North", "composition": {"bomber": 2}, "doctrine": "Bombers."}, 30.0)
+	await wait(0.5)
+	var picture: Control = null
+	for c in hud._wave_box.find_children("*", "HBoxContainer", true, false):
+		if c.tooltip_text != "":
+			picture = c
+	await touch(0, center_of(picture), true)
+	await wait(0.6)
+	check(Touch.tip.visible and Touch.tip_text() == Defs.enemy_name("bomber") and hud.wave_alert_visible(), "a finger held on an aircraft of the announcement names it")
+	await touch(0, center_of(picture), false)
+	check(hud.wave_alert_visible(), "and leaves the announcement up")
+	await tap(center_of(hud._wave_panel))
+	check(not hud.wave_alert_visible(), "a tap takes it away")
 	# The hints of a first game.
 	Settings.tutorial_hints = true
 	for h in ["hint_start", "hint_research", "hint_intent", "hint_units"]:
@@ -1268,5 +1426,88 @@ func _mission_flow() -> void:
 	check(is_a(current_scene.get("_modal"), "CampaignPanel"), "the debrief leads back to the campaign")
 	Settings.skip_animations = false
 	Settings.tutorial_hints = false
+	Session.reset_campaign()
+	Session.delete_save()
+
+
+## Every key on screen under `node` that is off the screen, or hidden in a scroll area.
+func out_of_reach(node: Node) -> Array:
+	var out: Array = []
+	for b in node.find_children("*", "Button", true, false):
+		if b.is_visible_in_tree() and not root.get_visible_rect().grow(0.5).encloses(b.get_global_rect()):
+			out.append(b.text)
+	return out
+
+
+## Turns the mouse wheel down over a point.
+func wheel_down(pos: Vector2, times: int) -> void:
+	Input.warp_mouse(root.get_final_transform() * pos)
+	await frames(2)
+	for i in times:
+		_send_mouse(root.get_final_transform() * pos, MOUSE_BUTTON_WHEEL_DOWN, true)
+		_send_mouse(root.get_final_transform() * pos, MOUSE_BUTTON_WHEEL_DOWN, false)
+		await frames(1)
+	await frames(3)
+
+
+## A player near the end: five missions won, a game saved. The title and the mission list are fuller.
+func _finished_flow() -> void:
+	print("- a nearly finished campaign and a saved game")
+	Session.reset_campaign()
+	change_scene_to_file("res://Scenes/Main.tscn")
+	await wait(0.9)
+	await real_click(center_of(find_button(current_scene, "Campaign")))
+	await wait(0.5)
+	var fresh: Rect2 = current_scene._modal.panel.get_global_rect()
+	check(scroller(current_scene._modal) == null and root.get_visible_rect().encloses(fresh), "a new player's mission list shows whole, with nothing to scroll (%s)" % fresh)
+	for id in Missions.ORDER.slice(0, 5):
+		Session.record_mission(id, true, 3, 2500, [0, 1])
+	await skirmish(4242)
+	Session.save_game(st)
+	var last: String = Missions.ORDER[5]
+	for on in [0, 1]:
+		var how := "by touch" if on == 1 else "with the mouse"
+		Settings.set_and_save("touch_controls", on)
+		change_scene_to_file("res://Scenes/Main.tscn")
+		await wait(0.9)
+		check(find_button(current_scene, "Continue") != null, "the title offers to continue")
+		check(out_of_reach(current_scene).is_empty(), "every key of the title is on the screen %s (%s)" % [how, ", ".join(out_of_reach(current_scene))])
+		if on == 1:
+			await view(Vector2(1600, 2560))   # an upright tablet, turned once the list is open
+		var open := find_button(current_scene, "Campaign")
+		if on == 1:
+			await tap(center_of(open))
+		else:
+			await real_click(center_of(open))
+		await wait(0.5)
+		var list = current_scene._modal
+		if on == 1:
+			check(scroller(list) == null, "upright, the whole mission list shows")
+			await view(Vector2(1600, 900))
+		check(root.get_visible_rect().grow(0.5).encloses(list.panel.get_global_rect()), "the mission list fits the screen %s (%s)" % [how, list.panel.get_global_rect()])
+		check(root.get_visible_rect().encloses(find_button(list, "Back").get_global_rect()), "with its Back key in reach")
+		var area := scroller(list)
+		check(area != null, "and scrolls")
+		if area == null:
+			continue
+		if on == 1:
+			await swipe(center_of(area) + Vector2(0, 200), center_of(area) - Vector2(0, 200))
+			await swipe(center_of(area) + Vector2(0, 200), center_of(area) - Vector2(0, 200))
+		else:
+			await wheel_down(center_of(area), 12)
+		var play: Button = null
+		for b in list.find_children("*", "Button", true, false):
+			if b.text == "Play":
+				play = b
+		check(play != null and area.get_global_rect().grow(1.0).encloses(play.get_global_rect()), "down to the last mission's Play key %s" % how)
+		if play == null:
+			continue
+		if on == 1:
+			await tap(center_of(play))
+			await wait(0.3)
+			await tap(center_of(find_button(current_scene, "Start anyway")))   # over the saved game
+			await until(func(): return current_scene != null and current_scene.has_method("end_turn") and current_scene.state != null and String(current_scene.state.mission.get("id", "")) == last)
+			check(current_scene.has_method("end_turn") and String(current_scene.state.mission.get("id", "")) == last, "which starts it")
+	Settings.set_and_save("touch_controls", -1)
 	Session.reset_campaign()
 	Session.delete_save()

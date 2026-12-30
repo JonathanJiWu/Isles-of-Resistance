@@ -112,7 +112,9 @@ func _build_ui() -> void:
 	var root := MarginContainer.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.add_theme_constant_override("margin_left", 110)
-	root.add_theme_constant_override("margin_top", 90)
+	# Continue and its line need room: with a saved game everything moves up and closer together.
+	var full := Session.has_save()
+	root.add_theme_constant_override("margin_top", 48 if full else 90)
 	root.add_theme_constant_override("margin_bottom", 60)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
@@ -142,14 +144,14 @@ func _build_ui() -> void:
 	var pro := UITheme.label("Tessera makes nearly every advanced chip on Earth. The Celestine Commonwealth calls it a lost province.\nThe Hesperian Federation calls it “strategically ambiguous.” Tonight, the Commonwealth declared a quarantine.", 14, UITheme.TEXT_DIM)
 	col.add_child(pro)
 	var gap := Control.new()
-	gap.custom_minimum_size = Vector2(0, 30)
+	gap.custom_minimum_size = Vector2(0, 6 if full else 30)
 	col.add_child(gap)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 30)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_child(row)
 	_menu_box = VBoxContainer.new()
-	_menu_box.add_theme_constant_override("separation", 10)
+	_menu_box.add_theme_constant_override("separation", 8 if full else 10)
 	row.add_child(_menu_box)
 	if Session.has_save():
 		var info := Session.save_summary()

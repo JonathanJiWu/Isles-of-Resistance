@@ -566,6 +566,9 @@ func _build_overlays() -> void:
 	order_bar.offset_left = (LEFT_W - RIGHT_W) * 0.5
 	order_bar.offset_right = order_bar.offset_left
 	order_bar.offset_top = 84
+	order_bar.visibility_changed.connect(func():
+		if order_bar.visible:
+			_clear_banner())
 	add_child(order_bar)
 
 	_banner = PanelContainer.new()
@@ -683,7 +686,10 @@ func _build_overlays() -> void:
 	_wave_panel.offset_top = -170
 	_wave_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
 	_wave_panel.visible = false
-	_wave_panel.gui_input.connect(func(ev): if ev is InputEventMouseButton and ev.pressed: hide_wave_alert())
+	# A click closes it; a finger closes it by lifting, so one held on a picture can have it explained.
+	_wave_panel.gui_input.connect(func(ev):
+		if ev is InputEventMouseButton and ev.pressed != Touch.finger and Rect2(Vector2.ZERO, _wave_panel.size).has_point(ev.position):
+			hide_wave_alert())
 	_wave_box = VBoxContainer.new()
 	_wave_box.add_theme_constant_override("separation", 8)
 	_wave_panel.add_child(_wave_box)
@@ -930,7 +936,7 @@ func _refresh_end_button() -> void:
 		_end_btn.text = "SKIP  ▸▸"
 		_set_end_key(false)
 		_end_btn.add_theme_color_override("font_color", UITheme.TEXT)
-		_end_sub.text = Wording.of("Enemy phase in progress  ·  {SPACE|tap} to skip animations")
+		_end_sub.text = Wording.of("Enemy phase in progress{  ·  SPACE to skip animations|}")
 	elif st.story.pending != "" and st.result == "":
 		_end_btn.text = "DIRECTIVE  ▸"
 		_set_end_key(false)
@@ -942,7 +948,7 @@ func _refresh_end_button() -> void:
 		else:
 			_end_btn.text = "COMPLETE  ·  DEBRIEF" if st.result == "victory" else "FAILED  ·  DEBRIEF"
 		_set_end_key(true)
-		_end_sub.text = Wording.of("The war is over  ·  {SPACE|tap} to view the summary" if st.mission.is_empty() else "The mission is over  ·  {SPACE|tap} to view the debrief")
+		_end_sub.text = Wording.of("The war is over{  ·  SPACE to view the summary|}" if st.mission.is_empty() else "The mission is over{  ·  SPACE to view the debrief|}")
 	else:
 		_end_btn.text = "END TURN  ▸"
 		_set_end_key(true)
@@ -1496,6 +1502,14 @@ func banner(text: String, col: Color = Palette.POSTER_WHITE, hold: float = 1.1, 
 	_banner_tween.tween_property(_banner, "modulate:a", 1.0, 0.18)
 	_banner_tween.tween_interval(hold)
 	_banner_tween.tween_property(_banner, "modulate:a", 0.0, 0.4)
+
+
+## The player has gone on to an order: the turn's banner stands where the order bar does.
+func _clear_banner() -> void:
+	if _banner_tween:
+		_banner_tween.kill()
+	_banner_tween = create_tween()
+	_banner_tween.tween_property(_banner, "modulate:a", 0.0, 0.1)
 
 
 func toast(text: String) -> void:

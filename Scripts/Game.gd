@@ -427,8 +427,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if Touch.reads_touch():
 		# A finger that lands on the map, not on the console. Touch passes on the rest of its way.
 		if event is InputEventScreenTouch and event.pressed:
+			var moving := cam.gliding()
 			cam.stop()
-			_gestures.press(event.index, event.position, Time.get_ticks_msec())
+			_gestures.press(event.index, event.position, Time.get_ticks_msec(), moving)
 			return
 		if event is InputEventMouse and event.device == InputEvent.DEVICE_ID_EMULATION:
 			return
@@ -539,9 +540,14 @@ func _update_hover() -> void:
 		_on_hover_changed()
 
 
-## A finger is less exact than a mouse, more so the further out the map is zoomed.
+## The hex a finger means. It is less exact than a mouse, more so the further out the map is zoomed, so
+## an aircraft is easier to hit, but never from beyond the edge of a hex. An order that goes to a hex
+## (all but a unit's) leaves aircraft out: they fly over ground that is free to build on.
 func _hex_at_finger(pos: Vector2) -> Vector2i:
-	return _hex_at(cam.world_at(pos), maxf(18.0, 26.0 / cam.zoom.x))
+	var reach := clampf(26.0 / cam.zoom.x, 18.0, 30.0)
+	if mode in [Mode.BUILD, Mode.RECON, Mode.STRIKE, Mode.RELOCATE]:
+		reach = 0.0
+	return _hex_at(cam.world_at(pos), reach)
 
 
 ## The hex at a point of the map, or that of an aircraft within `reach` of it.
@@ -635,9 +641,9 @@ func _order_at(h: Vector2i) -> Dictionary:
 		Mode.RECON:
 			return Orders.recon(state, h)
 		Mode.STRIKE:
-			return Orders.strike(state, strike_sid, h)
+			return Orders.strike(state, strike_sid, h) if state.structures.has(strike_sid) else {}
 		Mode.RELOCATE:
-			return Orders.relocate(state, relocate_sid, h)
+			return Orders.relocate(state, relocate_sid, h) if state.structures.has(relocate_sid) else {}
 		Mode.UNIT:
 			if state.units.has(selected_unit):
 				return Orders.unit(state, state.units[selected_unit], h, _reach, _targets)
@@ -663,6 +669,8 @@ func _order_asked() -> Dictionary:
 
 ## The order bar, from the mode, the aim and the state as they are now.
 func _refresh_order() -> void:
+	if mode == Mode.UNIT and state.units.has(selected_unit):
+		_read_unit_orders(state.units[selected_unit])   # its airbase may be gone since it was selected
 	var asked := _order_asked()
 	if not Touch.on or asked.is_empty() or _animating:
 		hud.order_bar.clear()
@@ -923,12 +931,17 @@ func _select_unit(u: Dictionary) -> void:
 	mode = Mode.UNIT
 	selected_unit = u["id"]
 	selected = u["pos"]
-	_reach = state.unit_reachable(u)
-	_targets = state.boat_targets(u) if u["kind"] == "droneboat" else state.unit_targets(u)
+	_read_unit_orders(u)
 	aim = Hex.INVALID
 	overlay_low.queue_redraw()
 	_on_hover_changed()
 	_refresh_order()
+
+
+## Where a unit can go this turn, and what it can attack.
+func _read_unit_orders(u: Dictionary) -> void:
+	_reach = state.unit_reachable(u)
+	_targets = state.boat_targets(u) if u["kind"] == "droneboat" else state.unit_targets(u)
 
 
 func _cycle_unit() -> void:
@@ -1005,6 +1018,8 @@ func _on_action(action: String, id: int) -> void:
 			if state.demolish(id):
 				Audio.play("explosion", -8.0)
 				effects.explosion(_struct_pos(pos), 0.6)
+				if id in [strike_sid, relocate_sid]:
+					_set_mode(Mode.IDLE)   # the order was this site's
 		"relocate":
 			var sites := state.relocate_sites(id)
 			if state.relocate_check(id) != "" or sites.is_empty():
