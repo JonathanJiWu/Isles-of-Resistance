@@ -1,6 +1,7 @@
 extends SceneTree
 ## Drives the real game (rendered, e.g. under Xvfb) and captures screenshots of key screens.
 ##   godot --path . --resolution 1600x900 -s tests/screenshots.gd -- --sandbox <out_dir>
+## Add --campaign-only or --touch-only for just those.
 
 var out_dir := "user://shots"
 
@@ -19,6 +20,11 @@ func _init() -> void:
 	Session.delete_save()
 	if OS.get_cmdline_user_args().has("--campaign-only"):
 		await _campaign_shots(Settings, Session)
+		quit()
+		return
+
+	if OS.get_cmdline_user_args().has("--touch-only"):
+		await _touch_shot(Settings, Session)
 		quit()
 		return
 
@@ -278,6 +284,40 @@ func _init() -> void:
 
 
 ## The story campaign: mission list, a briefing, a mission in play, the crossing and a debrief.
+## Touch controls, with an order aimed (docs/screenshots/touch.png in the game guide).
+func _touch_shot(Settings, Session) -> void:
+	Settings.touch_controls = 1
+	Settings.apply()
+	Settings.tutorial_hints = false
+	Settings.tutorial_done = true
+	Settings.show_aid = 0
+	Session.pending = {"mode": "new", "seed": 4242, "difficulty": "veteran"}
+	change_scene_to_file("res://Scenes/Game.tscn")
+	await _wait(2.0)
+	var game := current_scene
+	var st: GameState = game.state
+	var bot := TestBot.new(7)
+	for i in 7:
+		bot.play_turn(st)
+		st.end_turn()
+	st.story.pending = ""
+	st.story.beats.clear()
+	st.supplies = maxi(st.supplies, 90)
+	game.sync_view()
+	await _clear_ui(game)
+	game._select(st.capital()["pos"])
+	game._on_build_selected("sam" if st.build_locked_reason("sam") == "" else "flak")
+	for h in Hex.in_range(st.capital()["pos"], 3):
+		if st.build_check(game.build_kind, h) == "" and st.terrain(h) == "hills":
+			game._aim_at(h)
+			break
+	Input.warp_mouse(Vector2(4, 4))
+	root.get_node("/root/Touch").finger = true
+	await _wait(3.0)
+	await _shot("29_touch")
+	Settings.touch_controls = -1
+
+
 func _campaign_shots(Settings, Session) -> void:
 	Session.reset_campaign()
 	Session.record_mission("live_fire", true, 3, 900)

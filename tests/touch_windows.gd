@@ -5,6 +5,7 @@ extends "res://tests/touch_playtest.gd"
 ##   godot --path . --resolution 1600x900 -s tests/touch_windows.gd -- --sandbox
 
 var _seen: Array = []
+var _began := 0
 
 
 func _init() -> void:
@@ -18,6 +19,8 @@ func _init() -> void:
 	Session.delete_save()
 	root.window_input.connect(func(e):
 		if e is InputEventMouseMotion:
+			if e.device != InputEvent.DEVICE_ID_EMULATION:
+				_seen.append(["mouse to %s by %s after %d ms" % [e.position.round(), e.relative.round(), Time.get_ticks_msec() - _began], 1])
 			return
 		var what: String = e.get_class().trim_prefix("InputEvent")
 		if e is InputEventMouseButton:
@@ -29,7 +32,11 @@ func _init() -> void:
 			_seen.append([what, 1])
 		else:
 			_seen[-1][1] += 1)
-	print("window at %s, %s; touch screen reported: %s" % [DisplayServer.window_get_position(), DisplayServer.window_get_size(), DisplayServer.is_touchscreen_available()])
+	# Whatever else is on this desktop must not lie over the game: a touch goes to the window it hits.
+	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_ALWAYS_ON_TOP, true)
+	DisplayServer.window_move_to_foreground()
+	await wait(0.5)
+	print("screen %s, window at %s, %s, focused %s; touch screen reported: %s" % [DisplayServer.screen_get_size(), DisplayServer.window_get_position(), DisplayServer.window_get_size(), DisplayServer.window_is_focused(), DisplayServer.is_touchscreen_available()])
 	await _play()
 	Session.delete_save()
 	print("")
@@ -40,6 +47,7 @@ func _init() -> void:
 ## Asks Windows for a gesture at points of the game's view, and waits until it has been made and seen.
 func inject(gesture: String, numbers: Array) -> void:
 	_seen = []
+	_began = Time.get_ticks_msec()
 	var args := ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", ProjectSettings.globalize_path("res://tests/touch_inject.ps1"), gesture]
 	for n in numbers:
 		args.append(str(roundi(n)))
@@ -64,7 +72,8 @@ func _play() -> void:
 	var cap: Vector2i = st.capital()["pos"]
 	var p := on_screen(hex_screen(cap))
 	await inject("tap", [p.x, p.y])
-	check(game.selected == cap and Touch.on and Touch.finger, "a tap on the capital selects it and turns touch controls on")
+	check(game.selected == cap and Touch.on, "a tap on the capital selects it, with touch controls on")
+	check(Touch.finger and not game.hud._tooltip.visible, "and the finger is still the pointer, with no hover text left behind")
 	game.cancel()
 	var a := Vector2(900, 420)
 	var b := Vector2(740, 340)
