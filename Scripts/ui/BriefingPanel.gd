@@ -81,7 +81,7 @@ func _init(st: GameState, reopened := false) -> void:
 	var foot := HBoxContainer.new()
 	foot.alignment = BoxContainer.ALIGNMENT_END
 	foot.add_theme_constant_override("separation", 10)
-	var tip := UITheme.label("Hints appear during the mission. Hover anything for details.", 12, UITheme.TEXT_DIM)
+	var tip := UITheme.label(Wording.of("Hints appear during the mission. {Hover|Hold a finger on} anything for details."), 12, UITheme.TEXT_DIM)
 	tip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	foot.add_child(tip)
 	var go := UITheme.button("Back to the map" if reopened else "Begin  ▸", 170 if reopened else 150, 42)

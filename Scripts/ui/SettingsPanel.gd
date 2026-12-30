@@ -47,7 +47,7 @@ func _init() -> void:
 	grid.add_child(UITheme.label("Touch controls", 15))
 	touch_choice = OptionButton.new()
 	touch_choice.focus_mode = Control.FOCUS_NONE
-	touch_choice.tooltip_text = "Larger keys, and orders given in two taps. Automatic turns them on the first time the screen is touched. Off lets a finger act as a mouse."
+	touch_choice.tooltip_text = "Larger keys, and orders given in two taps. Automatic turns them on the first time the screen is touched."
 	var touch_values := [-1, 1, 0]
 	for i in touch_values.size():
 		touch_choice.add_item(["Automatic", "On", "Off"][i], i)

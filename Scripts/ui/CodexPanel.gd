@@ -14,7 +14,7 @@ func _init(entries: Array, total: int) -> void:
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(t)
 	head.add_child(UITheme.label("%d / %d files" % [entries.size(), total], 14, UITheme.TEXT_DIM, UITheme.font_semibold))
-	var close_b := UITheme.button("Close  [I]", 0, 34)
+	var close_b := UITheme.button(Wording.of("Close{  [I]|}"), 0, 34)
 	close_b.pressed.connect(func(): Audio.play("click"); close())
 	head.add_child(close_b)
 	content.add_child(head)

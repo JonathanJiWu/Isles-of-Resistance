@@ -748,7 +748,7 @@ func _hover_text(h: Vector2i) -> String:
 		Mode.UNIT:
 			for eid in _targets:
 				if state.enemies.has(eid) and state.enemies[eid]["pos"] == h:
-					lines.append(Palette.bb(Palette.MEDAL_GOLD, "Click to attack"))
+					lines.append(Palette.bb(Palette.MEDAL_GOLD, Wording.of("{Click|Tap} to attack")))
 					break
 			if _reach.has(h):
 				lines.append(Palette.bb(Palette.COBALT, "Move here"))
@@ -763,11 +763,11 @@ func _hover_naval_order(h: Vector2i) -> String:
 		return ""
 	if mode == Mode.STRIKE and strike_sid >= 0:
 		if state.strike_targets(strike_sid).has(tid):
-			return "\n" + Palette.bb(Palette.MEDAL_GOLD, "Click to strike")
+			return "\n" + Palette.bb(Palette.MEDAL_GOLD, Wording.of("{Click|Tap} to strike"))
 		return "\n" + Palette.bb(Palette.SIGNAL_RED, "Out of strike range")
 	if mode == Mode.UNIT and state.units.get(selected_unit, {}).get("kind", "") == "droneboat":
 		if _targets.has(tid):
-			return "\n" + Palette.bb(Palette.MEDAL_GOLD, "Click to attack")
+			return "\n" + Palette.bb(Palette.MEDAL_GOLD, Wording.of("{Click|Tap} to attack"))
 		return "\n" + Palette.bb(Palette.SIGNAL_RED, "Out of reach")
 	return ""
 
@@ -2186,13 +2186,13 @@ func _show_game_over() -> void:
 		d.to_campaign.connect(func():
 			Session.open_campaign = true
 			Session.to_menu())
-		d.keep_viewing.connect(func(): hud.toast("Press SPACE or the button at bottom right to reopen the debrief"))
+		d.keep_viewing.connect(func(): hud.toast(Wording.of("{Press SPACE or|Tap} the button at bottom right to reopen the debrief")))
 		_open_modal(d)
 		return
 	var p := GameOverPanel.new(state, state.get_meta("rank", -1))
 	p.new_game.connect(func(): Session.start_new(0, state.difficulty))
 	p.main_menu.connect(func(): Session.to_menu())
-	p.keep_viewing.connect(func(): hud.toast("Press SPACE or the button at bottom right to reopen the summary"))
+	p.keep_viewing.connect(func(): hud.toast(Wording.of("{Press SPACE or|Tap} the button at bottom right to reopen the summary")))
 	_open_modal(p)
 
 
@@ -2233,11 +2233,11 @@ func _maybe_hint() -> void:
 	# In order: the first hint whose moment has come and that this game hasn't shown yet (kept in
 	# the save, so loading doesn't repeat them). A shown hint never blocks the ones after it.
 	var hints := [
-		["start", state.turn == 1, "[b]Welcome, Commander.[/b] Pick a structure in " + Palette.bb(Palette.COBALT, "CONSTRUCT") + " (or press 1-0) and click a hex to build. [b]Flak[/b] guards against low flyers, [b]Research Labs[/b] speed up research. Hover anything for details, then press [b]SPACE[/b] to end your turn."],
-		["research", state.rp >= 20, "You have research points. Press [b]R[/b] to open the tree. [b]Guided Missiles[/b] unlocks Longbow SAM Sites, the answer to the Monsoon bombers that flak can barely touch."],
-		["intent", spotted and state.wave >= 1, Palette.bb(Palette.SIGNAL_RED, "Enemy aircraft spotted!") + " Dashed red lines show their [b]intended targets[/b]. Your defenses fire automatically during the enemy phase. Press [b]V[/b] to see your coverage."],
+		["start", state.turn == 1, "[b]Welcome, Commander.[/b] Pick a structure in " + Palette.bb(Palette.COBALT, "CONSTRUCT") + "{ (or press 1-0) and click a hex to build|, tap a hex to look, and tap it again to build}. [b]Flak[/b] guards against low flyers, [b]Research Labs[/b] speed up research. {Hover|Hold a finger on} anything for details, then press [b]{SPACE|END TURN}[/b] to end your turn."],
+		["research", state.rp >= 20, "You have research points. {Press [b]R[/b]|Tap [b]Research[/b]} to open the tree. [b]Guided Missiles[/b] unlocks Longbow SAM Sites, the answer to the Monsoon bombers that flak can barely touch."],
+		["intent", spotted and state.wave >= 1, Palette.bb(Palette.SIGNAL_RED, "Enemy aircraft spotted!") + " Dashed red lines show their [b]intended targets[/b]. Your defenses fire automatically during the enemy phase. {Press [b]V[/b]|Tap [b]Coverage[/b]} to see your coverage."],
 		["airbase", has_airbase and not has_units, "Select your [b]Airbase[/b] to train Interceptors. Fly them next to enemy aircraft and attack, or leave them idle to [b]patrol[/b]."],
-		["units", has_units and state.wave >= 1, "Select a squadron (or press [b]Tab[/b]) to see where it can fly. Ringed enemies can be attacked right away."],
+		["units", has_units and state.wave >= 1, "Select a squadron{ (or press [b]Tab[/b])|} to see where it can fly. Ringed enemies can be attacked right away."],
 		["adapt", state.wave >= 2 and state.turn >= 6, "The enemy [b]adapts[/b]: it remembers where it took losses and counters your favorite weapons. Read the " + Palette.bb(Palette.TEAL, "HQ Intelligence") + " report (bottom right) and diversify your defenses."],
 		["carriers", state.turn >= 9, "Enemy [b]carriers[/b] hide in the eastern sea. Find one with a [b]Recon Flight[/b], then strike it from an Airbase or Missile Battery. Sinking them all wins the war."],
 	]

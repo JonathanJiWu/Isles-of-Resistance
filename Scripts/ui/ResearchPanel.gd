@@ -23,7 +23,7 @@ func _init(p_state: GameState) -> void:
 	head.add_child(t)
 	_rp_label = UITheme.label("", 18, Palette.on_dark(Palette.TEAL), UITheme.font_bold)
 	head.add_child(_rp_label)
-	var close_b := UITheme.button("Close  [R]", 0, 34)
+	var close_b := UITheme.button(Wording.of("Close{  [R]|}"), 0, 34)
 	close_b.pressed.connect(func(): Audio.play("click"); close())
 	head.add_child(close_b)
 	content.add_child(head)

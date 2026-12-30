@@ -238,6 +238,7 @@ func check_dialog(m, what: String) -> void:
 	var r: Rect2 = m.panel.get_global_rect()
 	check(root.get_visible_rect().grow(0.5).encloses(r), "%s opens by touch and fits the screen (%s)" % [what, r])
 	check(small_keys(m).is_empty(), "%s: every key is big enough for a finger (%s)" % [what, ", ".join(small_keys(m).slice(0, 4))])
+	check(mouse_words(m).is_empty(), "%s: no text names a key or a click (%s)" % [what, " | ".join(mouse_words(m).slice(0, 4))])
 
 
 ## Pairs of the console's panels that overlap.

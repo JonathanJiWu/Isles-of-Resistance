@@ -1220,10 +1220,7 @@ func show_selection(h: Vector2i) -> void:
 		return
 	if h == Hex.INVALID or not st.tiles.has(h):
 		_info_title("No selection", Wording.of("{Click|Tap} a hex for details"))
-		if Touch.on:
-			_info_text(Palette.bb(Palette.TEXT_DIM, "Choose a structure in the [b]CONSTRUCT[/b] panel, then tap a hex to see what it would do there, and tap it again to build. Select your units and facilities to give orders.\n\n[b]On the map[/b]\nTap: select, or aim an order\nTap again: give the order\nDrag: move the map\nTwo fingers: zoom\nHold: see what is there\n\nHold a finger on any key to see what it does."))
-			return
-		_info_text(Palette.bb(Palette.TEXT_DIM, "Choose a structure in the [b]CONSTRUCT[/b] panel and click a hex to build it. Select your units and facilities to give orders.\n\n[b]Controls[/b]\nLeft click: select / build / order\nShift+click: keep building\nRight click or Esc: cancel\nWASD / arrows / right-drag: pan\nMouse wheel or Q/E: zoom\n%s\nV: coverage, G: grid, Tab: next unit\n%sH: find %s, F1: %s\nSpace: end turn / skip\nF11: fullscreen" % ["1-0: quick build, R: research" if st.mission.is_empty() else "1-%s: quick build" % ("0" if st.build_list().size() >= 10 else str(st.build_list().size())), "I: Intel Archive, O: Cyber Ops\n" if st.mission.is_empty() else "", st.capital().get("name", "the capital"), "how to play" if st.mission.is_empty() else "briefing"]))
+		_info_text(Palette.bb(Palette.TEXT_DIM, "Choose a structure in the [b]CONSTRUCT[/b] panel{ and click a hex to build it|, then tap a hex to see what it would do there, and tap it again to build}. Select your units and facilities to give orders.\n\n{[b]Controls[/b]\nLeft click: select / build / order\nShift+click: keep building\nRight click or Esc: cancel\nWASD / arrows / right-drag: pan\nMouse wheel or Q/E: zoom\n%s\nV: coverage, G: grid, Tab: next unit\n%sH: find %s, F1: %s\nSpace: end turn / skip\nF11: fullscreen|[b]On the map[/b]\nTap: select, or aim an order\nTap again: give the order\nDrag: move the map\nTwo fingers: zoom\nHold: see what is there\n\nHold a finger on a key to see what it does.}" % ["1-0: quick build, R: research" if st.mission.is_empty() else "1-%s: quick build" % ("0" if st.build_list().size() >= 10 else str(st.build_list().size())), "I: Intel Archive, O: Cyber Ops\n" if st.mission.is_empty() else "", st.capital().get("name", "the capital"), "how to play" if st.mission.is_empty() else "briefing"]))
 		return
 	if not st.explored.has(h) and st.landing_at(h).is_empty():
 		_info_title("Uncharted waters", "Unexplored")
@@ -1598,7 +1595,7 @@ func hide_wave_alert() -> void:
 
 
 func show_hint(bb: String) -> void:
-	_hint_label.text = bb
+	_hint_label.text = Wording.of(bb)
 	_hint.visible = true
 	_hint.modulate.a = 0.0
 	create_tween().tween_property(_hint, "modulate:a", 1.0, 0.3)

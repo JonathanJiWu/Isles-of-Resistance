@@ -55,7 +55,7 @@ func _init(p_state: GameState) -> void:
 		hb.add_child(right)
 		content.add_child(card)
 		_rows[op] = {"button": b, "status": status}
-	var done := UITheme.button("Close  [O]", 160, 38)
+	var done := UITheme.button(Wording.of("Close{  [O]|}"), 160, 38)
 	done.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	done.pressed.connect(func(): Audio.play("click"); close())
 	content.add_child(done)

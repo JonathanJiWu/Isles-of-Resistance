@@ -58,6 +58,7 @@ func _init() -> void:
 	test_guides()
 	test_touch_gestures()
 	test_wording()
+	test_touch_wording()
 	test_orders()
 	test_full_campaigns()
 	if OS.get_cmdline_user_args().has("--balance"):
@@ -2758,6 +2759,57 @@ func test_wording() -> void:
 	check(Wording.of(s) == Wording.pick(s, true), "with touch controls on, texts take the touch side")
 	Wording.touch = false
 	check(Wording.of(s) == Wording.pick(s, false), "and the mouse side with them off")
+
+
+## While touch controls are on, no text in the game names a click, a hover or a key: every string in
+## the code whose mouse side does carries a touch side too. The mouse side stays what it was.
+func test_touch_wording() -> void:
+	section("touch wording")
+	var forbidden := RegEx.create_from_string("[Cc]lick|\\b[Hh]over|\\b[Mm]ouse\\b|\\b(?:SPACE|Space|Esc|Shift\\+|hold(?:ing)? Shift|Tab|WASD|F1|F11)\\b|\\[(?:[A-Z]|Esc|Space)\\]|\\[b\\](?:[A-Z0-9]|Tab|Space|SPACE|Esc)\\[/b\\]|press 1")
+	var fillers := ["right mouse button", "mouse wheel"]   # go into the mouse side of the training's texts
+	var left: Array = []
+	var pairs := 0
+	for path in _gd_sources("res://Scripts"):
+		for literal in _strings(FileAccess.get_file_as_string(path)):
+			var t := Wording.pick(literal, true)
+			pairs += int(t != literal)
+			# Names (of a sound, a style, a node) are one word, and no player reads them.
+			if (t.contains(" ") or t.begins_with("[")) and not fillers.has(t) and forbidden.search(t) != null:
+				left.append("%s: %s" % [path.get_file(), t.left(70).replace("\n", " ")])
+	check(pairs >= 30, "texts carry a touch side (%d)" % pairs)
+	check(left.is_empty(), "no touch side names a click or a key (%s)" % " | ".join(left))
+	# What a mouse player reads in the campaign's first hints is as it was in 1.5.
+	var before := {"live_fire": "Choose [b]35 mm AA Guns[/b] in CONSTRUCT (or press [b]1[/b]) and click a hex near the radar just south of Taipei. Guns on hills reach one hex farther. Then press [b]END TURN[/b].",
+		"quarantine": "Click the [b]Air Base[/b] near Taichung and press [b]Train F-16V[/b]. Next turn, click the squadron to move it (highlighted hexes) or attack a ringed enemy; [b]Tab[/b] selects the next ready squadron."}
+	for id in before:
+		var hint := ""
+		for ev in Missions.MISSIONS[id]["events"]:
+			if hint == "" and ev.has("hint"):
+				hint = ev["hint"]
+		check(Wording.pick(hint, false) == before[id], "%s: the mouse's hint is unchanged (%s)" % [id, Wording.pick(hint, false).left(60)])
+		check(Wording.pick(hint, true).contains("tap"), "%s: a finger's hint says tap (%s)" % [id, Wording.pick(hint, true).left(60)])
+
+
+## The string literals of a script, without its comments.
+static func _strings(code: String) -> PackedStringArray:
+	var out := PackedStringArray()
+	var i := 0
+	while i < code.length():
+		var c := code[i]
+		if c == "#":
+			i = code.find("\n", i)
+			if i < 0:
+				break
+		elif c == "\"" or c == "'":
+			var mark := c.repeat(3) if code.substr(i, 3) == c.repeat(3) else c
+			var j := i + mark.length()
+			while j < code.length() and code.substr(j, mark.length()) != mark:
+				j += 2 if code[j] == "\\" else 1
+			out.append(code.substr(i + mark.length(), j - i - mark.length()))
+			i = j + mark.length()
+			continue
+		i += 1
+	return out
 
 
 ## What an order aimed at a hex promises: the title, cost and reach the order bar shows by touch, or

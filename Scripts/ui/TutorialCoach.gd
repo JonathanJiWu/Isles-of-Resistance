@@ -4,7 +4,8 @@ extends Control
 ## Five short steps teach the controls and loop that actually exist: the situation and the
 ## capital, the camera, building a defence, the coverage overlay, and the objective and ending
 ## a turn. Each step completes only when the player does the thing. Skippable at any time.
-## The game does not support controllers, so only keyboard and mouse controls are shown.
+## The game does not support controllers, so only the keyboard, the mouse and touch are shown, each
+## text with both sides (see Wording).
 
 signal finished(skipped: bool)
 
@@ -28,6 +29,7 @@ var _title: Label
 var _counter: Label
 var _body: RichTextLabel
 var _tasks: VBoxContainer
+var _said := ""      # the step's text, both sides
 var _segments: Array = []
 var _cam_start := Vector2.ZERO
 var _zoom_start := 1.0
@@ -43,6 +45,7 @@ func _init(p_game) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build()
+	Touch.changed.connect(_refresh_tasks)
 
 
 ## Screen y of the coach panel's top edge (the HUD lifts its toasts above it).
@@ -145,33 +148,33 @@ func _enter(i: int) -> void:
 			_title.text = "Quarantine declared"
 			_body.text = ("%s\nThe Celestine Commonwealth has declared a quarantine of the Lantern Strait. You command Tessera's [b]Air Defense Command[/b]. Keep %s, the gold-ringed capital, standing: if it falls, the war is lost. Raids come in from the east."
 				% [Palette.bb(Palette.NEON_PINK, EnvGen.theater_title(st.env)), _key(cap.get("name", "Lumen"))])
-			tasks = [["capital", "Find the capital: press %s, or click %s on the map" % [_key("H"), _key(cap.get("name", "Lumen"))]]]
+			tasks = [["capital", "Find the capital: {press %s, or click|tap} %s on the map" % [_key("H"), _key(cap.get("name", "Lumen"))]]]
 			if not cap.is_empty():
 				highlight_hexes = [cap["pos"]]
 		"camera":
 			_title.text = "Look around"
 			_body.text = "Scan the islands before the first raid. Radars and cities light up what you can see; the dark is unexplored."
-			tasks = [["pan", "Pan: %s or the arrow keys, or drag with the %s" % [_key("W A S D"), _key("right mouse button")]],
-				["zoom", "Zoom: %s or %s / %s" % [_key("mouse wheel"), _key("Q"), _key("E")]]]
+			tasks = [["pan", "Pan: {%s or the arrow keys, or drag with the %s|drag with %s}" % [_key("W A S D"), _key("right mouse button"), _key("one finger")]],
+				["zoom", "Zoom: {%s or %s / %s|spread or pinch %s}" % [_key("mouse wheel"), _key("Q"), _key("E"), _key("two fingers")]]]
 			_cam_start = game.cam.position
 			_zoom_start = game.cam.target_zoom
 		"build":
 			_title.text = "Build a defense"
 			_body.text = "Your defenses fire on their own whenever raiders come in range. A [b]Flak Battery[/b] shreds low flyers: drones, helicopters and sea-skimming missiles."
-			tasks = [["build", "Press %s or click %s in CONSTRUCT, then click a highlighted hex" % [_key("1"), _key("Flak Battery")]]]
+			tasks = [["build", "{Press %s or click|Tap} %s in CONSTRUCT, then {click a highlighted hex|tap a highlighted hex to look, and tap it again to build}" % [_key("1"), _key("Flak Battery")]]]
 			highlight_hexes = _suggest_sites(st)
 			_built_start = int(st.stats.get("built", 0))
 			_ui_target = game.hud.build_button("flak")
 		"coverage":
 			_title.text = "Check your coverage"
-			_body.text = "Know where your guns reach before the raid arrives. Once enemies are spotted, red dashed lines show where they are heading. Hover or click anything for details."
-			tasks = [["coverage", "Press %s or click %s at the top" % [_key("V"), _key("Coverage")]]]
+			_body.text = "Know where your guns reach before the raid arrives. Once enemies are spotted, red dashed lines show where they are heading. {Hover or click|Hold a finger on} anything for details."
+			tasks = [["coverage", "{Press %s or click|Tap} %s at the top" % [_key("V"), _key("Coverage")]]]
 			_ui_target = game.hud.coverage_button()
 		"objective":
 			_title.text = "Your objective"
 			_body.text = ("Hold out for [b]%d waves[/b], or find and sink every enemy carrier in the eastern sea. The [b]Wave[/b] counter at the top shows when the next raid launches. Raids grow, and they adapt to the defenses they have seen."
 				% st.waves_total)
-			tasks = [["end", "End your turn: press %s or click %s" % [_key("SPACE"), _key("END TURN")]]]
+			tasks = [["end", "End your turn: {press %s or click|tap} %s" % [_key("SPACE"), _key("END TURN")]]]
 			_ui_target = game.hud.end_turn_button()
 	for tk in tasks:
 		var l := RichTextLabel.new()
@@ -185,17 +188,20 @@ func _enter(i: int) -> void:
 		l.set_meta("task", tk[0])
 		l.set_meta("text", tk[1])
 		_tasks.add_child(l)
+	_said = _body.text
 	_refresh_tasks()
 	_update_counter()
 
 
+## The step's texts, for the mouse or for a finger.
 func _refresh_tasks() -> void:
+	_body.text = Wording.of(_said)
 	for l in _tasks.get_children():
 		if not l.has_meta("task"):
 			continue
 		var tid: String = l.get_meta("task")
 		var mark := Palette.bb(Palette.GOOD, "✔") if done_tasks.has(tid) else Palette.bb(Palette.COBALT, "▸")
-		l.text = "%s %s" % [mark, l.get_meta("text")]
+		l.text = "%s %s" % [mark, Wording.of(l.get_meta("text"))]
 
 
 func _complete_task(tid: String) -> void:

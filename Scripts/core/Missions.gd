@@ -317,9 +317,9 @@ const MISSIONS := {
 			{"type": "kills", "kinds": ["drone"], "count": 1, "text": "Bring down a WZ-7"},
 		],
 		"events": [
-			{"turn": 1, "hint": "Choose [b]35 mm AA Guns[/b] in CONSTRUCT (or press [b]1[/b]) and click a hex near the radar just south of Taipei. Guns on hills reach one hex farther. Then press [b]END TURN[/b]."},
+			{"turn": 1, "hint": "Choose [b]35 mm AA Guns[/b] in CONSTRUCT{ (or press [b]1[/b]) and click|, then tap} a hex near the radar just south of Taipei{|, and tap it again to build}. Guns on hills reach one hex farther. Then press [b]END TURN[/b]."},
 			{"turn": 2, "beat": {"speaker": "duty", "text": "Radar has the first drones over the strait. The red dashed lines show where each one is heading. Our guns fire on their own when the drones come in range: you only decide where the guns stand."}},
-			{"turn": 3, "hint": "The [b]WZ-7[/b] flies high: guns barely scratch it, and it is only watching. The low [b]attack drones[/b] are the danger. Hover any aircraft to see its altitude and target."},
+			{"turn": 3, "hint": "The [b]WZ-7[/b] flies high: guns barely scratch it, and it is only watching. The low [b]attack drones[/b] are the danger. {Hover|Hold a finger on} any aircraft to see its altitude and target."},
 			{"turn": 4, "beat": {"speaker": "radio", "text": "This is Su A-chu, and if you're awake at this hour you heard the sirens. They were not a drill. Stay off the roads in the north, check on your neighbors, and keep this station on."}},
 			{"turn": 5, "news": "BREAKING · Taiwan's air defenses fire on drones over the north coast for the first time"},
 		],
@@ -363,7 +363,7 @@ const MISSIONS := {
 			{"type": "no_city_hits", "text": "No city takes a hit"},
 		],
 		"events": [
-			{"turn": 1, "hint": "Click the [b]Air Base[/b] near Taichung and press [b]Train F-16V[/b]. Next turn, click the squadron to move it (highlighted hexes) or attack a ringed enemy; [b]Tab[/b] selects the next ready squadron."},
+			{"turn": 1, "hint": "{Click|Tap} the [b]Air Base[/b] near Taichung and press [b]Train F-16V[/b]. Next turn, {click the squadron to move it (highlighted hexes) or attack a ringed enemy; [b]Tab[/b] selects the next ready squadron.|tap the squadron, then a highlighted hex to move it or a ringed enemy to attack, and tap that again to confirm.}"},
 			{"turn": 2, "situation": "inspection"},
 			{"turn": 3, "beat": {"speaker": "pilot", "text": "Viper flight up. They're testing how fast we come out and how close we let them get. Today the answer is: fast, and not very."}},
 			{"turn": 4, "beat": {"speaker": "shopkeeper", "text": "The soybeans for the shop are on a ship anchored off Kaohsiung, waiting for someone else's inspection. We're making the soy milk with what's left, a little thinner every morning. Nobody has said anything yet."}},
