@@ -95,7 +95,8 @@ func tap(pos: Vector2) -> void:
 	await frames(3)
 
 
-## Moves a finger that is down, in steps, a frame apart.
+## Moves a finger that is down, in steps, a frame apart. A finger that drags starts moving as it lands:
+## send its landing with _send_touch, not touch, or on a slow machine it rests long enough to be a hold.
 func slide(i: int, from: Vector2, to: Vector2, steps: int = 8) -> void:
 	var tf := root.get_final_transform()
 	for k in range(1, steps + 1):
@@ -109,7 +110,7 @@ func slide(i: int, from: Vector2, to: Vector2, steps: int = 8) -> void:
 
 ## One finger from a to b, resting before the lift so nothing glides on.
 func swipe(from: Vector2, to: Vector2) -> void:
-	await touch(0, from, true)
+	_send_touch(0, from, true)
 	await slide(0, from, to)
 	await wait(0.15)
 	await touch(0, to, false)
@@ -117,7 +118,7 @@ func swipe(from: Vector2, to: Vector2) -> void:
 
 ## One finger from a to b, lifted in motion: the lift comes in the same instant as the last move.
 func flick(from: Vector2, to: Vector2) -> void:
-	await touch(0, from, true)
+	_send_touch(0, from, true)
 	await slide(0, from, from.lerp(to, 0.7), 3)
 	var ev := InputEventScreenDrag.new()
 	ev.position = root.get_final_transform() * to
@@ -127,8 +128,8 @@ func flick(from: Vector2, to: Vector2) -> void:
 
 
 func pinch(centre: Vector2, r0: float, r1: float, steps: int = 8) -> void:
-	await touch(0, centre - Vector2(r0, 0), true)
-	await touch(1, centre + Vector2(r0, 0), true)
+	_send_touch(0, centre - Vector2(r0, 0), true)
+	_send_touch(1, centre + Vector2(r0, 0), true)
 	for k in range(1, steps + 1):
 		var a := lerpf(r0, r1, (k - 1) / float(steps))
 		var b := lerpf(r0, r1, k / float(steps))
@@ -143,14 +144,18 @@ func pinch(centre: Vector2, r0: float, r1: float, steps: int = 8) -> void:
 func real_click(pos: Vector2, button: MouseButton = MOUSE_BUTTON_LEFT) -> void:
 	pos = root.get_final_transform() * pos
 	Input.warp_mouse(pos)
-	var mv := InputEventMouseMotion.new()
-	mv.position = pos
-	mv.global_position = pos
-	Input.parse_input_event(mv)
+	_send_mouse_move(pos)
 	await frames(2)
 	for down in [true, false]:
 		_send_mouse(pos, button, down)
 		await frames(2)
+
+
+func _send_mouse_move(window_pos: Vector2) -> void:
+	var ev := InputEventMouseMotion.new()
+	ev.position = window_pos
+	ev.global_position = window_pos
+	Input.parse_input_event(ev)
 
 
 func _send_mouse(window_pos: Vector2, button: MouseButton, down: bool) -> void:
@@ -397,6 +402,17 @@ func _title_flow() -> void:
 	check(seen["right"] == 0, "the release of an ignored press is ignored too, even much later")
 	await real_click(p)
 	check(seen["left"] == 2 and not Touch.finger and Touch.on, "half a second after a touch the mouse works, and touch controls stay on")
+	# It also puts the pointer where the finger was, and says so again up to a second later, though no
+	# one moved the mouse. (Recorded on Windows by tests/touch_windows.gd.)
+	await tap(p)
+	await wait(0.6)
+	for off in [Vector2.ZERO, Vector2(4, 3)]:
+		_send_mouse_move(wp + off)
+		await frames(2)
+	check(Touch.finger, "a pointer that only stands where the finger was is not the mouse")
+	_send_mouse_move(wp + Vector2(60, 0))
+	await frames(2)
+	check(not Touch.finger, "one that moves away is")
 	spy.queue_free()
 	await frames(2)
 
@@ -538,7 +554,7 @@ func _map_flow() -> void:
 	# The map and the console don't take each other's fingers.
 	var cov: Button = game.hud._cov_btn
 	var shown: bool = game.show_coverage
-	await touch(0, a, true)
+	_send_touch(0, a, true)
 	await slide(0, a, center_of(cov))
 	await frames(2)
 	check(root.gui_get_hovered_control() == null, "a finger dragging the map lights up no key it passes over")
@@ -549,12 +565,12 @@ func _map_flow() -> void:
 	await touch(0, a, true)
 	await touch(0, a, false)
 	check(cam.position == at, "and the map has let go of the finger")
-	await touch(0, center_of(cov), true)
+	_send_touch(0, center_of(cov), true)
 	await slide(0, center_of(cov), a)
 	await touch(0, a, false)
 	check(cam.position == at and game.show_coverage == shown, "a finger that starts on a key and slides off moves nothing and presses nothing")
 	await touch(0, center_of(cov), true)
-	await touch(1, a, true)
+	_send_touch(1, a, true)
 	await slide(1, a, a + Vector2(-60, 0))
 	await wait(0.15)
 	await touch(1, a + Vector2(-60, 0), false)
@@ -563,7 +579,7 @@ func _map_flow() -> void:
 	await touch(0, center_of(cov), false)
 	check(game.show_coverage == shown, "so its lift does not press it")
 	# A dialog that opens under a finger ends the gesture.
-	await touch(0, a, true)
+	_send_touch(0, a, true)
 	await slide(0, a, a + Vector2(-40, 0), 3)
 	game.open_research()
 	await frames(2)
@@ -1146,7 +1162,7 @@ func _turns_flow() -> void:
 	check(not hud.wave_alert_visible(), "a tap takes it away")
 	check(game._animating and hud._end_btn.text.begins_with("SKIP"), "the enemy phase is playing")
 	var from: Vector2 = game.cam.position
-	await touch(0, Vector2(900, 420), true)
+	_send_touch(0, Vector2(900, 420), true)
 	await slide(0, Vector2(900, 420), Vector2(700, 340), 4)
 	await touch(0, Vector2(700, 340), false)
 	check(game._animating and game.cam.position.distance_to(from) > 40.0, "the map can be moved while it plays")

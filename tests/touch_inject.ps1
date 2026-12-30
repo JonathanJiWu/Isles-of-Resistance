@@ -6,11 +6,14 @@
 #   powershell -File tests/touch_inject.ps1 drag <x> <y> <to x> <to y> <milliseconds>
 #   powershell -File tests/touch_inject.ps1 pinch <centre x> <centre y> <from radius> <to radius> <milliseconds>
 #   powershell -File tests/touch_inject.ps1 click <x> <y>          (the mouse, for comparison)
+#   powershell -File tests/touch_inject.ps1 look <x> <y> <picture>  (says which window is there, and
+#                                                                    saves a picture of the screen)
 $ErrorActionPreference = 'Stop'
 Add-Type -TypeDefinition @'
 using System;
 using System.ComponentModel;
 using System.Runtime.InteropServices;
+using System.Text;
 using System.Threading;
 
 public static class Finger
@@ -46,6 +49,26 @@ public static class Finger
 	[DllImport("user32.dll")] static extern bool SetProcessDPIAware();
 	[DllImport("user32.dll")] static extern bool SetCursorPos(int x, int y);
 	[DllImport("user32.dll")] static extern void mouse_event(uint flags, uint dx, uint dy, uint data, UIntPtr extra);
+
+	[DllImport("user32.dll")] static extern IntPtr WindowFromPoint(Point p);
+	[DllImport("user32.dll")] static extern IntPtr GetAncestor(IntPtr window, uint flags);
+	[DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr window, StringBuilder text, int max);
+	[DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr window, StringBuilder text, int max);
+	[DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr window, out uint process);
+
+	// Class, title and process id of the top-level window at a point.
+	public static string[] WindowAt(int x, int y)
+	{
+		SetProcessDPIAware();
+		var w = GetAncestor(WindowFromPoint(new Point { X = x, Y = y }), 2);
+		var cls = new StringBuilder(256);
+		var title = new StringBuilder(256);
+		uint process;
+		GetClassName(w, cls, 256);
+		GetWindowText(w, title, 256);
+		GetWindowThreadProcessId(w, out process);
+		return new[] { cls.ToString(), title.ToString(), process.ToString() };
+	}
 
 	const uint InRange = 0x2, InContact = 0x4, Down = 0x10000, Update = 0x20000, Up = 0x40000;
 
@@ -110,6 +133,16 @@ public static class Finger
 }
 '@
 $gesture = $args[0]
+if ($gesture -eq 'look') {
+	$w = [Finger]::WindowAt([int]$args[1], [int]$args[2])
+	Write-Output "at $($args[1]), $($args[2]): $((Get-Process -Id $w[2]).ProcessName), window class '$($w[0])', title '$($w[1])'"
+	Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+	$screen = [System.Windows.Forms.SystemInformation]::VirtualScreen
+	$picture = New-Object System.Drawing.Bitmap $screen.Width, $screen.Height
+	[System.Drawing.Graphics]::FromImage($picture).CopyFromScreen($screen.Location, [System.Drawing.Point]::Empty, $screen.Size)
+	$picture.Save($args[3])
+	exit 0
+}
 $n = @($args | Select-Object -Skip 1 | ForEach-Object { [double]$_ })
 switch ($gesture) {
 	'tap' { [Finger]::Move(@(, [double[]]@($n[0], $n[1], $n[0], $n[1])), 60) }

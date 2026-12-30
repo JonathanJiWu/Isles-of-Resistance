@@ -174,3 +174,12 @@ jobs:
           Write-Host $text
           if ($p.ExitCode -ne 0 -or $text -notmatch 'touch checks, 0 failures') { throw "the touch test failed (exit code $($p.ExitCode))" }
           if ($text -match 'SCRIPT ERROR') { throw 'the touch test printed script errors' }
+
+      - name: Keep the picture of the screen, if no touch arrived
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: touch-screen-${{ matrix.arch }}
+          path: ${{ runner.temp }}/touch_screen.png
+          if-no-files-found: ignore
+          retention-days: 7

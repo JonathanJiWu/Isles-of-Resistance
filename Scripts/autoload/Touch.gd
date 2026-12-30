@@ -9,8 +9,10 @@ extends Node
 ## pressing moves away from under the finger.
 signal changed
 
-## Windows also makes mouse events of its own from a touch: a held finger becomes a right click as it
-## lifts. Mouse events this close to a touch are not the player's mouse.
+## Windows also makes mouse events of its own from a touch (tests/touch_windows.gd shows them). A held
+## finger becomes a right click as it lifts, so clicks this close to a touch are not the player's. And
+## the pointer is put where the finger was, and reported there again up to a second later, so a mouse
+## only counts as moved once it has left that spot.
 const QUIET_MS := 400
 
 ## How far a text about what a finger covers stands from it, so the finger doesn't cover the text.
@@ -34,6 +36,7 @@ var _touched := false        # the screen has been touched since the game starte
 var _told := false           # what `changed` said last
 var _down := {}              # the fingers on the screen
 var _mouse_finger := -1      # the one Godot makes a mouse of: the first to land
+var _spot := Vector2.INF     # where that one was last
 var _last_ms := -QUIET_MS    # when a finger last landed, moved or lifted
 var _ignored := {}           # mouse buttons whose press was ignored
 var _stale := false          # Godot's mouse was left behind by a finger: see _clear_hover
@@ -115,6 +118,7 @@ func _watch(event: InputEvent) -> void:
 			return
 		_down.erase(id)
 		if _mouse_finger == id:
+			_spot = get_window().get_final_transform().affine_inverse() * event.position
 			_mouse_finger = -1
 			_stale = reads_touch()
 		_lifted.call_deferred()
@@ -155,14 +159,17 @@ func _input(event: InputEvent) -> void:
 			finger = false
 
 
-## A mouse event that belongs to a touch: made while a finger is down or just after. The release of
-## a press ignored this way is ignored too, whenever it comes, and any other release goes through.
+## A mouse event that belongs to a touch: made while a finger is down or just after, or a pointer that
+## still stands where the finger was. The release of a press ignored this way is ignored too, whenever
+## it comes, and any other release goes through.
 func _made_by_windows(event: InputEventMouse) -> bool:
-	var button := (event as InputEventMouseButton).button_index if event is InputEventMouseButton else MOUSE_BUTTON_NONE
-	if event is InputEventMouseButton and not event.is_pressed():
-		return _ignored.erase(button)
 	var near := not _down.is_empty() or Time.get_ticks_msec() - _last_ms < QUIET_MS
-	if near and button != MOUSE_BUTTON_NONE:
+	if not (event is InputEventMouseButton):
+		return near or (finger and event.position.distance_to(_spot) < TouchGestures.SLOP)
+	var button := (event as InputEventMouseButton).button_index
+	if not event.is_pressed():
+		return _ignored.erase(button)
+	if near:
 		_ignored[button] = true
 	return near
 

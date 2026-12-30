@@ -20,6 +20,8 @@ Something not working? Most problems are covered here. If yours isn't, see [Repo
 
 **The window is too small, or the text is.** Press <kbd>F11</kbd> or <kbd>Alt</kbd> + <kbd>Enter</kbd> for fullscreen, or turn on **Fullscreen** in **Settings**. The picture scales with the window, so a larger window means larger text.
 
+**Large keys and "tap" everywhere, but you use a mouse.** Someone touched the screen, which turns touch controls on until the game closes. To keep them off, set **Settings → Touch controls** to **Off**. If a touch screen doesn't turn them on, set it to **On**.
+
 **Flashes or shaking bother you.** In **Settings**, turn on **Reduce flashing** (no explosion flashes or lightning) and set **Screen shake** to **Off**. **Skip battle animations** turns the raid playback off altogether.
 
 ## Saves and progress

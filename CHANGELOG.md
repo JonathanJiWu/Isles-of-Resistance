@@ -2,6 +2,18 @@
 
 What changed in each release of Isles of Resistance. The [release pages](https://github.com/JonathanJiWu/Isles-of-Resistance/releases) have the downloads and the full notes.
 
+## Unreleased
+
+### Touch screens
+- The whole game can be played by touch, on a Windows tablet or a 2-in-1 laptop with no keyboard attached. Drag to move the map, pinch to zoom, and hold a finger on anything to see what hovering shows.
+- By touch an order takes two taps: the first shows its reach on the map and, on a new order bar, what it would do or why it can't be given; the second does it. The bar also has Keep building and Cancel.
+- Touch controls turn on the first time the screen is touched: larger keys, keys on the map for zoom, the capital and the next unit, lists and texts that scroll by finger, a number pad for the map seed, and texts that say "tap" instead of naming keys. **Settings → Touch controls** can force them on or off. Playing with mouse and keyboard hasn't changed.
+
+### Fixed
+- On a 16:9 screen the message log covered the bottom of the Intel Archive key.
+- Clicking the player aid selected, or built on, the hex hidden under it.
+- The outline shown when placing a radar ignored fog and blackouts, and promised a hex more than the radar then saw.
+
 ## 1.5.0 (2026-12-24)
 
 ### The look

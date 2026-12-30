@@ -6,6 +6,7 @@ extends "res://tests/touch_playtest.gd"
 
 var _seen: Array = []
 var _began := 0
+var _looked := false
 
 
 func _init() -> void:
@@ -56,6 +57,11 @@ func inject(gesture: String, numbers: Array) -> void:
 	check(OS.get_process_exit_code(pid) == 0, "Windows makes the %s" % gesture)
 	await wait(0.3)
 	print("    events: ", ", ".join(_seen.map(func(s): return s[0] if s[1] == 1 else "%s x%d" % s)))
+	if _seen.is_empty() and not _looked:
+		_looked = true
+		var out: Array = []
+		OS.execute("powershell.exe", args.slice(0, 5) + ["look", str(roundi(numbers[0])), str(roundi(numbers[1])), OS.get_environment("RUNNER_TEMP") + "\\touch_screen.png"], out, true)
+		print("    nothing arrived; ", "".join(out).strip_edges())
 
 
 ## A point of the game's view as a point of the screen.

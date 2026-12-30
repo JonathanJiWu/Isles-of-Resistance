@@ -15,8 +15,8 @@ How to run the game from source, test it, build the Windows installers, publish 
 - **Language:** GDScript
 - **Game logic:** a deterministic, engine-independent simulation (`Scripts/core`) that emits event streams for the view layer to animate
 - **Persistence:** local saves, settings, campaign progress and high scores in Godot's `user://` directory, as plain data (JSON and a values-only binary save), checked on load and written crash-safely (`Scripts/core/SafeFile.gd`, `SaveData.gd`). [SECURITY.md](../SECURITY.md) explains why
-- **Testing:** a headless GDScript test suite with simulated full games and bot-played missions, plus a rendered mouse-and-keyboard playtest that also drives the campaign screens (`tests/`)
-- **CI/CD:** GitHub Actions runs the test suite on every push (`.github/workflows/tests.yml`). A new version on `main` (or a pushed version tag) runs the tests again, builds the Windows x64 and ARM64 installers, runs the exported game data (.pck) through the mouse-and-keyboard playtest on Linux, installs and starts each build on Windows x64 and ARM64, and publishes a GitHub release (`.github/workflows/release.yml`). Both workflows check the Godot downloads against Godot's published SHA-512 checksums
+- **Testing:** a headless GDScript test suite with simulated full games and bot-played missions, plus rendered playtests that play the game with mouse and keyboard and by touch, the campaign screens included (`tests/`)
+- **CI/CD:** GitHub Actions runs the test suite on every push (`.github/workflows/tests.yml`). A new version on `main` (or a pushed version tag) runs the tests again, builds the Windows x64 and ARM64 installers, runs the exported game data (.pck) through both playtests on Linux, installs and starts each build on Windows x64 and ARM64, and publishes a GitHub release (`.github/workflows/release.yml`). Both workflows check the Godot downloads against Godot's published SHA-512 checksums
 - **Packaging:** Godot export presets for Windows x64 and ARM64 (`export_presets.cfg`), NSIS installers, and a build script that runs on Linux, macOS or Windows (`installer/`)
 - **Art:** everything is drawn in code, and any picture can be replaced by an image file, slot by slot (see [Art](#art))
 
@@ -47,13 +47,17 @@ $ godot --headless --path . -s tests/check_scripts.gd  # compile every script
 $ godot --headless --path . -s tests/run_tests.gd      # unit tests + simulated games
 $ godot --headless --path . -s tests/run_tests.gd -- --balance   # adds a skirmish balance report
 $ godot --headless --path . -s tests/run_tests.gd -- --missions  # adds a campaign mission report
+$ godot --headless --path . -s tests/run_tests.gd -- --only=orders,wording  # just these tests
 ```
-Three more scripts drive the real, rendered game (they need a display, e.g. `xvfb-run` on a server):
+Four more scripts drive the real, rendered game (they need a display, e.g. `xvfb-run` on a server):
 ```sh
 $ godot --path . -s tests/input_playtest.gd -- --sandbox                # plays the game with real mouse/keyboard events
+$ godot --path . -s tests/touch_playtest.gd -- --sandbox                # plays it by touch
 $ godot --path . -s tests/art_test.gd -- --sandbox                      # installs test images and checks the game shows them
 $ godot --path . -s tests/screenshots.gd -- --sandbox <output_dir>     # captures screenshots of the main screens
 ```
+The two playtests take `--only=` with part names (`--only=skirmish`, `--only=map,orders`; the names are at the top of each script). The touch playtest also resizes its window to a tablet's shape, so give it a screen of at least 1600 x 1100. On Windows, `tests/touch_windows.gd` plays a little with touches made by Windows itself (`tests/touch_inject.ps1`) rather than simulated ones; the Tests workflow runs it on x64 and ARM64.
+
 `--sandbox` keeps these runs away from your real save, settings, campaign progress and Hall of Fame.
 
 A test that calls a script which doesn't compile prints `SCRIPT ERROR` and carries on, so a run can end with "0 failures" while whole sections were skipped. CI therefore runs every Godot command through `tests/run_checked.sh`, which also fails on any script error. Do the same locally:
@@ -102,15 +106,15 @@ $ git push origin v1.0.1
 ```
 Or open **Actions → Release → Run workflow**, pick the branch and enter the tag name; the tag is created at that commit. Each way, the **Release** workflow:
 1. runs the test suite and the art checks;
-2. builds both architectures and runs the exported game data (.pck) through the mouse-and-keyboard playtest on Linux;
-3. on Windows x64 and Windows ARM64 runners, checks each installer's signature (unsigned or valid), installs it silently, starts the game without and with a window and lets it quit, plays the installed game data with the mouse-and-keyboard playtest rendered by Windows, starts it from the zip, then uninstalls (`tests/windows_smoke.ps1`). Godot's export templates don't run command-line scripts (since 4.8), so the playtest runs through the official Godot editor for Windows of the same version, checked against its published SHA-512;
+2. builds both architectures and runs the exported game data (.pck) through the mouse-and-keyboard and touch playtests on Linux;
+3. on Windows x64 and Windows ARM64 runners, checks each installer's signature (unsigned or valid), installs it silently, starts the game without and with a window and lets it quit, plays the installed game data with both playtests rendered by Windows, starts it from the zip, then uninstalls (`tests/windows_smoke.ps1`). Godot's export templates don't run command-line scripts (since 4.8), so the playtests run through the official Godot editor for Windows of the same version, checked against its published SHA-512;
 4. only then publishes the GitHub release with every file attached, creating the tag at the tested commit.
 
 A run that fails creates no tag, so fix the problem and push again (or use **Re-run failed jobs**). Release runs for the same branch queue one at a time, and the publish step refuses to replace a release whose tag points at a different commit. File names stay the same from release to release, so the download links in the [README](../README.md) always point to the newest version.
 
 **Dry run.** To try the whole pipeline without publishing, open **Actions → Release → Run workflow**, pick a branch, tick **Dry run** and leave the tag empty. It builds and tests everything, keeps the installers as a run artifact (`windows-dist`, 14 days) and publishes nothing.
 
-**Before you publish:** rewrite `installer/release_notes.md` and add the release to [CHANGELOG.md](../CHANGELOG.md); do a dry run if the build or installer changed; play the new build for a few minutes on Windows.
+**Before you publish:** rewrite `installer/release_notes.md` and add the release to [CHANGELOG.md](../CHANGELOG.md); do a dry run if the build or installer changed; play the new build for a few minutes on Windows, and with your fingers on a touch screen if touch controls changed (the tests simulate touches, or have Windows make them; none of them is a hand).
 
 **Dependabot** opens a grouped pull request each month for the pinned GitHub Actions (`.github/dependabot.yml`). The Tests workflow covers the actions it uses; for an update to actions only the release uses (`cache`, `download-artifact`), run a release dry run on the pull request's branch before merging.
 
@@ -148,7 +152,9 @@ Scripts/
                     and scenery), GameState (rules), EnemyAI, Lore (narrative content), Situations,
                     Campaign (the story engine: acts, directives, standings, broadcasts, endings),
                     Missions + MissionRules (the Defend Taiwan campaign), TaiwanMap, RealNames,
-                    SafeFile (crash-safe, size-capped file I/O), SaveData (save format and checks)
+                    SafeFile (crash-safe, size-capped file I/O), SaveData (save format and checks),
+                    TouchGestures (fingers on the map read as taps, drags, pinches and holds), Orders
+                    (what an order at a hex would do), Wording (texts with a mouse and a touch side)
   view/             MapView (the relief board), FogView, Pieces and Glyphs (counters, tokens and
                     their glyphs), entity nodes, Effects (projected light), weather and shipping
                     layers, CameraRig, CanvasBatcher (batched static drawing), Icons (interface
@@ -156,9 +162,10 @@ Scripts/
   ui/               HUD, research tree, directives, cyber ops, intel archive, campaign, briefing and
                     debrief panels, the prologue and epilogue pages, Field Training, settings, pause
                     and game-over panels, modals, MainMenu and its WaferScene, the recognition card,
-                    the player aid, the threat scope, theme and ConsoleStyle (the console's materials)
+                    the player aid, the threat scope, the order bar and number pad (touch), theme and ConsoleStyle (the console's materials)
   autoload/         Settings, Audio (sound effects & music playback), MusicSynth (procedural composer),
-                    Session (saves, high scores, campaign progress, stories read), Transition
+                    Session (saves, high scores, campaign progress, stories read), Transition, Touch
+                    (touch controls on or off, scrolling and explanations by finger)
   Game.gd           scene controller: input modes and battle playback
 Shaders/            the printed sea
 docs/CAMPAIGN.md    the Defend Taiwan campaign: design, learning curve, the people at home, sources,
@@ -170,7 +177,7 @@ docs/ART_GUIDE.md   art requirements and workflow; docs/art/ has every slot's sp
 Assets/art/         shipped plug-in art (empty until art is approved)
 tools/art_kit.gd    art kit: templates, references, checker, comparison sheets, slot docs
 Assets/fonts/       Barlow, Barlow Condensed, Chakra Petch, Noto Sans Symbols 2 (SIL Open Font License)
-tests/              headless tests, test bot, rendered playtest and art test, screenshot automation,
+tests/              headless tests, test bot, rendered playtests and art test, screenshot automation,
                     run_checked.sh (fails a run on script errors), windows_smoke.ps1 (Windows install test)
 installer/          Windows packaging: build script, NSIS installer, executable check, release notes
 export_presets.cfg  Windows x64 and ARM64 export presets

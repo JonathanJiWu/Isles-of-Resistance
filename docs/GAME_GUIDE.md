@@ -60,6 +60,29 @@ Every wave is larger than the last, and new weapons arrive with the escalation l
 | Use the title screen and dialogs from the keyboard | <kbd>Tab</kbd> or an arrow key to start, then <kbd>Tab</kbd> / arrows to move, <kbd>Enter</kbd> or <kbd>Space</kbd> to press, <kbd>Esc</kbd> to close. A dialog that opens by itself waits for <kbd>Tab</kbd> or an arrow key, so pressing <kbd>Space</kbd> to skip a raid never chooses anything in it. |
 | Menu | <kbd>Esc</kbd> |
 
+### By touch
+The whole game can be played with fingers alone, on a Windows tablet or a 2-in-1 laptop. Touch controls turn on the first time you touch the screen and stay on until you close the game: the keys grow, four map keys appear, and the game says "tap" instead of naming keys. **Settings → Touch controls** can keep them on, or turn them off so that a finger acts as a mouse.
+
+![The game with touch controls: an order bar at the top of the map, larger keys, and map keys at its right edge](screenshots/touch.png)
+
+| Action | Touch |
+|---|---|
+| Select | Tap |
+| Build / move / attack / strike / recon / relocate | Tap the hex to aim: the map shows the reach, and the **order bar** at the top says what the order would do, or why it can't be given. Tap the same hex again, or press the bar's blue key, to do it |
+| Keep building | **Keep building** on the order bar |
+| Cancel | **Cancel** on the order bar |
+| Pan | Drag with one finger; a flick glides on |
+| Zoom | Spread or pinch two fingers, or the **+** and **−** map keys |
+| Center on Capital | The gold map key |
+| Next ready unit | The blue map key |
+| See what is on a hex | Hold a finger on it, and slide to look around |
+| See what a key does | Hold a finger on it. The readings along the top explain themselves at a tap |
+| Scroll a list or a text | Drag it |
+| Decide later | **Decide later**, under a directive's options |
+| Set the map seed | Tap the number for a number pad |
+
+A mouse on the same PC keeps working as usual, with orders in one click. The hex grid and fullscreen are in **Settings**.
+
 ## Campaign: Defend Taiwan
 The campaign is fought on a hand-built map of Taiwan, with the strait and the Fujian coast to the west. It runs from the first drone incursions over the north coast, through a coast guard "quarantine", the cutting of cables and gas, and a night of ballistic missiles, to an amphibious crossing and the fight to hold the island.
 
