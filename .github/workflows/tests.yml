@@ -81,3 +81,96 @@ jobs:
           name: art-kit
           path: art_kit/
           retention-days: 14
+
+  # The whole game played by touch: simulated fingers, rendered. Its own job, so it runs beside the
+  # suite above rather than after it.
+  touch-playtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GODOT_VERSION: "4.8"
+      # As in godot-tests. Change both together.
+      GODOT_SHA512: 3b56f9fe8f0ea24c9af9ed820d6f7897664aef4aa0fba5fa8cfc2ed6022782bba1a7a1ca69b940e680b0e942b3e154c651db1609c9eb9c96f31f2fad8352193b
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Download Godot and check it
+        run: |
+          cd "$RUNNER_TEMP"
+          zip="Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          wget -q "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/$zip"
+          echo "$GODOT_SHA512  $zip" | sha512sum -c -
+          unzip -q "$zip"
+          mv "Godot_v${GODOT_VERSION}-stable_linux.x86_64" godot
+          chmod +x godot
+
+      - name: Import project and install a virtual display
+        run: |
+          timeout 300 "$RUNNER_TEMP/godot" --headless --path . --import
+          sudo apt-get update -q && sudo apt-get install -y -q xvfb libgl1-mesa-dri
+
+      - name: Touch playtest (rendered)
+        run: >
+          tests/run_checked.sh timeout 1200 xvfb-run -a -s "-screen 0 1600x1100x24"
+          "$RUNNER_TEMP/godot" --path . --resolution 1600x900 --rendering-driver opengl3
+          -s tests/touch_playtest.gd -- --sandbox
+
+  # Touches that Windows itself makes, sent through its own touch input to the game's window: the part
+  # of a finger's way that simulated events skip.
+  windows-touch:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Checksums from SHA512-SUMS.txt in Godot's 4.8-stable release, as in release.yml.
+          - arch: x64
+            runner: windows-latest
+            editor: win64
+            sha512: 77434f7784af1cdec189904028a8ba1fe491c101d95eed480f9fe09d960eb33c06bd1115b03f5ad70a644315973b869296eb1cc9b8be45940b0acce4a0dd9b7a
+          - arch: ARM64
+            runner: windows-11-arm
+            editor: windows_arm64
+            sha512: 70659cf711e03018328042e3f615d29d7b3bdac0077c482dac47c00057eec0d2e52a5c213f0b3e53edf79223b969ae0897ead6e2d4b35585ba2ec8c74bb88afc
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    env:
+      GODOT_VERSION: "4.8"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Download Godot and check it
+        shell: pwsh
+        env:
+          EDITOR: ${{ matrix.editor }}
+          EDITOR_SHA512: ${{ matrix.sha512 }}
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          $zip = "Godot_v$($env:GODOT_VERSION)-stable_$($env:EDITOR).exe.zip"
+          $path = Join-Path $env:RUNNER_TEMP $zip
+          Invoke-WebRequest -Uri "https://github.com/godotengine/godot/releases/download/$($env:GODOT_VERSION)-stable/$zip" -OutFile $path -MaximumRetryCount 3 -RetryIntervalSec 5
+          $hash = (Get-FileHash -Algorithm SHA512 -Path $path).Hash.ToLowerInvariant()
+          if ($hash -ne $env:EDITOR_SHA512) { throw "$zip does not match its published SHA-512 (got $hash)" }
+          $dir = Join-Path $env:RUNNER_TEMP 'godot'
+          Expand-Archive -Path $path -DestinationPath $dir
+          "GODOT=$(Join-Path $dir "Godot_v$($env:GODOT_VERSION)-stable_$($env:EDITOR).exe")" >> $env:GITHUB_ENV
+
+      - name: Touch the game through Windows
+        shell: pwsh
+        run: |
+          if (Get-Command Set-DisplayResolution -ErrorAction SilentlyContinue) {
+            Set-DisplayResolution -Width 1920 -Height 1080 -Force -ErrorAction SilentlyContinue
+          }
+          $log = Join-Path $env:RUNNER_TEMP 'touch.log'
+          Start-Process -FilePath $env:GODOT -Wait -NoNewWindow -ArgumentList '--headless', '--path', '.', '--import'
+          $p = Start-Process -FilePath $env:GODOT -PassThru -NoNewWindow `
+            -ArgumentList '--path', '.', '--resolution', '1600x900', '--log-file', "`"$log`"", '-s', 'tests/touch_windows.gd', '--', '--sandbox'
+          $null = $p.Handle  # keeps the exit code readable after WaitForExit
+          if (-not $p.WaitForExit(900000)) { $p.Kill(); Get-Content -Tail 60 $log; throw 'the touch test did not finish within 15 minutes' }
+          $text = Get-Content -Raw $log
+          Write-Host $text
+          if ($p.ExitCode -ne 0 -or $text -notmatch 'touch checks, 0 failures') { throw "the touch test failed (exit code $($p.ExitCode))" }
+          if ($text -match 'SCRIPT ERROR') { throw 'the touch test printed script errors' }

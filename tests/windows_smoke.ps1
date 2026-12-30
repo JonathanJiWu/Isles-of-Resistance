@@ -1,16 +1,16 @@
 # Smoke test of a Windows build on Windows: installs it silently and starts the installed game,
 # which must quit by itself. With -Playtest it also starts the installed game in a window, then
-# plays the installed game data with the scripted mouse-and-keyboard playtest, rendered by Windows.
-# The playtest runs through the Godot editor binary given as -Godot, the same version the game is
+# plays the installed game data with each scripted playtest given (with mouse and keyboard, by
+# touch), rendered by Windows. The playtests run through the Godot editor binary given as -Godot, the same version the game is
 # built with, because export templates don't run command-line scripts (since Godot 4.8). Then it
 # starts the game from the no-install zip, uninstalls, and checks that the game files and the
 # Settings > Apps entry are gone. The Release workflow runs it on x64 and ARM64 before anything is
 # published.
-#   pwsh tests/windows_smoke.ps1 -Setup dist/IslesOfResistance-Setup-x64.exe -Zip dist/IslesOfResistance-Windows-x64.zip [-Playtest tests/input_playtest.gd -Godot <Godot editor .exe>]
+#   pwsh tests/windows_smoke.ps1 -Setup dist/IslesOfResistance-Setup-x64.exe -Zip dist/IslesOfResistance-Windows-x64.zip [-Playtest tests/input_playtest.gd,tests/touch_playtest.gd -Godot <Godot editor .exe>]
 param(
 	[Parameter(Mandatory = $true)] [string] $Setup,
 	[Parameter(Mandatory = $true)] [string] $Zip,
-	[string] $Playtest = '',
+	[string[]] $Playtest = @(),
 	[string] $Godot = ''
 )
 $ErrorActionPreference = 'Stop'
@@ -74,7 +74,7 @@ Step 'Starting the installed game'
 Test-Game (Join-Path $installDir 'IslesOfResistance.exe') 'installed'
 if (-not (Test-Path (Join-Path $env:APPDATA 'Isles of Resistance'))) { throw 'the game made no folder in %APPDATA%' }
 
-if ($Playtest -ne '') {
+if ($Playtest.Count -gt 0) {
 	# Export templates ignore -s (since Godot 4.8), so the installed executable gets a windowed
 	# start here and the playtest drives the installed game data (.pck) through the editor binary.
 	if ($Godot -eq '') { throw '-Playtest needs -Godot, the Godot editor binary that runs it' }
@@ -85,31 +85,34 @@ if ($Playtest -ne '') {
 	Test-Game (Join-Path $installDir 'IslesOfResistance.exe') 'installed-windowed' -Windowed
 
 	# The installed game data, rendered by Windows (on a runner without a graphics card, through
-	# Direct3D's software renderer), driven by injected mouse and keyboard events.
-	Step 'Playing the installed game data with mouse and keyboard'
-	$log = Join-Path $work 'playtest.log'
-	$script = (Resolve-Path $Playtest).Path
+	# Direct3D's software renderer), driven by injected events.
 	$pck = Join-Path $installDir 'IslesOfResistance.pck'
-	$watch = [Diagnostics.Stopwatch]::StartNew()
-	$p = Start-Process -FilePath $Godot -PassThru -NoNewWindow `
-		-ArgumentList '--main-pack', "`"$pck`"", '--resolution', '1600x900', '--log-file', "`"$log`"", '-s', "`"$script`"", '--', '--sandbox'
-	$null = $p.Handle  # keeps the exit code readable after WaitForExit
-	if (-not $p.WaitForExit(1800000)) {
-		$p.Kill()
-		if (Test-Path $log) { Get-Content -Tail 60 $log | Write-Host }
-		throw 'the playtest did not finish within 30 minutes (the end of its log is above)'
+	foreach ($file in $Playtest) {
+		$name = [IO.Path]::GetFileNameWithoutExtension($file)
+		Step "Playing the installed game data: $name"
+		$log = Join-Path $work "$name.log"
+		$script = (Resolve-Path $file).Path
+		$watch = [Diagnostics.Stopwatch]::StartNew()
+		$p = Start-Process -FilePath $Godot -PassThru -NoNewWindow `
+			-ArgumentList '--main-pack', "`"$pck`"", '--resolution', '1600x900', '--log-file', "`"$log`"", '-s', "`"$script`"", '--', '--sandbox'
+		$null = $p.Handle  # keeps the exit code readable after WaitForExit
+		if (-not $p.WaitForExit(1800000)) {
+			$p.Kill()
+			if (Test-Path $log) { Get-Content -Tail 60 $log | Write-Host }
+			throw "$name did not finish within 30 minutes (the end of its log is above)"
+		}
+		$text = if (Test-Path $log) { Get-Content -Raw $log } else { '' }
+		Write-Host $text
+		$summary = ($text -split "`n" | Where-Object { $_ -match '\d+ \w+ checks, ' } | Select-Object -Last 1)
+		if ($p.ExitCode -ne 0 -or "$summary" -notmatch ' 0 failures') { throw "$name failed (exit code $($p.ExitCode)): $summary" }
+		if ($text -match 'SCRIPT ERROR') { throw "$name printed script errors" }
+		# A playtest only counts if it ran on the engine build the game ships with.
+		$engineOf = { param([string] $file) (Select-String -Path $file -Pattern 'Godot Engine v\S+' | Select-Object -First 1).Matches.Value }
+		$gameEngine = & $engineOf (Join-Path $work 'installed.log')
+		$testEngine = & $engineOf $log
+		if (-not $gameEngine -or $gameEngine -ne $testEngine) { throw "$name ran on '$testEngine', but the game is built on '$gameEngine'" }
+		Write-Host ("$name passed in {0:n0} s on {1}: {2}" -f $watch.Elapsed.TotalSeconds, $testEngine, $summary.Trim())
 	}
-	$text = if (Test-Path $log) { Get-Content -Raw $log } else { '' }
-	Write-Host $text
-	$summary = ($text -split "`n" | Where-Object { $_ -match 'input checks' } | Select-Object -Last 1)
-	if ($p.ExitCode -ne 0 -or "$summary" -notmatch ' 0 failures') { throw "the playtest failed (exit code $($p.ExitCode)): $summary" }
-	if ($text -match 'SCRIPT ERROR') { throw 'the playtest printed script errors' }
-	# The playtest only counts if it ran on the engine build the game ships with.
-	$engineOf = { param([string] $file) (Select-String -Path $file -Pattern 'Godot Engine v\S+' | Select-Object -First 1).Matches.Value }
-	$gameEngine = & $engineOf (Join-Path $work 'installed.log')
-	$testEngine = & $engineOf $log
-	if (-not $gameEngine -or $gameEngine -ne $testEngine) { throw "the playtest ran on '$testEngine', but the game is built on '$gameEngine'" }
-	Write-Host ("playtest passed in {0:n0} s on {1}: {2}" -f $watch.Elapsed.TotalSeconds, $testEngine, $summary.Trim())
 }
 
 Step "Starting the game from $Zip"

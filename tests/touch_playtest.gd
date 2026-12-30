@@ -9,7 +9,7 @@ extends SceneTree
 ## Godot turns the first finger into a mouse as well, exactly as it does for a real touch, so keys
 ## and sliders are pressed the way a player presses them.
 
-const FLOWS := ["title", "camera", "map", "orders", "console", "panels", "dialogs"]
+const FLOWS := ["title", "camera", "map", "orders", "console", "panels", "dialogs", "training", "turns", "mission"]
 
 var failures := 0
 var checks := 0
@@ -246,6 +246,8 @@ func overlaps() -> Array:
 	var hud = game.hud
 	var boxes := {"left column": hud._left, "log": hud._log_panel, "player aid": hud._aid, "order bar": hud.order_bar, "map keys": hud.map_keys,
 		"info": hud._info_panel, "threats": hud._threat_panel, "end turn": hud._end_btn, "ticker": hud._ticker_clip}
+	if game.tutorial != null and is_instance_valid(game.tutorial):
+		boxes["field training"] = game.tutorial._panel
 	var names: Array = boxes.keys().filter(func(k): return boxes[k].is_visible_in_tree())
 	var out: Array = []
 	for i in names.size():
@@ -1069,3 +1071,180 @@ func _dialogs_flow() -> void:
 	await tap(on)
 	check(opened[0] == 1, "a tap on one opens it")
 	Session.reset_campaign()
+
+
+func _training_flow() -> void:
+	print("- field training by touch")
+	Settings.tutorial_done = false
+	Session.delete_save()
+	change_scene_to_file("res://Scenes/Main.tscn")
+	await wait(0.8)
+	await tap(center_of(find_button(current_scene, "Field Training")))
+	await until(func(): return current_scene != null and current_scene.has_method("end_turn") and current_scene.state != null)
+	await wait(1.2)
+	game = current_scene
+	st = game.state
+	var coach = game.tutorial
+	check(coach != null and coach.is_active(), "a tap starts Field Training")
+	var hud = game.hud
+	var step := func() -> String: return coach.STEPS[coach.step]["id"]
+	check(step.call() == "situation" and mouse_words(coach).is_empty(), "its first step names no key or click (%s)" % " | ".join(mouse_words(coach)))
+	check(small_keys(coach).is_empty(), "and its keys suit a finger (%s)" % ", ".join(small_keys(coach)))
+	check(overlaps().is_empty(), "its panel covers none of the console (%s)" % ", ".join(overlaps()))
+	await tap(hex_screen(st.capital()["pos"]))
+	await wait(0.3)
+	check(step.call() == "camera" and mouse_words(coach).is_empty(), "a tap on the capital finds it (%s)" % " | ".join(mouse_words(coach)))
+	await swipe(Vector2(900, 420), Vector2(700, 320))
+	await pinch(Vector2(760, 400), 100, 130)
+	await wait(0.3)
+	check(step.call() == "build" and mouse_words(coach).is_empty(), "a drag and a pinch look around (%s)" % " | ".join(mouse_words(coach)))
+	await tap(center_of(hud.map_keys.get_child(2)))
+	await wait(1.0)
+	var site: Vector2i = coach.highlight_hexes[0]
+	await tap(center_of(hud.build_button("flak")))
+	await tap(hex_screen(site))
+	check(step.call() == "build", "one tap on the marked hex only looks")
+	await tap(hex_screen(site))
+	await wait(0.3)
+	check(st.structure_at(site).get("kind", "") == "flak" and step.call() == "coverage" and mouse_words(coach).is_empty(), "the second builds there (%s)" % " | ".join(mouse_words(coach)))
+	await tap(center_of(hud._cov_btn))
+	await wait(0.3)
+	check(step.call() == "objective" and mouse_words(coach).is_empty(), "a tap on Coverage shows it (%s)" % " | ".join(mouse_words(coach)))
+	await tap(center_of(hud._end_btn))
+	await until(func(): return game.tutorial == null, 5.0)
+	check(Settings.tutorial_done and hud._log_panel.visible and hud._aid.visible, "a tap on END TURN completes the training, and the log and the player aid are back")
+	await until(func(): return st.turn == 2 and not game._animating, 40.0)
+	check(st.turn == 2, "and the war goes on")
+
+
+## Ends turns by touch, tapping away what comes up, until `cond` holds.
+func play_until(cond: Callable, turns: int) -> void:
+	for i in turns:
+		if cond.call():
+			return   # at once: the enemy phase may still be playing
+		await quiet()
+		if cond.call() or is_a(game._modal, "DirectivePanel") or st.result != "":
+			return
+		await until(func(): return Time.get_ticks_msec() >= game._end_lock_ms, 3.0)
+		var t: int = st.turn
+		await tap(center_of(game.hud._end_btn))
+		await until(func(): return is_a(game._modal, "DirectivePanel") or cond.call() or (st.turn > t and not game._animating), 40.0)
+
+
+func _turns_flow() -> void:
+	print("- turns by touch")
+	await skirmish(24681)
+	var hud = game.hud
+	st.supplies = 400
+	# The first raid is announced on a card; a tap takes it away.
+	Settings.set_and_save("anim_speed", 1.0)
+	await play_until(func(): return hud.wave_alert_visible(), 5)
+	Engine.time_scale = 0.2   # the raid must still be playing for the checks after this, on a slow machine too
+	check(hud.wave_alert_visible(), "a raid is announced")
+	check(mouse_words(hud._wave_panel).is_empty(), "the announcement names no key or click (%s)" % " | ".join(mouse_words(hud._wave_panel)))
+	await tap(center_of(hud._wave_panel))
+	check(not hud.wave_alert_visible(), "a tap takes it away")
+	check(game._animating and hud._end_btn.text.begins_with("SKIP"), "the enemy phase is playing")
+	var from: Vector2 = game.cam.position
+	await touch(0, Vector2(900, 420), true)
+	await slide(0, Vector2(900, 420), Vector2(700, 340), 4)
+	await touch(0, Vector2(700, 340), false)
+	check(game._animating and game.cam.position.distance_to(from) > 40.0, "the map can be moved while it plays")
+	await tap(Vector2(760, 420))
+	check(game._animating and game.mode == game.Mode.BUSY, "but takes no orders")
+	Engine.time_scale = 1.0
+	await tap(center_of(hud._end_btn))
+	var t0 := Time.get_ticks_msec()
+	await until(func(): return not game._animating, 20.0)
+	check(Time.get_ticks_msec() - t0 < 6000, "a tap on SKIP cuts it short")
+	Settings.set_and_save("anim_speed", 4.0)
+	# Decisions.
+	Settings.skip_animations = true
+	await play_until(func(): return is_a(game._modal, "DirectivePanel"), 6)
+	check(is_a(game._modal, "DirectivePanel"), "a decision comes up")
+	if is_a(game._modal, "DirectivePanel"):
+		await wait(0.4)
+		var asked: String = st.story.pending
+		for b in game._modal.find_children("*", "Button", true, false):
+			if b.text == "Choose" and not b.disabled:
+				await tap(center_of(b))
+				break
+		await wait(0.4)
+		check(st.story.pending != asked and st.story.choices.has(asked), "a tap on Choose decides it")
+	Settings.skip_animations = false
+	for i in 3:
+		await quiet()
+		if is_a(game._modal, "DirectivePanel"):
+			await wait(0.4)
+			await tap(center_of(find_button(game._modal, "Decide later")))
+			await wait(0.4)
+	# The hints of a first game.
+	Settings.tutorial_hints = true
+	for h in ["hint_start", "hint_research", "hint_intent", "hint_units"]:
+		st.story.flags.erase(h)
+	st.rp = 50
+	hud.hide_hint()
+	game._maybe_hint()
+	await frames(4)
+	check(hud.hint_visible(), "a first game gets hints")
+	for i in 8:   # closing one brings up the next that applies
+		if not hud.hint_visible():
+			break
+		check(mouse_words(hud._hint).is_empty(), "this one names no key or click: %s" % hud._hint_label.get_parsed_text().left(34))
+		await tap(center_of(find_button(hud._hint, "Got it")))
+		await frames(4)
+	check(not hud.hint_visible(), "taps on Got it close them all")
+	Settings.tutorial_hints = false
+
+
+func _mission_flow() -> void:
+	print("- a campaign mission by touch")
+	Settings.tutorial_hints = true
+	Session.delete_save()
+	Session.reset_campaign()
+	change_scene_to_file("res://Scenes/Main.tscn")
+	await wait(0.8)
+	await tap(center_of(find_button(current_scene, "Campaign")))
+	await wait(0.4)
+	await tap(center_of(find_button(current_scene._modal, "Play")))
+	await until(func(): return current_scene != null and current_scene.has_method("end_turn") and current_scene.state != null and String(current_scene.state.mission.get("id", "")) == "live_fire")
+	await wait(1.2)
+	game = current_scene
+	st = game.state
+	var story = game._modal
+	check(is_a(story, "StoryPanel"), "Mission 1 opens with the prologue")
+	for i in story.pages.size() - 1:
+		await tap(center_of(find_button(story, "Next")))
+	await tap(center_of(find_button(story, "To the briefing")))
+	await wait(0.6)
+	check(is_a(game._modal, "BriefingPanel"), "its last page leads to the briefing")
+	await tap(center_of(find_button(game._modal, "Begin")))
+	await wait(0.5)
+	var hud = game.hud
+	await until(func(): return hud.hint_visible(), 3.0)
+	check(hud.hint_visible() and hud._hint_label.get_parsed_text().contains("tap it again to build") and mouse_words(hud._hint).is_empty(), "the first tip tells a finger what to do (%s)" % " | ".join(mouse_words(hud._hint)))
+	check(overlaps().is_empty(), "the mission's console has nothing overlapping (%s)" % ", ".join(overlaps()))
+	await quiet()
+	var spot := hex_where(func(h): return st.build_check("flak", h) == "")
+	await tap(center_of(hud.build_button("flak")))
+	await tap(hex_screen(spot))
+	await tap(hex_screen(spot))
+	check(st.structure_at(spot).get("kind", "") == "flak", "guns go up in two taps")
+	Settings.skip_animations = true
+	await until(func(): return Time.get_ticks_msec() >= game._end_lock_ms, 2.0)
+	await tap(center_of(hud._end_btn))
+	await until(func(): return st.turn == 2 and not game._animating, 40.0)
+	check(st.turn == 2, "the turn ends")
+	await quiet()
+	st.result = "victory"
+	st.result_reason = "Mission complete."
+	game._show_game_over()
+	await until(func(): return is_a(game._modal, "DebriefPanel"), 8.0)
+	await wait(0.4)
+	await tap(center_of(find_button(game._modal, "Campaign")))
+	await until(func(): return current_scene != null and is_a(current_scene.get("_modal"), "CampaignPanel"), 8.0)
+	check(is_a(current_scene.get("_modal"), "CampaignPanel"), "the debrief leads back to the campaign")
+	Settings.skip_animations = false
+	Settings.tutorial_hints = false
+	Session.reset_campaign()
+	Session.delete_save()

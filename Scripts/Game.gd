@@ -2203,6 +2203,7 @@ func _show_game_over() -> void:
 func _start_tutorial() -> void:
 	tutorial = TutorialCoach.new(self)
 	hud.add_child(tutorial)
+	hud.training = true
 	tutorial.finished.connect(_on_tutorial_finished)
 	tutorial.start()
 
@@ -2212,6 +2213,7 @@ func _on_tutorial_finished(skipped: bool) -> void:
 	if tutorial != null:
 		tutorial.queue_free()
 	tutorial = null
+	hud.training = false
 	overlay_top.queue_redraw()
 	if skipped:
 		hud.toast("Training skipped. Replay it any time: Field Training on the main menu.")

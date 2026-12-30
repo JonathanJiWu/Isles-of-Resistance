@@ -192,6 +192,13 @@ jobs:
           --resolution 1600x900 --rendering-driver opengl3
           -s "$PWD/tests/input_playtest.gd" -- --sandbox
 
+      - name: Play the exported game by touch
+        run: >
+          tests/run_checked.sh timeout 1200 xvfb-run -a -s "-screen 0 1600x1100x24"
+          "$HOME/godot/godot" --main-pack build/windows-x64/IslesOfResistance.pck
+          --resolution 1600x900 --rendering-driver opengl3
+          -s "$PWD/tests/touch_playtest.gd" -- --sandbox
+
       - name: Keep the installers for the next jobs
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
@@ -208,8 +215,8 @@ jobs:
           path: build/*.log
           if-no-files-found: ignore
 
-  # Install each build on real Windows, start it, play it with the scripted mouse-and-keyboard
-  # playtest (rendered by Windows), uninstall it: all before anything is published.
+  # Install each build on real Windows, start it, play it with the scripted playtests (with mouse and
+  # keyboard, and by touch, rendered by Windows), uninstall it: all before anything is published.
   windows-smoke:
     needs: windows
     strategy:
@@ -223,7 +230,7 @@ jobs:
             runner: windows-11-arm
             editor: windows_arm64
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 45
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -260,7 +267,7 @@ jobs:
         shell: pwsh
         env:
           ARCH: ${{ matrix.arch }}
-        run: tests/windows_smoke.ps1 -Setup "dist/IslesOfResistance-Setup-$env:ARCH.exe" -Zip "dist/IslesOfResistance-Windows-$env:ARCH.zip" -Playtest tests/input_playtest.gd -Godot "$env:GODOT_EDITOR"
+        run: tests/windows_smoke.ps1 -Setup "dist/IslesOfResistance-Setup-$env:ARCH.exe" -Zip "dist/IslesOfResistance-Windows-$env:ARCH.zip" -Playtest tests/input_playtest.gd, tests/touch_playtest.gd -Godot "$env:GODOT_EDITOR"
 
   publish:
     needs: [plan, windows, windows-smoke]

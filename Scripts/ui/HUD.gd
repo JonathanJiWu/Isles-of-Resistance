@@ -87,6 +87,11 @@ var _log_panel: PanelContainer
 var _info_panel: PanelContainer
 var _threat_panel: PanelContainer
 var _shown := Hex.INVALID     # what the info panel is about
+## Field training has its panel at the bottom of the map.
+var training := false:
+	set(v):
+		training = v
+		_layout()
 var _worded: Array = []       # [control, property, text] of the texts with a touch version (Wording)
 
 
@@ -142,6 +147,10 @@ func _layout() -> void:
 	_log_panel.offset_top = maxf(-10.0 - LOG_SIZE.y, column - size.y) if under else -10.0 - LOG_SIZE.y
 	_aid.offset_left = _log_panel.offset_right + 10.0
 	_aid.offset_right = _aid.offset_left + _aid.custom_minimum_size.x
+	# With the log beside the column, field training's panel would cover half of it and of the aid.
+	var crowded := training and not under
+	_log_panel.visible = not crowded
+	_aid.visible = _aid_btn.button_pressed and not crowded
 	# Intercepted voices are captioned at the bottom, clear of the log if it stands there.
 	_intercept.offset_bottom = -24.0 if under else -20.0 - LOG_SIZE.y
 	_intercept.offset_top = _intercept.offset_bottom - 72.0
@@ -234,7 +243,7 @@ func _build_top_bar() -> void:
 	_aid_btn = UITheme.button("AID", 0, 36)
 	_aid_btn.toggle_mode = true
 	_aid_btn.tooltip_text = "The player aid: how to read the pieces and marks on the board."
-	_aid_btn.pressed.connect(func(): Audio.play("click"); toggle_aid())
+	_aid_btn.toggled.connect(func(on): Audio.play("click"); toggle_aid(on))
 	row.add_child(_aid_btn)
 	_cov_btn = UITheme.button("", 0, 36)
 	_word(_cov_btn, "text", "Coverage{ [V]|}")
@@ -432,16 +441,14 @@ func _build_aid() -> void:
 	_aid.offset_top = -10 - _aid.custom_minimum_size.y
 	_aid.offset_bottom = -10
 	add_child(_aid)
-	_aid.visible = PlayerAid.shown(Settings.show_aid, st.difficulty, int(st.mission.get("num", 0)))
-	_aid_btn.set_pressed_no_signal(_aid.visible)
+	_aid_btn.set_pressed_no_signal(PlayerAid.shown(Settings.show_aid, st.difficulty, int(st.mission.get("num", 0))))
 
 
 ## Shows or hides the player aid; the choice is remembered.
-func toggle_aid() -> void:
-	_aid.visible = not _aid.visible
-	_aid_btn.set_pressed_no_signal(_aid.visible)
-	Settings.show_aid = 1 if _aid.visible else 0
+func toggle_aid(on: bool) -> void:
+	Settings.show_aid = 1 if on else 0
 	Settings.save_settings()
+	_layout()
 
 
 func _build_end_turn() -> void:
