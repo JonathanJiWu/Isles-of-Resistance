@@ -3,6 +3,8 @@ extends SceneTree
 ## interaction has the expected effect. Needs a rendered window, e.g. under Xvfb:
 ##   xvfb-run godot --path . --resolution 1600x900 -s tests/input_playtest.gd -- --sandbox
 ## With --sandbox it uses separate save/score/settings files instead of the player's.
+## Add --only=training, --only=skirmish or --only=campaign,files to run just that part: parts don't
+## depend on each other, so they can run side by side with a user folder each.
 
 var failures := 0
 var checks := 0
@@ -17,29 +19,28 @@ func _init() -> void:
 	Settings = root.get_node("/root/Settings")
 	Session = root.get_node("/root/Session")
 	Settings.tutorial_hints = false
+	Settings.tutorial_done = true   # the training part turns it off for itself
 	Settings.skip_animations = false
 	Settings.anim_speed = 4.0
 	Session.delete_save()
 	print("window %s, viewport %s" % [DisplayServer.window_get_size(), root.get_visible_rect().size])
-	await _tutorial_flow()
-	await _menu_flow()
-	await _build_flow()
-	await _camera_and_overlays()
-	await _research_flow()
-	await _turn_flow()
-	await _air_flow()
-	await _recon_flow()
-	await _tension_flow()
-	await _pause_flow()
-	await _continue_flow()
-	await _game_over_flow()
-	await _campaign_flow()
-	await _untrusted_files_flow()
+	var parts := {"training": [_tutorial_flow],
+		"skirmish": [_menu_flow, _build_flow, _camera_and_overlays, _research_flow, _turn_flow, _air_flow, _recon_flow,
+			_tension_flow, _pause_flow, _continue_flow, _game_over_flow],
+		"campaign": [_campaign_flow],
+		"files": [_untrusted_files_flow]}
+	var run: Array = parts.keys()
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--only="):
+			run = arg.trim_prefix("--only=").split(",")
+	for part in run:
+		for flow in parts[part]:
+			await flow.call()
 	Session.delete_save()
 	Session.reset_campaign()
 	print("")
 	print("%d input checks, %d failures" % [checks, failures])
-	quit(1 if failures > 0 else 0)
+	quit(1 if failures > 0 or checks == 0 else 0)
 
 
 # --------------------------------------------------------------------------------------------

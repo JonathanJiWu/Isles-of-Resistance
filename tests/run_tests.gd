@@ -57,6 +57,7 @@ func _init() -> void:
 	test_documents()
 	test_guides()
 	test_touch_gestures()
+	test_wording()
 	test_full_campaigns()
 	if OS.get_cmdline_user_args().has("--balance"):
 		balance_report()
@@ -2742,6 +2743,20 @@ func test_touch_gestures() -> void:
 	g.press(0, Vector2(100, 100), 0)
 	g.lift(0, Vector2(100, 100), 50)
 	check(log == [["tapped", Vector2(100, 100)]], "the next touch works (%s)" % [log])
+
+
+## Text that names a click or a key carries a touch version beside it.
+func test_wording() -> void:
+	section("wording")
+	var s := "{Click|Tap} a hex{ (or press [b]1[/b])|} near {city}."
+	check(Wording.pick(s, false) == "Click a hex (or press [b]1[/b]) near {city}.", "with a mouse: %s" % Wording.pick(s, false))
+	check(Wording.pick(s, true) == "Tap a hex near {city}.", "by touch: %s" % Wording.pick(s, true))
+	check(Wording.pick("{pink} and plain", true) == "{pink} and plain", "other braces are left alone")
+	check(Wording.pick("{|Hold} and {a|b}{c|d}", true) == "Hold and bd" and Wording.pick("{|Hold} and {a|b}{c|d}", false) == " and ac", "several in a row, and an empty side")
+	Wording.touch = true
+	check(Wording.of(s) == Wording.pick(s, true), "with touch controls on, texts take the touch side")
+	Wording.touch = false
+	check(Wording.of(s) == Wording.pick(s, false), "and the mouse side with them off")
 
 
 ## A gesture reader that writes what it reads to `log`: [signal, arguments...].

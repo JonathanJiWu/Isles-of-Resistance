@@ -23,6 +23,7 @@ var screen_shake := 1.0          # 0 off, 0.5 gentle, 1 full
 var follow_action := true        # the camera glides to attacks off screen during the enemy phase
 var reduce_flashing := false     # no explosion flashes or lightning; hits tint gently instead of flashing
 var show_aid := -1               # the player aid: -1 until chosen (shown on Recruit and in Mission 1), 0 hidden, 1 shown
+var touch_controls := -1         # -1 on from the first touch (see Touch), 0 off: a finger acts as a mouse, 1 on
 
 
 func _ready() -> void:
@@ -75,15 +76,15 @@ func _returning_player() -> bool:
 	return false
 
 
-## Volumes are 0-1; the rest are switches, except the animation speed and screen shake, which
-## take only the values the Settings screen offers.
+## Volumes are 0-1; the rest are switches, except the animation speed, the screen shake, the player
+## aid and the touch controls, which take only the values the game offers.
 const VOLUMES := ["master_volume", "music_volume", "sfx_volume"]
 const SWITCHES := ["skip_animations", "fullscreen", "edge_pan", "show_grid", "show_intents", "tutorial_hints", "tutorial_done", "follow_action", "reduce_flashing"]
 const SHAKES := [0.0, 0.5, 1.0]
 
 
 func save_settings() -> bool:
-	var d := {"anim_speed": anim_speed, "screen_shake": screen_shake, "show_aid": show_aid}
+	var d := {"anim_speed": anim_speed, "screen_shake": screen_shake, "show_aid": show_aid, "touch_controls": touch_controls}
 	for k in VOLUMES + SWITCHES:
 		d[k] = get(k)
 	return SafeFile.write_json(PATH, d)
@@ -107,8 +108,9 @@ func load_settings() -> void:
 		anim_speed = float(d["anim_speed"])
 	if typeof(d.get("screen_shake")) in [TYPE_INT, TYPE_FLOAT] and SHAKES.has(float(d["screen_shake"])):
 		screen_shake = float(d["screen_shake"])
-	if typeof(d.get("show_aid")) in [TYPE_INT, TYPE_FLOAT] and [-1.0, 0.0, 1.0].has(float(d["show_aid"])):
-		show_aid = int(d["show_aid"])
+	for k in ["show_aid", "touch_controls"]:
+		if typeof(d.get(k)) in [TYPE_INT, TYPE_FLOAT] and [-1.0, 0.0, 1.0].has(float(d[k])):
+			set(k, int(d[k]))
 
 
 ## The saved settings as a flat dictionary, from settings.json (or a copy a crash left), or from a

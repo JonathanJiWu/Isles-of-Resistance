@@ -24,6 +24,7 @@ config/custom_user_dir_name="Isles of Resistance"
 [autoload]
 
 Settings="*res://Scripts/autoload/Settings.gd"
+Touch="*res://Scripts/autoload/Touch.gd"
 Audio="*res://Scripts/autoload/Audio.gd"
 Session="*res://Scripts/autoload/Session.gd"
 Transition="*res://Scripts/autoload/Transition.gd"

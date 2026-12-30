@@ -2,6 +2,7 @@ class_name SettingsPanel
 extends Modal
 ## Audio, animation and display settings.
 
+var touch_choice: OptionButton
 var _checks := {}
 
 
@@ -42,6 +43,17 @@ func _init() -> void:
 	_toggle(grid, "Show enemy intent lines", "show_intents")
 	_toggle(grid, "Show hex grid", "show_grid")
 	_toggle(grid, "Edge-of-screen panning", "edge_pan")
+	grid.add_child(UITheme.label("Touch controls", 15))
+	touch_choice = OptionButton.new()
+	touch_choice.focus_mode = Control.FOCUS_NONE
+	touch_choice.tooltip_text = "Larger keys, and orders given in two taps. Automatic turns them on the first time the screen is touched. Off lets a finger act as a mouse."
+	var touch_values := [-1, 1, 0]
+	for i in touch_values.size():
+		touch_choice.add_item(["Automatic", "On", "Off"][i], i)
+		if touch_values[i] == Settings.touch_controls:
+			touch_choice.select(i)
+	touch_choice.item_selected.connect(func(i): Settings.set_and_save("touch_controls", touch_values[i]))
+	grid.add_child(touch_choice)
 	_toggle(grid, "Tutorial hints", "tutorial_hints")
 	grid.add_child(UITheme.label("One-minute field training", 15))
 	var replay := UITheme.button("Replay in next skirmish" if Settings.tutorial_done else "Runs in next skirmish", 0, 32)
