@@ -56,7 +56,7 @@ $ godot --path . -s tests/touch_playtest.gd -- --sandbox                # plays 
 $ godot --path . -s tests/art_test.gd -- --sandbox                      # installs test images and checks the game shows them
 $ godot --path . -s tests/screenshots.gd -- --sandbox <output_dir>     # captures screenshots of the main screens
 ```
-The two playtests take `--only=` with part names (`--only=skirmish`, `--only=map,orders`; the names are at the top of each script). The touch playtest also gives its window a tablet's shape for a while. On Windows, `tests/touch_windows.gd` plays a little with touches made by Windows itself (`tests/touch_inject.ps1`) rather than simulated ones; the Tests workflow runs it on x64 and ARM64.
+The two playtests take `--only=` with part names (`--only=skirmish`, `--only=map,orders`; the names are at the top of each script). The touch playtest also gives its window a tablet's shape for a while. On Windows, `tests/touch_windows.gd` plays a little with touches made by Windows itself (`tests/touch_inject.ps1`) rather than simulated ones; the Tests workflow runs it on x64 (its ARM64 machines stay at Windows' first-run screen, where no window gets touch messages). `touch_inject.ps1 probe` shows what a PC sends a plain window for a touch.
 
 `--sandbox` keeps these runs away from your real save, settings, campaign progress and Hall of Fame.
 

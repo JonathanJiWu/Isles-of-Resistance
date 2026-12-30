@@ -37,12 +37,6 @@ func _init() -> void:
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_ALWAYS_ON_TOP, true)
 	DisplayServer.window_move_to_foreground()
 	await wait(0.5)
-	if OS.get_environment("CI") == "true":
-		# A fresh runner can still be showing Windows' own first-run screen, on top of everything.
-		var c := on_screen(root.get_visible_rect().size * 0.5)
-		var out: Array = []
-		OS.execute("powershell.exe", powershell("clear", [c.x, c.y, OS.get_process_id()]), out, true)
-		print("".join(out).strip_edges())
 	print("screen %s, window at %s, %s, focused %s; touch screen reported: %s" % [DisplayServer.screen_get_size(), DisplayServer.window_get_position(), DisplayServer.window_get_size(), DisplayServer.window_is_focused(), DisplayServer.is_touchscreen_available()])
 	await _play()
 	Session.delete_save()

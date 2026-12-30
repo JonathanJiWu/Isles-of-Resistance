@@ -11,8 +11,6 @@
 #   powershell -File tests/touch_inject.ps1 probe                   (touches a plain window of its own and
 #                                                                    lists what Windows sends it: whether
 #                                                                    this machine does touch at all)
-#   powershell -File tests/touch_inject.ps1 clear <x> <y> <process>  (hides windows of other programs
-#                                                                    that lie over that process' there)
 $ErrorActionPreference = 'Stop'
 Add-Type -ReferencedAssemblies System.Windows.Forms, System.Drawing -TypeDefinition @'
 using System;
@@ -111,7 +109,6 @@ public static class Finger
 	[DllImport("user32.dll")] static extern void mouse_event(uint flags, uint dx, uint dy, uint data, UIntPtr extra);
 
 	[DllImport("user32.dll")] static extern IntPtr WindowFromPoint(Point p);
-	[DllImport("user32.dll")] static extern bool ShowWindow(IntPtr window, int command);
 	[DllImport("user32.dll")] static extern IntPtr GetAncestor(IntPtr window, uint flags);
 	[DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr window, StringBuilder text, int max);
 	[DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr window, StringBuilder text, int max);
@@ -155,11 +152,6 @@ public static class Finger
 		};
 		Application.Run(w);
 		return w.Seen;
-	}
-
-	public static void HideWindowAt(int x, int y)
-	{
-		ShowWindow(GetAncestor(WindowFromPoint(new Point { X = x, Y = y }), 2), 0);
 	}
 
 	const uint InRange = 0x2, InContact = 0x4, Down = 0x10000, Update = 0x20000, Up = 0x40000;
@@ -245,17 +237,6 @@ if ($gesture -eq 'probe') {
 		$times = 1
 	}
 	exit 0
-}
-if ($gesture -eq 'clear') {
-	for ($i = 0; $i -lt 5; $i++) {
-		$w = [Finger]::WindowAt([int]$args[1], [int]$args[2])
-		if ($w[2] -eq "$($args[3])") { Write-Output 'the game is on top'; exit 0 }
-		Write-Output "hiding $((Get-Process -Id $w[2]).ProcessName), window class '$($w[0])', title '$($w[1])'"
-		[Finger]::HideWindowAt([int]$args[1], [int]$args[2])
-		Start-Sleep -Milliseconds 700
-	}
-	Write-Output 'something is still in the way'
-	exit 1
 }
 $n = @($args | Select-Object -Skip 1 | ForEach-Object { [double]$_ })
 switch ($gesture) {

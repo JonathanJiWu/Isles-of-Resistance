@@ -118,25 +118,16 @@ jobs:
           -s tests/touch_playtest.gd -- --sandbox
 
   # Touches that Windows itself makes, sent through its own touch input to the game's window: the part
-  # of a finger's way that simulated events skip.
+  # of a finger's way that simulated events skip. On x64 only: GitHub's Windows 11 ARM64 runners stay at
+  # Windows' first-run screen, where no window gets touch messages, not even a plain one (the probe
+  # below showed it). The release checks play the game by simulated touch on both.
   windows-touch:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          # Checksums from SHA512-SUMS.txt in Godot's 4.8-stable release, as in release.yml.
-          - arch: x64
-            runner: windows-latest
-            editor: win64
-            sha512: 77434f7784af1cdec189904028a8ba1fe491c101d95eed480f9fe09d960eb33c06bd1115b03f5ad70a644315973b869296eb1cc9b8be45940b0acce4a0dd9b7a
-          - arch: ARM64
-            runner: windows-11-arm
-            editor: windows_arm64
-            sha512: 70659cf711e03018328042e3f615d29d7b3bdac0077c482dac47c00057eec0d2e52a5c213f0b3e53edf79223b969ae0897ead6e2d4b35585ba2ec8c74bb88afc
-    runs-on: ${{ matrix.runner }}
+    runs-on: windows-latest
     timeout-minutes: 25
     env:
       GODOT_VERSION: "4.8"
+      # From SHA512-SUMS.txt in Godot's 4.8-stable release, as in release.yml. Change them together.
+      EDITOR_SHA512: 77434f7784af1cdec189904028a8ba1fe491c101d95eed480f9fe09d960eb33c06bd1115b03f5ad70a644315973b869296eb1cc9b8be45940b0acce4a0dd9b7a
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -144,27 +135,22 @@ jobs:
 
       - name: Download Godot and check it
         shell: pwsh
-        env:
-          EDITOR: ${{ matrix.editor }}
-          EDITOR_SHA512: ${{ matrix.sha512 }}
         run: |
           $ProgressPreference = 'SilentlyContinue'
-          $zip = "Godot_v$($env:GODOT_VERSION)-stable_$($env:EDITOR).exe.zip"
+          $zip = "Godot_v$($env:GODOT_VERSION)-stable_win64.exe.zip"
           $path = Join-Path $env:RUNNER_TEMP $zip
           Invoke-WebRequest -Uri "https://github.com/godotengine/godot/releases/download/$($env:GODOT_VERSION)-stable/$zip" -OutFile $path -MaximumRetryCount 3 -RetryIntervalSec 5
           $hash = (Get-FileHash -Algorithm SHA512 -Path $path).Hash.ToLowerInvariant()
           if ($hash -ne $env:EDITOR_SHA512) { throw "$zip does not match its published SHA-512 (got $hash)" }
           $dir = Join-Path $env:RUNNER_TEMP 'godot'
           Expand-Archive -Path $path -DestinationPath $dir
-          "GODOT=$(Join-Path $dir "Godot_v$($env:GODOT_VERSION)-stable_$($env:EDITOR).exe")" >> $env:GITHUB_ENV
+          "GODOT=$(Join-Path $dir "Godot_v$($env:GODOT_VERSION)-stable_win64.exe")" >> $env:GITHUB_ENV
 
       # What this machine sends an ordinary window for a touch, to tell its faults from the game's.
       - name: Touch a plain window
         shell: pwsh
         run: |
-          powershell -NoProfile -ExecutionPolicy Bypass -File tests/touch_inject.ps1 clear 500 350 0
           powershell -NoProfile -ExecutionPolicy Bypass -File tests/touch_inject.ps1 probe
-          exit 0
 
       - name: Touch the game through Windows
         shell: pwsh
@@ -187,7 +173,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: touch-screen-${{ matrix.arch }}
+          name: touch-screen
           path: ${{ runner.temp }}/touch_screen.png
           if-no-files-found: ignore
           retention-days: 7
