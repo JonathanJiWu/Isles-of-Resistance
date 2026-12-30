@@ -158,6 +158,14 @@ jobs:
           Expand-Archive -Path $path -DestinationPath $dir
           "GODOT=$(Join-Path $dir "Godot_v$($env:GODOT_VERSION)-stable_$($env:EDITOR).exe")" >> $env:GITHUB_ENV
 
+      # What this machine sends an ordinary window for a touch, to tell its faults from the game's.
+      - name: Touch a plain window
+        shell: pwsh
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File tests/touch_inject.ps1 clear 500 350 0
+          powershell -NoProfile -ExecutionPolicy Bypass -File tests/touch_inject.ps1 probe
+          exit 0
+
       - name: Touch the game through Windows
         shell: pwsh
         run: |

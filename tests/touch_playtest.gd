@@ -2,7 +2,7 @@ extends SceneTree
 ## Plays the real game with touch events (one finger, two fingers), asserting that every gesture has
 ## the expected effect. The mouse appears only where a check is about using both. Needs a rendered
 ## window, e.g. under Xvfb:
-##   xvfb-run -a -s "-screen 0 1600x1100x24" godot --path . --resolution 1600x900 -s tests/touch_playtest.gd -- --sandbox
+##   xvfb-run godot --path . --resolution 1600x900 -s tests/touch_playtest.gd -- --sandbox
 ## Add --only=title,map to run just those flows. With --sandbox it uses separate save, score and
 ## settings files instead of the player's.
 ##
@@ -30,6 +30,8 @@ func _init() -> void:
 	Settings.anim_speed = 4.0
 	Settings.touch_controls = -1   # whatever an earlier run left in the file
 	Session.delete_save()
+	if absf(root.get_visible_rect().size.y - 900.0) > 1.0:
+		await view(Vector2(1600, 900))   # a small screen gave the window another shape
 	print("window %s, viewport %s" % [DisplayServer.window_get_size(), root.get_visible_rect().size])
 	var flows: Array = FLOWS
 	for arg in OS.get_cmdline_user_args():
@@ -276,12 +278,16 @@ func console_now() -> Dictionary:
 	return out
 
 
-## Resizes the window so the game's view is `size` units (the width stays 1600 units).
+## Reshapes the window so the game's view is `units` big. Only the shape counts: the picture scales, so
+## the window is made as large as the screen has room for (Windows allows no larger one).
 func view(units: Vector2) -> void:
-	root.size = Vector2i(root.size.x, roundi(root.size.x * units.y / units.x))
-	await until(func(): return absf(root.get_visible_rect().size.y - units.y) < 3.0, 3.0)
+	var room := Vector2(DisplayServer.screen_get_usable_rect().size) - Vector2(20, 60)
+	var scale := minf(1.0, minf(room.x / units.x, room.y / units.y))
+	root.min_size = Vector2i.ZERO
+	root.size = Vector2i((units * scale).round())
+	await until(func(): return absf(root.get_visible_rect().size.y - units.y) < 6.0, 3.0)
 	await frames(4)
-	check(absf(root.get_visible_rect().size.y - units.y) < 3.0, "the view is now %d x %d units" % [root.get_visible_rect().size.x, root.get_visible_rect().size.y])
+	check(absf(root.get_visible_rect().size.y - units.y) < 6.0 and absf(root.get_visible_rect().size.x - units.x) < 2.0, "the view is now %d x %d units" % [root.get_visible_rect().size.x, root.get_visible_rect().size.y])
 
 
 ## As if the screen had never been touched.

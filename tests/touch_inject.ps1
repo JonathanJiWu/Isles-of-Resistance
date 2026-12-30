@@ -8,15 +8,73 @@
 #   powershell -File tests/touch_inject.ps1 click <x> <y>          (the mouse, for comparison)
 #   powershell -File tests/touch_inject.ps1 look <x> <y> <picture>  (says which window is there, and
 #                                                                    saves a picture of the screen)
+#   powershell -File tests/touch_inject.ps1 probe                   (touches a plain window of its own and
+#                                                                    lists what Windows sends it: whether
+#                                                                    this machine does touch at all)
 #   powershell -File tests/touch_inject.ps1 clear <x> <y> <process>  (hides windows of other programs
 #                                                                    that lie over that process' there)
 $ErrorActionPreference = 'Stop'
-Add-Type -TypeDefinition @'
+Add-Type -ReferencedAssemblies System.Windows.Forms, System.Drawing -TypeDefinition @'
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
+using System.Windows.Forms;
+
+// A window that asks for touch messages, as the game engine's does, and writes down what it gets.
+public class TouchedWindow : Form
+{
+	public readonly List<string> Seen = new List<string>();
+
+	[StructLayout(LayoutKind.Sequential)]
+	public struct TouchInput { public int X, Y; public IntPtr Source; public uint Id, Flags, Mask, Time; public UIntPtr Extra; public uint Width, Height; }
+
+	[DllImport("user32.dll", SetLastError = true)] static extern bool RegisterTouchWindow(IntPtr window, uint flags);
+	[DllImport("user32.dll", SetLastError = true)] static extern bool GetTouchInputInfo(IntPtr touch, uint count, [Out] TouchInput[] inputs, int size);
+	[DllImport("user32.dll")] static extern IntPtr GetMessageExtraInfo();
+	[DllImport("user32.dll")] static extern int GetSystemMetrics(int which);
+
+	public TouchedWindow()
+	{
+		FormBorderStyle = FormBorderStyle.None;
+		StartPosition = FormStartPosition.Manual;
+		SetBounds(300, 200, 400, 300);
+		TopMost = true;
+		Seen.Add("digitizer flags 0x" + GetSystemMetrics(94).ToString("x") + ", contacts " + GetSystemMetrics(95));
+	}
+
+	protected override void OnHandleCreated(EventArgs e)
+	{
+		base.OnHandleCreated(e);
+		Seen.Add("touch window registered: " + RegisterTouchWindow(Handle, 0));
+	}
+
+	protected override void WndProc(ref Message m)
+	{
+		var from = " (made from a touch: " + (((long)GetMessageExtraInfo() & 0xFFFFFF80) == 0xFF515780) + ")";
+		switch (m.Msg)
+		{
+			case 0x0240:
+				var n = (uint)m.WParam.ToInt64() & 0xFFFF;
+				var t = new TouchInput[n];
+				var ok = GetTouchInputInfo(m.LParam, n, t, Marshal.SizeOf(typeof(TouchInput)));
+				Seen.Add("WM_TOUCH, " + n + " point(s), read: " + ok + (ok ? ", id " + t[0].Id + ", flags 0x" + t[0].Flags.ToString("x") : ", error " + Marshal.GetLastWin32Error()));
+				break;
+			case 0x0245: Seen.Add("WM_POINTERUPDATE"); break;
+			case 0x0246: Seen.Add("WM_POINTERDOWN"); break;
+			case 0x0247: Seen.Add("WM_POINTERUP"); break;
+			case 0x0119: Seen.Add("WM_GESTURE"); break;
+			case 0x0200: Seen.Add("WM_MOUSEMOVE" + from); break;
+			case 0x0201: Seen.Add("WM_LBUTTONDOWN" + from); break;
+			case 0x0202: Seen.Add("WM_LBUTTONUP" + from); break;
+			case 0x0204: Seen.Add("WM_RBUTTONDOWN" + from); break;
+			case 0x0205: Seen.Add("WM_RBUTTONUP" + from); break;
+		}
+		base.WndProc(ref m);
+	}
+}
 
 public static class Finger
 {
@@ -71,6 +129,32 @@ public static class Finger
 		GetWindowText(w, title, 256);
 		GetWindowThreadProcessId(w, out process);
 		return new[] { cls.ToString(), title.ToString(), process.ToString() };
+	}
+
+	// Touches a plain window: a tap, then a hold.
+	public static List<string> Probe()
+	{
+		var w = new TouchedWindow();
+		w.Shown += delegate
+		{
+			new Thread(delegate ()
+			{
+				Thread.Sleep(800);
+				try
+				{
+					w.Seen.Add("- a tap");
+					Move(new[] { new double[] { 500, 350, 500, 350 } }, 60);
+					Thread.Sleep(900);
+					w.Seen.Add("- a hold");
+					Move(new[] { new double[] { 500, 350, 500, 350 } }, 1000);
+					Thread.Sleep(900);
+				}
+				catch (Exception e) { w.Seen.Add(e.Message); }
+				w.BeginInvoke((Action)w.Close);
+			}).Start();
+		};
+		Application.Run(w);
+		return w.Seen;
 	}
 
 	public static void HideWindowAt(int x, int y)
@@ -149,6 +233,17 @@ if ($gesture -eq 'look') {
 	$picture = New-Object System.Drawing.Bitmap $screen.Width, $screen.Height
 	[System.Drawing.Graphics]::FromImage($picture).CopyFromScreen($screen.Location, [System.Drawing.Point]::Empty, $screen.Size)
 	$picture.Save($args[3])
+	exit 0
+}
+if ($gesture -eq 'probe') {
+	$last = ''
+	$times = 0
+	foreach ($line in [Finger]::Probe() + '') {
+		if ($line -eq $last) { $times++; continue }
+		if ($last -ne '') { Write-Output $(if ($times -gt 1) { "$last  x$times" } else { $last }) }
+		$last = $line
+		$times = 1
+	}
 	exit 0
 }
 if ($gesture -eq 'clear') {
