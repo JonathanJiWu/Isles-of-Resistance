@@ -1,7 +1,8 @@
 extends SceneTree
 ## Headless test suite.  Run with:
 ##   godot --headless --path . -s tests/run_tests.gd
-## Add "-- --balance" to also print a balance report across many simulated campaigns.
+## Add "-- --balance" to also print a balance report across many simulated campaigns, or
+## "-- --only=touch_gestures,wording" to run just those tests.
 
 var failures := 0
 var checks := 0
@@ -9,6 +10,12 @@ var checks := 0
 
 func _init() -> void:
 	var t0 := Time.get_ticks_msec()
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--only="):
+			for n in arg.trim_prefix("--only=").split(","):
+				call("test_" + n)
+			_finish(t0)
+			return
 	test_hex_math()
 	test_map_generation()
 	test_construction_and_economy()
@@ -49,14 +56,19 @@ func _init() -> void:
 	test_title()
 	test_documents()
 	test_guides()
+	test_touch_gestures()
 	test_full_campaigns()
 	if OS.get_cmdline_user_args().has("--balance"):
 		balance_report()
 	if OS.get_cmdline_user_args().has("--missions"):
 		mission_report()
+	_finish(t0)
+
+
+func _finish(t0: int) -> void:
 	print("")
 	print("%d checks, %d failures (%d ms)" % [checks, failures, Time.get_ticks_msec() - t0])
-	quit(1 if failures > 0 else 0)
+	quit(1 if failures > 0 or checks == 0 else 0)
 
 
 func check(cond: bool, msg: String) -> void:
@@ -2620,6 +2632,128 @@ func test_guides() -> void:
 		if icon.contains(c):
 			old.append(c)
 	check(icon != "" and old.is_empty(), "the game's icon has left the old teal, yellow and red behind %s" % [old])
+
+
+## Fingers on the map, read as gestures: a tap, a drag, a pinch or a hold, and never two of them.
+func test_touch_gestures() -> void:
+	section("touch gestures")
+	var log: Array = []
+	var g := _gestures(log)
+	g.press(0, Vector2(100, 100), 0)
+	check(g.owns(0) and g.busy() and log.is_empty(), "a finger that lands does nothing yet")
+	g.lift(0, Vector2(106, 104), 120)
+	check(log == [["tapped", Vector2(100, 100)]], "a short touch is a tap where the finger landed (%s)" % [log])
+	check(not g.busy() and not g.owns(0), "the finger is let go of when it lifts")
+	log.clear()
+	g.press(0, Vector2(100, 100), 50)
+	g.lift(0, Vector2(100, 100), 50)
+	check(log == [["tapped", Vector2(100, 100)]], "a press and lift in the same instant (a slow frame brings both) is a tap")
+
+	# A drag starts at 12 units, from the landing point, so that point stays under the finger.
+	log.clear()
+	g.press(0, Vector2(100, 100), 0)
+	g.move(0, Vector2(108, 100), 16)
+	check(log.is_empty(), "a finger that wanders less than 12 units is not dragging")
+	g.move(0, Vector2(130, 100), 32)
+	g.move(0, Vector2(140, 105), 48)
+	check(log == [["dragged", Vector2(100, 100), Vector2(130, 100)], ["dragged", Vector2(130, 100), Vector2(140, 105)]], "a drag starts from the landing point and goes on from there (%s)" % [log])
+	g.tick(5000)
+	check(log.size() == 2, "a drag never becomes a hold")
+	g.lift(0, Vector2(140, 105), 5000)
+	check(log.size() == 2, "a drag that rests before the lift neither taps nor glides (%s)" % [log.slice(2)])
+
+	# A flick: lifted in full motion.
+	log.clear()
+	g.press(0, Vector2(200, 100), 0)
+	for i in 10:
+		g.move(0, Vector2(200 + 10 * (i + 1), 100), 10 * (i + 1))
+	g.lift(0, Vector2(300, 100), 100)
+	var last: Array = log[-1]
+	check(last[0] == "flicked" and last[1].x > 800.0 and last[1].x < 1200.0 and absf(last[1].y) < 1.0, "a lift in motion flicks at about the finger's speed (%s)" % [last])
+	log.clear()
+	g.press(0, Vector2(200, 100), 0)
+	g.move(0, Vector2(220, 100), 100)
+	g.move(0, Vector2(225, 100), 200)
+	g.lift(0, Vector2(225, 100), 200)
+	check(log.all(func(e): return e[0] == "dragged"), "a slow drag does not glide (%s)" % [log])
+
+	# A hold: 450 ms without moving. It follows the finger, and its lift is not a tap.
+	log.clear()
+	g.press(0, Vector2(300, 300), 1000)
+	g.tick(1449)
+	check(log.is_empty(), "no hold before 450 ms")
+	g.tick(1450)
+	g.tick(1500)
+	check(log == [["held", Vector2(300, 300)]], "a hold after 450 ms, reported once (%s)" % [log])
+	g.move(0, Vector2(360, 300), 1600)
+	g.lift(0, Vector2(360, 300), 1700)
+	check(log.slice(1) == [["held", Vector2(360, 300)], ["hold_ended", Vector2(360, 300), true]], "a hold follows the finger and ends with the lift, not with a tap (%s)" % [log.slice(1)])
+
+	# A pinch.
+	log.clear()
+	g.press(0, Vector2(400, 300), 0)
+	g.press(1, Vector2(500, 300), 20)
+	g.move(0, Vector2(350, 300), 40)
+	g.move(1, Vector2(550, 300), 60)
+	var factor := 1.0
+	for e in log:
+		if e[0] == "pinched":
+			factor *= e[3]
+	check(log.size() == 2 and is_equal_approx(factor, 2.0), "fingers twice as far apart zoom by two (%s)" % [log])
+	check(log[0][1] == Vector2(450, 300) and log[0][2] == Vector2(425, 300) and log[1][2] == Vector2(450, 300), "a pinch reports how the point between the fingers moves")
+	log.clear()
+	g.lift(0, Vector2(350, 300), 80)
+	g.move(1, Vector2(560, 300), 100)
+	check(log == [["dragged", Vector2(550, 300), Vector2(560, 300)]], "lifting one finger of a pinch leaves a drag with the other (%s)" % [log])
+	log.clear()
+	g.lift(1, Vector2(560, 300), 900)
+	check(log.is_empty() and not g.busy(), "and its lift is not a tap (%s)" % [log])
+	g.press(0, Vector2(400, 300), 0)
+	g.press(1, Vector2(500, 300), 10)
+	g.lift(1, Vector2(500, 300), 30)
+	g.lift(0, Vector2(400, 300), 40)
+	check(log.is_empty(), "two fingers that land and lift together tap nothing (%s)" % [log])
+
+	# A second finger ends a hold, a third changes nothing, strangers are ignored.
+	log.clear()
+	g.press(0, Vector2(400, 300), 0)
+	g.tick(450)
+	g.press(1, Vector2(500, 300), 500)
+	check(log == [["held", Vector2(400, 300)], ["hold_ended", Vector2(400, 300), false]], "a second finger ends a hold without a lift (%s)" % [log])
+	log.clear()
+	g.press(2, Vector2(700, 300), 510)
+	g.move(2, Vector2(800, 300), 520)
+	g.move(7, Vector2(800, 300), 520)
+	g.lift(7, Vector2(800, 300), 530)
+	check(log.is_empty() and not g.owns(2) and not g.owns(7) and g.owns(0) and g.owns(1), "a third finger and an unknown one do nothing (%s)" % [log])
+
+	# Cancelling: a dialog opened over the map.
+	g.cancel()
+	g.move(0, Vector2(600, 300), 540)
+	g.lift(0, Vector2(600, 300), 550)
+	g.tick(9999)
+	check(log.is_empty() and not g.busy() and not g.owns(0), "a cancelled gesture is over (%s)" % [log])
+	g.press(0, Vector2(400, 300), 0)
+	g.tick(450)
+	log.clear()
+	g.cancel()
+	check(log == [["hold_ended", Vector2(400, 300), false]], "cancelling a hold ends it without a lift (%s)" % [log])
+	log.clear()
+	g.press(0, Vector2(100, 100), 0)
+	g.lift(0, Vector2(100, 100), 50)
+	check(log == [["tapped", Vector2(100, 100)]], "the next touch works (%s)" % [log])
+
+
+## A gesture reader that writes what it reads to `log`: [signal, arguments...].
+static func _gestures(log: Array) -> TouchGestures:
+	var g := TouchGestures.new()
+	g.tapped.connect(func(p): log.append(["tapped", p]))
+	g.dragged.connect(func(a, b): log.append(["dragged", a, b]))
+	g.pinched.connect(func(a, b, f): log.append(["pinched", a, b, f]))
+	g.held.connect(func(p): log.append(["held", p]))
+	g.hold_ended.connect(func(p, lifted): log.append(["hold_ended", p, lifted]))
+	g.flicked.connect(func(v): log.append(["flicked", v]))
+	return g
 
 
 ## Every .gd file under `dir`, recursively.
