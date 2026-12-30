@@ -606,8 +606,8 @@ func _map_flow() -> void:
 	at = cam.position
 	await wait(0.5)
 	check(cam.position == at and not cam.edge_pan, "a tap at the edge of the screen does not set the map moving")
-	await warp(a)
-	await frames(2)
+	_send_mouse_move(root.get_final_transform() * a)
+	await frames(3)
 	check(cam.edge_pan and not Touch.finger, "the mouse pans at the edges again as soon as it moves")
 	Settings.set_and_save("edge_pan", false)
 	# Off: a finger is a mouse.
