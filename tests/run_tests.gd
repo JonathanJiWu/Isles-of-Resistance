@@ -2760,6 +2760,14 @@ func test_touch_gestures() -> void:
 	g.lift(0, Vector2(100, 100), 250)
 	check(log == [["tapped", Vector2(100, 100)]], "and the tap after it counts (%s)" % [log])
 
+	# After a frame that hung, a whole flick arrives at once: its landing, its way and its lift.
+	log.clear()
+	g.press(0, Vector2(100, 100), 300)
+	g.move(0, Vector2(340, 100), 300)
+	g.lift(0, Vector2(340, 100), 300)
+	check(log.size() == 2 and log[1][0] == "flicked" and log[1][1].x > 1000.0 and log[1][1].x <= 4000.0 and log[1][1].y == 0.0,
+		"a flick that arrives in one instant glides on, but no faster than a finger flicks (%s)" % [log])
+
 
 ## Text that names a click or a key carries a touch version beside it.
 func test_wording() -> void:

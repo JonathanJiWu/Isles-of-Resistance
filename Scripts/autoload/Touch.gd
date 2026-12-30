@@ -53,7 +53,7 @@ var _taken := false            # it no longer presses what it landed on: it scro
 var _caught := false           # it landed on a list in motion, and stopped it
 var _bar: ScrollBar = null     # the scroll area around it, if any
 var _scrolling := false
-var _trail: Array = []         # [ms, y] of a scrolling finger's last moments
+var _trail: Array = []         # [ms, position] of a scrolling finger's last moments
 var _glide := 0.0              # a flicked list's speed
 var _tip_label: Label
 var _tip_until := 0            # when the text goes; 0 while the finger is held
@@ -245,20 +245,18 @@ func _slide(pos: Vector2) -> void:
 		_scrolling = true
 		_take()
 		_at = _from   # so the text catches up with the finger
+		_trail = [[_since, _from]]
 	if _scrolling and is_instance_valid(_bar):
 		_bar.value -= pos.y - _at.y
-		_trail.append([_last_ms, pos.y])
+		_trail.append([_last_ms, pos])
 		get_viewport().set_input_as_handled()
 	_at = pos
 
 
 func _lift() -> void:
 	if _scrolling:
-		while _trail.size() > 2 and _last_ms - int(_trail[0][0]) > TouchGestures.SPEED_MS:
-			_trail.pop_front()
-		if _trail.size() >= 2 and _last_ms - int(_trail[-1][0]) <= TouchGestures.REST_MS:
-			var v: float = (_trail[-1][1] - _trail[0][1]) / (maxi(int(_trail[-1][0]) - int(_trail[0][0]), 1) / 1000.0)
-			_glide = v if absf(v) >= TouchGestures.FLICK else 0.0
+		var v := TouchGestures.speed(_trail, _last_ms).y
+		_glide = v if absf(v) >= TouchGestures.FLICK else 0.0
 	elif _still and not _taken and is_instance_valid(_control) and not (_control is BaseButton):
 		_explain()   # nothing to press here, so a tap is enough
 	if tip.visible:

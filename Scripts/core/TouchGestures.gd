@@ -14,6 +14,9 @@ const FLICK := 300.0
 ## The finger's speed is measured over its last moments, and is nothing if it rested before lifting.
 const SPEED_MS := 120
 const REST_MS := 100
+## No flick counts as faster than this. After a frame that hung, a finger's landing, its way and its lift
+## arrive together, and the map would shoot off to its edge.
+const FASTEST := 4000.0
 ## A map or list still gliding faster than this is caught by the finger that lands on it: that touch
 ## only stops it. Slower, it looks at rest, and the touch counts.
 const CATCH := 100.0
@@ -99,7 +102,7 @@ func lift(id: int, pos: Vector2, ms: int) -> void:
 			if not _caught:
 				tapped.emit(_start)
 		DRAG:
-			var v := _speed(ms)
+			var v := speed(_trail, ms)
 			_reset()
 			if v.length() >= FLICK:
 				flicked.emit(v)
@@ -150,9 +153,12 @@ func _spread() -> float:
 	return maxf(p[0].distance_to(p[1]), MIN_SPREAD)
 
 
-func _speed(ms: int) -> Vector2:
-	while _trail.size() > 2 and ms - int(_trail[0][0]) > SPEED_MS:
-		_trail.pop_front()
-	if _trail.size() < 2 or ms - int(_trail[-1][0]) > REST_MS:
+## How fast a finger was moving when it lifted at `ms`, from where it was in its last moments: a trail
+## of [ms, position], beginning with its landing.
+static func speed(trail: Array, ms: int) -> Vector2:
+	while trail.size() > 2 and ms - int(trail[0][0]) > SPEED_MS:
+		trail.pop_front()
+	if trail.size() < 2 or ms - int(trail[-1][0]) > REST_MS:
 		return Vector2.ZERO
-	return (_trail[-1][1] - _trail[0][1]) / (maxi(int(_trail[-1][0]) - int(_trail[0][0]), 1) / 1000.0)
+	var way: Vector2 = trail[-1][1] - trail[0][1]
+	return (way / (maxi(int(trail[-1][0]) - int(trail[0][0]), 1) / 1000.0)).limit_length(FASTEST)

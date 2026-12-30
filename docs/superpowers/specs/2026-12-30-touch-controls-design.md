@@ -109,7 +109,7 @@ Text that names a mouse action or a key carries both versions in place: `{click|
 ## How it is checked
 
 - **Unit tests** for the gesture reader, the order facts, the wording and the setting.
-- **A touch playtest** that plays the title screen, field training, a skirmish and a mission with touch events only, and checks sizes, overlaps and wording on each screen, at 16:9 and 3:2. It runs with the other tests on every push, and on Windows x64 and ARM64 in the release checks.
+- **A touch playtest** that plays the title screen, field training, the first mission and a whole recruit skirmish with touch events only, the last two from the first turn to the result, and checks sizes, overlaps and wording on each screen, at 16:9 and 3:2. It runs with the other tests on every push, and on Windows x64 and ARM64 in the release checks.
 - **Real Windows touches:** Windows injects touches at the system level, which exercises the path from Windows to Godot that simulated events skip. This runs on x64 on every push. GitHub's ARM64 machines stay at Windows' first-run screen, where no window gets touch messages, so on ARM64 that path is untested.
 - **Not covered:** a person's finger on a real screen. Someone should try that before a release.
 
@@ -126,6 +126,7 @@ Calls made while the plan was carried out. The owner can overrule any of these t
 - Another program coming to the front ends the gesture under way, because Windows doesn't report the fingers lifting there.
 - Two quick taps on a hex give the order without a pause between them.
 - A finger catches a gliding map or list above 100 units a second. Slower than that it looks at rest, and the tap counts.
+- No flick counts as faster than 4000 units a second, which glides 800 units. After a frame that hung, a whole flick arrives in one instant, and the map would otherwise shoot off to its edge.
 - A mouse moved less than 12 units from where the finger last was goes unnoticed until it moves on.
 - A key held with a second finger is pressed, not explained: Godot makes a mouse of the first finger only.
 
@@ -154,4 +155,4 @@ Calls made while the plan was carried out. The owner can overrule any of these t
 - A hold that slides onto a panel and lifts there aims at the hex hidden under the panel. No order is given.
 - Turning touch controls off in the middle of an order leaves the aimed hex outlined until the next order.
 - Late in a game the threats panel overlaps the info panel by up to 100 units, and intercept captions cover part of the player aid. Both are the same in 1.5.
-- The speed of a flick and its slowing down are written twice, for the map and for lists.
+- How a flick slows down is written twice, for the map and for lists.

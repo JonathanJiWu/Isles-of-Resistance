@@ -9,7 +9,7 @@ extends SceneTree
 ## Godot turns the first finger into a mouse as well, exactly as it does for a real touch, so keys
 ## and sliders are pressed the way a player presses them.
 
-const FLOWS := ["title", "camera", "map", "orders", "console", "panels", "dialogs", "training", "turns", "mission", "finished"]
+const FLOWS := ["title", "camera", "map", "orders", "console", "panels", "dialogs", "training", "turns", "mission", "finished", "skirmish"]
 
 var failures := 0
 var checks := 0
@@ -29,6 +29,8 @@ func _init() -> void:
 	Settings.tutorial_done = true
 	Settings.anim_speed = 4.0
 	Settings.touch_controls = -1   # whatever an earlier run left in the file
+	Settings.show_aid = -1
+	Settings.skip_animations = false
 	Session.delete_save()
 	if absf(root.get_visible_rect().size.y - 900.0) > 1.0:
 		await view(Vector2(1600, 900))   # a small screen gave the window another shape
@@ -85,6 +87,13 @@ func _send_touch(i: int, pos: Vector2, down: bool) -> void:
 	Input.parse_input_event(ev)
 
 
+func _send_drag(i: int, pos: Vector2) -> void:
+	var ev := InputEventScreenDrag.new()
+	ev.index = i
+	ev.position = root.get_final_transform() * pos
+	Input.parse_input_event(ev)
+
+
 func touch(i: int, pos: Vector2, down: bool) -> void:
 	_send_touch(i, pos, down)
 	await frames(2)
@@ -118,15 +127,15 @@ func swipe(from: Vector2, to: Vector2) -> void:
 	await touch(0, to, false)
 
 
-## One finger from a to b, lifted in motion: the lift comes in the same instant as the last move. To
-## catch the glide, land the next finger in that instant too (settle 0): a glide slows by the second,
-## so after a frame or two a slow machine has none left to catch.
+## One finger from a to b, lifted in motion: the way comes in one move, a moment after the landing and in
+## the same instant as the lift. More moves, a frame each, would be no flick on a slow machine. To catch
+## the glide, land the next finger in that instant too (settle 0): a glide slows by the second, so after
+## a frame or two a slow machine has none left.
 func flick(from: Vector2, to: Vector2, settle: int = 2) -> void:
 	_send_touch(0, from, true)
-	await slide(0, from, from.lerp(to, 0.7), 3)
-	var ev := InputEventScreenDrag.new()
-	ev.position = root.get_final_transform() * to
-	Input.parse_input_event(ev)
+	_send_drag(0, from.move_toward(to, 14.0))   # at once, so a slow frame can't make a hold of it
+	await wait(0.06)
+	_send_drag(0, to)
 	_send_touch(0, to, false)
 	await frames(settle)
 
@@ -551,7 +560,7 @@ func _map_flow() -> void:
 	await swipe(a, b)
 	check(cam.world_at(b).distance_to(under) < 1.0, "the point under a dragging finger stays under it (%.1f off)" % cam.world_at(b).distance_to(under))
 	check(game.selected == Hex.INVALID and not game.hud._tooltip.visible, "dragging the map selects nothing")
-	await flick(a, a + Vector2(-220, 0))
+	await flick(a, a + Vector2(-220, 0), 1)
 	var moving: Vector2 = cam.position
 	await wait(0.12)
 	check(cam.position.distance_to(moving) > 1.0, "a flick lets it glide on")
@@ -1012,7 +1021,7 @@ func _panels_flow() -> void:
 	bar.value = 0
 	await swipe(mid, mid + Vector2(200, -6))
 	check(bar.value == 0.0, "one that goes across doesn't")
-	await flick(mid + Vector2(0, 120), mid - Vector2(0, 120))
+	await flick(mid + Vector2(0, 120), mid - Vector2(0, 120), 1)
 	var at := bar.value
 	await wait(0.15)
 	check(bar.value > at + 4.0, "a flick lets it glide on")
@@ -1021,6 +1030,14 @@ func _panels_flow() -> void:
 	await wait(0.15)
 	check(bar.value == at, "until the next touch")
 	await touch(0, mid, false)
+	bar.value = 0
+	_send_touch(0, mid + Vector2(0, 120), true)
+	_send_drag(0, mid - Vector2(0, 120))
+	_send_touch(0, mid - Vector2(0, 120), false)
+	await frames(1)
+	at = bar.value
+	await wait(0.15)
+	check(absf(at - 240.0) < 12.0 and bar.value > at + 4.0 and bar.value < 1200.0, "so does one that arrives in one instant, after a frame that hung (%d, then %d)" % [at, bar.value])
 	await tap(center_of(find_button(help, "Close")))
 	await wait(0.3)
 	await tap(center_of(find_button(game._modal, "Resume")))
@@ -1296,6 +1313,52 @@ func play_until(cond: Callable, turns: int) -> void:
 		await until(func(): return is_a(game._modal, "DirectivePanel") or cond.call() or (st.turn > t and not game._animating), 40.0)
 
 
+## Plays on by touch until the game is decided, as a beginner might: guns and radars near the capital
+## while supplies last, every call, hint and decision answered, then END TURN. Says what it did.
+func play_to_end(turns: int = 60) -> Dictionary:
+	var did := {"built": 0, "decided": 0}
+	var hud = game.hud
+	var aid: int = Settings.show_aid
+	Settings.skip_animations = true
+	if hud._aid.visible:
+		await tap(center_of(hud._aid_btn))   # it lies over part of the map
+	for i in turns:
+		await quiet()
+		if is_a(game._modal, "DirectivePanel"):
+			await wait(0.3)
+			var asked: String = st.story.pending
+			for b in game._modal.find_children("*", "Button", true, false):
+				if b.text == "Choose" and not b.disabled:
+					await tap(center_of(b))
+					break
+			await wait(0.3)
+			did["decided"] += 1 if st.story.pending != asked else 0
+			await quiet()
+		await tap(center_of(hud.map_keys.get_child(2)))   # back to the capital
+		await until(func(): return not game.cam._gliding, 3.0)
+		for kind in ["flak", "radar"]:
+			var spot := hex_where(func(h): return st.build_check(kind, h) == "")
+			if st.supplies < st.build_cost(kind) or spot == Hex.INVALID:
+				continue
+			var n: int = st.structures.size()
+			await tap(center_of(hud.build_button(kind)))
+			await tap(hex_screen(spot))
+			await tap(hex_screen(spot))
+			did["built"] += st.structures.size() - n
+			if hud.order_bar.visible:
+				await tap(center_of(hud.order_bar.cancel_key))
+		await until(func(): return Time.get_ticks_msec() >= game._end_lock_ms, 3.0)
+		var t: int = st.turn
+		await tap(center_of(hud._end_btn))
+		await until(func(): return st.result != "" or is_a(game._modal, "DirectivePanel") or (st.turn > t and not game._animating), 40.0)
+		if st.result != "":
+			break
+	await until(func(): return is_a(game._modal, "DebriefPanel") or is_a(game._modal, "GameOverPanel"), 10.0)
+	Settings.skip_animations = false
+	Settings.set_and_save("show_aid", aid)   # the game remembers that it was hidden
+	return did
+
+
 func _turns_flow() -> void:
 	print("- turns by touch")
 	await skirmish(24681)
@@ -1415,12 +1478,9 @@ func _mission_flow() -> void:
 	await tap(center_of(hud._end_btn))
 	await until(func(): return st.turn == 2 and not game._animating, 40.0)
 	check(st.turn == 2, "the turn ends")
-	await quiet()
-	st.result = "victory"
-	st.result_reason = "Mission complete."
-	game._show_game_over()
-	await until(func(): return is_a(game._modal, "DebriefPanel"), 8.0)
-	await wait(0.4)
+	var did: Dictionary = await play_to_end()
+	check(st.result != "" and is_a(game._modal, "DebriefPanel"), "the mission is played to its end by touch: %s on turn %d, %d more sites built" % [st.result, st.turn, did["built"]])
+	await check_dialog(game._modal, "the debrief")
 	await tap(center_of(find_button(game._modal, "Campaign")))
 	await until(func(): return current_scene != null and is_a(current_scene.get("_modal"), "CampaignPanel"), 8.0)
 	check(is_a(current_scene.get("_modal"), "CampaignPanel"), "the debrief leads back to the campaign")
@@ -1511,3 +1571,36 @@ func _finished_flow() -> void:
 	Settings.set_and_save("touch_controls", -1)
 	Session.reset_campaign()
 	Session.delete_save()
+
+
+## A whole skirmish, from the title to its summary and back, with a first game's hints on.
+func _skirmish_flow() -> void:
+	print("- a whole skirmish by touch")
+	Settings.tutorial_hints = true
+	Session.delete_save()
+	change_scene_to_file("res://Scenes/Main.tscn")
+	await wait(0.8)
+	await tap(center_of(find_button(current_scene, "Skirmish")))
+	await wait(0.4)
+	await tap(center_of(find_button(current_scene, "Recruit")))   # after a first skirmish the title suggests Regular
+	await tap(center_of(current_scene._seed_edit))
+	await wait(0.4)
+	var pad = current_scene._modal
+	for digit in ["4", "2", "4", "2"]:
+		await tap(center_of(find_button(pad, digit)))
+	await tap(center_of(find_button(pad, "Done")))
+	await wait(0.4)
+	await tap(center_of(find_button(current_scene, "Deploy")))
+	await until(func(): return current_scene != null and current_scene.has_method("end_turn") and current_scene.state != null)
+	await wait(0.9)
+	game = current_scene
+	st = game.state
+	check(st.seed_value == 4242 and st.difficulty == "recruit", "the title starts the skirmish that was asked for (%s, seed %d)" % [st.difficulty, st.seed_value])
+	var did: Dictionary = await play_to_end()
+	check(st.result != "" and is_a(game._modal, "GameOverPanel"), "it is played to its end by touch: %s on turn %d after %d of %d waves" % [st.result, st.turn, st.wave, st.waves_total])
+	check(did["built"] > 5 and did["decided"] > 0, "with orders and decisions on the way (%d sites built, %d decisions)" % [did["built"], did["decided"]])
+	await check_dialog(game._modal, "the summary")
+	await tap(center_of(find_button(game._modal, "Main Menu")))
+	await until(func(): return current_scene != null and not current_scene.has_method("end_turn") and find_button(current_scene, "Skirmish") != null, 8.0)
+	check(find_button(current_scene, "Skirmish") != null, "and its Main Menu key leads back to the title")
+	Settings.tutorial_hints = false
