@@ -9,7 +9,7 @@ extends SceneTree
 ## Godot turns the first finger into a mouse as well, exactly as it does for a real touch, so keys
 ## and sliders are pressed the way a player presses them.
 
-const FLOWS := ["title", "camera", "map", "orders"]
+const FLOWS := ["title", "camera", "map", "orders", "console"]
 
 var failures := 0
 var checks := 0
@@ -28,6 +28,7 @@ func _init() -> void:
 	Settings.tutorial_hints = false
 	Settings.tutorial_done = true
 	Settings.anim_speed = 4.0
+	Settings.touch_controls = -1   # whatever an earlier run left in the file
 	Session.delete_save()
 	print("window %s, viewport %s" % [DisplayServer.window_get_size(), root.get_visible_rect().size])
 	var flows: Array = FLOWS
@@ -185,6 +186,74 @@ func is_a(node, cls: String) -> bool:
 
 func hex_screen(h: Vector2i) -> Vector2:
 	return game.get_viewport().get_canvas_transform() * MapView.top_center(st.tiles, h)
+
+
+## What a text may not say while touch controls are on: a click, a hover, or the name of a key.
+var _mouse_words := RegEx.create_from_string("\\[(?:[A-Z]|Esc|Space)\\]|\\b(?:SPACE|Space|Esc|Shift|Tab|WASD)\\b|[Cc]lick|\\b[Hh]over|\\b[Mm]ouse")
+
+
+## The texts on screen under `node` that name a mouse action or a key.
+func mouse_words(node: Node) -> Array:
+	var out: Array = []
+	for c in node.find_children("*", "Control", true, false):
+		if not c.is_visible_in_tree():
+			continue
+		var t: String = c.get_parsed_text() if c is RichTextLabel else (c.text if c is Label or c is Button else "")
+		if _mouse_words.search(t) != null:
+			out.append(t.left(60))
+	return out
+
+
+## Every key on screen under `node` that is too small for a finger: name and size.
+func small_keys(node: Node) -> Array:
+	var out: Array = []
+	for c in node.find_children("*", "Control", true, false):
+		if (c is BaseButton or c is Slider or c is LineEdit) and c.is_visible_in_tree() and (c.size.y < 43.9 or c.size.x < 43.9):
+			out.append("%s '%s' %s" % [c.get_class(), c.text if "text" in c else "", c.size])
+	return out
+
+
+## Pairs of the console's panels that overlap.
+func overlaps() -> Array:
+	var hud = game.hud
+	var boxes := {"left column": hud._left, "log": hud._log_panel, "player aid": hud._aid, "order bar": hud.order_bar, "map keys": hud.map_keys,
+		"info": hud._info_panel, "threats": hud._threat_panel, "end turn": hud._end_btn, "ticker": hud._ticker_clip}
+	var names: Array = boxes.keys().filter(func(k): return boxes[k].is_visible_in_tree())
+	var out: Array = []
+	for i in names.size():
+		for j in range(i + 1, names.size()):
+			var a: Rect2 = boxes[names[i]].get_global_rect()
+			var b: Rect2 = boxes[names[j]].get_global_rect()
+			if a.grow(-0.5).intersects(b.grow(-0.5)):
+				out.append("%s and %s" % [names[i], names[j]])
+	for n in names:
+		if not root.get_visible_rect().grow(0.5).encloses(boxes[n].get_global_rect()):
+			out.append(n + " off the screen")
+	return out
+
+
+## The console as it stands: every key and label on it, its text and its height.
+func console_now() -> Dictionary:
+	var out := {}
+	for c in game.hud.find_children("*", "Control", true, false):
+		if c.is_visible_in_tree() and (c is Button or c is Label) and c != game.hud._ticker_label:
+			out[game.hud.get_path_to(c)] = [c.text, snappedf(c.size.y, 0.1)]
+	return out
+
+
+## Resizes the window so the game's view is `size` units (the width stays 1600 units).
+func view(units: Vector2) -> void:
+	root.size = Vector2i(root.size.x, roundi(root.size.x * units.y / units.x))
+	await until(func(): return absf(root.get_visible_rect().size.y - units.y) < 3.0, 3.0)
+	await frames(4)
+	check(absf(root.get_visible_rect().size.y - units.y) < 3.0, "the view is now %d x %d units" % [root.get_visible_rect().size.x, root.get_visible_rect().size.y])
+
+
+## As if the screen had never been touched.
+func never_touched() -> void:
+	Touch._touched = false
+	Settings.set_and_save("touch_controls", -1)
+	await frames(2)
 
 
 ## Whether a point is on the open map: clear of the side panels, the order bar and the log.
@@ -672,3 +741,82 @@ func _orders_flow() -> void:
 	await real_click(center_of(game.hud.build_button("flak")))
 	await real_click(hex_screen(spot))
 	check(st.structures.size() == n + 1 and Touch.on, "a mouse click still builds at once")
+
+
+func _console_flow() -> void:
+	print("- the console at touch size")
+	await skirmish(4242)
+	game.cam.center_on(Hex.to_pixel(st.capital()["pos"]), true)
+	await never_touched()
+	var hud = game.hud
+	var cov: Button = hud._cov_btn
+	hud.order_bar.clear()
+	check(not Touch.on and not hud.map_keys.visible, "before the first touch the console is the mouse's")
+	check(overlaps().is_empty(), "no panel covers another (%s)" % ", ".join(overlaps()))
+	var before := console_now()
+	# The first touch presses what it lands on, and only then does the console grow.
+	var shown: bool = game.show_coverage
+	await touch(0, center_of(cov), true)
+	check(console_now() == before, "the console holds still under the first finger")
+	await touch(0, center_of(cov), false)
+	await frames(4)
+	check(game.show_coverage != shown, "the key it landed on is pressed")
+	check(Touch.on and hud.map_keys.visible and hud._build_buttons["flak"].size.y >= 44.0, "and then the console grows")
+	await tap(center_of(cov))
+	for units in [Vector2(1600, 900), Vector2(1600, 1067)]:
+		await view(units)
+		var at := "at %d x %d" % [units.x, units.y]
+		game._select(st.capital()["pos"])
+		await tap(center_of(hud.build_button("flak")))
+		if not hud._aid.visible:
+			await tap(center_of(hud._aid_btn))
+		await frames(4)
+		check(small_keys(hud).is_empty(), "every key is big enough for a finger %s (%s)" % [at, ", ".join(small_keys(hud))])
+		check(overlaps().is_empty(), "and no panel covers another %s (%s)" % [at, ", ".join(overlaps())])
+		await tap(center_of(hud.order_bar.cancel_key))
+	check(hud._log_panel.get_global_rect().size.y >= 119.0, "the log keeps room to read")
+	await view(Vector2(1600, 900))
+	for sel in ["nothing", "the capital"]:
+		game.cancel()
+		if sel != "nothing":
+			game._select(st.capital()["pos"])
+		await frames(2)
+		check(mouse_words(hud).is_empty(), "with %s selected, no text names a key or a click (%s)" % [sel, " | ".join(mouse_words(hud))])
+	check(not hud.find_children("*", "Control", true, false).any(func(c): return c.is_visible_in_tree() and _mouse_words.search(c.tooltip_text) != null), "nor does any explanation")
+	# The map keys.
+	var cam = game.cam
+	var z: float = cam.target_zoom
+	await tap(center_of(hud.map_keys.get_child(0)))
+	check(cam.target_zoom > z * 1.1, "the first map key zooms in")
+	await tap(center_of(hud.map_keys.get_child(1)))
+	check(absf(cam.target_zoom - z) < 0.01, "the second zooms out")
+	await swipe(Vector2(900, 420), Vector2(700, 300))
+	await tap(center_of(hud.map_keys.get_child(2)))
+	await wait(1.2)
+	check(cam.position.distance_to(Hex.to_pixel(st.capital()["pos"])) < 40.0, "the third goes to the capital")
+	st.supplies = 500
+	var base := hex_where(func(h): return st.build_check("airbase", h) == "")
+	var ab := st.build("airbase", base)
+	var u := st.produce(ab["id"], "interceptor")
+	u["new"] = false
+	u["moved"] = false
+	game.sync_view()
+	await tap(center_of(hud.map_keys.get_child(3)))
+	check(game.selected_unit == u["id"], "the fourth selects the next unit with orders left")
+	game.cancel()
+	game.cancel()
+	# Off again: exactly the console from before.
+	st.structures.erase(ab["id"])
+	st.units.erase(u["id"])
+	Settings.set_and_save("touch_controls", 0)
+	game.sync_view()
+	await wait(0.6)
+	var after := console_now()
+	var changed: Array = []
+	for k in before:
+		if after.has(k) and k.get_concatenated_names().contains("Label") == false and after[k][1] != before[k][1]:
+			changed.append("%s %s -> %s" % [k, before[k], after[k]])
+	check(changed.is_empty() and not hud.map_keys.visible, "turned off in Settings, the console is the mouse's again (%s)" % ", ".join(changed.slice(0, 4)))
+	check(hud._research_btn.text == "Research [R]" and cov.text == "Coverage [V]", "with its key names back")
+	check(overlaps().is_empty(), "and nothing overlapping (%s)" % ", ".join(overlaps()))
+	Settings.set_and_save("touch_controls", -1)

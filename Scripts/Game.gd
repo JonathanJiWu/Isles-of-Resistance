@@ -202,6 +202,11 @@ func _connect_hud() -> void:
 	hud.directive_pressed.connect(func():
 		_directive_deferred = false
 		open_directive())
+	hud.zoom_pressed.connect(func(factor): cam.step_zoom(factor))
+	hud.capital_pressed.connect(show_capital)
+	hud.next_unit_pressed.connect(func():
+		if not _animating:
+			_cycle_unit())
 	hud.comms_dismissed.connect(_present_story)
 	hud.hint_closed.connect(_present_story)
 
@@ -478,11 +483,7 @@ func _on_key(k: InputEventKey) -> void:
 		KEY_G:
 			Settings.set_and_save("show_grid", not Settings.show_grid)
 		KEY_H:
-			var cap := state.capital()
-			if not cap.is_empty():
-				cam.center_on(Hex.to_pixel(cap["pos"]))
-			if tutorial != null:
-				tutorial.notify("capital")
+			show_capital()
 		KEY_TAB:
 			if not _animating:
 				_cycle_unit()
@@ -1089,6 +1090,14 @@ func _run_player_events(events: Array) -> void:
 	sync_view()
 	hud.show_selection(selected)
 	_on_hover_changed()
+
+
+func show_capital() -> void:
+	var cap := state.capital()
+	if not cap.is_empty():
+		cam.center_on(Hex.to_pixel(cap["pos"]))
+	if tutorial != null:
+		tutorial.notify("capital")
 
 
 func toggle_coverage() -> void:

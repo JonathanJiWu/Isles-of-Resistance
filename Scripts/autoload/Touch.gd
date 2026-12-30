@@ -151,6 +151,7 @@ func _update() -> void:
 	if not reads_touch():
 		finger = false
 	Wording.touch = on
+	UITheme.touch = on
 
 
 func _tell() -> void:

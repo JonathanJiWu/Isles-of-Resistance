@@ -17,9 +17,15 @@ signal directive_pressed
 signal comms_dismissed
 signal hint_closed
 signal procure_pressed
+signal zoom_pressed(factor: float)
+signal capital_pressed
+signal next_unit_pressed
 
 const LEFT_W := 252.0
 const RIGHT_W := 316.0
+## The message log: its size, and the least height worth giving it under the left column.
+const LOG_SIZE := Vector2(470, 166)
+const LOG_LEAST := 120.0
 
 var st: GameState
 var _chips := {}
@@ -75,6 +81,13 @@ var _end_primary := -1   # which keycap the end-turn button wears: 1 primary, 0 
 var _aid: PlayerAid
 var _aid_btn: Button
 var order_bar: OrderBar
+var map_keys: VBoxContainer   # zoom, capital, next unit: what only the keyboard does otherwise
+var _left: PanelContainer
+var _log_panel: PanelContainer
+var _info_panel: PanelContainer
+var _threat_panel: PanelContainer
+var _shown := Hex.INVALID     # what the info panel is about
+var _worded: Array = []       # [control, property, text] of the texts with a touch version (Wording)
 
 
 func _init() -> void:
@@ -91,8 +104,52 @@ func build(p_state: GameState) -> void:
 	_build_log()
 	_build_aid()
 	_build_end_turn()
+	_build_map_keys()
 	_build_overlays()
+	resized.connect(_layout)
+	_left.minimum_size_changed.connect(_layout)
+	Touch.changed.connect(apply_touch)
+	apply_touch()
+
+
+## Sizes, texts and keys for a finger or for the mouse, whichever Touch says.
+func apply_touch() -> void:
+	UITheme.fit(self)
+	_left.get_child(0).add_theme_constant_override("separation", 3 if Touch.on else 4)
+	map_keys.visible = Touch.on
+	for w in _worded:
+		w[0].set(w[1], Wording.of(w[2]))
 	refresh()
+	show_selection(_shown)
+	_layout()
+
+
+## A text of the console that has a touch version (see Wording).
+func _word(c: Control, property: String, text: String) -> void:
+	c.set(property, Wording.of(text))
+	_worded.append([c, property, text])
+
+
+## Stands the message log under the left column where there is room for it, or else beside it, and the
+## player aid after it.
+func _layout() -> void:
+	_left.reset_size()
+	var column := _left.position.y + _left.size.y + 8.0
+	var under := size.y - 10.0 - column >= LOG_LEAST
+	var x := 10.0 if under else _left.position.x + _left.size.x + 10.0
+	_log_panel.offset_left = x
+	_log_panel.offset_right = x + LOG_SIZE.x
+	_log_panel.offset_top = maxf(-10.0 - LOG_SIZE.y, column - size.y) if under else -10.0 - LOG_SIZE.y
+	_aid.offset_left = _log_panel.offset_right + 10.0
+	_aid.offset_right = _aid.offset_left + _aid.custom_minimum_size.x
+	# Intercepted voices are captioned at the bottom, clear of the log if it stands there.
+	_intercept.offset_bottom = -24.0 if under else -20.0 - LOG_SIZE.y
+	_intercept.offset_top = _intercept.offset_bottom - 72.0
+
+
+## The height at the bottom of the screen that messages must clear.
+func _foot() -> float:
+	return 120.0 if _log_panel.offset_left < LEFT_W else 22.0 + LOG_SIZE.y + _toast.size.y
 
 
 # --------------------------------------------------------------------------------------------
@@ -134,7 +191,7 @@ func _build_top_bar() -> void:
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(sp)
 	for k in [["supplies", Defs.GOLD, "Supplies: spent on construction, units, repairs and strikes. Income arrives each turn from your Capital, Cities and Harbors."],
-			["research", Palette.TEAL, "Research points: spend them in the Research tree [R]. Produced by your Capital and Research Labs."],
+			["research", Palette.TEAL, "Research points: spend them in the Research tree{ [R]|}. Produced by your Capital and Research Labs."],
 			["turn", UITheme.TEXT, "Current turn and today's weather."],
 			["wave", Defs.ENEMY_COLOR, "Enemy waves launched so far, and when intelligence expects the next one. Poor intelligence widens the window."],
 			["stock", Palette.COBALT, "Interceptor stockpile. Every %s shot uses one; trying to stop a ballistic missile uses %d. %s delivers more each turn, and you can order an emergency batch from OPERATIONS. When it runs dry, the %s fall silent." % [Defs.structure_name("sam"), Defs.BMD_COST, Defs.term("factory").capitalize(), Defs.term("sams")]],
@@ -143,7 +200,7 @@ func _build_top_bar() -> void:
 			["ally", Palette.STEEL_SILVER, ("Allied Support: how far the US and its partners are willing to go. At 55+ every repelled raid brings a resupply convoy, bigger the higher it goes." if Defs.real else "Hesperian Commitment: how much the Federation is willing to help. At 55+ every repelled wave brings an arms shipment, bigger the higher it goes.")]]:
 		var chip := HBoxContainer.new()
 		chip.add_theme_constant_override("separation", 6)
-		chip.tooltip_text = k[2]
+		_word(chip, "tooltip_text", k[2])
 		chip.mouse_filter = Control.MOUSE_FILTER_STOP
 		var icon := IconRect.new(k[0], "glyph", 26, 1.0)
 		icon.color = k[1]
@@ -168,7 +225,8 @@ func _build_top_bar() -> void:
 	var sp2 := Control.new()
 	sp2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(sp2)
-	var rb := UITheme.button("Research [R]", 0, 36)
+	var rb := UITheme.button("", 0, 36)
+	_word(rb, "text", "Research{ [R]|}")
 	rb.pressed.connect(func(): Audio.play("click"); research_pressed.emit())
 	row.add_child(rb)
 	rb.visible = st.mission.is_empty()
@@ -178,12 +236,14 @@ func _build_top_bar() -> void:
 	_aid_btn.tooltip_text = "The player aid: how to read the pieces and marks on the board."
 	_aid_btn.pressed.connect(func(): Audio.play("click"); toggle_aid())
 	row.add_child(_aid_btn)
-	_cov_btn = UITheme.button("Coverage [V]", 0, 36)
+	_cov_btn = UITheme.button("", 0, 36)
+	_word(_cov_btn, "text", "Coverage{ [V]|}")
 	_cov_btn.toggle_mode = true
 	_cov_btn.tooltip_text = "Show the combined reach of your air defenses."
 	_cov_btn.pressed.connect(func(): Audio.play("click"); coverage_toggled.emit())
 	row.add_child(_cov_btn)
-	var mb := UITheme.button("Menu [Esc]", 0, 36)
+	var mb := UITheme.button("", 0, 36)
+	_word(mb, "text", "Menu{ [Esc]|}")
 	mb.pressed.connect(func(): Audio.play("click"); menu_pressed.emit())
 	row.add_child(mb)
 	for b in [rb, _aid_btn, _cov_btn, mb]:
@@ -223,6 +283,7 @@ func _build_left_panel() -> void:
 	p.position = Vector2(10, 84)
 	p.custom_minimum_size = Vector2(LEFT_W, 0)
 	add_child(p)
+	_left = p
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 4)
 	p.add_child(vb)
@@ -243,11 +304,13 @@ func _build_left_panel() -> void:
 	_procure_btn = _make_row_button("stock", "glyph", "Order Interceptors", str(Defs.PROCURE_COST))
 	_procure_btn.pressed.connect(func(): Audio.play("click"); procure_pressed.emit())
 	vb.add_child(_procure_btn)
-	_ops_btn = _make_row_button("cyber", "glyph", "Cyber Ops  [O]", "")
+	_ops_btn = _make_row_button("cyber", "glyph", "", "")
+	_word(_ops_btn.get_meta("name"), "text", "Cyber Ops{  [O]|}")
 	_ops_btn.tooltip_text = "Spend research points on hacking operations against the Commonwealth's networks."
 	_ops_btn.pressed.connect(func(): Audio.play("click"); ops_pressed.emit())
 	vb.add_child(_ops_btn)
-	_intel_btn = _make_row_button("intel", "glyph", "Intel Archive  [I]", "")
+	_intel_btn = _make_row_button("intel", "glyph", "", "")
+	_word(_intel_btn.get_meta("name"), "text", "Intel Archive{  [I]|}")
 	_intel_btn.tooltip_text = "Dossiers, documents, intercepts and contradictory accounts collected during the war."
 	_intel_btn.pressed.connect(func(): Audio.play("click"); intel_pressed.emit())
 	vb.add_child(_intel_btn)
@@ -303,7 +366,8 @@ func _make_build_button(kind: String, hotkey: String) -> Button:
 	b.set_meta("hotkey", hotkey)
 	if hotkey != "":
 		# The quick-build key, engraved in the cap's corner (a light edge below the cut).
-		var key := UITheme.label(hotkey, 11, UITheme.TEXT_DIM, UITheme.font_bold)
+		var key := UITheme.label("", 11, UITheme.TEXT_DIM, UITheme.font_bold)
+		_word(key, "text", "{%s|}" % hotkey)
 		key.position = Vector2(4, 13)
 		key.add_theme_color_override("font_shadow_color", Color(1, 1, 1, 0.16))
 		key.add_theme_constant_override("shadow_offset_x", 0)
@@ -333,6 +397,7 @@ func _build_right_panel() -> void:
 	p.offset_top = 84
 	p.offset_bottom = 560
 	add_child(p)
+	_info_panel = p
 	_info_scroll = ScrollContainer.new()
 	_info_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	p.add_child(_info_scroll)
@@ -345,11 +410,9 @@ func _build_right_panel() -> void:
 func _build_log() -> void:
 	var p := _panel(Color(0.03, 0.06, 0.1, 0.82))
 	p.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	p.offset_left = 10
-	p.offset_right = 10 + 470
-	p.offset_top = -176
-	p.offset_bottom = -10
+	p.offset_bottom = -10   # the rest is _layout's
 	add_child(p)
+	_log_panel = p
 	_log = RichTextLabel.new()
 	_log.bbcode_enabled = true
 	_log.scroll_following = true
@@ -364,8 +427,6 @@ func _build_log() -> void:
 func _build_aid() -> void:
 	_aid = PlayerAid.new()
 	_aid.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	_aid.offset_left = 490
-	_aid.offset_right = 490 + _aid.custom_minimum_size.x
 	_aid.offset_top = -10 - _aid.custom_minimum_size.y
 	_aid.offset_bottom = -10
 	add_child(_aid)
@@ -394,6 +455,7 @@ func _build_end_turn() -> void:
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(box)
 	var intel := _panel()
+	_threat_panel = intel
 	var iv := VBoxContainer.new()
 	iv.add_theme_constant_override("separation", 4)
 	iv.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -436,7 +498,8 @@ func _build_end_turn() -> void:
 	_end_btn.add_theme_font_size_override("font_size", 24)
 	_set_end_key(true)
 	# "SPACE", printed small on the cap.
-	var cap := UITheme.label("SPACE", 10, Color(1, 1, 1, 0.72), UITheme.font_bold)
+	var cap := UITheme.label("", 10, Color(1, 1, 1, 0.72), UITheme.font_bold)
+	_word(cap, "text", "{SPACE|}")
 	cap.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	cap.offset_left = -70
 	cap.offset_right = -12
@@ -456,6 +519,34 @@ func _build_end_turn() -> void:
 	_end_sub = UITheme.label("", 12, UITheme.TEXT_DIM)
 	_end_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_end_sub)
+
+
+## At the map's right edge, for a finger: zoom in, zoom out, the capital, the next unit.
+func _build_map_keys() -> void:
+	map_keys = VBoxContainer.new()
+	map_keys.add_theme_constant_override("separation", 6)
+	map_keys.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	map_keys.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	map_keys.offset_right = -RIGHT_W - 20
+	map_keys.offset_left = map_keys.offset_right - 52
+	map_keys.offset_top = 172
+	add_child(map_keys)
+	for k in [["+", "", "Zoom in", func(): zoom_pressed.emit(1.25)], ["−", "", "Zoom out", func(): zoom_pressed.emit(0.8)],
+			["", "structure capital", "Go to %s" % st.capital().get("name", "the capital"), func(): capital_pressed.emit()],
+			["", "unit interceptor", "Select the next unit with orders left", func(): next_unit_pressed.emit()]]:
+		var b := UITheme.button(k[0], 52, 56)
+		b.add_theme_font_override("font", UITheme.font_bold)
+		b.add_theme_font_size_override("font_size", 24)
+		b.tooltip_text = k[2]
+		b.pressed.connect(func():
+			Audio.play("click")
+			k[3].call())
+		if k[1] != "":
+			var icon := IconRect.new(k[1].get_slice(" ", 1), k[1].get_slice(" ", 0), 34)
+			icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 7)
+			icon.offset_bottom -= ConsoleStyle.WALL
+			b.add_child(icon)
+		map_keys.add_child(b)
 
 
 func _build_overlays() -> void:
@@ -507,7 +598,8 @@ func _build_overlays() -> void:
 	_hint_label.add_theme_font_size_override("bold_font_size", 14)
 	_hint_label.add_theme_font_size_override("italics_font_size", 14)
 	hb.add_child(_hint_label)
-	var close := UITheme.button("Got it  [Space]", 0, 30)
+	var close := UITheme.button("", 0, 30)
+	_word(close, "text", "Got it{  [Space]|}")
 	close.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	close.pressed.connect(func():
 		Audio.play("click")
@@ -540,7 +632,7 @@ func _build_overlays() -> void:
 	head.add_child(names)
 	var cont := UITheme.button("Continue  ▸", 0, 32)
 	cont.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	cont.tooltip_text = "SPACE"
+	_word(cont, "tooltip_text", "{SPACE|}")
 	cont.pressed.connect(dismiss_comms)
 	head.add_child(cont)
 	cv.add_child(head)
@@ -812,7 +904,7 @@ func refresh() -> void:
 func _structure_tooltip(kind: String, locked: String) -> String:
 	var def: Dictionary = Defs.STRUCTURES[kind]
 	var key: String = _build_buttons[kind].get_meta("hotkey", "") if _build_buttons.has(kind) else ""
-	var lines: Array = ["%s  (%d supplies)%s" % [Defs.structure_name(kind), def["cost"], ("  ·  key %s" % key) if key != "" else ""], Defs.structure_desc(kind)]
+	var lines: Array = ["%s  (%d supplies)%s" % [Defs.structure_name(kind), def["cost"], Wording.of("{  ·  key %s|}" % key) if key != "" else ""], Defs.structure_desc(kind)]
 	# Current figures, with research and weather applied (hills add 1 range and vision on site).
 	var probe := {"kind": kind, "pos": Hex.INVALID}
 	if def.has("weapon"):
@@ -829,7 +921,7 @@ func _refresh_end_button() -> void:
 		_end_btn.text = "SKIP  ▸▸"
 		_set_end_key(false)
 		_end_btn.add_theme_color_override("font_color", UITheme.TEXT)
-		_end_sub.text = "Enemy phase in progress  ·  SPACE to skip animations"
+		_end_sub.text = Wording.of("Enemy phase in progress  ·  {SPACE|tap} to skip animations")
 	elif st.story.pending != "" and st.result == "":
 		_end_btn.text = "DIRECTIVE  ▸"
 		_set_end_key(false)
@@ -841,18 +933,18 @@ func _refresh_end_button() -> void:
 		else:
 			_end_btn.text = "COMPLETE  ·  DEBRIEF" if st.result == "victory" else "FAILED  ·  DEBRIEF"
 		_set_end_key(true)
-		_end_sub.text = "The war is over  ·  SPACE to view the summary" if st.mission.is_empty() else "The mission is over  ·  SPACE to view the debrief"
+		_end_sub.text = Wording.of("The war is over  ·  {SPACE|tap} to view the summary" if st.mission.is_empty() else "The mission is over  ·  {SPACE|tap} to view the debrief")
 	else:
 		_end_btn.text = "END TURN  ▸"
 		_set_end_key(true)
 		var cd := st.countdown()
 		var eta := wave_window()
 		if st.wave < st.waves_total and eta[0] != eta[1] and eta[0] <= st.turn:
-			_end_sub.text = "Wave %d may launch when you end this turn  ·  SPACE" % (st.wave + 1)
+			_end_sub.text = Wording.of("Wave %d may launch when you end this turn{  ·  SPACE|}") % (st.wave + 1)
 		elif st.wave < st.waves_total and cd <= 0:
-			_end_sub.text = "Wave %d launches when you end this turn  ·  SPACE" % (st.wave + 1)
+			_end_sub.text = Wording.of("Wave %d launches when you end this turn{  ·  SPACE|}") % (st.wave + 1)
 		else:
-			_end_sub.text = "Turn %d  ·  press SPACE to end turn" % st.turn
+			_end_sub.text = Wording.of("Turn %d{  ·  press SPACE to end turn|}") % st.turn
 
 
 ## When intelligence expects the next wave: [first, last] turn. Exact when confidence is high.
@@ -1100,7 +1192,7 @@ func _info_text(bb: String, size: int = 13) -> void:
 	r.add_theme_font_size_override("normal_font_size", size)
 	r.add_theme_font_size_override("bold_font_size", size)
 	r.add_theme_font_size_override("italics_font_size", size)
-	r.text = bb
+	r.text = Wording.of(bb)
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_info_box.add_child(r)
 
@@ -1120,11 +1212,15 @@ func _sep() -> void:
 
 
 func show_selection(h: Vector2i) -> void:
+	_shown = h
 	_info_clear()
 	if st == null:
 		return
 	if h == Hex.INVALID or not st.tiles.has(h):
-		_info_title("No selection", "Click a hex for details")
+		_info_title("No selection", Wording.of("{Click|Tap} a hex for details"))
+		if Touch.on:
+			_info_text(Palette.bb(Palette.TEXT_DIM, "Choose a structure in the [b]CONSTRUCT[/b] panel, then tap a hex to see what it would do there, and tap it again to build. Select your units and facilities to give orders.\n\n[b]On the map[/b]\nTap: select, or aim an order\nTap again: give the order\nDrag: move the map\nTwo fingers: zoom\nHold: see what is there\n\nHold a finger on any key to see what it does."))
+			return
 		_info_text(Palette.bb(Palette.TEXT_DIM, "Choose a structure in the [b]CONSTRUCT[/b] panel and click a hex to build it. Select your units and facilities to give orders.\n\n[b]Controls[/b]\nLeft click: select / build / order\nShift+click: keep building\nRight click or Esc: cancel\nWASD / arrows / right-drag: pan\nMouse wheel or Q/E: zoom\n%s\nV: coverage, G: grid, Tab: next unit\n%sH: find %s, F1: %s\nSpace: end turn / skip\nF11: fullscreen" % ["1-0: quick build, R: research" if st.mission.is_empty() else "1-%s: quick build" % ("0" if st.build_list().size() >= 10 else str(st.build_list().size())), "I: Intel Archive, O: Cyber Ops\n" if st.mission.is_empty() else "", st.capital().get("name", "the capital"), "how to play" if st.mission.is_empty() else "briefing"]))
 		return
 	if not st.explored.has(h) and st.landing_at(h).is_empty():
@@ -1284,7 +1380,7 @@ func _info_demolish(s: Dictionary) -> void:
 		Audio.play("click")
 		b.set_meta("armed", true)
 		b.set_meta("armed_at", Time.get_ticks_msec())
-		b.text = "Click again to demolish"
+		b.text = Wording.of("{Click|Tap} again to demolish")
 		b.add_theme_color_override("font_color", UITheme.on_key(Defs.BAD))
 		b.add_theme_color_override("font_hover_color", UITheme.on_key(Defs.BAD))
 		if warn != "":
@@ -1330,11 +1426,11 @@ func _show_unit(u: Dictionary) -> void:
 	_card("unit", u["kind"], Defs.unit_name(u["kind"]), status, rows)
 	_info_hp(u["hp"], u["max_hp"], Defs.PLAYER_COLOR)
 	if u["kind"] == "droneboat":
-		_info_text(Palette.bb(Palette.TEXT_DIM, "Click a %s to sail, or a %s next to you to attack. The flotilla is spent in the attack; escorts stop about one in five." % [Palette.bb(Palette.COBALT, "highlighted hex"), Palette.bb(Palette.SIGNAL_RED, "ringed carrier or landing group")]), 12)
+		_info_text(Palette.bb(Palette.TEXT_DIM, "{Click|Tap} a %s to sail, or a %s next to you to attack. The flotilla is spent in the attack; escorts stop about one in five." % [Palette.bb(Palette.COBALT, "highlighted hex"), Palette.bb(Palette.SIGNAL_RED, "ringed carrier or landing group")]), 12)
 	elif u["kind"] == "interceptor":
-		_info_text(Palette.bb(Palette.TEXT_DIM, "Click a %s to move, or a %s to attack. Squadrons that hold fire engage the first enemy within 2 hexes during the enemy phase. Heals at an Airbase." % [Palette.bb(Palette.COBALT, "highlighted hex"), Palette.bb(Palette.SIGNAL_RED, "ringed enemy")]), 12)
+		_info_text(Palette.bb(Palette.TEXT_DIM, "{Click|Tap} a %s to move, or a %s to attack. Squadrons that hold fire engage the first enemy within 2 hexes during the enemy phase. Heals at an Airbase." % [Palette.bb(Palette.COBALT, "highlighted hex"), Palette.bb(Palette.SIGNAL_RED, "ringed enemy")]), 12)
 	else:
-		_info_text(Palette.bb(Palette.TEXT_DIM, "Click a %s to sail. Fires automatically during the enemy phase. Repairs next to a Harbor." % Palette.bb(Palette.COBALT, "highlighted hex")), 12)
+		_info_text(Palette.bb(Palette.TEXT_DIM, "{Click|Tap} a %s to sail. Fires automatically during the enemy phase. Repairs next to a Harbor." % Palette.bb(Palette.COBALT, "highlighted hex")), 12)
 
 
 func _show_enemy(e: Dictionary) -> void:
@@ -1402,7 +1498,7 @@ func toast(text: String) -> void:
 	_toast.offset_left = -_toast.size.x * 0.5
 	_toast.offset_right = _toast.size.x * 0.5
 	# Above everything, and above the field-training coach when it sits at the bottom.
-	var top := 120.0
+	var top := _foot()
 	for c in get_children():
 		if c.has_method("top_edge") and c.visible:
 			top = maxf(top, size.y - c.top_edge() + 12.0 + _toast.size.y)
@@ -1471,7 +1567,7 @@ func wave_alert(r: Dictionary, auto_hide: float = 4.0) -> void:
 	d.text = "[center]%s%s[/center]" % [brief, Palette.bb(Palette.TEAL, "[i]HQ Intelligence: %s[/i]" % r["doctrine"])]
 	d.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_wave_box.add_child(d)
-	var hint := UITheme.label("click or Space to dismiss", 12, UITheme.TEXT_DIM)
+	var hint := UITheme.label(Wording.of("{click or Space|tap} to dismiss"), 12, UITheme.TEXT_DIM)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_wave_box.add_child(hint)
 	_wave_panel.visible = true

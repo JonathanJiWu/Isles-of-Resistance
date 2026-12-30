@@ -13,6 +13,9 @@ const TEXT_OFF := Palette.TEXT_OFF
 ## The least height of a key for a finger: about 7.5 mm on a 13-inch tablet.
 const TOUCH_KEY := 44.0
 
+## Whether touch controls are on (set by Touch): keys made from now on are sized for a finger.
+static var touch := false
+
 static var font_regular: Font          # body text: Barlow
 static var font_semibold: Font
 static var font_bold: Font             # bold labels and buttons: Barlow Condensed
@@ -319,7 +322,23 @@ static func button(text: String, min_w: float = 0.0, min_h: float = 38.0) -> But
 	b.custom_minimum_size = Vector2(min_w, min_h)
 	b.focus_mode = Control.FOCUS_NONE
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_fit_one(b)
 	return b
+
+
+## Gives every key, slider and text field under `root` at least a finger's size while touch controls
+## are on, and its own size back when they are off.
+static func fit(root: Node) -> void:
+	for c in root.find_children("*", "Control", true, false):
+		if c is BaseButton or c is Slider or c is LineEdit:
+			_fit_one(c)
+
+
+static func _fit_one(c: Control) -> void:
+	if not c.has_meta("mouse_size"):
+		c.set_meta("mouse_size", c.custom_minimum_size)
+	var own: Vector2 = c.get_meta("mouse_size")
+	c.custom_minimum_size = own.max(Vector2(TOUCH_KEY, TOUCH_KEY)) if touch else own
 
 
 ## A bundled font, falling back on `fallbacks` for the characters it lacks.

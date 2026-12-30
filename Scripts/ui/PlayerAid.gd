@@ -21,7 +21,7 @@ static func shown(setting: int, difficulty: String, mission_num: int) -> bool:
 
 
 func _init() -> void:
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mouse_filter = Control.MOUSE_FILTER_STOP   # it lies on the map: nothing under it is meant
 	custom_minimum_size = Vector2(262, _TOP + ROWS.size() * _ROW + 12.0)
 
 
