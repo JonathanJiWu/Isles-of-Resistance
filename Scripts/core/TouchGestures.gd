@@ -12,8 +12,8 @@ const HOLD_MS := 450
 ## A drag lifted slower than this (units a second) stops where it is; a faster one glides on.
 const FLICK := 300.0
 ## The finger's speed is measured over its last moments, and is nothing if it rested before lifting.
-const SPEED_MS := 100
-const REST_MS := 60
+const SPEED_MS := 120
+const REST_MS := 100
 ## Two fingers closer than this don't zoom any finer: the ratio of their distances would jump.
 const MIN_SPREAD := 20.0
 

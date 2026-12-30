@@ -38,6 +38,7 @@ var _wave_panel: PanelContainer
 var _wave_box: VBoxContainer
 var _tooltip: PanelContainer
 var _tooltip_label: RichTextLabel
+var _tip_at := Vector2.INF   # the finger the tooltip belongs to; INF: the mouse
 var _toast: PanelContainer
 var _toast_label: Label
 var _hint: PanelContainer
@@ -1509,7 +1510,9 @@ func dismiss_hint() -> void:
 	hint_closed.emit()
 
 
-func set_tooltip(bb: String) -> void:
+## The tooltip follows the mouse, or stands above a finger at `at`.
+func set_tooltip(bb: String, at := Vector2.INF) -> void:
+	_tip_at = at
 	if bb == "":
 		_tooltip.visible = false
 		return
@@ -1520,6 +1523,9 @@ func set_tooltip(bb: String) -> void:
 
 
 func _place_tooltip() -> void:
+	if _tip_at.is_finite():
+		_tooltip.position = Touch.above_finger(_tip_at, _tooltip.size, size)
+		return
 	var m := get_local_mouse_position()
 	var p := m + Vector2(18, 18)
 	var sz := _tooltip.size

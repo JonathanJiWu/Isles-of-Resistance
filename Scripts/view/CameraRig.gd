@@ -1,9 +1,13 @@
 class_name CameraRig
 extends Camera2D
-## Pan (keys, drag, screen edge) and zoom (wheel, keys) camera with bounds and screen shake.
+## Pan (keys, drag, screen edge, finger) and zoom (wheel, keys, two fingers) camera with bounds and
+## screen shake.
 
 const MIN_ZOOM := 0.55
 const MAX_ZOOM := 1.9
+## A flicked map slows by this rate a second, and has stopped below this many units a second.
+const GLIDE_DRAG := 5.0
+const GLIDE_STOP := 24.0
 
 var bounds := Rect2(0, 0, 1000, 1000)
 var target_zoom := 1.0
@@ -18,6 +22,8 @@ var _gliding := false
 ## The world point that stays under the cursor while the zoom eases to target_zoom (wheel, keys).
 var _zoom_anchor := Vector2.ZERO
 var _anchored := false
+## How fast a flicked map still moves, in units of the screen a second.
+var _glide := Vector2.ZERO
 
 
 func _ready() -> void:
@@ -59,6 +65,47 @@ func handle_input(event: InputEvent) -> bool:
 	return false
 
 
+## The point of the map drawn at a point of the screen.
+func world_at(screen: Vector2) -> Vector2:
+	return position + (screen - get_viewport_rect().size * 0.5) / zoom.x
+
+
+## Stops whatever still moves the view by itself: a glide, a slide to a place, an easing zoom.
+func stop() -> void:
+	_gliding = false
+	_anchored = false
+	_glide = Vector2.ZERO
+	target_zoom = zoom.x
+
+
+## A finger moved from one point of the screen to another: what it touched goes with it.
+func drag(from: Vector2, to: Vector2) -> void:
+	stop()
+	position -= (to - from) / zoom.x
+	_clamp()
+
+
+## Two fingers spread by `factor` while the point between them moved: that point of the map stays
+## between them.
+func pinch(from: Vector2, to: Vector2, factor: float) -> void:
+	stop()
+	var under := world_at(from)
+	target_zoom = clampf(zoom.x * factor, MIN_ZOOM, MAX_ZOOM)
+	zoom = Vector2(target_zoom, target_zoom)
+	position = under - (to - get_viewport_rect().size * 0.5) / zoom.x
+	_clamp()
+
+
+## A finger lifted in motion: the map glides on, slowing down.
+func flick(velocity: Vector2) -> void:
+	_glide = velocity
+
+
+## Zooms around the middle of the view (the map keys).
+func step_zoom(factor: float) -> void:
+	_zoom_at(factor, position)
+
+
 func _zoom_at(factor: float, world_point: Vector2) -> void:
 	var old := target_zoom
 	target_zoom = clampf(target_zoom * factor, MIN_ZOOM, MAX_ZOOM)
@@ -68,10 +115,12 @@ func _zoom_at(factor: float, world_point: Vector2) -> void:
 	_zoom_anchor = world_point
 	_anchored = true
 	_gliding = false
+	_glide = Vector2.ZERO
 
 
 func center_on(p: Vector2, instant: bool = false) -> void:
 	_anchored = false
+	_glide = Vector2.ZERO
 	if instant:
 		position = p
 		_gliding = false
@@ -125,6 +174,13 @@ func _process(delta: float) -> void:
 	if move != Vector2.ZERO:
 		position += move.normalized() * 720.0 * delta / zoom.x
 		_gliding = false
+		_glide = Vector2.ZERO
+		_clamp()
+	if _glide != Vector2.ZERO:
+		position -= _glide * delta / zoom.x
+		_glide *= exp(-GLIDE_DRAG * delta)
+		if _glide.length() < GLIDE_STOP:
+			_glide = Vector2.ZERO
 		_clamp()
 	if _gliding:
 		position = position.lerp(_glide_target, minf(1.0, delta * 6.0))

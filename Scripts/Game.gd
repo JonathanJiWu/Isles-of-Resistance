@@ -55,6 +55,10 @@ var _follow_phase := false
 var _follow_home := Vector2.INF
 var _follow_next_ms := 0
 var tutorial: TutorialCoach
+## Fingers on the map (see Touch), and the point where one is held to look at what is under it.
+var _gestures := TouchGestures.new()
+var _holding := false
+var _hold_at := Vector2.INF
 
 
 func _ready() -> void:
@@ -94,6 +98,7 @@ func _ready() -> void:
 	_ocean_mat = mat
 	hud.build(state)
 	_connect_hud()
+	_connect_touch()
 	Settings.changed.connect(_on_settings_changed)
 	_on_settings_changed()
 	sync_view()
@@ -199,8 +204,22 @@ func _connect_hud() -> void:
 	hud.hint_closed.connect(_present_story)
 
 
+func _connect_touch() -> void:
+	Touch.map = _gestures
+	_gestures.tapped.connect(_on_tap)
+	_gestures.dragged.connect(cam.drag)
+	_gestures.pinched.connect(cam.pinch)
+	_gestures.flicked.connect(cam.flick)
+	_gestures.held.connect(_on_hold)
+	_gestures.hold_ended.connect(_on_hold_ended)
+
+
+func _exit_tree() -> void:
+	if Touch.map == _gestures:
+		Touch.map = null
+
+
 func _on_settings_changed() -> void:
-	cam.edge_pan = Settings.edge_pan
 	effects.speed = Settings.anim_speed
 	if map_view.show_grid != Settings.show_grid:
 		map_view.show_grid = Settings.show_grid
@@ -389,6 +408,14 @@ func _structure_ready(s: Dictionary) -> bool:
 func _unhandled_input(event: InputEvent) -> void:
 	if _modal != null and is_instance_valid(_modal):
 		return
+	if Touch.reads_touch():
+		# A finger that lands on the map, not on the console. Touch passes on the rest of its way.
+		if event is InputEventScreenTouch and event.pressed:
+			cam.stop()
+			_gestures.press(event.index, event.position, Time.get_ticks_msec())
+			return
+		if event is InputEventMouse and event.device == InputEvent.DEVICE_ID_EMULATION:
+			return
 	if cam.handle_input(event):
 		_update_hover()
 		return
@@ -474,6 +501,14 @@ func _on_key(k: InputEventKey) -> void:
 
 
 func _process(_delta: float) -> void:
+	_gestures.tick(Time.get_ticks_msec())
+	cam.edge_pan = Settings.edge_pan and not Touch.finger
+	if Touch.finger:
+		# A finger points at something only while it is held there (_on_hold).
+		if not _holding and hover != Hex.INVALID:
+			hover = Hex.INVALID
+			_on_hover_changed()
+		return
 	if hud.mouse_over_ui():
 		if hover != Hex.INVALID:
 			hover = Hex.INVALID
@@ -486,16 +521,21 @@ func _process(_delta: float) -> void:
 func _update_hover() -> void:
 	if hud.mouse_over_ui() or (_modal != null and is_instance_valid(_modal)):
 		return
-	var h := _hex_under_mouse()
+	var h := _hex_at(get_global_mouse_position())
 	if h != hover:
 		hover = h
 		_on_hover_changed()
 
 
-func _hex_under_mouse() -> Vector2i:
-	var m := get_global_mouse_position()
+## A finger is less exact than a mouse, more so the further out the map is zoomed.
+func _hex_at_finger(pos: Vector2) -> Vector2i:
+	return _hex_at(cam.world_at(pos), maxf(18.0, 26.0 / cam.zoom.x))
+
+
+## The hex at a point of the map, or that of an aircraft within `reach` of it.
+func _hex_at(m: Vector2, reach := 18.0) -> Vector2i:
 	# Aircraft are drawn above their hex: pointing at a visible aircraft means its hex.
-	var best_d := 18.0
+	var best_d := reach
 	var best := Hex.INVALID
 	for id in e_nodes:
 		var n: AircraftNode = e_nodes[id]
@@ -530,7 +570,34 @@ func _on_hover_changed() -> void:
 			if e_nodes.has(e["id"]):
 				e_nodes[e["id"]].hovered = true
 	overlay_low.queue_redraw()
-	hud.set_tooltip(_hover_text(hover) if hover != Hex.INVALID and not _animating else "")
+	_refresh_tooltip()
+
+
+## The tooltip: what is under the mouse, or under a finger held there.
+func _refresh_tooltip() -> void:
+	var shown := hover != Hex.INVALID and not _animating and (_holding or not Touch.finger)
+	hud.set_tooltip(_hover_text(hover) if shown else "", _hold_at if _holding else Vector2.INF)
+
+
+func _on_tap(pos: Vector2) -> void:
+	_on_left_click(_hex_at_finger(pos))
+
+
+func _on_hold(pos: Vector2) -> void:
+	_holding = true
+	_hold_at = pos
+	var h := _hex_at_finger(pos)
+	if h != hover:
+		hover = h
+		_on_hover_changed()
+	else:
+		_refresh_tooltip()
+
+
+func _on_hold_ended(_pos: Vector2, _lifted: bool) -> void:
+	_holding = false
+	hover = Hex.INVALID
+	_on_hover_changed()
 
 
 func _hover_landing(h: Vector2i) -> String:
@@ -740,7 +807,7 @@ func _set_mode(m: Mode) -> void:
 		relocate_sid = -1
 		_reloc_sites = {}
 	overlay_low.queue_redraw()
-	hud.set_tooltip(_hover_text(hover) if hover != Hex.INVALID else "")
+	_refresh_tooltip()
 
 
 func _select(h: Vector2i) -> void:
@@ -1804,6 +1871,7 @@ func _open_modal(m: Modal) -> void:
 	if _modal != null and is_instance_valid(_modal):
 		_modal.close()
 	_modal = m
+	_gestures.cancel()   # a finger on the map lets go of it
 	hud.set_tooltip("")
 	cam.keyboard_enabled = false
 	ui.add_child(m)

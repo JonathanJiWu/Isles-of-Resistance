@@ -12,6 +12,9 @@ signal changed
 ## lifts. Mouse events this close to a touch are not the player's mouse.
 const QUIET_MS := 400
 
+## How far a text about what a finger covers stands from it, so the finger doesn't cover the text.
+const CLEAR := 48.0
+
 ## Touch controls: larger keys, the order bar, the map keys, and texts that say "tap". On from the
 ## first touch until the game closes, unless Settings says otherwise.
 var on := false
@@ -23,8 +26,11 @@ var map: TouchGestures = null
 var _touched := false        # the screen has been touched since the game started
 var _told := false           # what `changed` said last
 var _down := {}              # the fingers on the screen
+var _mouse_finger := -1      # the one Godot makes a mouse of: the first to land
 var _last_ms := -QUIET_MS    # when a finger last landed, moved or lifted
 var _ignored := {}           # mouse buttons whose press was ignored
+var _stale := false          # Godot's mouse was left behind by a finger: see _clear_hover
+var _sending := false
 
 
 func _ready() -> void:
@@ -41,10 +47,22 @@ func reads_touch() -> bool:
 	return Settings.touch_controls != 0
 
 
+## Where to put a box of `box` size about a finger at `at` on a screen of `screen` size: above the
+## finger, or beside it where there is no room above.
+static func above_finger(at: Vector2, box: Vector2, screen: Vector2) -> Vector2:
+	var p := at - Vector2(box.x * 0.5, box.y + CLEAR)
+	if p.y < 8.0:
+		p = at + Vector2(CLEAR, -box.y * 0.5)
+		if p.x + box.x > screen.x - 8.0:
+			p.x = at.x - CLEAR - box.x
+	return p.clamp(Vector2(8, 8), (screen - box - Vector2(8, 8)).max(Vector2(8, 8)))
+
+
 func _notification(what: int) -> void:
 	# Fingers lifted while another window is in front are never reported.
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		_down.clear()
+		_mouse_finger = -1
 		if map != null:
 			map.cancel()
 		_tell()
@@ -53,11 +71,16 @@ func _notification(what: int) -> void:
 ## This node comes before every scene, so its _input runs after theirs, but before the interface and
 ## the map see the event.
 func _input(event: InputEvent) -> void:
+	if _sending:
+		return
 	if event is InputEventScreenTouch or event is InputEventScreenDrag:
 		_finger(event)
 	elif event is InputEventMouse:
 		if event.device == InputEvent.DEVICE_ID_EMULATION:
 			_touch_seen()   # Godot's mouse arrives just before the touch it is made from
+			if map != null and map.owns(_mouse_finger):
+				_stale = true   # nothing it passes over lights up
+				get_viewport().set_input_as_handled()
 		elif reads_touch() and _made_by_windows(event as InputEventMouse):
 			get_viewport().set_input_as_handled()
 		else:
@@ -69,6 +92,8 @@ func _finger(event: InputEvent) -> void:
 	var id: int = event.index
 	if event is InputEventScreenTouch and event.pressed:
 		_down[id] = true
+		if _mouse_finger == -1:
+			_mouse_finger = id
 		return
 	if map != null and map.owns(id):
 		if event is InputEventScreenDrag:
@@ -78,7 +103,28 @@ func _finger(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	if event is InputEventScreenTouch:
 		_down.erase(id)
+		if _mouse_finger == id:
+			_mouse_finger = -1
+			_stale = true
 		_tell()
+
+
+func _process(_delta: float) -> void:
+	if _stale:
+		_stale = false
+		_clear_hover()
+
+
+## The mouse Godot makes from a finger stays where the finger was, and whatever is there would stay
+## drawn as if a mouse were over it. Sent off the screen, it is over nothing.
+func _clear_hover() -> void:
+	var away := InputEventMouseMotion.new()
+	away.device = InputEvent.DEVICE_ID_EMULATION
+	away.position = Vector2(-9999, -9999)
+	away.global_position = away.position
+	_sending = true
+	get_viewport().push_input(away, true)
+	_sending = false
 
 
 func _touch_seen() -> void:

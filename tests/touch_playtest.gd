@@ -9,7 +9,7 @@ extends SceneTree
 ## Godot turns the first finger into a mouse as well, exactly as it does for a real touch, so keys
 ## and sliders are pressed the way a player presses them.
 
-const FLOWS := ["title"]
+const FLOWS := ["title", "camera", "map"]
 
 var failures := 0
 var checks := 0
@@ -114,6 +114,17 @@ func swipe(from: Vector2, to: Vector2) -> void:
 	await touch(0, to, false)
 
 
+## One finger from a to b, lifted in motion: the lift comes in the same instant as the last move.
+func flick(from: Vector2, to: Vector2) -> void:
+	await touch(0, from, true)
+	await slide(0, from, from.lerp(to, 0.7), 3)
+	var ev := InputEventScreenDrag.new()
+	ev.position = root.get_final_transform() * to
+	Input.parse_input_event(ev)
+	_send_touch(0, to, false)
+	await frames(2)
+
+
 func pinch(centre: Vector2, r0: float, r1: float, steps: int = 8) -> void:
 	await touch(0, centre - Vector2(r0, 0), true)
 	await touch(1, centre + Vector2(r0, 0), true)
@@ -172,6 +183,28 @@ func is_a(node, cls: String) -> bool:
 	return node != null and is_instance_valid(node) and node.get_script() != null and node.get_script().get_global_name() == cls
 
 
+func hex_screen(h: Vector2i) -> Vector2:
+	return game.get_viewport().get_canvas_transform() * MapView.top_center(st.tiles, h)
+
+
+## A new skirmish, with its radio calls and hints out of the way.
+func skirmish(sd: int, diff: String = "recruit") -> void:
+	Session.start_new(sd, diff)
+	await until(func(): return current_scene != null and current_scene.has_method("end_turn") and current_scene.state != null and current_scene.state.seed_value == sd)
+	await wait(0.9)
+	game = current_scene
+	st = game.state
+	while game.hud.comms_visible():
+		await tap(center_of(find_button(game.hud._comms, "Continue")))
+	await until(func(): return game.hud._banner.modulate.a < 0.01, 4.0)
+
+
+## Puts the mouse pointer somewhere, as Windows does when a finger lands there.
+func warp(pos: Vector2) -> void:
+	Input.warp_mouse(root.get_final_transform() * pos)
+	await frames(2)
+
+
 ## Taps a drop-down, then its item number `i`.
 func choose(ob: OptionButton, i: int) -> void:
 	await tap(center_of(ob))
@@ -205,6 +238,7 @@ func _title_flow() -> void:
 	await touch(0, center_of(find_button(current_scene, "Settings")), false)
 	await wait(0.4)
 	check(is_a(current_scene._modal, "SettingsPanel") and told[0] == 1, "the tap opens Settings, and then the interface is told once")
+	check(root.gui_get_hovered_control() == null, "and nothing stays lit where the finger was")
 
 	# Windows makes a right click out of a finger that is held. It must not reach the game.
 	var spy := Control.new()
@@ -263,4 +297,172 @@ func _title_flow() -> void:
 	SafeFile.write_json(Settings.PATH, saved)
 	Settings.load_settings()
 	check(Settings.touch_controls == 0, "Off is remembered")
+	Settings.set_and_save("touch_controls", -1)
+
+
+## The camera under a finger: the point it grabbed stays under it, a pinch zooms around the point
+## between two fingers, and a flick glides to a stop.
+func _camera_flow() -> void:
+	print("- the camera under a finger")
+	await skirmish(4242)
+	var Rig = game.cam.get_script()
+	var cam = Rig.new()
+	cam.bounds = Rect2(-5000, -5000, 10000, 10000)
+	cam.enabled = false   # the game's own camera stays in charge of the screen
+	root.add_child(cam)
+	cam.set_process(false)
+	cam.drag(Vector2(100, 100), Vector2(160, 140))
+	check(cam.position.is_equal_approx(Vector2(-60, -40)), "dragging right and down moves the view left and up (%s)" % cam.position)
+	cam.zoom = Vector2(0.8, 0.8)
+	cam.drag(Vector2(160, 140), Vector2(100, 100))
+	check(cam.position.is_equal_approx(Vector2(15, 10)), "zoomed out, the same drag covers more of the map (%s)" % cam.position)
+	for f in [1.3, 10.0, 0.7, 0.01]:
+		cam.position = Vector2(40, -30)
+		cam.zoom = Vector2.ONE
+		var held: Vector2 = cam.world_at(Vector2(500, 300))
+		cam.pinch(Vector2(500, 300), Vector2(540, 320), f)
+		var want := clampf(f, Rig.MIN_ZOOM, Rig.MAX_ZOOM)
+		check(cam.world_at(Vector2(540, 320)).distance_to(held) < 0.01 and is_equal_approx(cam.zoom.x, want) and is_equal_approx(cam.target_zoom, want),
+			"a pinch by %s zooms to %.2f and keeps the point between the fingers (%s off)" % [f, cam.zoom.x, cam.world_at(Vector2(540, 320)).distance_to(held)])
+	cam.position = Vector2.ZERO
+	cam.pinch(Vector2.ZERO, Vector2.ZERO, 1.0)
+	cam.position = Vector2.ZERO
+	cam.flick(Vector2(1000, 0))
+	cam._process(0.1)
+	check(cam.position.x < -40.0 and absf(cam.position.y) < 0.01, "a flick to the right lets the view glide on to the left (%s)" % cam.position)
+	for i in 60:
+		cam._process(0.05)
+	var rest: Vector2 = cam.position
+	cam._process(0.05)
+	check(cam.position == rest and rest.x < -80.0 and rest.x > -600.0, "and it comes to rest (%s)" % rest)
+	cam.flick(Vector2(1000, 0))
+	cam._process(0.05)
+	cam.drag(Vector2(300, 300), Vector2(300, 300))
+	rest = cam.position
+	cam._process(0.1)
+	check(cam.position == rest, "a new drag stops the glide at once")
+	cam.flick(Vector2(1000, 0))
+	cam.stop()
+	cam._process(0.1)
+	check(cam.position == rest, "and so does a finger that lands")
+	var z: float = cam.target_zoom
+	cam.step_zoom(1.25)
+	for i in 40:
+		cam._process(0.05)
+	check(cam.position.distance_to(rest) < 0.01 and absf(cam.zoom.x - z * 1.25) < 0.001, "the map keys zoom around the middle of the view (%.2f)" % cam.zoom.x)
+	cam.free()
+
+
+func _map_flow() -> void:
+	print("- the map by finger")
+	await skirmish(4242)
+	var cam = game.cam   # no type: this script loads before the autoloads the camera's class needs
+	var cap: Vector2i = st.capital()["pos"]
+	# One finger moves the map.
+	var a := Vector2(900, 420)
+	var b := Vector2(780, 360)
+	var under: Vector2 = cam.world_at(a)
+	await swipe(a, b)
+	check(cam.world_at(b).distance_to(under) < 1.0, "the point under a dragging finger stays under it (%.1f off)" % cam.world_at(b).distance_to(under))
+	check(game.selected == Hex.INVALID and not game.hud._tooltip.visible, "dragging the map selects nothing")
+	await flick(a, a + Vector2(-220, 0))
+	var moving: Vector2 = cam.position
+	await wait(0.12)
+	check(cam.position.distance_to(moving) > 1.0, "a flick lets it glide on")
+	await touch(0, a, true)
+	moving = cam.position
+	await wait(0.2)
+	check(cam.position == moving, "a finger that lands stops it")
+	await wait(0.4)
+	await touch(0, a, false)
+	# A tap selects, when the finger lifts.
+	cam.center_on(Hex.to_pixel(cap), true)
+	await frames(3)
+	await touch(0, hex_screen(cap), true)
+	check(game.selected == Hex.INVALID, "a finger that lands selects nothing yet")
+	await touch(0, hex_screen(cap), false)
+	check(game.selected == cap, "a tap on the capital selects it")
+	# Two fingers zoom.
+	var c := Vector2(760, 420)
+	var z: float = cam.target_zoom
+	under = cam.world_at(c)
+	await pinch(c, 100, 160)
+	check(is_equal_approx(cam.target_zoom, minf(z * 1.6, cam.MAX_ZOOM)) and cam.world_at(c).distance_to(under) < 1.5, "spreading two fingers zooms in around the point between them (%.2f to %.2f)" % [z, cam.target_zoom])
+	await pinch(c, 160, 100)
+	check(absf(cam.target_zoom - z) < 0.02 and game.selected == cap, "and pinching zooms back out, with the selection as it was")
+	# A finger that holds sees what the mouse sees by hovering.
+	var other: Vector2i = cap + Vector2i(2, 0)
+	await touch(0, hex_screen(cap), true)
+	await wait(0.6)
+	var tip: Control = game.hud._tooltip
+	check(tip.visible and game.hover == cap and game.hud._tooltip_label.text.contains(st.capital()["name"]), "holding a finger on the capital explains it")
+	check(tip.get_global_rect().end.y < hex_screen(cap).y - 30.0, "above the finger")
+	await slide(0, hex_screen(cap), hex_screen(other))
+	check(tip.visible and game.hover == other and game.selected == cap, "and follows the finger as it slides")
+	await touch(0, hex_screen(other), false)
+	check(not tip.visible and game.hover == Hex.INVALID and game.selected == cap, "lifting ends it and selects nothing")
+	# The map and the console don't take each other's fingers.
+	var cov: Button = game.hud._cov_btn
+	var shown: bool = game.show_coverage
+	await touch(0, a, true)
+	await slide(0, a, center_of(cov))
+	await frames(2)
+	check(root.gui_get_hovered_control() == null, "a finger dragging the map lights up no key it passes over")
+	await touch(0, center_of(cov), false)
+	await frames(2)
+	check(game.show_coverage == shown and not cov.is_hovered(), "lifting it over a key does not press the key")
+	var at: Vector2 = cam.position
+	await touch(0, a, true)
+	await touch(0, a, false)
+	check(cam.position == at, "and the map has let go of the finger")
+	await touch(0, center_of(cov), true)
+	await slide(0, center_of(cov), a)
+	await touch(0, a, false)
+	check(cam.position == at and game.show_coverage == shown, "a finger that starts on a key and slides off moves nothing and presses nothing")
+	await touch(0, center_of(cov), true)
+	await touch(1, a, true)
+	await slide(1, a, a + Vector2(-60, 0))
+	await wait(0.15)
+	await touch(1, a + Vector2(-60, 0), false)
+	check(cam.position != at, "with one finger on a key, a second one still moves the map")
+	await touch(0, center_of(cov), false)
+	check(game.show_coverage != shown, "and the key is pressed when its finger lifts")
+	await tap(center_of(cov))
+	# A dialog that opens under a finger ends the gesture.
+	await touch(0, a, true)
+	await slide(0, a, a + Vector2(-40, 0), 3)
+	game.open_research()
+	await frames(2)
+	at = cam.position
+	await slide(0, a + Vector2(-40, 0), a + Vector2(-160, 0))
+	check(cam.position == at, "a dialog that opens stops the drag under it")
+	await touch(0, a + Vector2(-160, 0), false)
+	game._modal.close()
+	await wait(0.3)
+	await swipe(a, b)
+	check(cam.position != at, "the next drag works again")
+	# Edge-of-screen panning is for the mouse. (The camera's own switch is what this checks: without
+	# a window manager the test window never has the focus that panning also needs.)
+	Settings.set_and_save("edge_pan", true)
+	var edge := Vector2(1100, 896)
+	await warp(edge)
+	await tap(edge)
+	at = cam.position
+	await wait(0.5)
+	check(cam.position == at and not cam.edge_pan, "a tap at the edge of the screen does not set the map moving")
+	await warp(a)
+	await frames(2)
+	check(cam.edge_pan and not Touch.finger, "the mouse pans at the edges again as soon as it moves")
+	Settings.set_and_save("edge_pan", false)
+	# Off: a finger is a mouse.
+	Settings.set_and_save("touch_controls", 0)
+	cam.center_on(Hex.to_pixel(cap), true)
+	game.cancel()
+	await frames(3)
+	await warp(hex_screen(cap))
+	await tap(hex_screen(cap))
+	check(game.selected == cap, "with touch controls off, a tap still selects")
+	at = cam.position
+	await swipe(a, b)
+	check(cam.position == at, "and a finger drags nothing, like the left mouse button")
 	Settings.set_and_save("touch_controls", -1)
