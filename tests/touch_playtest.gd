@@ -9,7 +9,7 @@ extends SceneTree
 ## Godot turns the first finger into a mouse as well, exactly as it does for a real touch, so keys
 ## and sliders are pressed the way a player presses them.
 
-const FLOWS := ["title", "camera", "map"]
+const FLOWS := ["title", "camera", "map", "orders"]
 
 var failures := 0
 var checks := 0
@@ -185,6 +185,35 @@ func is_a(node, cls: String) -> bool:
 
 func hex_screen(h: Vector2i) -> Vector2:
 	return game.get_viewport().get_canvas_transform() * MapView.top_center(st.tiles, h)
+
+
+## Whether a point is on the open map: clear of the side panels, the order bar and the log.
+func on_map(p: Vector2) -> bool:
+	return p.x > 300 and p.x < 1190 and p.y > 190 and p.y < 680
+
+
+## A hex on screen near the capital that `ok` accepts, `skip` places down the list.
+func hex_where(ok: Callable, skip: int = 0) -> Vector2i:
+	for r in range(1, 9):
+		for h in Hex.ring(st.capital()["pos"], r):
+			if st.tiles.has(h) and on_map(hex_screen(h)) and ok.call(h):
+				if skip == 0:
+					return h
+				skip -= 1
+	return Hex.INVALID
+
+
+## Closes radio calls and hints, by touch.
+func quiet() -> void:
+	await until(func(): return not game._animating, 15.0)
+	for i in 6:
+		await frames(3)
+		if game.hud.comms_visible():
+			await tap(center_of(find_button(game.hud._comms, "Continue")))
+		elif game.hud.hint_visible():
+			await tap(center_of(find_button(game.hud._hint, "Got it")))
+		else:
+			break
 
 
 ## A new skirmish, with its radio calls and hints out of the way.
@@ -466,3 +495,180 @@ func _map_flow() -> void:
 	await swipe(a, b)
 	check(cam.position == at, "and a finger drags nothing, like the left mouse button")
 	Settings.set_and_save("touch_controls", -1)
+
+
+func _orders_flow() -> void:
+	print("- orders in two taps")
+	await skirmish(4242)
+	var cap: Vector2i = st.capital()["pos"]
+	game.cam.center_on(Hex.to_pixel(cap), true)
+	st.supplies = 1000
+	game.sync_view()
+	await frames(3)
+	var bar = game.hud.order_bar
+	var free := func(h): return st.build_check("flak", h) == ""
+	check(not bar.visible, "with nothing to order there is no order bar")
+	# Look, then build.
+	var n: int = st.structures.size()
+	await tap(center_of(game.hud.build_button("flak")))
+	check(game.mode == game.Mode.BUILD and bar.visible and bar.go.disabled and bar.title.text == Defs.structure_name("flak"), "choosing a Flak Battery opens the order bar, with nothing to confirm yet")
+	var spot := hex_where(free)
+	await tap(hex_screen(spot))
+	check(st.structures.size() == n and game.aim == spot and game.hover == spot, "one tap on the map builds nothing: it aims there")
+	check(bar.go.text == "Build here" and not bar.go.disabled and bar.line.text == Orders.build(st, "flak", spot)["facts"], "and the bar says what would happen (%s)" % bar.line.text)
+	check(not game.hud._tooltip.visible, "with no tooltip saying it twice")
+	await tap(hex_screen(spot))
+	check(st.structure_at(spot).get("kind", "") == "flak" and game.mode == game.Mode.IDLE and not bar.visible, "a second tap on it builds, and the bar goes")
+	# Changing one's mind, and the bar's own key.
+	await tap(center_of(game.hud.build_button("flak")))
+	spot = hex_where(free, 1)
+	var second := hex_where(free, 3)
+	await tap(hex_screen(spot))
+	await tap(hex_screen(second))
+	check(game.aim == second and st.structures.size() == n + 1, "a tap elsewhere moves the aim instead of building")
+	await tap(center_of(bar.go))
+	check(st.structure_at(second).get("kind", "") == "flak" and st.structure_at(spot).is_empty(), "the bar's key builds where it aims")
+	# Not there.
+	await tap(center_of(game.hud.build_button("flak")))
+	var sea := hex_where(func(h): return st.is_water(h) and st.explored.has(h))
+	await tap(hex_screen(sea))
+	check(bar.go.disabled and bar.line.text == st.build_check("flak", sea), "a tap on the sea says why not (%s)" % bar.line.text)
+	await tap(hex_screen(sea))
+	check(st.structures.size() == n + 2 and game.mode == game.Mode.BUILD, "and a second tap there builds nothing")
+	# The aim survives moving the map; a hold slides it.
+	spot = hex_where(free, 2)
+	await tap(hex_screen(spot))
+	await swipe(Vector2(700, 500), Vector2(640, 470))
+	await pinch(Vector2(760, 420), 100, 110)
+	check(game.aim == spot and st.structures.size() == n + 2 and bar.visible, "moving and zooming the map keep the aim")
+	second = hex_where(free, 5)
+	await touch(0, hex_screen(spot), true)
+	await wait(0.6)
+	await slide(0, hex_screen(spot), hex_screen(second))
+	check(game.hover == second and game.aim == spot, "a finger held on the map looks around")
+	await touch(0, hex_screen(second), false)
+	check(game.aim == second and st.structures.size() == n + 2, "and lifting it aims there, without building")
+	# An order that stops being possible.
+	st.supplies = 5
+	await tap(hex_screen(second))
+	check(st.structures.size() == n + 2 and bar.go.disabled and bar.line.text == "Not enough supplies", "if the supplies are gone by the second tap, nothing is built and the bar says so")
+	st.supplies = 1000
+	game.sync_view()
+	check(not bar.go.disabled, "and once they are back the key works again")
+	await tap(center_of(bar.cancel_key))
+	check(game.mode == game.Mode.IDLE and not bar.visible and game.aim == Hex.INVALID, "Cancel ends it")
+	# Several in a row.
+	await tap(center_of(game.hud.build_button("flak")))
+	await tap(center_of(bar.keep_key))
+	for i in 2:
+		spot = hex_where(free, 1)
+		await tap(hex_screen(spot))
+		await tap(hex_screen(spot))
+	check(st.structures.size() == n + 4 and game.mode == game.Mode.BUILD and bar.visible and bar.go.disabled, "with Keep building on, two go up and building goes on")
+	await tap(center_of(bar.cancel_key))
+	await tap(center_of(game.hud.build_button("flak")))
+	check(not bar.keep and bar.keep_key.visible, "the next order starts with Keep building off")
+	await tap(center_of(game.hud.build_button("flak")))
+	check(game.mode == game.Mode.IDLE and not bar.visible, "tapping the same key again puts it away")
+	# Recon.
+	await tap(center_of(game.hud._recon_btn))
+	check(bar.visible and not bar.keep_key.visible and bar.go.text == "Fly here", "a recon flight uses the bar too, without Keep building")
+	var look := hex_where(func(h): return st.recon_check(h) == "" and Hex.distance(h, cap) >= 3)
+	await tap(hex_screen(look))
+	check(st.recon_used_turn != st.turn and game.aim == look, "one tap flies nothing")
+	await tap(hex_screen(look))
+	await quiet()
+	check(st.recon_used_turn == st.turn and st.visible_hexes.has(look) and not bar.visible, "the second flies it")
+	# Moving a battery.
+	st.techs["guided_missiles"] = true
+	var site := hex_where(func(h): return st.build_check("sam", h) == "" and st.relocate_sites(st.capital()["id"]).size() >= 0)
+	var sam := st.build("sam", site)
+	game.sync_view()
+	await tap(hex_screen(site))
+	await tap(center_of(find_button(game.hud._info_box, "Relocate")))
+	var to := Hex.INVALID
+	for h in game._reloc_sites:
+		if on_map(hex_screen(h)):
+			to = h
+	await tap(hex_screen(to))
+	check(sam["pos"] == site and bar.go.text == "Move here", "one tap moves no battery")
+	await tap(center_of(bar.go))
+	await wait(0.6)
+	check(sam["pos"] == to and not bar.visible, "the bar's key moves it")
+	# A strike with two targets to choose from.
+	var base := hex_where(func(h): return st.build_check("airbase", h) == "")
+	var ab := st.build("airbase", base)
+	var seas: Array = []
+	for i in 12:
+		var h := hex_where(func(x): return st.is_water(x) and st.visible_hexes.has(x) and st.unit_at(x).is_empty(), i * 2)
+		if h != Hex.INVALID and not seas.has(h):
+			seas.append(h)
+	var cs: Array = st.carriers.values()
+	for i in 2:
+		cs[i]["pos"] = seas[i * 3]
+	st.compute_visibility()
+	game.sync_view()
+	await tap(hex_screen(base))
+	await tap(center_of(find_button(game.hud._info_box, "Air Strike")))
+	check(game.mode == game.Mode.STRIKE and bar.visible, "an air strike with two targets asks which")
+	await tap(hex_screen(cs[1]["pos"]))
+	check(not ab.get("fired", false) and bar.go.text == "Strike" and bar.title.text.contains(cs[1].get("name", "carrier")), "one tap launches nothing and names the target (%s)" % bar.title.text)
+	await tap(hex_screen(cs[1]["pos"]))
+	await quiet()
+	check(ab.get("fired", false) and not bar.visible, "the second launches it")
+	for i in 2:   # out of the way again
+		cs[i]["pos"] = Vector2i(-50 - i, 0)
+	st.compute_visibility()
+	game.sync_view()
+	# A squadron: a tap selects it, two move it, two attack.
+	var u := st.produce(ab["id"], "interceptor")
+	u["new"] = false
+	u["moved"] = false
+	game.sync_view()
+	await quiet()
+	await tap(hex_screen(base))
+	check(game.mode == game.Mode.UNIT and bar.visible and bar.title.text == Defs.unit_name("interceptor"), "one tap selects a squadron, and the bar shows it has orders")
+	var dest := Hex.INVALID
+	for h in game._reach:
+		if on_map(hex_screen(h)) and Hex.distance(h, base) >= 2 and st.structure_at(h).is_empty():
+			dest = h
+			break
+	await tap(hex_screen(dest))
+	check(u["pos"] == base and bar.go.text == "Move here", "one tap on a highlighted hex moves nothing")
+	await tap(hex_screen(dest))
+	await wait(0.4)
+	check(u["pos"] == dest, "the second moves it")
+	var near := Hex.INVALID
+	for nb in Hex.neighbors(dest):
+		if st.tiles.has(nb) and on_map(hex_screen(nb)) and st.unit_at(nb).is_empty():
+			near = nb
+	var e := st._add_enemy("bomber", near, "East")
+	st.compute_visibility()
+	game.sync_view()
+	await tap(hex_screen(dest))
+	var plane: Vector2 = game.get_viewport().get_canvas_transform() * game.e_nodes[e["id"]].position
+	await tap(plane)
+	check(not u["attacked"] and bar.go.text == "Attack" and bar.title.text.contains(Defs.enemy_name("bomber")), "one tap on a bomber attacks nothing and names it")
+	await tap(plane)
+	await quiet()
+	check(not st.units.has(u["id"]) or u["attacked"], "the second attacks")
+	# Letting go of a unit.
+	u = st.produce(ab["id"], "interceptor")
+	u["new"] = false
+	u["moved"] = false
+	game.sync_view()
+	await tap(hex_screen(base))
+	await tap(center_of(bar.cancel_key))
+	check(game.mode == game.Mode.IDLE and game.selected == Hex.INVALID and not bar.visible, "Cancel lets go of a selected squadron")
+	await tap(hex_screen(base))
+	var away := hex_where(func(h): return not game._reach.has(h) and st.is_water(h) and st.unit_at(h).is_empty(), 1)
+	if away != Hex.INVALID:
+		await tap(hex_screen(away))
+		check(game.selected == away and not bar.visible, "so does a tap on a hex it has no business with")
+	# The mouse, on the same PC, gives orders in one click as ever.
+	await wait(0.5)
+	n = st.structures.size()
+	spot = hex_where(free, 1)
+	await real_click(center_of(game.hud.build_button("flak")))
+	await real_click(hex_screen(spot))
+	check(st.structures.size() == n + 1 and Touch.on, "a mouse click still builds at once")

@@ -74,6 +74,7 @@ var _count_tweens := {}
 var _end_primary := -1   # which keycap the end-turn button wears: 1 primary, 0 plain
 var _aid: PlayerAid
 var _aid_btn: Button
+var order_bar: OrderBar
 
 
 func _init() -> void:
@@ -458,6 +459,15 @@ func _build_end_turn() -> void:
 
 
 func _build_overlays() -> void:
+	# Under the ticker, in the middle of the map between the side panels.
+	order_bar = OrderBar.new()
+	order_bar.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	order_bar.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	order_bar.offset_left = (LEFT_W - RIGHT_W) * 0.5
+	order_bar.offset_right = order_bar.offset_left
+	order_bar.offset_top = 84
+	add_child(order_bar)
+
 	_banner = PanelContainer.new()
 	_banner.add_theme_stylebox_override("panel", UITheme.module_box(false, Vector4(28, 10, 28, 12 + ConsoleStyle.THICK)))
 	_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE

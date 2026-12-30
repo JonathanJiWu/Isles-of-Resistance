@@ -58,6 +58,7 @@ func _init() -> void:
 	test_guides()
 	test_touch_gestures()
 	test_wording()
+	test_orders()
 	test_full_campaigns()
 	if OS.get_cmdline_user_args().has("--balance"):
 		balance_report()
@@ -2757,6 +2758,93 @@ func test_wording() -> void:
 	check(Wording.of(s) == Wording.pick(s, true), "with touch controls on, texts take the touch side")
 	Wording.touch = false
 	check(Wording.of(s) == Wording.pick(s, false), "and the mouse side with them off")
+
+
+## What an order aimed at a hex promises: the title, cost and reach the order bar shows by touch, or
+## the reason it can't be given. The promise must match what the order then does.
+func test_orders() -> void:
+	section("orders")
+	var st := GameState.create(4242, "recruit")
+	st.supplies = 1000
+	st.techs["guided_missiles"] = true
+	st.techs["naval_aa"] = true
+	var plain := Hex.INVALID
+	var hill := Hex.INVALID
+	var water := Hex.INVALID
+	for h in st.explored:
+		if st.is_water(h):
+			water = h
+		elif st.build_check("flak", h) == "":
+			if st.terrain(h) == "hills":
+				hill = h
+			elif plain == Hex.INVALID:
+				plain = h
+	check(plain != Hex.INVALID and hill != Hex.INVALID and water != Hex.INVALID, "the test map has open ground, a hill and water in sight")
+	var o := Orders.build(st, "flak", plain)
+	check(o["ok"] and o["title"] == Defs.structure_name("flak") and o["verb"] == "Build here", "building says what and where (%s)" % [o])
+	check(o["facts"] == "%d supplies · reaches %s" % [st.build_cost("flak"), Orders.hexes(Orders.reach(st, "flak", plain))], "its cost and its reach (%s)" % o["facts"])
+	check(Orders.hexes(1) == "1 hex" and Orders.hexes(3) == "3 hexes", "one hex, three hexes")
+	check(Orders.reach(st, "flak", hill) == Orders.reach(st, "flak", plain) + 1, "guns reach a hex farther from a hill")
+	check(Orders.build(st, "radar", plain)["facts"] == "%d supplies · sees %s" % [st.build_cost("radar"), Orders.hexes(Orders.sight(st, "radar", plain))], "a radar says how far it sees")
+	check(Orders.build(st, "lab", plain)["facts"] == "%d supplies" % st.build_cost("lab"), "a lab has only its cost to say")
+	o = Orders.build(st, "flak", water)
+	check(not o["ok"] and o["facts"] == st.build_check("flak", water) and o["facts"] != "", "at sea it says why not (%s)" % o["facts"])
+	st.weather = "fog"
+	var promised := [Orders.reach(st, "flak", hill), Orders.sight(st, "radar", plain)]
+	var gun := st.build("flak", hill)
+	var radar := st.build("radar", plain)
+	check([st.s_range(gun), st.s_vision(radar)] == promised, "what is built reaches and sees what was promised, in fog too (%s)" % [promised])
+	st.weather = "clear"
+	# Recon.
+	var cap: Vector2i = st.capital()["pos"]
+	o = Orders.recon(st, cap)
+	check(o["ok"] and o["verb"] == "Fly here" and o["facts"].begins_with("%d supplies" % Defs.RECON_COST), "a recon flight says what it costs (%s)" % o["facts"])
+	var far := Hex.INVALID
+	for h in st.tiles:
+		if st.recon_check(h).begins_with("Out of range"):
+			far = h
+			break
+	check(not Orders.recon(st, far)["ok"] and Orders.recon(st, far)["facts"] == st.recon_check(far), "and why it can't go too far")
+	# Moving a battery.
+	var site := Hex.INVALID
+	for h in st.explored:
+		if st.build_check("sam", h) == "":
+			site = h
+			break
+	var sam := st.build("sam", site)
+	var sites := st.relocate_sites(sam["id"])
+	o = Orders.relocate(st, sam["id"], sites[0])
+	check(o["ok"] and o["verb"] == "Move here" and o["title"].contains(Defs.structure_name("sam")) and o["facts"].begins_with("%d supplies" % Defs.RELOCATE_COST), "relocating names the site and its cost (%s)" % [o])
+	check(not Orders.relocate(st, sam["id"], cap)["ok"] and Orders.relocate(st, sam["id"], cap)["facts"] == st.relocate_check(sam["id"], cap), "and why a hex won't do")
+	# A strike. A carrier nobody has spotted must not be given away.
+	var base := Hex.INVALID
+	for h in st.explored:
+		if st.build_check("airbase", h) == "":
+			base = h
+			break
+	var ab := st.build("airbase", base)
+	var c: Dictionary = st.carriers.values()[0]
+	var hidden: Vector2i = c["pos"]
+	check(not st.naval_visible(c) and Orders.strike(st, ab["id"], hidden)["facts"] == "No spotted carrier or landing group here", "an unseen carrier reads like empty sea")
+	c["pos"] = water
+	st.compute_visibility()
+	o = Orders.strike(st, ab["id"], water)
+	check(o["ok"] and o["verb"] == "Strike" and o["title"].contains(c.get("name", "carrier")) and o["facts"] == "%d supplies · %d/%d HP" % [st.strike_cost(ab), c["hp"], c["max_hp"]], "a strike names its target and its cost (%s)" % [o])
+	check(Orders.naval_at(st, water) == c["id"] and Orders.naval_at(st, plain) == -1, "ships are found by their hex")
+	# A squadron.
+	var u := st.produce(ab["id"], "interceptor")
+	u["new"] = false
+	u["moved"] = false
+	var reach := st.unit_reachable(u)
+	var there: Vector2i = reach.keys()[0]
+	o = Orders.unit(st, u, there, reach, [])
+	check(o["ok"] and o["verb"] == "Move here" and o["title"] == Defs.unit_name("interceptor") and o["facts"] == "moves %s" % Orders.hexes(reach[there]), "a move says how far (%s)" % [o])
+	var e := st._add_enemy("bomber", there, "East")
+	e["hp"] = 20
+	o = Orders.unit(st, u, there, reach, [e["id"]])
+	check(o["ok"] and o["verb"] == "Attack" and o["title"] == "Attack " + Defs.enemy_name("bomber") and o["facts"] == "20/%d HP" % e["max_hp"], "an attack names the enemy, and comes before a move to the same hex (%s)" % [o])
+	check(not reach.has(u["pos"]) and Orders.unit(st, u, u["pos"], reach, [e["id"]]) == {}, "any other hex is no order")
+	check(Orders.ask_unit(u, reach, []) != Orders.ask_unit(u, {}, [1]) and Orders.ask_unit(u, {}, [1])["verb"] == "Attack", "a squadron that can only attack is asked only for a target")
 
 
 ## A gesture reader that writes what it reads to `log`: [signal, arguments...].

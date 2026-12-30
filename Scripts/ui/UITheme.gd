@@ -10,6 +10,8 @@ const ACCENT := Palette.COBALT
 const TEXT := Palette.TEXT
 const TEXT_DIM := Palette.TEXT_DIM
 const TEXT_OFF := Palette.TEXT_OFF
+## The least height of a key for a finger: about 7.5 mm on a 13-inch tablet.
+const TOUCH_KEY := 44.0
 
 static var font_regular: Font          # body text: Barlow
 static var font_semibold: Font

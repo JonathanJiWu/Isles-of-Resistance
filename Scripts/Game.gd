@@ -59,6 +59,8 @@ var tutorial: TutorialCoach
 var _gestures := TouchGestures.new()
 var _holding := false
 var _hold_at := Vector2.INF
+## The hex an order is aimed at by touch: the first tap aims, a second one there gives the order.
+var aim := Hex.INVALID
 
 
 func _ready() -> void:
@@ -212,6 +214,14 @@ func _connect_touch() -> void:
 	_gestures.flicked.connect(cam.flick)
 	_gestures.held.connect(_on_hold)
 	_gestures.hold_ended.connect(_on_hold_ended)
+	Touch.changed.connect(_refresh_order)
+	hud.order_bar.confirmed.connect(confirm_order)
+	hud.order_bar.cancelled.connect(func():
+		var unit := mode == Mode.UNIT
+		cancel()
+		if unit:
+			cancel()   # the first lets go of its orders, this one of the unit
+	)
 
 
 func _exit_tree() -> void:
@@ -384,6 +394,7 @@ func sync_view() -> void:
 	fog.update_fog(state.explored, state.visible_hexes)
 	overlay_low.queue_redraw()
 	hud.refresh()
+	_refresh_order()
 
 
 ## True when the structure has an order waiting: train interceptors, commission a corvette,
@@ -504,9 +515,9 @@ func _process(_delta: float) -> void:
 	_gestures.tick(Time.get_ticks_msec())
 	cam.edge_pan = Settings.edge_pan and not Touch.finger
 	if Touch.finger:
-		# A finger points at something only while it is held there (_on_hold).
-		if not _holding and hover != Hex.INVALID:
-			hover = Hex.INVALID
+		# A finger points at what it is held on (_on_hold), or else at what an order is aimed at.
+		if not _holding and hover != aim:
+			hover = aim
 			_on_hover_changed()
 		return
 	if hud.mouse_over_ui():
@@ -579,8 +590,90 @@ func _refresh_tooltip() -> void:
 	hud.set_tooltip(_hover_text(hover) if shown else "", _hold_at if _holding else Vector2.INF)
 
 
+## A tap on the map selects, as a click does. An order takes two: the first aims it, so the board
+## and the order bar show what it would do, and the second, on the same hex, gives it.
 func _on_tap(pos: Vector2) -> void:
-	_on_left_click(_hex_at_finger(pos))
+	var h := _hex_at_finger(pos)
+	if _order_at(h).is_empty():
+		_aim_at(Hex.INVALID)
+		_on_left_click(h)
+	elif h == aim:
+		confirm_order()
+	else:
+		Audio.play("click", -8.0)
+		_aim_at(h)
+
+
+func _aim_at(h: Vector2i) -> void:
+	aim = h
+	hover = h
+	_on_hover_changed()
+	_refresh_order()
+
+
+## Gives the order that is aimed, if it can still be given; if not, the bar says why.
+func confirm_order() -> void:
+	var h := aim
+	if h == Hex.INVALID or _animating:
+		return
+	if not _order_at(h).get("ok", false):
+		Audio.play("error")
+		_refresh_order()
+		return
+	_aim_at(Hex.INVALID)
+	_on_left_click(h)
+
+
+## What an order given at `h` would do in this mode (see Orders); {} where a tap only selects.
+func _order_at(h: Vector2i) -> Dictionary:
+	if h == Hex.INVALID or _animating:
+		return {}
+	match mode:
+		Mode.BUILD:
+			return Orders.build(state, build_kind, h)
+		Mode.RECON:
+			return Orders.recon(state, h)
+		Mode.STRIKE:
+			return Orders.strike(state, strike_sid, h)
+		Mode.RELOCATE:
+			return Orders.relocate(state, relocate_sid, h)
+		Mode.UNIT:
+			if state.units.has(selected_unit):
+				return Orders.unit(state, state.units[selected_unit], h, _reach, _targets)
+	return {}
+
+
+## What the bar says before anything is aimed at; {} when there is no order to choose.
+func _order_asked() -> Dictionary:
+	match mode:
+		Mode.BUILD:
+			return Orders.ask_build(state, build_kind)
+		Mode.RECON:
+			return Orders.ask_recon(state)
+		Mode.STRIKE:
+			return Orders.ask_strike(state, strike_sid) if state.structures.has(strike_sid) else {}
+		Mode.RELOCATE:
+			return Orders.ask_relocate(state, relocate_sid) if state.structures.has(relocate_sid) else {}
+		Mode.UNIT:
+			if state.units.has(selected_unit) and not (_reach.is_empty() and _targets.is_empty()):
+				return Orders.ask_unit(state.units[selected_unit], _reach, _targets)
+	return {}
+
+
+## The order bar, from the mode, the aim and the state as they are now.
+func _refresh_order() -> void:
+	var asked := _order_asked()
+	if not Touch.on or asked.is_empty() or _animating:
+		hud.order_bar.clear()
+		return
+	var order := _order_at(aim)
+	hud.order_bar.offer(asked if order.is_empty() else order, not order.is_empty(), mode == Mode.BUILD)
+
+
+## What to do next, where there is no order bar to say it.
+func _prompt(text: String) -> void:
+	if not Touch.on:
+		hud.toast(text)
 
 
 func _on_hold(pos: Vector2) -> void:
@@ -594,9 +687,13 @@ func _on_hold(pos: Vector2) -> void:
 		_refresh_tooltip()
 
 
-func _on_hold_ended(_pos: Vector2, _lifted: bool) -> void:
+func _on_hold_ended(pos: Vector2, lifted: bool) -> void:
 	_holding = false
-	hover = Hex.INVALID
+	var h := _hex_at_finger(pos)
+	if lifted and not _order_at(h).is_empty():
+		_aim_at(h)
+		return
+	hover = aim
 	_on_hover_changed()
 
 
@@ -660,7 +757,7 @@ func _hover_text(h: Vector2i) -> String:
 ## The order line for a carrier or landing group under the cursor while a strike or a drone boat
 ## attack is being aimed.
 func _hover_naval_order(h: Vector2i) -> String:
-	var tid := _naval_at(h)
+	var tid := Orders.naval_at(state, h)
 	if tid < 0 or not state.naval_visible(state.naval_by_id(tid)):
 		return ""
 	if mode == Mode.STRIKE and strike_sid >= 0:
@@ -696,7 +793,7 @@ func _on_left_click(h: Vector2i) -> void:
 				sync_view()
 				s_nodes[s["id"]].appear()
 				_maybe_hint()
-				if not Input.is_key_pressed(KEY_SHIFT) or state.supplies < state.build_cost(build_kind):
+				if not (Input.is_key_pressed(KEY_SHIFT) or hud.order_bar.keep) or state.supplies < state.build_cost(build_kind):
 					_set_mode(Mode.IDLE)
 					_select(h)
 				else:
@@ -712,7 +809,7 @@ func _on_left_click(h: Vector2i) -> void:
 			var events := state.recon_flight(h)
 			await _run_player_events(events)
 		Mode.STRIKE:
-			var tid := _naval_at(h)
+			var tid := Orders.naval_at(state, h)
 			if tid < 0 or not state.strike_targets(strike_sid).has(tid):
 				Audio.play("error")
 				hud.toast("Select a spotted carrier or landing group within range")
@@ -744,7 +841,7 @@ func _on_left_click(h: Vector2i) -> void:
 				_select(h)
 				return
 			if u["kind"] == "droneboat":
-				var tid := _naval_at(h)
+				var tid := Orders.naval_at(state, h)
 				if tid >= 0 and _targets.has(tid):
 					await _run_player_events(state.boat_attack(u["id"], tid))
 					_set_mode(Mode.IDLE)
@@ -760,14 +857,6 @@ func _on_left_click(h: Vector2i) -> void:
 			_select(h)
 		_:
 			_select(h)
-
-
-## Id of the carrier or landing group at a hex (visible or remembered), or -1.
-func _naval_at(h: Vector2i) -> int:
-	for t in state.naval_targets():
-		if t["pos"] == h:
-			return t["id"]
-	return -1
 
 
 func cancel() -> void:
@@ -806,8 +895,10 @@ func _set_mode(m: Mode) -> void:
 	if m != Mode.RELOCATE:
 		relocate_sid = -1
 		_reloc_sites = {}
+	aim = Hex.INVALID
 	overlay_low.queue_redraw()
 	_refresh_tooltip()
+	_refresh_order()
 
 
 func _select(h: Vector2i) -> void:
@@ -833,8 +924,10 @@ func _select_unit(u: Dictionary) -> void:
 	selected = u["pos"]
 	_reach = state.unit_reachable(u)
 	_targets = state.boat_targets(u) if u["kind"] == "droneboat" else state.unit_targets(u)
+	aim = Hex.INVALID
 	overlay_low.queue_redraw()
 	_on_hover_changed()
+	_refresh_order()
 
 
 func _cycle_unit() -> void:
@@ -883,7 +976,7 @@ func _on_recon_selected() -> void:
 		hud.toast("Recon flight already flown this turn")
 		return
 	_set_mode(Mode.RECON)
-	hud.toast("Choose an area to reconnoitre (within %d hexes of your Capital or an Airbase)" % Defs.RECON_RANGE)
+	_prompt("Choose an area to reconnoitre (within %d hexes of your Capital or an Airbase)" % Defs.RECON_RANGE)
 
 
 func _on_action(action: String, id: int) -> void:
@@ -922,8 +1015,9 @@ func _on_action(action: String, id: int) -> void:
 			_reloc_sites = {}
 			for h in sites:
 				_reloc_sites[h] = true
-			hud.toast("Pick a new site within %d hexes. The enemy will lose track of it." % Defs.RELOCATE_RANGE)
+			_prompt("Pick a new site within %d hexes. The enemy will lose track of it." % Defs.RELOCATE_RANGE)
 			overlay_low.queue_redraw()
+			_refresh_order()
 			return
 		"train", "frigate", "boats":
 			var ukind: String = {"train": "interceptor", "frigate": "frigate", "boats": "droneboat"}[action]
@@ -941,7 +1035,8 @@ func _on_action(action: String, id: int) -> void:
 			elif targets.size() > 1:
 				_set_mode(Mode.STRIKE)
 				strike_sid = id
-				hud.toast("Select a carrier or landing group to strike")
+				_prompt("Select a carrier or landing group to strike")
+				_refresh_order()
 	sync_view()
 	hud.show_selection(selected)
 
@@ -984,6 +1079,7 @@ func _run_player_events(events: Array) -> void:
 	if _is_over():
 		_record_result()
 	mode = Mode.BUSY
+	_refresh_order()
 	await play_events(events)
 	_lock_end_turn()
 	if state.result != "":
@@ -1734,16 +1830,11 @@ func _draw_low(l: DrawLayer) -> void:
 		var err := state.build_check(build_kind, hover)
 		var col := UITheme.ACCENT if err == "" else Defs.ENEMY_COLOR
 		l.hex_fill(hover, _top(hover), Color(col, 0.35))
-		var def: Dictionary = Defs.STRUCTURES[build_kind]
-		if def.has("range"):
-			var r: int = def["range"] + (1 if state.terrain(hover) == "hills" else 0)
+		var r := Orders.reach(state, build_kind, hover)
+		if r > 0:
 			l.scope_outline(_weapon_range_set(hover, r), tiles, Color(Palette.COBALT, 0.95), 2.0)
 		if build_kind == "radar":
-			var v: int = def["vision"] + (2 if state.has_tech("improved_radar") else 0)
-			var t := state.terrain(hover)
-			v += 1 if t == "hills" else (2 if t == "mountain" else 0)
-			v += 1 if state.has_tech("coastwatchers") else 0
-			l.scope_outline(_weapon_range_set(hover, v), tiles, Color(Palette.COBALT, 0.95), 2.0, false)
+			l.scope_outline(_weapon_range_set(hover, Orders.sight(state, "radar", hover)), tiles, Color(Palette.COBALT, 0.95), 2.0, false)
 	if mode == Mode.UNIT:
 		for h in _reach:
 			l.hex_fill(h, _top(h), Color(UITheme.ACCENT, 0.16))
@@ -1788,6 +1879,8 @@ func _draw_low(l: DrawLayer) -> void:
 		l.hex_outline(_top(selected), Color(1, 1, 1, 0.95), 2.5)
 	if hover != Hex.INVALID and mode != Mode.BUILD:
 		l.hex_outline(_top(hover), Color(1, 1, 1, 0.45), 1.5)
+	if aim != Hex.INVALID:
+		l.hex_outline(_top(aim), Color(1, 1, 1, 0.95), 2.5)
 
 
 func _draw_top(l: DrawLayer) -> void:
