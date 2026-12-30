@@ -42,9 +42,16 @@ func _init(st: GameState) -> void:
 	var ladder := ""
 	if situation:
 		ladder = "  Here the ladder is fixed: escalation changes the size of the next raids." if st.story.rung_locked(st) else "  Escalation changes move the pressure toward the next rung of the ladder."
-	var foot := UITheme.label("Esc to decide later. You must decide before ending the turn.%s" % ladder, 12, UITheme.TEXT_DIM)
+	var foot := UITheme.label(Wording.of("{Esc to decide later. |}You must decide before ending the turn.") + ladder, 12, UITheme.TEXT_DIM)
 	foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	content.add_child(foot)
+	if Touch.on:
+		var later := UITheme.button("Decide later", 160, 44)
+		later.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		later.pressed.connect(func():
+			Audio.play("click")
+			close())
+		content.add_child(later)
 
 
 func _option(st: GameState, idx: int, opt: Dictionary) -> Control:

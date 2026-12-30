@@ -57,6 +57,13 @@ func _notification(what: int) -> void:
 		var f := get_viewport().gui_get_focus_owner()
 		if f != null and not is_ancestor_of(f):
 			f.release_focus()
+		fit()
+		Touch.changed.connect(fit)
+
+
+## Sizes the dialog's keys for a finger or for the mouse.
+func fit() -> void:
+	UITheme.fit(self)
 
 
 func close() -> void:

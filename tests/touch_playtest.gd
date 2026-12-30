@@ -9,7 +9,7 @@ extends SceneTree
 ## Godot turns the first finger into a mouse as well, exactly as it does for a real touch, so keys
 ## and sliders are pressed the way a player presses them.
 
-const FLOWS := ["title", "camera", "map", "orders", "console"]
+const FLOWS := ["title", "camera", "map", "orders", "console", "panels", "dialogs"]
 
 var failures := 0
 var checks := 0
@@ -213,6 +213,33 @@ func small_keys(node: Node) -> Array:
 	return out
 
 
+## Whether Godot's own hover text is on screen: a small window of its own.
+func godot_tip() -> bool:
+	for w in root.get_children(true) + root.find_children("*", "PopupPanel", true, false):
+		if w is Popup and not (w is PopupMenu) and w.visible:
+			return true
+	return false
+
+
+## The first scrolling area under `node` that has more to show.
+func scroller(node: Node) -> ScrollContainer:
+	for c in node.find_children("*", "ScrollContainer", true, false):
+		if c.is_visible_in_tree() and c.get_v_scroll_bar().visible:
+			return c
+	return null
+
+
+## A dialog by touch: it fits the screen, its keys suit a finger and its texts name no key.
+func check_dialog(m, what: String) -> void:
+	await wait(0.35)   # its opening animation scales it
+	if m == null or not is_instance_valid(m):
+		check(false, "%s opens by touch" % what)
+		return
+	var r: Rect2 = m.panel.get_global_rect()
+	check(root.get_visible_rect().grow(0.5).encloses(r), "%s opens by touch and fits the screen (%s)" % [what, r])
+	check(small_keys(m).is_empty(), "%s: every key is big enough for a finger (%s)" % [what, ", ".join(small_keys(m).slice(0, 4))])
+
+
 ## Pairs of the console's panels that overlap.
 func overlaps() -> Array:
 	var hud = game.hud
@@ -373,6 +400,12 @@ func _title_flow() -> void:
 	# The setting.
 	var row: OptionButton = current_scene._modal.touch_choice
 	check(row.text == "Automatic", "the setting starts at Automatic")
+	await choose(row, 1)
+	check(Settings.touch_controls == 1, "a tap in the drop-down chooses On")
+	await wait(0.6)
+	await real_click(center_of(row))
+	check(row.get_popup().visible, "and the mouse still works after a drop-down was used by touch")
+	row.get_popup().hide()
 	await choose(row, 2)
 	check(row.text == "Off" and Settings.touch_controls == 0 and not Touch.on, "Off turns touch controls off")
 	await tap(center_of(find_button(current_scene._modal, "Done")))
@@ -523,9 +556,9 @@ func _map_flow() -> void:
 	await wait(0.15)
 	await touch(1, a + Vector2(-60, 0), false)
 	check(cam.position != at, "with one finger on a key, a second one still moves the map")
+	check(Touch.tip.visible, "while the key under the first explains itself")
 	await touch(0, center_of(cov), false)
-	check(game.show_coverage != shown, "and the key is pressed when its finger lifts")
-	await tap(center_of(cov))
+	check(game.show_coverage == shown, "so its lift does not press it")
 	# A dialog that opens under a finger ends the gesture.
 	await touch(0, a, true)
 	await slide(0, a, a + Vector2(-40, 0), 3)
@@ -820,3 +853,218 @@ func _console_flow() -> void:
 	check(hud._research_btn.text == "Research [R]" and cov.text == "Coverage [V]", "with its key names back")
 	check(overlaps().is_empty(), "and nothing overlapping (%s)" % ", ".join(overlaps()))
 	Settings.set_and_save("touch_controls", -1)
+
+
+func _panels_flow() -> void:
+	print("- scrolling and explanations")
+	await skirmish(4242)
+	var hud = game.hud
+	# A long text follows the finger.
+	await tap(center_of(find_button(hud, "Menu")))
+	await wait(0.3)
+	await tap(center_of(find_button(game._modal, "How to Play")))
+	await wait(0.3)
+	var help: Node = game.ui.get_child(-1)
+	var text := scroller(help)
+	var mid := center_of(text)
+	var bar := text.get_v_scroll_bar()
+	await swipe(mid + Vector2(0, 100), mid - Vector2(0, 100))
+	check(absf(bar.value - 200.0) < 12.0, "a finger dragged up a long text scrolls it as far as the finger went (%d)" % bar.value)
+	await swipe(mid - Vector2(0, 100), mid + Vector2(0, 40))
+	check(absf(bar.value - 60.0) < 14.0, "and back down (%d)" % bar.value)
+	await flick(mid + Vector2(0, 120), mid - Vector2(0, 120))
+	var at := bar.value
+	await wait(0.15)
+	check(bar.value > at + 4.0, "a flick lets it glide on")
+	await touch(0, mid, true)
+	at = bar.value
+	await wait(0.15)
+	check(bar.value == at, "until the next touch")
+	await touch(0, mid, false)
+	await tap(center_of(find_button(help, "Close")))
+	await wait(0.3)
+	await tap(center_of(find_button(game._modal, "Resume")))
+	await wait(0.3)
+	# A list of keys: a drag scrolls and presses nothing.
+	await tap(center_of(hud._intel_btn))
+	await wait(0.4)
+	var codex = game._modal
+	var list := scroller(codex)
+	check(list != null, "the Intel Archive has more entries than fit")
+	var shown: String = codex._detail.text
+	mid = center_of(list)
+	await swipe(mid + Vector2(0, 120), mid - Vector2(0, 100))
+	check(list.scroll_vertical > 150 and codex._detail.text == shown, "a drag that starts on an entry scrolls the list and opens nothing (%d)" % list.scroll_vertical)
+	var seen := list.get_global_rect()
+	var entry: Button = null
+	for b in list.find_children("*", "Button", true, false):
+		var r: Rect2 = b.get_global_rect()
+		if r.position.y > seen.position.y and r.end.y < seen.end.y and not shown.contains(b.text):
+			entry = b
+	check(entry != null, "another entry is in view")
+	if entry != null:
+		await tap(center_of(entry))
+		check(codex._detail.text.contains(entry.text), "a tap opens it (%s)" % entry.text)
+	await tap(center_of(find_button(codex, "Close")))
+	await wait(0.3)
+	# Holding a key explains it and does not press it.
+	var radar: Button = hud.build_button("radar")
+	var tip: Control = Touch.tip
+	await touch(0, center_of(radar), true)
+	await wait(0.6)
+	check(tip.visible and Touch.tip_text().contains(Defs.structure_name("radar")), "holding Radar Station explains it")
+	check(not tip.get_global_rect().has_point(center_of(radar)) and root.get_visible_rect().encloses(tip.get_global_rect()), "beside the finger, on the screen (%s)" % tip.get_global_rect())
+	check(not radar.button_pressed and radar.get_draw_mode() != BaseButton.DRAW_PRESSED, "and lets go of the key")
+	await wait(0.6)
+	check(not godot_tip() and tip.visible, "with no second text from Godot, however long it is held")
+	await touch(0, center_of(radar), false)
+	check(game.mode == game.Mode.IDLE and tip.visible, "lifting starts no building, and the text stays to be read")
+	await tap(center_of(radar))
+	check(game.mode == game.Mode.BUILD and not tip.visible, "the next touch clears it, and a plain tap still presses")
+	await tap(center_of(radar))
+	await touch(0, center_of(hud.build_button("sam")), true)
+	await wait(0.6)
+	check(tip.visible and Touch.tip_text().contains("LOCKED"), "a key that is switched off says why")
+	await touch(0, center_of(hud.build_button("sam")), false)
+	var gauge: Control = hud._chips["resolve"][3]
+	await tap(center_of(gauge))
+	check(tip.visible and Touch.tip_text().contains("Resolve"), "a gauge explains itself at a tap")
+	check(tip.get_global_rect().position.y > center_of(gauge).y - 40.0, "beside the finger, where there is no room above it")
+	await wait(1.0)
+	check(tip.visible, "long enough to read")
+	await touch(0, Vector2(800, 420), true)
+	check(not tip.visible, "and a touch on the map clears it too")
+	await touch(0, Vector2(800, 420), false)
+	await frames(2)
+	check(root.gui_get_hovered_control() == null, "nothing stays lit after a finger lifts")
+	# A slow press on a key with nothing to explain is still a press.
+	var turn: int = st.turn
+	Settings.skip_animations = true
+	await touch(0, center_of(hud._end_btn), true)
+	await wait(0.7)
+	await touch(0, center_of(hud._end_btn), false)
+	await until(func(): return st.turn > turn, 10.0)
+	check(st.turn > turn, "a slow press on END TURN still ends the turn")
+	Settings.skip_animations = false
+
+
+func _dialogs_flow() -> void:
+	print("- every dialog by touch")
+	change_scene_to_file("res://Scenes/Main.tscn")
+	await wait(0.8)
+	var menu = current_scene
+	for d in [["Settings", "Done"], ["How to Play", "Close"], ["Campaign", "Back"]]:
+		await tap(center_of(find_button(menu, d[0])))
+		await check_dialog(menu._modal, d[0])
+		if d[0] == "Settings":
+			var ob: OptionButton = menu._modal.touch_choice
+			await tap(center_of(ob))
+			await wait(0.2)
+			check(ob.get_popup().size.y / float(ob.item_count) >= 44.0, "the rows of a drop-down suit a finger")
+			ob.get_popup().hide()
+		await tap(center_of(find_button(menu._modal, d[1])))
+		await wait(0.35)
+		check(not is_instance_valid(menu._modal), "%s closes by touch" % d[0])
+	# The map seed, on a number pad.
+	await tap(center_of(find_button(menu, "Skirmish")))
+	await wait(0.4)
+	var seed_field: LineEdit = menu._seed_edit
+	var was := seed_field.text
+	await tap(center_of(seed_field))
+	await check_dialog(menu._modal, "the number pad")
+	var pad = menu._modal
+	check(is_a(pad, "NumberPad") and not seed_field.has_focus(), "tapping the seed opens a number pad")
+	if is_a(pad, "NumberPad"):
+		for n in ["4", "2", "4", "2"]:
+			await tap(center_of(find_button(pad, n)))
+		check(pad.value == "4242", "digits replace the old seed (%s)" % pad.value)
+		await tap(center_of(find_button(pad, "Delete")))
+		check(pad.value == "424", "Delete takes one back")
+		await tap(center_of(find_button(pad, "2")))
+		await tap(center_of(find_button(pad, "Done")))
+		await wait(0.3)
+		check(seed_field.text == "4242", "Done puts it in the field")
+		await tap(center_of(seed_field))
+		await wait(0.3)
+		pad = menu._modal
+		for i in 12:
+			await tap(center_of(find_button(pad, "9")))
+		check(pad.value.length() == 9, "nine digits at most")
+		for i in 9:
+			await tap(center_of(find_button(pad, "Delete")))
+		check(pad.value == "" and find_button(pad, "Done").disabled, "an empty seed can't be taken")
+		await tap(center_of(find_button(pad, "Random")))
+		check(pad.value.is_valid_int() and int(pad.value) > 0, "Random picks one")
+		await tap(center_of(find_button(pad, "Cancel")))
+		await wait(0.3)
+		check(seed_field.text == "4242", "Cancel keeps the seed (was %s)" % was)
+	# In the game.
+	await skirmish(4242)
+	var hud = game.hud
+	for d in [["Research", hud._research_btn, "Close"], ["Cyber Ops", hud._ops_btn, "Close"], ["Intel Archive", hud._intel_btn, "Close"], ["the menu", find_button(hud, "Menu"), "Resume"]]:
+		await tap(center_of(d[1]))
+		await check_dialog(game._modal, d[0])
+		await tap(center_of(find_button(game._modal, d[2])))
+		await wait(0.35)
+		check(not is_instance_valid(game._modal), "%s closes by touch" % d[0])
+	# A decision can wait.
+	st.story._start_situation(st, "inspection")
+	game._directive_deferred = false
+	hud.refresh()
+	await until(func(): return Time.get_ticks_msec() >= game._end_lock_ms, 2.0)
+	await tap(center_of(hud._end_btn))
+	await check_dialog(game._modal, "a decision")
+	await tap(center_of(find_button(game._modal, "Decide later")))
+	await wait(0.35)
+	check(not is_instance_valid(game._modal) and st.story.pending != "", "Decide later closes it with the decision still to make")
+	# The end of a skirmish.
+	st.result = "defeat"
+	st.result_reason = "The capital has fallen."
+	st.phase = "over"
+	game._show_game_over()
+	await until(func(): return is_a(game._modal, "GameOverPanel"), 5.0)
+	await check_dialog(game._modal, "the summary")
+	# A story and a mission.
+	Session.reset_campaign()
+	Session.start_mission("live_fire")
+	await until(func(): return current_scene != null and current_scene.has_method("end_turn") and current_scene.state != null and not current_scene.state.mission.is_empty(), 8.0)
+	await wait(1.0)
+	game = current_scene
+	st = game.state
+	await check_dialog(game._modal, "the prologue")
+	var story = game._modal
+	if is_a(story, "StoryPanel"):
+		await tap(center_of(find_button(story, "Next")))
+		await tap(center_of(find_button(story, "Next")))
+		check(story.page == 2, "Next turns the story's pages")
+		await tap(center_of(find_button(story, "◂")))
+		check(story.page == 1, "and Back turns them back")
+		await tap(center_of(find_button(story, "Skip")))
+		await wait(0.4)
+	await check_dialog(game._modal, "the briefing")
+	await tap(center_of(find_button(game._modal, "Begin")))
+	await quiet()
+	st.result = "victory"
+	st.result_reason = "Held."
+	st.phase = "over"
+	game._show_game_over()
+	await until(func(): return is_a(game._modal, "DebriefPanel"), 5.0)
+	await check_dialog(game._modal, "the debrief")
+	# A swipe over the debrief's source links opens none of them.
+	var sc := scroller(game._modal)
+	var body: RichTextLabel = sc.find_children("*", "RichTextLabel", true, false)[0]
+	for c in body.meta_clicked.get_connections():
+		body.meta_clicked.disconnect(c["callable"])   # no browser here
+	var opened := [0]
+	body.meta_clicked.connect(func(_m): opened[0] += 1)
+	var lines := ""
+	for i in 80:
+		lines += "[url=https://example.org/%d]A source link all the way across this line of the debrief, number %d[/url]\n" % [i, i]
+	body.text = lines
+	await frames(4)
+	var on := Vector2(sc.get_global_rect().position.x + 160, center_of(sc).y)
+	await swipe(on + Vector2(0, 100), on - Vector2(0, 100))
+	check(sc.scroll_vertical > 150 and opened[0] == 0, "a swipe over source links scrolls and opens none (%d, %d)" % [sc.scroll_vertical, opened[0]])
+	await tap(on)
+	check(opened[0] == 1, "a tap on one opens it")
+	Session.reset_campaign()

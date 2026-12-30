@@ -189,6 +189,8 @@ func _build_ui() -> void:
 		if b is Button:
 			UITheme.style_key(b, b == _first_button)
 	_build_new_panel(row)
+	UITheme.fit(self)
+	Touch.changed.connect(func(): UITheme.fit(self))
 	_build_scores()
 	_build_ticker()
 	var ver := UITheme.label("v%s  ·  Godot %s" % [ProjectSettings.get_setting("application/config/version", ""), Engine.get_version_info()["string"]], 12, Color(UITheme.TEXT_DIM, 0.7))
@@ -213,7 +215,9 @@ func _menu_button(text: String, cb: Callable) -> Button:
 	b.pressed.connect(func():
 		Audio.play("click")
 		cb.call())
-	b.mouse_entered.connect(func(): Audio.play("hover", -6.0))
+	b.mouse_entered.connect(func():
+		if not Touch.finger:
+			Audio.play("hover", -6.0))
 	return b
 
 
@@ -254,6 +258,7 @@ func _build_new_panel(row: HBoxContainer) -> void:
 	# Clicking still focuses it; Tab reaches it only while the menu itself is used from the keyboard
 	# (KeyNav), never from inside a dialog on top.
 	_seed_edit.focus_mode = Control.FOCUS_CLICK
+	_seed_edit.gui_input.connect(_on_seed_input)
 	sr.add_child(_seed_edit)
 	var dice := UITheme.button("Randomize", 0, 40)
 	dice.pressed.connect(func():
@@ -268,6 +273,17 @@ func _build_new_panel(row: HBoxContainer) -> void:
 	vb.add_child(go)
 	# First skirmish: start on Recruit. Returning commanders default to Regular.
 	_set_diff("recruit" if Session.highscores().is_empty() else "regular")
+
+
+## A finger gets a number pad: Godot can't open Windows' on-screen keyboard.
+func _on_seed_input(event: InputEvent) -> void:
+	if not Touch.finger or not (event is InputEventMouseButton and event.pressed):
+		return
+	_seed_edit.accept_event()
+	_seed_edit.release_focus()
+	var pad := NumberPad.new(_seed_edit.text, _seed_edit.max_length)
+	pad.done.connect(func(v): _seed_edit.text = v)
+	_open(pad)
 
 
 func _set_diff(d: String) -> void:

@@ -385,7 +385,9 @@ func _make_build_button(kind: String, hotkey: String) -> Button:
 	b.pressed.connect(func():
 		Audio.play("click")
 		build_selected.emit(kind))
-	b.mouse_entered.connect(func(): Audio.play("hover", -8.0))
+	b.mouse_entered.connect(func():
+		if not Touch.finger:
+			Audio.play("hover", -8.0))
 	return b
 
 

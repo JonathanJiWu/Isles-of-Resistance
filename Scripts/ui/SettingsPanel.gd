@@ -4,13 +4,14 @@ extends Modal
 
 var touch_choice: OptionButton
 var _checks := {}
+var _grid: GridContainer
 
 
 func _init() -> void:
 	super(Vector2(520, 0))
 	title("SETTINGS")
 	var grid := GridContainer.new()
-	grid.columns = 2
+	_grid = grid
 	grid.add_theme_constant_override("h_separation", 24)
 	grid.add_theme_constant_override("v_separation", 12)
 	content.add_child(grid)
@@ -72,6 +73,12 @@ func _init() -> void:
 	done.pressed.connect(func(): Audio.play("click"); close())
 	content.add_child(done)
 	Settings.changed.connect(_sync_checks)
+
+
+## At a finger's size the settings stand two to a row, or they would not fit the screen.
+func fit() -> void:
+	super()
+	_grid.columns = 4 if Touch.on else 2
 
 
 ## F11 or Alt+Enter can switch fullscreen while this screen is open.

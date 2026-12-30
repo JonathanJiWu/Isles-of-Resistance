@@ -339,6 +339,12 @@ static func _fit_one(c: Control) -> void:
 		c.set_meta("mouse_size", c.custom_minimum_size)
 	var own: Vector2 = c.get_meta("mouse_size")
 	c.custom_minimum_size = own.max(Vector2(TOUCH_KEY, TOUCH_KEY)) if touch else own
+	if c is OptionButton:
+		var list: PopupMenu = c.get_popup()
+		if touch:
+			list.add_theme_constant_override("v_separation", 24)
+		else:
+			list.remove_theme_constant_override("v_separation")
 
 
 ## A bundled font, falling back on `fallbacks` for the characters it lacks.

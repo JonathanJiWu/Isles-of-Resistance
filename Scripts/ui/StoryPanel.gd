@@ -101,7 +101,7 @@ func _init(p_story: Dictionary, end_label: String = "Close") -> void:
 		Audio.play("click")
 		close())
 	foot.add_child(_skip)
-	var keys := UITheme.label("→ or Space: next   ←: back   Esc: %s" % ("close" if end_label == "Close" else "skip"), 12, Palette.on_paper(UITheme.TEXT_DIM))
+	var keys := UITheme.label(Wording.of("{→ or Space: next   ←: back   Esc: %s|}" % ("close" if end_label == "Close" else "skip")), 12, Palette.on_paper(UITheme.TEXT_DIM))
 	keys.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	keys.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	foot.add_child(keys)
