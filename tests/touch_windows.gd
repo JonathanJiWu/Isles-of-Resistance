@@ -37,6 +37,12 @@ func _init() -> void:
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_ALWAYS_ON_TOP, true)
 	DisplayServer.window_move_to_foreground()
 	await wait(0.5)
+	if OS.get_environment("CI") == "true":
+		# A fresh runner can still be showing Windows' own first-run screen, on top of everything.
+		var c := on_screen(root.get_visible_rect().size * 0.5)
+		var out: Array = []
+		OS.execute("powershell.exe", powershell("clear", [c.x, c.y, OS.get_process_id()]), out, true)
+		print("".join(out).strip_edges())
 	print("screen %s, window at %s, %s, focused %s; touch screen reported: %s" % [DisplayServer.screen_get_size(), DisplayServer.window_get_position(), DisplayServer.window_get_size(), DisplayServer.window_is_focused(), DisplayServer.is_touchscreen_available()])
 	await _play()
 	Session.delete_save()
@@ -45,14 +51,16 @@ func _init() -> void:
 	quit(1 if failures > 0 or checks == 0 else 0)
 
 
+## The arguments that have PowerShell run tests/touch_inject.ps1.
+func powershell(what: String, numbers: Array) -> Array:
+	return ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", ProjectSettings.globalize_path("res://tests/touch_inject.ps1"), what] + numbers.map(func(n): return str(roundi(n)))
+
+
 ## Asks Windows for a gesture at points of the game's view, and waits until it has been made and seen.
 func inject(gesture: String, numbers: Array) -> void:
 	_seen = []
 	_began = Time.get_ticks_msec()
-	var args := ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", ProjectSettings.globalize_path("res://tests/touch_inject.ps1"), gesture]
-	for n in numbers:
-		args.append(str(roundi(n)))
-	var pid := OS.create_process("powershell.exe", args)
+	var pid := OS.create_process("powershell.exe", powershell(gesture, numbers))
 	await until(func(): return not OS.is_process_running(pid), 60.0)
 	check(OS.get_process_exit_code(pid) == 0, "Windows makes the %s" % gesture)
 	await wait(0.3)
@@ -60,7 +68,7 @@ func inject(gesture: String, numbers: Array) -> void:
 	if _seen.is_empty() and not _looked:
 		_looked = true
 		var out: Array = []
-		OS.execute("powershell.exe", args.slice(0, 5) + ["look", str(roundi(numbers[0])), str(roundi(numbers[1])), OS.get_environment("RUNNER_TEMP") + "\\touch_screen.png"], out, true)
+		OS.execute("powershell.exe", powershell("look", numbers.slice(0, 2)) + [OS.get_environment("RUNNER_TEMP") + "\\touch_screen.png"], out, true)
 		print("    nothing arrived; ", "".join(out).strip_edges())
 
 

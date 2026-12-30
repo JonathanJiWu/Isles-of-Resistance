@@ -52,7 +52,7 @@ static func ask_build(st: GameState, kind: String) -> Dictionary:
 
 
 static func ask_recon(st: GameState) -> Dictionary:
-	return _ask("Recon Flight", "%d supplies · tap an area within %s of %s or an air base" % [Defs.RECON_COST, hexes(Defs.RECON_RANGE), st.capital().get("name", "the capital")], "Fly here")
+	return _ask("Recon Flight", "%d supplies · tap an area within %s of %s or an %s" % [Defs.RECON_COST, hexes(Defs.RECON_RANGE), st.capital().get("name", "the capital"), Defs.structure_name("airbase")], "Fly here")
 
 
 static func ask_strike(st: GameState, sid: int) -> Dictionary:

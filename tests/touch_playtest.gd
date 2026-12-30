@@ -815,7 +815,7 @@ func _console_flow() -> void:
 	check(game.show_coverage != shown, "the key it landed on is pressed")
 	check(Touch.on and hud.map_keys.visible and hud._build_buttons["flak"].size.y >= 44.0, "and then the console grows")
 	await tap(center_of(cov))
-	for units in [Vector2(1600, 900), Vector2(1600, 1067)]:
+	for units in [Vector2(1600, 900), Vector2(1600, 1000), Vector2(1600, 1067), Vector2(1600, 2400)]:   # the last: a tablet held upright
 		await view(units)
 		var at := "at %d x %d" % [units.x, units.y]
 		game._select(st.capital()["pos"])
