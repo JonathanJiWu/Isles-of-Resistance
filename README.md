@@ -119,7 +119,7 @@ The world and its people are described in [docs/WORLD.md](docs/WORLD.md).
 
 - **Rather not install?** Every [release](https://github.com/JonathanJiWu/Isles-of-Resistance/releases/latest) also has a zip that runs from any folder.
 - **Updating** keeps your saves, campaign progress and settings. Just run the newer installer.
-- **You need** 64-bit Windows 10 or 11 and about 150 MB of space. It runs on most PCs from the last ten years, including ARM laptops. A mouse and keyboard or a touch screen will do.
+- **You need** 64-bit Windows 10 or 11 and about 150 MB of space. It runs on most PCs from the last ten years, including ARM laptops. You play with a mouse and keyboard; from the next version on, a touch screen will do too.
 
 ### Mac and Linux
 
@@ -139,7 +139,7 @@ There is no ready-made download yet, but you can play from the source: install t
 | Use menus without a mouse | <kbd>Tab</kbd> or the arrow keys, then <kbd>Enter</kbd> |
 | Menu | <kbd>Esc</kbd> |
 
-**On a touch screen,** the game switches to touch controls the first time you touch it:
+**On a touch screen** (from the next version on; 1.5.0 needs a mouse), the game switches to touch controls the first time you touch it:
 
 | To | Do |
 |---|---|

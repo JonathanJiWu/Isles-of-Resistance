@@ -61,6 +61,8 @@ Every wave is larger than the last, and new weapons arrive with the escalation l
 | Menu | <kbd>Esc</kbd> |
 
 ### By touch
+*From the next version on; 1.5.0 needs a mouse.*
+
 The whole game can be played with fingers alone, on a Windows tablet or a 2-in-1 laptop. Touch controls turn on the first time you touch the screen and stay on until you close the game: the keys grow, four map keys appear, and the game says "tap" instead of naming keys. **Settings → Touch controls** can keep them on, or turn them off so that a finger acts as a mouse.
 
 ![The game with touch controls: an order bar at the top of the map, larger keys, and map keys at its right edge](screenshots/touch.png)

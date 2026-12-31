@@ -114,7 +114,7 @@ A run that fails creates no tag, so fix the problem and push again (or use **Re-
 
 **Dry run.** To try the whole pipeline without publishing, open **Actions → Release → Run workflow**, pick a branch, tick **Dry run** and leave the tag empty. It builds and tests everything, keeps the installers as a run artifact (`windows-dist`, 14 days) and publishes nothing.
 
-**Before you publish:** rewrite `installer/release_notes.md` and add the release to [CHANGELOG.md](../CHANGELOG.md); do a dry run if the build or installer changed; play the new build for a few minutes on Windows, and with your fingers on a touch screen if touch controls changed (the tests simulate touches, or have Windows make them; none of them is a hand).
+**Before you publish:** rewrite `installer/release_notes.md` and add the release to [CHANGELOG.md](../CHANGELOG.md); take out every "from the next version on" in the README and the guides; do a dry run if the build or installer changed; play the new build for a few minutes on Windows, and with your fingers on a touch screen if touch controls changed (the tests simulate touches, or have Windows make them; none of them is a hand).
 
 **Dependabot** opens a grouped pull request each month for the pinned GitHub Actions (`.github/dependabot.yml`). The Tests workflow covers the actions it uses; for an update to actions only the release uses (`cache`, `download-artifact`), run a release dry run on the pull request's branch before merging.
 
